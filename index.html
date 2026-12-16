@@ -2399,7 +2399,8 @@ button.mc-el:hover{color:var(--text);border-color:var(--accent)}
 .hr-bas h2{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr-bas h2 small{margin-left:8px;font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--muted)}
 .hr-dugmeler{display:flex;align-items:center;gap:4px;flex:none}
-.hr-dugmeler .btn.on{background:var(--accent);color:var(--on-accent)}
+:is(.hr-dugmeler .btn.on,#tvHarita.ping){background:var(--accent);color:var(--on-accent)}
+:is(.hr-dugmeler .btn.on,#tvHarita.ping) .ic{color:var(--on-accent);stroke:var(--on-accent)}
 .hr-cep{display:flex;align-items:center;gap:8px;flex:none;font-size:12px;font-weight:700;color:var(--muted)}
 .hr-govde{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:#110c09;touch-action:none}
 .hr-sahne{position:absolute;left:0;top:0}                              /* yeri ve boyu hrSigdir'den (yakınlık + kayma) */
@@ -2430,6 +2431,32 @@ button.mc-el:hover{color:var(--text);border-color:var(--accent)}
 .hr-menu .btn{justify-content:flex-start}
 .hr-form{display:flex;gap:4px}
 .hr-form input{width:150px;min-width:0}
+/* İşaretler (2026-12-16, kullanıcının isteği): oyunlardaki ping gibi. Haritaya basan herkesin cam renginde kare dalgası, adı altında;
+   kendiliğinden silinir (HR_PING). DM'in işaretinde yazı olur; kalıcıysa raptiye gibi durur (.kalici), yalnızca DM basıp düzenler. */
+.hr-isaretler{position:absolute;inset:0;pointer-events:none}
+.hr-ping{position:absolute;width:0;height:0;animation:hrSon var(--sure) linear both;animation-delay:var(--yas)}
+.hr-ping i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;rotate:45deg;box-sizing:border-box;background:var(--g);border:3px solid var(--lead);outline:1.5px solid #fff}
+.hr-ping i+i{background:none;border:3px solid var(--g);outline:1.5px solid #000a;animation:hrDalga 1.3s ease-out infinite}
+.hr-ping span,.hr-isaret span{max-width:220px;padding:2px 8px;box-sizing:border-box;background:var(--surface);border:1px solid var(--lead);border-left:4px solid var(--g);color:var(--text);
+  font-size:12.5px;font-weight:700;line-height:1.3;text-align:left;overflow-wrap:anywhere}
+.hr-ping span{position:absolute;left:0;top:18px;translate:-50% 0;width:max-content}
+.hr-ping.yukari span{top:auto;bottom:18px}
+:is(.hr-ping,.hr-isaret).sol span{translate:0 0}
+:is(.hr-ping,.hr-isaret).sag span{translate:-100% 0}
+.hr-isaret{position:absolute;width:0;height:0;padding:0;border:0;background:none;color:var(--text);font:inherit}
+.hr-isaret .ic{position:absolute;left:-12px;top:-23px;width:24px;height:24px;fill:var(--g);stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 1px 2px #000b)}
+.hr-isaret span{position:absolute;left:0;top:3px;translate:-50% 0;width:max-content}
+button.hr-isaret{pointer-events:auto;cursor:pointer}
+button.hr-isaret::before{content:"";position:absolute;left:-16px;top:-28px;width:32px;height:34px}
+button.hr-isaret:is(:hover,.sec) span{background:var(--accent);color:var(--on-accent)}
+.hr-form.hr-isform{display:grid;gap:6px;width:236px}
+.hr-isform input{width:100%;box-sizing:border-box}
+.hr-isform div{display:flex;gap:4px}
+.hr-isform div .btn{flex:1;justify-content:center}
+.hr-isform .btn.on{background:var(--accent);color:var(--on-accent)}
+@keyframes hrDalga{from{scale:1;opacity:1}to{scale:3.4;opacity:0}}
+@keyframes hrSon{0%{opacity:0}2%,86%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hr-ping i+i{animation:none;scale:1.7}}
 :is(.hr-menu,.hr-form).sol{translate:-12px 10px}
 :is(.hr-menu,.hr-form).sag{translate:calc(-100% + 12px) 10px}
 :is(.hr-menu,.hr-form).yukari{translate:-50% calc(-100% - 40px)}
@@ -8610,7 +8637,7 @@ function stopNet(clearRole = true) {
   if (peer) { try { peer.destroy(); } catch (e) { /* zaten kapalı */ } }
   net.players.clear(); net.feed = []; net.roster = []; net.dmName = ''; net.sentPortrait = null;
   net.mySeat = ''; net.faces.clear(); net.dropped = false; net.npcs = []; net.sira = null; net.savas = '';
-  HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null;   // harita (BÖLÜM 10d); DM'inki kalıcı depoda durur
+  HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null; HR.ping = []; HR.isForm = null; HR.isaretle = false;   // harita (BÖLÜM 10d); DM'inki kalıcı depoda durur
   sozSifirla();                                                      // sohbet (BÖLÜM 10e): hiçbir yere kaydedilmez
   net.gifK = ''; GIF.liste = []; GIF.on.clear(); sozPopAc('gif', false); sozPopAc('emo', false);   // GIF anahtarı yalnızca bellekteydi
   net.notlar = []; net.notIlk = false; NOT.duz = ''; NOT.yeni = 0;   // ortak notlar: DM'inkiler store.notlar'da kalır
@@ -8714,7 +8741,7 @@ function dmReceive(pid, conn, msg) {
     mzYay(p);                                                        // müzik: sıra ve çalan (BÖLÜM 10f)
     if (dkY().some(d => d.acik)) dkYay(p);                            // dükkanlar (BÖLÜM 10g)
   }
-  else if (msg.t === 'piyon' || msg.t === 'hresim-iste') hrDmAl(p, msg);
+  else if (msg.t === 'piyon' || msg.t === 'hresim-iste' || msg.t === 'hr-ping') hrDmAl(p, msg);
   else if (msg.t === 'soz') sozDmAl(p, msg);                         // sohbet (BÖLÜM 10e)
   else if (msg.t === 'not') notDmAl(p, msg);                         // ortak notlar (BÖLÜM 10e-2)
   else if (msg.t === 'yaz') yazDmAl(p, msg);
@@ -8926,6 +8953,7 @@ function playerReceive(conn, msg) {
   else if (msg.t === 'roll' && msg.roll && typeof msg.roll === 'object') showRemoteRoll(Object.assign(cleanRoll(msg.roll), { who: short(msg.who, 30), char: short(msg.char, 40), seat: cleanSeat(msg.seat), npc: cleanHedef(msg.npc), gizli: !!msg.gizli }));
   else if (msg.t === 'harita') hrAl(msg);                            // DM'in haritaları ve piyonlar (BÖLÜM 10d)
   else if (msg.t === 'hresim') hrParcaAl(msg);
+  else if (msg.t === 'hr-ping') hrPingAl(msg);                       // haritada biri bir yeri gösterdi
   else if (msg.t === 'soz') sozEkle(sozKayit(msg));                  // sohbet (BÖLÜM 10e)
   else if (msg.t === 'soz-gecmis') sozGecmisAl(msg);
   else if (msg.t === 'notlar') notAl(msg);                           // ortak notlar (BÖLÜM 10e-2)
@@ -10269,11 +10297,17 @@ if (window.ResizeObserver) new ResizeObserver(() => {
    • DM'de resimler tarayıcının kalıcı deposunda (IndexedDB, "kervansaray" / "harita"), yapı ve piyonlar store.harita'da
      (piyonlar oyuncunun gizli kimliğiyle; oyunculara koltuk kimliğiyle gider). Oyunculara resimler 60 bin karakterlik
      parçalarla gider: katılınca, kilit açılınca, resim değişince (her oyuncunun hangi sürüme sahip olduğu bilinir).
+   • İşaretlemek (2026-12-16, kullanıcının isteği): haritanın boş yerine basan herkes orayı masadakilere gösterir (oyunlardaki
+     ping). Oyuncununki 8 sn sonra kendiliğinden silinir ve aynı anda bir tane olur: yenisi eskisinin yerine geçer. DM "İşaret"
+     düğmesiyle yazılı işaret koyar: geçici (10 sn, silikleşip gider) ya da kalıcı (Y.h[id].i, kaydedilir; basınca düzenlenir).
+     Kilitli haritanın işaretleri oyunculara gitmez. Çizimi ayrı katmandadır (hrIsCiz): ping gelince cam baştan çizilmez.
    ═══════════════════════════════════════════════════════════════════ */
 const HR = { acik: false, goster: '', buyuk: false, ekle: false, menu: '', yeni: null, sil: '', resim: new Map(), parca: new Map(),
+  ping: [], isaretle: false, isForm: null, isKalici: true, pingHaber: new Map(),   // işaretler: geçiciler, DM'in düğmesi ve formu
   zoom: 1, kay: [0, 0], zid: '', kaydi: false };                         // yakınlık, kayma (px), hangi haritanın; sürükleyince tıklama sayılmaz
 const HR_PARCA = 60000;                                                  // resim bu kadar karakterlik parçalarla gider
 const HR_ZUM = { en: 6, adim: 1.4 };                                     // en çok 6 kat; + / − her basışta 1,4 kat
+const HR_PING = { oyuncu: 8000, dm: 10000, ara: 400, enCok: 40, yazi: 80 };   // geçici işaretin ömrü (ms), bir oyuncunun iki işareti arası en az, haritada en çok kalıcı, yazı uzunluğu
 const hrDM = () => store.net.role !== 'player';                         // DM ya da tek başına: yükler, nokta koyar, kilitler
 const hrYeniId = () => 'h' + newCode().toLowerCase();
 const hrTemiz = v => String(v || '').replace(/[^a-z0-9]/g, '').slice(0, 12);
@@ -10377,7 +10411,9 @@ function hrSil(nid) {                                                     // DM:
 function hrPaket() {                                                      // DM → oyuncular: yapı ve piyonlar (koltuk kimliğiyle)
   const Y = hrY(), p = {};
   Object.entries(Y.p).forEach(([h, m]) => { p[h] = {}; Object.entries(m || {}).forEach(([pid, xy]) => { const o = net.players.get(pid); if (o && !o.left) p[h][o.seat] = xy; }); });
-  return { t:'harita', y: { kok: Y.kok, h: Y.h }, p };
+  const h = {};
+  Object.entries(Y.h).forEach(([id, x]) => { h[id] = Object.assign({}, x, { i: hrAcikMi(id) ? x.i || [] : [] }); });   // kilitli haritanın işaretleri gitmez (DM'in notu görülmesin)
+  return { t:'harita', y: { kok: Y.kok, h }, p };
 }
 function hrYay() { if (store.net.role !== 'dm') return; const m = hrPaket(); net.players.forEach(o => send(o.conn, m)); }
 function hrResimGonder(o, id) {                                           // DM → bir oyuncu: bir haritanın resmi (sende yoksa)
@@ -10401,6 +10437,12 @@ function hrHosgeldin(p, sende) {                                          // yen
 function hrDmAl(p, msg) {                                                 // DM: oyuncudan piyon yeri ya da resim isteği
   const Y = hrY(), h = hrTemiz(msg.h || msg.id);
   if (!Y.h[h] || !hrAcikMi(h)) return;
+  if (msg.t === 'hr-ping') {                                             // oyuncunun işareti: yazısı olmaz, çok sık gelirse atlanır
+    const simdi = performance.now(); if (simdi - (p.hrPingT || -1e9) < HR_PING.ara) return;
+    p.hrPingT = simdi;
+    const k = { s: p.seat, h, x: clamp(num(msg.x), 0, 1), y: clamp(num(msg.y), 0, 1), m: '' };
+    hrPingKoy(k); hrPingYay(k, p); return;
+  }
   if (msg.t === 'hresim-iste') { if (p.hrVar) delete p.hrVar[h]; hrResimGonder(p, h); return; }
   (Y.p[h] = Y.p[h] || {})[p.pid] = [clamp(num(msg.x), 0, 1), clamp(num(msg.y), 0, 1)];
   save(); hrYay(); hrCiz();
@@ -10411,7 +10453,9 @@ function hrAl(msg) {                                                      // oyu
     id = hrTemiz(id); if (!id || !x || typeof x !== 'object') return;
     h[id] = { ad: short(x.ad, 40), ust: hrTemiz(x.ust), en: clamp(int(x.en), 1, 9000), boy: clamp(int(x.boy), 1, 9000), v: int(x.v),
       n: (Array.isArray(x.n) ? x.n : []).slice(0, 80).filter(n => n && typeof n === 'object')
-        .map(n => ({ id: hrTemiz(n.id), x: clamp(num(n.x), 0, 1), y: clamp(num(n.y), 0, 1), ad: short(n.ad, 40), hedef: hrTemiz(n.hedef), kilit: n.kilit !== false })) };
+        .map(n => ({ id: hrTemiz(n.id), x: clamp(num(n.x), 0, 1), y: clamp(num(n.y), 0, 1), ad: short(n.ad, 40), hedef: hrTemiz(n.hedef), kilit: n.kilit !== false })),
+      i: (Array.isArray(x.i) ? x.i : []).slice(0, HR_PING.enCok).filter(n => n && typeof n === 'object')
+        .map(n => ({ id: hrTemiz(n.id), x: clamp(num(n.x), 0, 1), y: clamp(num(n.y), 0, 1), m: short(n.m, HR_PING.yazi) })) };
   });
   const p = {};
   Object.entries(msg.p && typeof msg.p === 'object' ? msg.p : {}).forEach(([hid, m]) => {
@@ -10437,7 +10481,76 @@ function hrParcaAl(msg) {                                                 // oyu
   if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d)) { HR.resim.set(id, { v, d }); hrCiz(); }
 }
 const hrSende = () => { const o = {}; HR.resim.forEach((r, id) => { o[id] = r.v; }); return o; };   // oyuncu: elindeki resimlerin sürümleri
-function hrSifirla() { HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null; hrCiz(); }   // masadan çıkınca (oyuncu)
+function hrSifirla() { HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null; HR.ping = []; HR.isForm = null; hrCiz(); }   // masadan çıkınca (oyuncu)
+
+/* ───────── İşaretler ───────── */
+const hrPingSure = k => (k.s === 'dm' ? HR_PING.dm : HR_PING.oyuncu);
+function hrPingKoy(k) {                                                   // geçici işaret bu ekranda belirir; k: { s koltuk, h harita, x, y, m yazı }
+  if (!k.s || !hrY().h[k.h]) return;
+  HR.ping = HR.ping.filter(o => o.s !== k.s || (k.s === 'dm' && o.m));    // herkesin bir işareti olur; DM'in yazılı olanları birikebilir
+  while (HR.ping.length >= 30) HR.ping.shift();
+  k.t0 = performance.now(); HR.ping.push(k);
+  setTimeout(() => { if (HR.ping.includes(k)) { HR.ping = HR.ping.filter(o => o !== k); hrIsCiz(); } }, hrPingSure(k));
+  const ben = k.s === meSeat();
+  if (!ben) {
+    ses('tik');
+    if (!hrGorunur(k.h) && k.t0 - (HR.pingHaber.get(k.s) || -1e9) > 15000) {   // cam kapalıysa ya da başka haritaya bakıyorsa haber (kişi başına 15 sn'de bir)
+      HR.pingHaber.set(k.s, k.t0);
+      notify(`${hrPingAd(k.s)} haritada bir yeri gösterdi`, `${hrY().h[k.h].ad}${k.m ? ': ' + k.m : ''}`);
+    }
+  }
+  hrIsCiz();
+}
+const hrGorunur = h => HR.acik && mode === 'table' && HR.goster === h;
+const hrPingAd = s => (s === 'dm' ? 'DM' : (hrKim(s) || { ad: 'Biri' }).ad);
+function hrPingYay(k, haric) {                                            // DM → oyuncular (işareti koyan hariç; kilitli haritanınki gitmez)
+  if (store.net.role !== 'dm' || !hrAcikMi(k.h)) return;
+  net.players.forEach(o => { if (o !== haric) send(o.conn, { t:'hr-ping', s: k.s, h: k.h, x: k.x, y: k.y, m: k.m }); });
+}
+function hrPingAl(msg) {                                                  // oyuncu: DM'den gelen işaret (temizlenerek)
+  const s = cleanSeat(msg.s), h = hrTemiz(msg.h);
+  if (!s || s === meSeat() || !hrAcikMi(h)) return;
+  hrPingKoy({ s, h, x: clamp(num(msg.x), 0, 1), y: clamp(num(msg.y), 0, 1), m: s === 'dm' ? short(msg.m, HR_PING.yazi) : '' });
+}
+function hrPingAt(x, y, m = '') {                                         // sen bir yeri gösterdin
+  const h = HR.goster, k = { s: meSeat(), h, x, y, m };
+  if (!hrY().h[h]) return;
+  const son = HR.ping.find(o => o.s === k.s && !o.m);
+  if (!m && son && performance.now() - son.t0 < HR_PING.ara) return;       // çift tıklama iki işaret sayılmasın
+  hrPingKoy(k);
+  if (store.net.role === 'dm') hrPingYay(k);
+  else if (store.net.role === 'player') send(net.conn, { t:'hr-ping', h, x, y });
+}
+function hrIsHTML(id) {                                                   // haritanın işaretleri: kalıcılar ve o anki geçiciler
+  const h = hrY().h[id], dm = hrDM(), simdi = performance.now();
+  if (!h) return '';
+  const yer = o => `left:${(o.x * 100).toFixed(2)}%;top:${(o.y * 100).toFixed(2)}%`, yan = o => (o.x < 0.15 ? ' sol' : o.x > 0.85 ? ' sag' : '');
+  return (h.i || []).map(o => {
+    const ic = `<svg class="ic"><use href="#i-pin"/></svg>${o.m ? `<span>${esc(o.m)}</span>` : ''}`, st = `style="${yer(o)};--g:${camOf('dm')}"`;
+    return dm ? `<button class="hr-isaret${yan(o)}${HR.isForm && HR.isForm.id === o.id ? ' sec' : ''}" data-act="hr-is-ac" data-id="${esc(o.id)}" ${st} title="Düzenle ya da sil" aria-label="İşaret${o.m ? ': ' + esc(o.m) : ''}, düzenle">${ic}</button>`
+      : `<div class="hr-isaret${yan(o)}" ${st}>${ic}</div>`;
+  }).join('') + HR.ping.filter(k => k.h === id).map(k => `<div class="hr-ping${yan(k)}${k.y > 0.85 ? ' yukari' : ''}" style="${yer(k)};--g:${camOf(k.s)};--sure:${hrPingSure(k)}ms;--yas:${Math.round(k.t0 - simdi)}ms"><i></i><i></i><span>${esc(k.m || hrPingAd(k.s))}</span></div>`).join('');
+}
+function hrIsCiz() {                                                      // yalnızca işaret katmanı, masadaki harita ve düğmenin ışığı
+  const el = $('#hrIsaretler'), btn = $('#tvHarita');
+  if (el) el.innerHTML = hrIsHTML(HR.goster);
+  if (btn) btn.classList.toggle('ping', !HR.acik && HR.ping.length > 0);
+  tavHarita();
+}
+function hrIsKoy() {                                                      // DM: formdaki işareti koyar ya da değiştirir
+  const f = HR.isForm, h = f && hrY().h[f.h]; if (!h) return;
+  const m = short(f.m.trim(), HR_PING.yazi), eski = f.id && (h.i || []).find(o => o.id === f.id);
+  if (f.kalici) {
+    if (eski) eski.m = m;
+    else if ((h.i || []).length >= HR_PING.enCok) { notify(`Bir haritada en çok ${HR_PING.enCok} kalıcı işaret`, 'Önce birini sil.'); return; }
+    else (h.i = h.i || []).push({ id: hrYeniId(), x: f.x, y: f.y, m });
+  } else if (eski) h.i = h.i.filter(o => o !== eski);
+  HR.isForm = null;
+  if (!f.id) HR.isKalici = f.kalici;
+  if (f.kalici || eski) { save(); hrYay(); }
+  if (!f.kalici) hrPingAt(f.x, f.y, m);
+  hrCiz();
+}
 
 /* ───────── Görünüm ───────── */
 function hrPiyonlar(h) {                                                  // { koltuk: [x, y] }
@@ -10466,6 +10579,7 @@ function hrCiz() {
   if (btn) {
     btn.hidden = !var_ && !hrDM();
     btn.setAttribute('aria-pressed', String(HR.acik));
+    btn.classList.toggle('ping', !HR.acik && HR.ping.length > 0);
     btn.title = var_ ? 'Haritayı aç ya da kapat' : 'Harita yükle: ülke ve şehir haritaları, piyonlar';
   }
   if (!pano) return;
@@ -10474,10 +10588,11 @@ function hrCiz() {
   const yazilan = $('#hrYeniAd') ? $('#hrYeniAd').value : '';            // ağdan bir şey gelip yeniden çizilince yazılan kaybolmasın
   if (!HR.goster || !Y.h[HR.goster] || (!hrDM() && !hrAcikMi(HR.goster))) HR.goster = Y.kok;
   const id = HR.goster, h = Y.h[id], dm = hrDM(), r = id && HR.resim.get(id);
+  if (HR.isForm && (HR.isForm.h !== id || !dm)) HR.isForm = null;         // başka haritaya geçildi
   if (HR.zid !== id) { HR.zid = id; HR.zoom = 1; HR.kay = [0, 0]; }      // başka haritaya geçince bütünü görünür
   pano.classList.toggle('buyuk', HR.buyuk);
   pano.classList.toggle('yakin', HR.zoom > 1.001);
-  pano.classList.toggle('ekle', (HR.ekle || !!HR.dkKoy) && !!h);
+  pano.classList.toggle('ekle', (HR.ekle || HR.isaretle || !!HR.dkKoy) && !!h);
   hrYerlestir();
   const piy = h ? hrPiyonlar(id) : {}, ben = hrBenim(), cep = ben && h && hrAcikMi(id) && !piy[ben];
   const nk = h && hrNokta(id);
@@ -10486,7 +10601,8 @@ function hrCiz() {
       <h2>${esc(h ? h.ad : 'Harita')}${nk && dm ? `<small>${nk.kilit ? 'kilitli: oyuncular giremez' : 'açık'}</small>` : ''}</h2>
       ${cep ? `<span class="hr-cep">Piyonun ${hrPiyonHTML(ben, null, true)}</span>` : ''}
       <span class="hr-dugmeler">
-        ${dm && h ? `<button class="btn sm${HR.ekle ? ' on' : ''}" data-act="hr-ekle" aria-pressed="${HR.ekle}" title="Haritaya bas: oraya bir şehir (ya da yer) koy"><svg class="ic"><use href="#i-plus"/></svg>Şehir ekle</button>` : ''}
+        ${dm && h ? `<button class="btn sm${HR.ekle ? ' on' : ''}" data-act="hr-ekle" aria-pressed="${HR.ekle}" title="Haritaya bas: oraya bir şehir (ya da yer) koy"><svg class="ic"><use href="#i-plus"/></svg>Şehir ekle</button>
+          <button class="btn sm${HR.isaretle ? ' on' : ''}" data-act="hr-isaretle" aria-pressed="${HR.isaretle}" title="Haritaya bas: oraya yazılı bir işaret koy (geçici ya da kalıcı)"><svg class="ic"><use href="#i-pin"/></svg>İşaret</button>` : ''}
         ${dm ? `<button class="btn sm" data-act="hr-yukle" title="${h ? 'Bu haritanın resmini değiştir' : 'Ülke haritası yükle'}"><svg class="ic"><use href="#i-harita"/></svg>${h ? 'Değiştir' : 'Yükle'}</button>` : ''}
         ${h ? `<button class="btn icon${store.hrMasa !== false ? ' on' : ''}" data-act="hr-masa" aria-pressed="${store.hrMasa !== false}" title="${store.hrMasa !== false ? 'Haritayı masadan kaldır' : 'Haritayı masaya ser'} (yalnızca sende)" aria-label="Haritayı masada göster"><svg class="ic"><use href="#i-table"/></svg></button>` : ''}
         ${h ? `<button class="btn icon" data-act="hr-buyut" title="${HR.buyuk ? 'Küçült (Esc)' : 'Ekran boyunda aç'}" aria-label="${HR.buyuk ? 'Küçült' : 'Büyüt'}"><svg class="ic"><use href="#i-${HR.buyuk ? 'shrink' : 'expand'}"/></svg></button>` : ''}
@@ -10512,14 +10628,23 @@ function hrCiz() {
     const form = dm && HR.yeni ? `<form class="hr-form${yan({ x: HR.yeni[0], y: HR.yeni[1] })}" id="hrForm" style="left:${(HR.yeni[0] * 100).toFixed(2)}%;top:${(HR.yeni[1] * 100).toFixed(2)}%">
         <input id="hrYeniAd" maxlength="40" placeholder="Şehrin adı" aria-label="Şehrin adı" autocomplete="off">
         <button class="btn sm accent" type="submit">Koy</button><button class="btn sm" type="button" data-act="hr-iptal">Vazgeç</button></form>` : '';
+    const isf = HR.isForm, isForm = !isf ? '' : `<form class="hr-form hr-isform${yan(isf)}" id="hrIsForm" style="left:${(isf.x * 100).toFixed(2)}%;top:${(isf.y * 100).toFixed(2)}%">
+        <input id="hrIsYazi" maxlength="${HR_PING.yazi}" placeholder="Yazı (istersen)" aria-label="İşaretin yazısı" autocomplete="off" value="${esc(isf.m)}">
+        <div role="group" aria-label="Ne kadar dursun">
+          <button class="btn sm${isf.kalici ? ' on' : ''}" type="button" data-act="hr-is-tur" data-k="1" aria-pressed="${isf.kalici}" title="Sen silene kadar haritada durur">Kalıcı</button>
+          <button class="btn sm${isf.kalici ? '' : ' on'}" type="button" data-act="hr-is-tur" data-k="" aria-pressed="${!isf.kalici}" title="${HR_PING.dm / 1000} saniye görünür, silikleşip kaybolur">Geçici</button></div>
+        <div><button class="btn sm accent" type="submit">${isf.id ? 'Kaydet' : 'Koy'}</button>
+          ${isf.id ? '<button class="btn sm" type="button" data-act="hr-is-sil">Sil</button>' : ''}
+          <button class="btn sm" type="button" data-act="hr-iptal">Vazgeç</button></div></form>`;
     govde = `<div class="hr-govde" id="hrGovde"><div class="hr-sahne" id="hrSahne" data-oran="${(h.en / h.boy).toFixed(4)}">
-        <img src="${r.d}" alt="${esc(h.ad)}" draggable="false">${noktalar}${dkPinler(id)}${piyonlar}${menu}${form}</div>
+        <img src="${r.d}" alt="${esc(h.ad)}" draggable="false">${noktalar}${dkPinler(id)}${piyonlar}<div class="hr-isaretler" id="hrIsaretler">${hrIsHTML(id)}</div>${menu}${form}${isForm}</div>
         <div class="hr-zoom"><button class="btn icon" data-act="hr-yakin" title="Yakınlaştır (tekerlek de olur)" aria-label="Haritayı yakınlaştır"><svg class="ic"><use href="#i-plus"/></svg></button>
           <button class="btn icon" data-act="hr-uzak" title="Uzaklaştır" aria-label="Haritayı uzaklaştır"><svg class="ic"><use href="#i-minus"/></svg></button></div></div>`;
   }
   pano.innerHTML = bas + govde + '<span class="hr-boyut" title="Büyüt / küçült" aria-hidden="true"></span>';
   hrSigdir();
   const f = $('#hrYeniAd'); if (f) { f.value = yazilan; f.focus(); }
+  const iy = $('#hrIsYazi'); if (iy) { iy.focus(); iy.setSelectionRange(iy.value.length, iy.value.length); }
   if (dm && id && !r && h) hrResim(id).then(k => { if (k) hrCiz(); });    // DM'de resim kalıcı depodan gelir
 }
 function hrSigdir() {                                                     // resmi oranını bozmadan camın içine sığdır, yakınlık ve kaymayla yerleştir
@@ -10548,7 +10673,7 @@ function hrYerlestir() {                                                  // cam
   if (HR.buyuk) { pano.style.cssText = ''; return; }
   pano.style.left = y.x + '%'; pano.style.top = y.y + '%'; pano.style.width = y.w + '%'; pano.style.height = y.h + '%';
 }
-function hrAc(ac) { HR.acik = ac; if (!ac) { HR.buyuk = false; HR.ekle = false; HR.menu = ''; HR.yeni = null; } hrCiz(); }
+function hrAc(ac) { HR.acik = ac; if (!ac) { HR.buyuk = false; HR.ekle = false; HR.isaretle = false; HR.isForm = null; HR.menu = ''; HR.yeni = null; } hrCiz(); }
 function hrGir(nid) {
   const b = hrNoktaBul(nid); if (!b) return;
   const n = b.n, Y = hrY();
@@ -10578,11 +10703,15 @@ Object.assign(ACTIONS, {
   'hr-uzak': () => hrZum(HR.zoom / HR_ZUM.adim),
   'hr-geri': () => { const h = hrY().h[HR.goster]; if (h && h.ust) { HR.goster = h.ust; HR.menu = ''; HR.yeni = null; hrCiz(); } },
   'hr-yukle': b => hrYukle(b.dataset.id || (hrNokta(HR.goster) || {}).id || ''),
-  'hr-ekle': () => { HR.ekle = !HR.ekle; HR.yeni = null; HR.menu = ''; hrCiz(); if (HR.ekle) notify('Şehir koymak için haritaya bas', 'Adını yaz, "Koy"a bas. Sonra noktaya basıp şehrin haritasını yükle.'); },
-  'hr-iptal': () => { HR.yeni = null; hrCiz(); },
+  'hr-ekle': () => { HR.ekle = !HR.ekle; HR.isaretle = false; HR.isForm = null; HR.yeni = null; HR.menu = ''; hrCiz(); if (HR.ekle) notify('Şehir koymak için haritaya bas', 'Adını yaz, "Koy"a bas. Sonra noktaya basıp şehrin haritasını yükle.'); },
+  'hr-iptal': () => { HR.yeni = null; HR.isForm = null; hrCiz(); },
+  'hr-isaretle': () => { HR.isaretle = !HR.isaretle; HR.ekle = false; HR.isForm = null; HR.yeni = null; HR.menu = ''; hrCiz(); if (HR.isaretle) notify('İşaret koymak için haritaya bas', 'Yazısını yaz, kalıcı mı geçici mi olacağını seç.'); },
+  'hr-is-ac': b => { const o = ((hrY().h[HR.goster] || {}).i || []).find(q => q.id === b.dataset.id); if (!o || !hrDM()) return; HR.isForm = HR.isForm && HR.isForm.id === o.id ? null : { id: o.id, h: HR.goster, x: o.x, y: o.y, m: o.m, kalici: true }; HR.menu = ''; HR.yeni = null; hrCiz(); },
+  'hr-is-tur': b => { if (HR.isForm) { HR.isForm.kalici = !!b.dataset.k; hrCiz(); } },
+  'hr-is-sil': () => { const f = HR.isForm, h = f && hrY().h[f.h]; if (!h || !f.id) return; const o = h.i.find(q => q.id === f.id); h.i = h.i.filter(q => q !== o); HR.isForm = null; save(); hrYay(); hrCiz(); },
   'hr-nokta': b => {
     const nid = b.dataset.id;
-    if (hrDM()) { HR.menu = HR.menu === nid ? '' : nid; HR.sil = ''; HR.yeni = null; hrCiz(); }
+    if (hrDM()) { HR.menu = HR.menu === nid ? '' : nid; HR.sil = ''; HR.yeni = null; HR.isForm = null; hrCiz(); }
     else hrGir(nid);
   },
   'hr-gir': b => hrGir(b.dataset.id),
@@ -10596,6 +10725,7 @@ Object.assign(ACTIONS, {
 (function hrOlaylar() {
   const pano = $('#hrPano');
   pano.addEventListener('submit', e => {                                  // DM: yeni noktanın adı
+    if (e.target.id === 'hrIsForm') { e.preventDefault(); hrIsKoy(); return; }
     if (e.target.id !== 'hrForm') return;
     e.preventDefault();
     const ad = short($('#hrYeniAd').value.trim(), 40), Y = hrY(), h = Y.h[HR.goster];
@@ -10604,11 +10734,13 @@ Object.assign(ACTIONS, {
     (h.n = h.n || []).push(n);
     HR.yeni = null; HR.menu = n.id; save(); hrYay(); hrCiz();
   });
-  // Haritaya tıklamak: DM "Şehir ekle" açıksa oraya nokta koyar; açık menü ya da form varsa kapanır
+  pano.addEventListener('input', e => { if (e.target.id === 'hrIsYazi' && HR.isForm) HR.isForm.m = e.target.value; });   // yeniden çizilince yazı kaybolmasın
+  // Haritaya tıklamak: DM "Şehir ekle" açıksa oraya nokta koyar; "İşaret" açıksa işaretin formu; açık menü ya da form varsa
+  // kapanır; hiçbiri değilse orayı masadakilere gösterir (ping)
   pano.addEventListener('click', e => {
     if (HR.kaydi) { HR.kaydi = false; return; }                           // haritayı kaydırmaktı, tıklama değil
     const s = e.target.closest('.hr-sahne');
-    if (!s || (e.target.closest('.hr-nokta, .hr-piyon, .hr-menu, .hr-form') && !HR.dkKoy)) return;
+    if (!s || (e.target.closest('.hr-nokta, .hr-piyon, .hr-menu, .hr-form, .hr-isaret') && !HR.dkKoy)) return;
     const r = s.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
     if (pzDm() && HR.dkKoy) {                                          // dükkanı haritaya koy (BÖLÜM 10g)
       const d = dkY().find(q => q.id === HR.dkKoy); HR.dkKoy = '';
@@ -10616,7 +10748,10 @@ Object.assign(ACTIONS, {
       hrCiz(); return;
     }
     if (hrDM() && HR.ekle) { HR.yeni = [x, y]; HR.menu = ''; hrCiz(); return; }
-    if (HR.menu || HR.yeni) { HR.menu = ''; HR.yeni = null; HR.sil = ''; hrCiz(); }
+    if (HR.isForm && HR.isForm.id) { HR.isForm = null; hrCiz(); return; }   // düzenleme formu kapanır; yeni işaretinki yazısıyla buraya taşınır
+    if (hrDM() && HR.isaretle) { HR.isForm = { h: HR.goster, x, y, m: HR.isForm ? HR.isForm.m : '', kalici: HR.isForm ? HR.isForm.kalici : HR.isKalici }; HR.menu = ''; HR.yeni = null; hrCiz(); return; }
+    if (HR.menu || HR.yeni) { HR.menu = ''; HR.yeni = null; HR.sil = ''; hrCiz(); return; }
+    hrPingAt(x, y);
   });
   // Tekerlek: farenin altındaki yer yerinde kalarak yakınlaşır / uzaklaşır
   pano.addEventListener('wheel', e => {
@@ -13866,6 +14001,16 @@ function tavHarita() {
     p.position.copy(H.kagit.position).addScaledVector(sag, (xy[0] - 0.5) * w).addScaledVector(ust, (0.5 - xy[1]) * b);
     p.position.y += 0.001;
   });
+  // İşaretler: ucu haritaya değen küçük koni, koyanın cam renginde; geçici olan büyükçe (HR.ping bitince hrIsCiz kaldırır)
+  H.isaret = H.isaret || []; H.isaret.forEach(x => H.g.remove(x)); H.isaret = [];
+  if (!G.koni) { G.koni = new T.ConeGeometry(0.013, 0.042, 4); G.koni.rotateX(Math.PI); G.koni.translate(0, 0.021, 0); }
+  const isK = (o, s, boy) => {
+    const renk = kok.getPropertyValue((camOf(s).match(/--[\w-]+/) || ['--g-kobalt'])[0]).trim() || '#4b7bec', m = new T.Mesh(G.koni, mat(renk));
+    m.scale.setScalar(boy); m.position.copy(H.kagit.position).addScaledVector(sag, (o.x - 0.5) * w).addScaledVector(ust, (0.5 - o.y) * b); m.position.y += 0.002;
+    H.g.add(m); H.isaret.push(m);
+  };
+  (h.i || []).forEach(o => isK(o, 'dm', 1.1));
+  HR.ping.filter(k => k.h === id).forEach(k => isK(k, k.s, 2.2));
   tavKick();
 }
 
