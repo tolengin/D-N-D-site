@@ -636,6 +636,18 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .modal-box{max-width:440px;background:var(--bg)}
 .modal-box p{font-size:15px}
 .modal-act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* Resim yerleştirme penceresi (resimKirp): tuval, kaydedilecek resmin aynısını gösterir */
+.kirp-modal{z-index:80}
+.kirp-box{width:min(420px,100%);max-height:calc(100dvh - 40px);overflow:auto}
+.kirp-box>h2{margin:0 0 12px;display:flex;flex-direction:column;gap:3px;font-family:var(--font-display);font-size:24px;line-height:1.15}
+.kirp-box>h2 small{font-family:var(--font-ui);font-size:14px;font-weight:600;color:var(--muted)}
+.kirp-alan{display:grid;place-items:center;padding:var(--lw);background:var(--lead)}
+.kirp-alan canvas{display:block;max-width:100%;max-height:min(400px,calc(100dvh - 330px));min-height:160px;cursor:grab;touch-action:none;outline-offset:-2px}
+.kirp-alan canvas.tutuyor{cursor:grabbing}
+.kirp-ayar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.kirp-ayar input{flex:1;min-width:0;accent-color:var(--accent)}
+.kirp-hazir{display:flex;gap:8px;margin-top:8px}
+.kirp-hazir .btn{flex:1}
 /* Seviye atlama (2026-11-10): geniş, kendi içinde kayan pencere; düğmeler altta yapışık */
 .lv-box{max-width:620px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;display:flex;flex-direction:column;gap:12px}
 .lv-box>h2{margin:0;display:flex;flex-direction:column;gap:2px;font-family:var(--font-display);font-size:24px;line-height:1.15}
@@ -1958,11 +1970,11 @@ button.mz-sec:hover{background:var(--lit)}
 .tv-balon.emo .ic{display:block;width:clamp(40px,3.6cqw,64px);height:clamp(40px,3.6cqw,64px);stroke-width:1.6;color:var(--text)}
 .tv-balon.emo small{display:block;margin-top:2px;text-align:center;font-size:clamp(11px,.9cqw,13px);font-weight:700;color:color-mix(in srgb,var(--g) 40%,var(--text))}
 @keyframes emoGel{0%{opacity:0;scale:.4}60%{opacity:1;scale:1.12}100%{scale:1}}
-.tv-balon .b-gif{display:block;max-width:min(100%,180px);height:clamp(70px,7cqw,120px);width:auto;object-fit:contain}
+.tv-balon .b-gif{display:block;width:min(220px,calc(var(--o,1) * clamp(70px,7cqw,120px)));height:auto;max-width:none;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.tv-balon.emo{animation:none}}
 /* GIF ve emote sohbette (2026-11-26): GIF yazanın satırında küçük bir pencere (KLIPY'den, en çok 10 birim boy); emote ikon + adı */
 .soz-gif{display:block;margin-top:4px}
-.soz-gif img{display:block;height:clamp(80px,calc(10 * var(--u)),160px);width:auto;max-width:100%;object-fit:contain;background:var(--lead)}
+.soz-gif img{display:block;width:min(100%,calc(var(--o,1) * clamp(80px,calc(10 * var(--u)),160px)));height:auto;object-fit:contain;background:var(--lead)}
 .soz-emo{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .soz-emo .ic{width:clamp(22px,calc(2 * var(--u)),30px);height:clamp(22px,calc(2 * var(--u)),30px)}
 /* Yazı satırındaki GIF ve emote düğmeleri; açılan küçük camlar yazı satırının üstünde (yer yoksa altında) */
@@ -1977,12 +1989,15 @@ button.mz-sec:hover{background:var(--lit)}
 .gif-ust{display:flex;gap:var(--lw);background:var(--bar)}
 .gif-ust input{flex:1;min-width:0;border:0;padding:8px 10px;font-size:14px}
 .gif-ust .btn{border:0;flex:none}
-.gif-izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lw);max-height:300px;overflow:auto;overscroll-behavior:contain;background:var(--lead);align-content:start}
-.gif-i{display:block;padding:0;border:0;border-radius:0;aspect-ratio:1;background:var(--surface);cursor:pointer;overflow:hidden}
-.gif-i img{display:block;width:100%;height:100%;object-fit:cover}
+/* GIF'ler kendi oranında, kırpılmadan (2026-12-16, R6 madde 51): satırlar; her GIF oranı (--o) kadar yer alır, aynı satırdakiler aynı boyda.
+   KLIPY'nin sırası bozulmaz. Sondaki boş <i> son satırın GIF'lerini büyütmez. */
+.gif-izgara{display:flex;flex-wrap:wrap;gap:var(--lw);max-height:340px;overflow:auto;overscroll-behavior:contain;background:var(--lead);align-content:flex-start}
+.gif-i{display:block;flex:var(--o,1) 1 calc(var(--o,1) * 92px);min-width:0;max-width:100%;padding:0;border:0;border-radius:0;aspect-ratio:var(--o,1);background:var(--surface);cursor:pointer;overflow:hidden}
+.gif-i img{display:block;width:100%;height:100%;object-fit:contain}
+.gif-izgara>i{flex:1000 1 0;height:0}
 .gif-i:hover,.gif-i:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.gif-izgara>p,.gif-kur{grid-column:1/-1;margin:0;padding:12px;background:var(--surface);color:var(--muted);font-size:14px;line-height:1.45}
-.gif-izgara>.btn{grid-column:1/-1;border:0}
+.gif-izgara>p,.gif-kur{flex:1 0 100%;box-sizing:border-box;margin:0;padding:12px;background:var(--surface);color:var(--muted);font-size:14px;line-height:1.45}
+.gif-izgara>.btn{flex:1 0 100%;border:0}
 .gif-kur b{color:var(--text)}
 .gif-kur-f{display:flex;gap:var(--lw);margin:10px 0 6px}
 .gif-kur small{display:block;font-size:12px;line-height:1.4}
@@ -2262,18 +2277,22 @@ body:not(.guide) .mc-rehber{display:none}
 .mc-ust>.btn.icon{width:44px}
 .mc-ust>.btn.icon .ic{transition:rotate .2s}
 .tv-wrap:not(.me-min) .mc-ust>.btn.icon .ic{rotate:180deg}
-.mc-hud{position:relative;display:grid;grid-template-columns:124px auto auto;grid-template-rows:auto 1fr;gap:var(--lw);padding:var(--lw);
+.mc-hud{position:relative;display:grid;grid-template-columns:var(--por,156px) auto auto;grid-template-rows:auto 1fr;gap:var(--lw);padding:var(--lw);
   background:var(--lead);box-shadow:var(--shadow)}
 .mc-hud>*{background:var(--surface)}
 /* Portre: kendi camının rengiyle dolu kare pencere; basınca ayrıntılar */
-.mc-por{grid-row:1 / 3;position:relative;display:grid;place-items:center;padding:0;border:0;overflow:hidden;cursor:pointer;color:var(--text);
+/* Portre hep 4:5 ve kırpılmaz (2026-12-16, R6 madde 52: uzun dar sütunda baş kesiliyordu); artan boyu seviye şeridi doldurur.
+   Kutular iki sıra olunca (.iki) sütun genişler, resim büyür. */
+.mc-hud.iki{--por:240px}
+.mc-por{grid-row:1 / 3;position:relative;display:grid;grid-template-rows:auto minmax(34px,1fr);padding:0;border:0;overflow:hidden;cursor:pointer;color:var(--text);
   background:color-mix(in srgb,var(--accent) 34%,var(--surface))!important;font:700 52px/1 var(--font-display)}
-.mc-por-res{position:absolute;inset:0;display:grid;place-items:center}
-.mc-por img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.mc-por-res{display:grid;place-items:center;width:100%;aspect-ratio:4/5;min-height:0;overflow:hidden}
+.mc-por img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .mc-por:hover{background:color-mix(in srgb,var(--accent) 48%,var(--surface))!important}
 .mc-por:hover img{filter:brightness(1.08)}
-.mc-sv{position:absolute;left:0;bottom:0;min-width:34px;padding:5px 7px 3px;background:var(--accent);color:var(--on-accent);
-  font:700 20px/1 var(--font-display);font-variant-numeric:lining-nums;text-align:center;border-top:var(--lw) solid var(--lead);border-right:var(--lw) solid var(--lead)}
+.mc-sv{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 7px 2px;background:var(--accent);color:var(--on-accent);
+  font:700 22px/1 var(--font-display);font-variant-numeric:lining-nums;border-top:var(--lw) solid var(--lead)}
+.mc-sv small{font:700 12.5px/1 var(--font-ui)}
 .mc-insp{position:absolute;top:6px;right:6px;width:22px;height:22px;color:var(--star);fill:var(--star)}
 /* Ad, AC ve can */
 .mc-kim{display:grid;align-content:center;gap:7px;min-width:0;padding:10px 14px 11px}
@@ -2527,7 +2546,10 @@ body.tv-full #tableView{height:100dvh}
   .mc-ust>.btn:not(.icon){flex:1}
   /* Telefonda HUD: üstte portre + ad / can, altında kutular (sığdığı kadar sütun), en altta altı yetenek tek sırada */
   .mc-hud{grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto}
-  .mc-por{grid-row:auto;font-size:34px}
+  .mc-hud.iki{--por:72px}
+  .mc-por{grid-row:auto;font-size:34px;grid-template-rows:auto minmax(22px,1fr)}
+  .mc-sv{font-size:15px;gap:3px}
+  .mc-sv small{font-size:11px}
   .mc-kim{padding:8px 10px}
   .mc-kut{grid-column:1 / -1;grid-row:auto;grid-template-columns:repeat(4,minmax(0,1fr))}
   .mc-yet{grid-column:1 / -1;grid-row:auto;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -3700,6 +3722,18 @@ body.tv-full #tableView{height:100dvh}
       <button class="btn" id="modalNo">Vazgeç</button>
       <button class="btn accent" id="modalYes">Evet</button>
     </div>
+  </div>
+</div>
+<!-- Resim yerleştirme (2026-12-16, R6 madde 52; resimKirp): portre, NPC ve düşman resmi yüklenince -->
+<div class="modal kirp-modal" id="kirpModal" hidden>
+  <div class="card modal-box kirp-box" role="dialog" aria-modal="true" aria-labelledby="kirpBas">
+    <h2 id="kirpBas">Resmi yerleştir<small>Sürükleyerek kaydır, tekerlekle ya da çubukla yakınlaştır</small></h2>
+    <div class="kirp-alan"><canvas id="kirpCv" tabindex="0" aria-label="Resmin çerçevedeki yeri: ok tuşlarıyla kaydır, artı ve eksiyle yakınlaştır"></canvas></div>
+    <div class="kirp-ayar"><button class="btn icon" type="button" data-kirp="uzak" title="Uzaklaştır" aria-label="Uzaklaştır"><svg class="ic"><use href="#i-minus"/></svg></button>
+      <input type="range" id="kirpZum" min="0" max="1000" aria-label="Yakınlık">
+      <button class="btn icon" type="button" data-kirp="yakin" title="Yakınlaştır" aria-label="Yakınlaştır"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+    <div class="kirp-hazir"><button class="btn sm" type="button" data-kirp="sigdir">Tamamını sığdır</button><button class="btn sm" type="button" data-kirp="doldur">Çerçeveyi doldur</button></div>
+    <div class="modal-act"><button class="btn" type="button" data-kirp="vazgec">Vazgeç</button><button class="btn accent" type="button" data-kirp="tamam">Bunu kullan</button></div>
   </div>
 </div>
 
@@ -5958,23 +5992,98 @@ function importChar(file) {
   fr.readAsText(file);
 }
 
-/* Portreyi küçültüp kaydeder (büyük fotoğraflar tarayıcı hafızasını doldurmasın diye) */
-function loadPortrait(file) {
-  if (!file || !file.type.startsWith('image/')) return;
-  const fr = new FileReader();
-  fr.onload = () => {
-    const img = new Image();
+/* ───────── Resim yerleştirme (2026-12-16, R6 madde 52; kullanıcı: "yüklerken kullanıcı kendi ayarlasın") ─────────
+   Eskiden resmin tam ortasından kare kesiliyordu: boydan resimde baş gidiyordu. Şimdi bir pencere açılır; kişi resmini çerçevede
+   kaydırır, yakınlaştırır ya da bütününü sığdırır (boş kalan yer koyu). Tuvalde görünen, kaydedilenin aynısıdır.
+   resimKirp(dosya, en, boy) → kaydedilecek resim (JPEG veri adresi) ya da '' (vazgeçti, açılamadı). Dosyanın kendisi saklanmaz. */
+const KIRP = { img: null, x: 0, y: 0, k: 1, az: 1, dol: 1, cok: 1, bitir: null, el: new Map(), on: null };
+function kirpCiz() {                                                  // x, y: resmin ortasının tuvaldeki yeri; k: ölçek
+  const cv = $('#kirpCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, m = KIRP.img; if (!m) return;
+  KIRP.k = clamp(KIRP.k, KIRP.az, KIRP.cok);
+  const w = m.naturalWidth * KIRP.k, h = m.naturalHeight * KIRP.k;
+  // Resim çerçeveden büyükse kenarı içeri giremez, küçükse dışarı çıkamaz
+  const tut = (v, boy, cer) => clamp(v, Math.min(cer - boy / 2, boy / 2), Math.max(cer - boy / 2, boy / 2));
+  KIRP.x = tut(KIRP.x, w, W); KIRP.y = tut(KIRP.y, h, H);
+  g.fillStyle = '#17141c'; g.fillRect(0, 0, W, H);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(m, KIRP.x - w / 2, KIRP.y - h / 2, w, h);
+  $('#kirpZum').value = Math.round(1000 * Math.log(KIRP.k / KIRP.az) / Math.log(KIRP.cok / KIRP.az));
+}
+function kirpZum(k, px, py) {                                         // (px, py): tuvalde yerinde kalacak nokta
+  const cv = $('#kirpCv'), once = KIRP.k; k = clamp(k, KIRP.az, KIRP.cok);
+  if (px === undefined) { px = cv.width / 2; py = cv.height / 2; }
+  KIRP.x = px + (KIRP.x - px) * k / once; KIRP.y = py + (KIRP.y - py) * k / once; KIRP.k = k; kirpCiz();
+}
+function kirpBitir(v) { const f = KIRP.bitir; $('#kirpModal').hidden = true; KIRP.img = null; KIRP.bitir = null; KIRP.el.clear(); if (f) f(v); }
+function resimKirp(dosya, en, boy) {
+  if (!dosya || !String(dosya.type).startsWith('image/')) { if (dosya) notify('Bu bir resim değil', 'JPG, PNG ya da WebP seç.'); return Promise.resolve(''); }
+  return new Promise(ok => {
+    const url = URL.createObjectURL(dosya), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); notify('Bu görsel açılamadı', 'JPG ya da PNG bir dosya dene.'); ok(''); };
     img.onload = () => {
-      const S = 320, side = Math.min(img.width, img.height);
-      const cv = document.createElement('canvas'); cv.width = cv.height = S;
-      cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
-      C.portrait = cv.toDataURL('image/jpeg', 0.85);
-      refresh(); renderChars(); save();
+      if (KIRP.bitir) kirpBitir('');
+      const cv = $('#kirpCv'); cv.width = en; cv.height = boy;
+      const a = en / img.naturalWidth, b = boy / img.naturalHeight;
+      Object.assign(KIRP, { img, az: Math.min(a, b), dol: Math.max(a, b), cok: Math.max(a, b) * 5 });
+      KIRP.k = KIRP.dol; KIRP.x = en / 2; KIRP.y = img.naturalHeight * KIRP.k / 2;   // başlangıç: çerçeve dolu, resmin üstünden (yüz genelde üstte)
+      KIRP.bitir = v => { URL.revokeObjectURL(url); ok(v); };
+      $('#kirpModal').hidden = false; kirpCiz(); cv.focus();
     };
-    img.onerror = () => notify('Bu görsel açılamadı', 'JPG ya da PNG bir dosya dene.');
-    img.src = fr.result;
-  };
-  fr.readAsDataURL(file);
+    img.src = url;
+  });
+}
+(() => {
+  const cv = $('#kirpCv'), m = $('#kirpModal');
+  const yer = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  cv.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); cv.focus(); KIRP.el.set(e.pointerId, yer(e)); cv.classList.add('tutuyor'); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* yok say */ } });
+  cv.addEventListener('pointermove', e => {
+    const once = KIRP.el.get(e.pointerId); if (!once || !KIRP.img) return;
+    const simdi = yer(e), obur = [...KIRP.el].find(([id]) => id !== e.pointerId);
+    KIRP.el.set(e.pointerId, simdi);
+    if (obur) {                                                       // iki parmak: yakınlaştır
+      const q = obur[1], d0 = Math.hypot(once[0] - q[0], once[1] - q[1]), d1 = Math.hypot(simdi[0] - q[0], simdi[1] - q[1]);
+      if (d0 > 4) kirpZum(KIRP.k * d1 / d0, (simdi[0] + q[0]) / 2, (simdi[1] + q[1]) / 2);
+      return;
+    }
+    KIRP.x += simdi[0] - once[0]; KIRP.y += simdi[1] - once[1]; kirpCiz();
+  });
+  const birak = e => { KIRP.el.delete(e.pointerId); if (!KIRP.el.size) cv.classList.remove('tutuyor'); };
+  cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
+  cv.addEventListener('wheel', e => { e.preventDefault(); if (KIRP.img) kirpZum(KIRP.k * Math.exp(-e.deltaY * 0.0015), ...yer(e)); }, { passive: false });
+  $('#kirpZum').addEventListener('input', e => { if (KIRP.img) kirpZum(KIRP.az * Math.pow(KIRP.cok / KIRP.az, e.target.value / 1000)); });
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-kirp]'); if (!b || !KIRP.img) return;
+    const is = b.dataset.kirp;
+    if (is === 'vazgec') kirpBitir('');
+    else if (is === 'tamam') kirpBitir(cv.toDataURL('image/jpeg', 0.86));
+    else if (is === 'sigdir') { KIRP.k = KIRP.az; kirpCiz(); }
+    else if (is === 'doldur') { KIRP.k = KIRP.dol; kirpCiz(); }
+    else kirpZum(KIRP.k * (is === 'yakin' ? 1.15 : 1 / 1.15));
+  });
+  document.addEventListener('keydown', e => {
+    if (m.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kirpBitir(''); return; }
+    if (e.key === 'Tab') {                                            // odak pencerenin içinde döner
+      const l = $$('canvas,input,button', m), i = l.indexOf(document.activeElement), j = (i + (e.shiftKey ? -1 : 1) + l.length) % l.length;
+      e.preventDefault(); l[j].focus(); return;
+    }
+    if (document.activeElement !== cv) return;
+    const ok = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], ad = cv.width / 40;
+    if (ok) { e.preventDefault(); KIRP.x += ok[0] * ad; KIRP.y += ok[1] * ad; kirpCiz(); }
+    else if (e.key === '+' || e.key === '-') { e.preventDefault(); kirpZum(KIRP.k * (e.key === '+' ? 1.1 : 1 / 1.1)); }
+    else if (e.key === 'Enter') { e.preventDefault(); $('[data-kirp="tamam"]', m).click(); }
+  }, true);
+})();
+
+/* Portre: hazır portrelerle aynı oranda (4:5), 400 × 500 piksele küçültülür (büyük fotoğraflar tarayıcı hafızasını doldurmasın) */
+function loadPortrait(file) {
+  const kim = C;
+  resimKirp(file, 400, 500).then(v => {
+    if (!v) return;
+    kim.portrait = v;                                                 // pencere açıkken başka karaktere geçildiyse resim yine doğru kağıda
+    refresh(); renderChars(); save();
+    if (mode === 'table') renderMe();
+  });
 }
 
 /* Portre yalnızca iki biçimde kabul edilir: yüklenip küçültülmüş resim verisi (data:image/…) ya da sitenin hazır portresi
@@ -5990,7 +6099,7 @@ function makeThumb(src, S = 96) {
       try {
         const side = Math.min(img.width, img.height), cv = document.createElement('canvas');
         cv.width = cv.height = S;
-        cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+        cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) * 0.12, side, side, 0, 0, S, S);   // dik resimde üstten: baş kesilmesin
         done(cv.toDataURL('image/jpeg', 0.8));
       } catch (e) { done(''); }                 // çizilemeyen bir görselse portresiz (baş harfle) göster
     };
@@ -8128,7 +8237,7 @@ Object.assign(ACTIONS, {
    BÖLÜM 10g-2 — NPC'ler: konuşanlar (2026-11-26, R4 madde 30; kullanıcı: "DM NPC yükler (resim + ad), dükkanlara çalışan ekler,
    'Şu an X ile konuşuyorsunuz' herkesin ekranında. Resmi DM kendi bilgisayarından yükler.")
    • store.kisiler = [{ id, ad, unvan, img (192 px), kucuk (96 px) }] yalnızca DM'in tarayıcısında (en çok 30). Resim bilgisayardan
-     seçilir, kare kırpılıp küçültülür (makeThumb); dosyanın kendisi hiçbir yere gitmez.
+     seçilir, DM çerçevede yerleştirir (resimKirp), küçültülür (makeThumb); dosyanın kendisi hiçbir yere gitmez.
    • Dükkanın çalışanı: dukkan.calisan = NPC'nin kimliği (bir NPC bir dükkanda). Oyuncuya dükkan paketinde adı, işi, küçük resmi gider.
    • Konuşma: store.konus = NPC'nin kimliği. Herkese {t:'konus', k:{ ad, unvan, img }} ya da {t:'konus', k:null}; masaya sonradan
      gelene de gider. Sol üstte kart (ksKartCiz); DM'in kartında "bitir".
@@ -8195,13 +8304,10 @@ $('#katModal').addEventListener('input', e => { if (['ad', 'unvan'].includes(e.t
 $('#ksResimIn').addEventListener('change', e => {
   const f = e.target.files[0], k = ksBul(KS.resim); e.target.value = '';
   if (!f || !k) return;
-  if (!/^image\//.test(f.type)) { notify('Bu bir resim değil', 'JPG, PNG ya da WebP seç.'); return; }
-  const rd = new FileReader();
-  rd.onload = () => Promise.all([makeThumb(rd.result, 192), makeThumb(rd.result, 96)]).then(([img, kucuk]) => {
+  resimKirp(f, 384, 384).then(v => v && Promise.all([makeThumb(v, 192), makeThumb(v, 96)]).then(([img, kucuk]) => {
     if (!img) { notify('Resim açılamadı', 'Başka bir resim dene.'); return; }
     k.img = img; k.kucuk = kucuk; ksDegisti();
-  });
-  rd.readAsDataURL(f);
+  }));
 });
 Object.assign(ACTIONS, {
   'ks-ac': () => { if (!$('#katModal').hidden && KAT.mod === 'kisiler') { katKapa(); return; } ksAc(); },
@@ -9563,9 +9669,7 @@ $('#npcGorselInput').addEventListener('change', e => {
   const f = e.target.files[0], n = npcler().find(x => x.id === SAVAS.gorselId);
   e.target.value = '';
   if (!f || !n) return;
-  const rd = new FileReader();
-  rd.onload = () => makeThumb(rd.result, 128).then(img => { if (!img) return; n.img = img; save(); renderNpcs(); npcDegisti(true); });
-  rd.readAsDataURL(f);
+  resimKirp(f, 256, 256).then(v => v && makeThumb(v, 128).then(img => { if (!img) return; n.img = img; save(); renderNpcs(); npcDegisti(true); }));
 });
 
 /* ───────── Masada sağ sütun: kara tahta ve düşmanlar panosu (açılır / kapanır) ───────── */
@@ -10832,8 +10936,17 @@ function gifTemiz(g) {                                                // ağdan 
 }
 function gifImg(g, cls = '') {                                        // hareket azaltılmışsa durağan kare (varsa)
   const src = matchMedia('(prefers-reduced-motion: reduce)').matches && g.s ? g.s : g.u;
-  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(g.t ? 'GIF: ' + g.t : 'GIF')}" width="${g.w}" height="${g.h}" style="aspect-ratio:${g.w}/${g.h}" loading="lazy" decoding="async">`;
+  return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(g.t ? 'GIF: ' + g.t : 'GIF')}" width="${g.w}" height="${g.h}" data-gif style="--o:${(g.w / g.h).toFixed(3)};aspect-ratio:${g.w}/${g.h}" loading="lazy" decoding="async">`;
 }
+// KLIPY boyutu yazmadıysa (ya da yanlışsa) gerçek oran resim gelince öğrenilir
+document.addEventListener('load', e => {
+  const m = e.target;
+  if (!m.matches || !m.matches('img[data-gif]') || !m.naturalWidth || !m.naturalHeight) return;
+  const o = m.naturalWidth / m.naturalHeight;
+  if (Math.abs(o - (parseFloat(m.style.getPropertyValue('--o')) || 1)) < 0.02) return;
+  m.style.setProperty('--o', o.toFixed(3)); m.style.aspectRatio = String(o);
+  const k = m.closest('.gif-i'); if (k) k.style.setProperty('--o', o.toFixed(3));
+}, true);
 function gifKalem(x) {                                                // KLIPY sonucu → mesajdaki GIF (sm: ~220 px)
   if (!x || typeof x !== 'object' || x.type === 'ad') return null;
   const f = x.file || {}, b = f.sm || f.xs || f.md || {}, a = b.webp || b.gif;
@@ -10881,7 +10994,7 @@ function gifCiz() {
       <p class="gif-alt"><span>Powered by <b>KLIPY</b></span>${dm ? '<button class="btn sm" type="button" data-act="gif-anahtar-sil" title="Anahtarı bu tarayıcıdan sil ya da yenisini yaz">Anahtar</button>' : ''}</p>`;
   }
   const iz = $('#gifIzgara', pop);
-  iz.innerHTML = GIF.liste.map((g, i) => `<button class="gif-i" type="button" data-act="gif-gonder" data-n="${i}" title="${esc(g.t || 'GIF')}: gönder">${gifImg(g)}</button>`).join('')
+  iz.innerHTML = GIF.liste.map((g, i) => `<button class="gif-i" type="button" style="--o:${(g.w / g.h).toFixed(3)}" data-act="gif-gonder" data-n="${i}" title="${esc(g.t || 'GIF')}: gönder">${gifImg(g)}</button>`).join('') + (GIF.liste.length ? '<i aria-hidden="true"></i>' : '')
     + (GIF.yuk ? '<p>Aranıyor…</p>' : GIF.hata ? `<p>${GIF_HATA[GIF.hata]}</p>` : !GIF.liste.length ? `<p>${GIF.ara.trim() ? `"${esc(GIF.ara.trim())}" için GIF bulunamadı.` : 'GIF bulunamadı.'}</p>` : '')
     + (GIF.devam && !GIF.yuk ? '<button class="btn sm" type="button" data-act="gif-devam">Daha fazla</button>' : '');
 }
@@ -12015,6 +12128,7 @@ function renderMe() {
     </div>`;
   }
   const kay = ['.mc-esya', '.mc-by', '.mc-bc'].map(s => { const el = $(s, box); return el ? el.scrollTop : 0; });   // yeniden çizince kaydırma yeri kalsın (+/− basınca yukarı atmasın)
+  const kutular = meKutular(c), ikiSira = (kutular.match(/class="mc-kt[ "]/g) || []).length > 6;
   box.innerHTML = `${rehber && min && !sek ? `<p class="mc-rehber" role="status">${rehber}</p>` : ''}${sekCam}${detay}
     <div class="mc-izgara mc-ust">
       <button class="btn${sek === 'beceri' ? ' on' : ''}" data-act="me-sek" data-k="beceri" aria-expanded="${sek === 'beceri'}" title="Beceri zarları: kağıda dönmeden at"><svg class="ic"><use href="#i-d20"/></svg>Beceriler</button>
@@ -12024,9 +12138,9 @@ function renderMe() {
       <button class="btn${sek === 'dinlen' ? ' on' : ''}" data-act="me-sek" data-k="dinlen" aria-expanded="${sek === 'dinlen'}" title="Kısa ve uzun dinlenme"><svg class="ic"><use href="#i-moon"/></svg>Dinlen</button>
       <button class="btn" data-act="mode-sheet" title="Karakter kağıdının tamamı"><svg class="ic"><use href="#i-scroll"/></svg>Kağıdım</button>
       <button class="btn icon" data-act="me-min" aria-expanded="${!min}" title="${min ? 'Ayrıntıları aç: kurtarma zarları, can, inisiyatif' : 'Ayrıntıları kapat'}" aria-label="${min ? 'Ayrıntıları aç' : 'Ayrıntıları kapat'}"><svg class="ic"><use href="#i-yukari"/></svg></button></div>
-    <div class="mc-hud">
+    <div class="mc-hud${ikiSira ? ' iki' : ''}">
       <button class="mc-por" data-act="me-min" title="${min ? 'Ayrıntıları aç: kurtarma zarları, can işlemleri, inisiyatif' : 'Ayrıntıları kapat'}" aria-label="${esc(c.name.trim() || 'Karakterim')}: ${min ? 'ayrıntıları aç' : 'ayrıntıları kapat'}">
-        <span class="mc-por-res">${av}</span><span class="mc-sv" title="Seviye">${int(c.level)}</span>${c.insp ? '<svg class="ic mc-insp" aria-label="İlhamın var"><use href="#i-star"/></svg>' : ''}</button>
+        <span class="mc-por-res">${av}</span><span class="mc-sv">${int(c.level)}.<small>seviye</small></span>${c.insp ? '<svg class="ic mc-insp" aria-label="İlhamın var"><use href="#i-star"/></svg>' : ''}</button>
       <div class="mc-kim">
         <div class="mc-kim-ust"><span class="mc-ad"><b>${esc(c.name.trim() || 'İsimsiz karakter')}</b><small${who ? ' lang="en"' : ''}>${int(c.level)}. seviye ${esc(who || '· sınıfını kağıda yaz')}</small></span>
           <span class="mc-ac" title="Armor Class (zırh sınıfı): sana vurmak için tutturulması gereken sayı">${kalkan}<b>${int(c.ac)}</b><small>AC</small></span></div>
@@ -12035,7 +12149,7 @@ function renderMe() {
           : olu(c) ? `<p class="mc-olum">${oluNeden(c)}</p>`
           : yuvalar.length || c.kons ? `<div class="mc-yl">${yuvalar.map(y => `<span title="${y.k}. seviye büyü yuvaları: ${y.kalan} / ${y.t} kaldı"><small>${y.k}</small>${Array.from({ length: y.t }, (_, n) => `<i class="${n < y.kalan ? 'on' : ''}"></i>`).join('')}</span>`).join('')}${c.kons ? `<span class="yl-kons" title="Konsantrasyon: hasar alınca CON kurtarması atarsın">Konsantrasyon: <b>${esc(c.kons)}</b></span>` : ''}</div>` : ''}
       </div>
-      <div class="mc-kut" aria-label="Saldırılar ve yetenekler">${meKutular(c)}</div>
+      <div class="mc-kut" aria-label="Saldırılar ve yetenekler">${kutular}</div>
       <div class="mc-yet" aria-label="Yetenek zarları">${ABIL.map(a => `<button class="mc-y" data-act="roll" data-roll="ability" data-k="${a.k}" title="${a.en} (${a.tr}) zarı at · skor ${int(c.abilities[a.k])}"><small>${a.k.toUpperCase()}</small><b>${sign(mod(a.k))}</b><i>${int(c.abilities[a.k])}</i></button>`).join('')}</div>
     </div>`;
   // Can çubuğu: değişince hasar izi (kırmızı) gecikmeyle çekilir, iyileşmede dolgu büyür
