@@ -2438,6 +2438,8 @@ button.mc-el:hover{color:var(--text);border-color:var(--accent)}
    kendiliğinden silinir (HR_PING). DM'in işaretinde yazı olur; kalıcıysa raptiye gibi durur (.kalici), yalnızca DM basıp düzenler. */
 .hr-isaretler{position:absolute;inset:0;pointer-events:none}
 .hr-ping{position:absolute;width:0;height:0;animation:hrSon var(--sure) linear both;animation-delay:var(--yas)}
+#tvPing{z-index:6}
+#tvPing .hr-ping{scale:calc(1 / var(--vs,1))}                           /* tablo uzaklaşsa da okunur boyda kalır */
 .hr-ping i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;rotate:45deg;box-sizing:border-box;background:var(--g);border:3px solid var(--lead);outline:1.5px solid #fff}
 .hr-ping i+i{background:none;border:3px solid var(--g);outline:1.5px solid #000a;animation:hrDalga 1.3s ease-out infinite}
 .hr-ping span,.hr-isaret span{max-width:220px;padding:2px 8px;box-sizing:border-box;background:var(--surface);border:1px solid var(--lead);border-left:4px solid var(--g);color:var(--text);
@@ -2458,7 +2460,7 @@ button.hr-isaret:is(:hover,.sec) span{background:var(--accent);color:var(--on-ac
 .hr-isform div .btn{flex:1;justify-content:center}
 .hr-isform .btn.on{background:var(--accent);color:var(--on-accent)}
 @keyframes hrDalga{from{scale:1;opacity:1}to{scale:3.4;opacity:0}}
-@keyframes hrSon{0%{opacity:0}2%,86%{opacity:1}100%{opacity:0}}
+@keyframes hrSon{0%,82%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.hr-ping i+i{animation:none;scale:1.7}}
 :is(.hr-menu,.hr-form).sol{translate:-12px 10px}
 :is(.hr-menu,.hr-form).sag{translate:calc(-100% + 12px) 10px}
@@ -3037,6 +3039,7 @@ body.tv-full #tableView{height:100dvh}
             <div class="tv-table" aria-hidden="true"><div class="tv-mat"></div></div>
             <div class="tv-waiter" id="tvWaiter" aria-hidden="true" hidden><div class="tv-waiter-in"><img class="a" src="masa/garson-dolu.webp" alt=""><img class="b" src="masa/garson-bos.webp" alt=""></div></div>
             <div class="tv-center" id="tvCenter" role="status" aria-live="polite"></div>
+            <div class="hr-isaretler" id="tvPing" aria-hidden="true"></div>
           </div>
         </div>
         <!-- POV paneli (sol şerit): karakterin koltuğundan canlı 3D görünüm (altındaki 3D tuval çizer; kendi 3D kolun da orada).
@@ -10471,8 +10474,10 @@ if (window.ResizeObserver) new ResizeObserver(() => {
      (piyonlar oyuncunun gizli kimliğiyle; oyunculara koltuk kimliğiyle gider). Oyunculara resimler 60 bin karakterlik
      parçalarla gider: katılınca, kilit açılınca, resim değişince (her oyuncunun hangi sürüme sahip olduğu bilinir).
    • İşaretlemek (2026-12-16, kullanıcının isteği): haritanın boş yerine basan herkes orayı masadakilere gösterir (oyunlardaki
-     ping). Oyuncununki 8 sn sonra kendiliğinden silinir ve aynı anda bir tane olur: yenisi eskisinin yerine geçer. DM "İşaret"
-     düğmesiyle yazılı işaret koyar: geçici (10 sn, silikleşip gider) ya da kalıcı (Y.h[id].i, kaydedilir; basınca düzenlenir).
+     ping). 5 sn sonra kendiliğinden silinir ve oyuncuda aynı anda bir tane olur: yenisi eskisinin yerine geçer. DM "İşaret"
+     düğmesiyle yazılı işaret koyar: geçici (yazısı varsa 10 sn, silikleşip gider) ya da kalıcı (Y.h[id].i, kaydedilir; basınca düzenlenir).
+     Herkes herkesinkini görür: harita camında; cam kapalıysa masadaki haritanın üstünde (#tvPing, tavHarita); ülkeye bakarken
+     şehirde gösterilen yer o şehrin noktasında belirir. Hiçbirinde görünmüyorsa bildirim çıkar (hrPingGorunur).
      Kilitli haritanın işaretleri oyunculara gitmez. Çizimi ayrı katmandadır (hrIsCiz): ping gelince cam baştan çizilmez.
    ═══════════════════════════════════════════════════════════════════ */
 const HR = { acik: false, goster: '', buyuk: false, ekle: false, menu: '', yeni: null, sil: '', resim: new Map(), parca: new Map(),
@@ -10480,7 +10485,7 @@ const HR = { acik: false, goster: '', buyuk: false, ekle: false, menu: '', yeni:
   zoom: 1, kay: [0, 0], zid: '', kaydi: false };                         // yakınlık, kayma (px), hangi haritanın; sürükleyince tıklama sayılmaz
 const HR_PARCA = 60000;                                                  // resim bu kadar karakterlik parçalarla gider
 const HR_ZUM = { en: 6, adim: 1.4 };                                     // en çok 6 kat; + / − her basışta 1,4 kat
-const HR_PING = { oyuncu: 8000, dm: 10000, ara: 400, enCok: 40, yazi: 80 };   // geçici işaretin ömrü (ms), bir oyuncunun iki işareti arası en az, haritada en çok kalıcı, yazı uzunluğu
+const HR_PING = { sure: 5000, yazili: 10000, ara: 400, enCok: 40, yazi: 80 };   // geçici işaretin ömrü (ms; DM'in yazılısı okunsun diye uzun), bir oyuncunun iki işareti arası en az, haritada en çok kalıcı, yazı uzunluğu
 const hrDM = () => store.net.role !== 'player';                         // DM ya da tek başına: yükler, nokta koyar, kilitler
 const hrYeniId = () => 'h' + newCode().toLowerCase();
 const hrTemiz = v => String(v || '').replace(/[^a-z0-9]/g, '').slice(0, 12);
@@ -10657,24 +10662,42 @@ const hrSende = () => { const o = {}; HR.resim.forEach((r, id) => { o[id] = r.v;
 function hrSifirla() { HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null; HR.ping = []; HR.isForm = null; hrCiz(); }   // masadan çıkınca (oyuncu)
 
 /* ───────── İşaretler ───────── */
-const hrPingSure = k => (k.s === 'dm' ? HR_PING.dm : HR_PING.oyuncu);
+const hrPingSure = k => (k.m ? HR_PING.yazili : HR_PING.sure);
 function hrPingKoy(k) {                                                   // geçici işaret bu ekranda belirir; k: { s koltuk, h harita, x, y, m yazı }
   if (!k.s || !hrY().h[k.h]) return;
   HR.ping = HR.ping.filter(o => o.s !== k.s || (k.s === 'dm' && o.m));    // herkesin bir işareti olur; DM'in yazılı olanları birikebilir
   while (HR.ping.length >= 30) HR.ping.shift();
   k.t0 = performance.now(); HR.ping.push(k);
   setTimeout(() => { if (HR.ping.includes(k)) { HR.ping = HR.ping.filter(o => o !== k); hrIsCiz(); } }, hrPingSure(k));
-  const ben = k.s === meSeat();
-  if (!ben) {
-    ses('tik');
-    if (!hrGorunur(k.h) && k.t0 - (HR.pingHaber.get(k.s) || -1e9) > 15000) {   // cam kapalıysa ya da başka haritaya bakıyorsa haber (kişi başına 15 sn'de bir)
-      HR.pingHaber.set(k.s, k.t0);
-      notify(`${hrPingAd(k.s)} haritada bir yeri gösterdi`, `${hrY().h[k.h].ad}${k.m ? ': ' + k.m : ''}`);
-    }
-  }
   hrIsCiz();
+  if (k.s === meSeat()) return;
+  ses('tik');
+  if (!hrPingGorunur(k) && k.t0 - (HR.pingHaber.get(k.s) || -1e9) > HR_PING.sure) {   // ne camda ne masadaki haritada görünüyor: haber (kişi başına 5 sn'de bir)
+    HR.pingHaber.set(k.s, k.t0);
+    notify(`${hrPingAd(k.s)} haritada bir yeri gösterdi`, `${hrY().h[k.h].ad}${k.m ? ': ' + k.m : ''}`);
+  }
 }
-const hrGorunur = h => HR.acik && mode === 'table' && HR.goster === h;
+function hrPingYer(k, id) {                                               // işaretin "id" haritasındaki yeri: aynı haritaysa kendisi, alttaki bir şehirdeyse o şehrin noktası, değilse null
+  const Y = hrY(); let h = k.h, yer = { x: k.x, y: k.y, ad: '' };
+  for (let i = 0; h !== id; i++) {
+    const n = i < 20 && hrNokta(h); if (!n) return null;
+    yer = { x: n.x, y: n.y, ad: n.ad }; h = Y.h[h].ust;
+  }
+  return yer;
+}
+function hrPingGorunur(k) {                                               // işaret şu an ekranda mı: harita camında ya da masadaki haritanın üstünde
+  if (mode !== 'table') return false;
+  if (HR.acik) return !!hrPingYer(k, HR.goster);
+  if (svAcik() || povTek()) return false;
+  const el = $$('#tvPing .hr-ping')[HR.ping.filter(o => hrPingYer(o, tav.hrMasa && tav.hrMasa.id)).indexOf(k)];
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return r.left > 0 && r.top > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+}
+function hrPingEl(k, yer, stil) {
+  const ad = k.m || hrPingAd(k.s) + (yer.ad ? ': ' + yer.ad : '');
+  return `<div class="hr-ping${yer.x < 0.15 ? ' sol' : yer.x > 0.85 ? ' sag' : ''}${yer.y > 0.85 ? ' yukari' : ''}" style="${stil};--g:${camOf(k.s)};--sure:${hrPingSure(k)}ms;--yas:${Math.round(k.t0 - performance.now())}ms"><i></i><i></i><span>${esc(ad)}</span></div>`;
+}
 const hrPingAd = s => (s === 'dm' ? 'DM' : (hrKim(s) || { ad: 'Biri' }).ad);
 function hrPingYay(k, haric) {                                            // DM → oyuncular (işareti koyan hariç; kilitli haritanınki gitmez)
   if (store.net.role !== 'dm' || !hrAcikMi(k.h)) return;
@@ -10695,14 +10718,14 @@ function hrPingAt(x, y, m = '') {                                         // sen
   else if (store.net.role === 'player') send(net.conn, { t:'hr-ping', h, x, y });
 }
 function hrIsHTML(id) {                                                   // haritanın işaretleri: kalıcılar ve o anki geçiciler
-  const h = hrY().h[id], dm = hrDM(), simdi = performance.now();
+  const h = hrY().h[id], dm = hrDM();
   if (!h) return '';
   const yer = o => `left:${(o.x * 100).toFixed(2)}%;top:${(o.y * 100).toFixed(2)}%`, yan = o => (o.x < 0.15 ? ' sol' : o.x > 0.85 ? ' sag' : '');
   return (h.i || []).map(o => {
     const ic = `<svg class="ic"><use href="#i-pin"/></svg>${o.m ? `<span>${esc(o.m)}</span>` : ''}`, st = `style="${yer(o)};--g:${camOf('dm')}"`;
     return dm ? `<button class="hr-isaret${yan(o)}${HR.isForm && HR.isForm.id === o.id ? ' sec' : ''}" data-act="hr-is-ac" data-id="${esc(o.id)}" ${st} title="Düzenle ya da sil" aria-label="İşaret${o.m ? ': ' + esc(o.m) : ''}, düzenle">${ic}</button>`
       : `<div class="hr-isaret${yan(o)}" ${st}>${ic}</div>`;
-  }).join('') + HR.ping.filter(k => k.h === id).map(k => `<div class="hr-ping${yan(k)}${k.y > 0.85 ? ' yukari' : ''}" style="${yer(k)};--g:${camOf(k.s)};--sure:${hrPingSure(k)}ms;--yas:${Math.round(k.t0 - simdi)}ms"><i></i><i></i><span>${esc(k.m || hrPingAd(k.s))}</span></div>`).join('');
+  }).join('') + HR.ping.map(k => { const p = hrPingYer(k, id); return p ? hrPingEl(k, p, yer(p)) : ''; }).join('');
 }
 function hrIsCiz() {                                                      // yalnızca işaret katmanı, masadaki harita ve düğmenin ışığı
   const el = $('#hrIsaretler'), btn = $('#tvHarita');
@@ -10805,7 +10828,7 @@ function hrCiz() {
         <input id="hrIsYazi" maxlength="${HR_PING.yazi}" placeholder="Yazı (istersen)" aria-label="İşaretin yazısı" autocomplete="off" value="${esc(isf.m)}">
         <div role="group" aria-label="Ne kadar dursun">
           <button class="btn sm${isf.kalici ? ' on' : ''}" type="button" data-act="hr-is-tur" data-k="1" aria-pressed="${isf.kalici}" title="Sen silene kadar haritada durur">Kalıcı</button>
-          <button class="btn sm${isf.kalici ? '' : ' on'}" type="button" data-act="hr-is-tur" data-k="" aria-pressed="${!isf.kalici}" title="${HR_PING.dm / 1000} saniye görünür, silikleşip kaybolur">Geçici</button></div>
+          <button class="btn sm${isf.kalici ? '' : ' on'}" type="button" data-act="hr-is-tur" data-k="" aria-pressed="${!isf.kalici}" title="${HR_PING.yazili / 1000} saniye görünür, silikleşip kaybolur">Geçici</button></div>
         <div><button class="btn sm accent" type="submit">${isf.id ? 'Kaydet' : 'Koy'}</button>
           ${isf.id ? '<button class="btn sm" type="button" data-act="hr-is-sil">Sil</button>' : ''}
           <button class="btn sm" type="button" data-act="hr-iptal">Vazgeç</button></div></form>`;
@@ -14131,6 +14154,7 @@ function tavKoltuklar(lay, seats) {
 function tavHarita() {
   if (tav.state !== 'on') return;
   const T = tav.THREE, Y = hrY(), A = TAV.harita;
+  const pk = $('#tvPing'); if (pk) pk.innerHTML = '';
   const H = tav.hrMasa || (tav.hrMasa = { g: null, kagit: null, id: '', v: -1, o: 0, piyon: new Map(), mat: new Map(), geo: null });
   const id = HR.goster && Y.h[HR.goster] && (hrDM() || hrAcikMi(HR.goster)) ? HR.goster : Y.kok;
   const h = id && Y.h[id], r = h && HR.resim.get(id);
@@ -14183,7 +14207,15 @@ function tavHarita() {
     H.g.add(m); H.isaret.push(m);
   };
   (h.i || []).forEach(o => isK(o, 'dm', 1.1));
-  HR.ping.filter(k => k.h === id).forEach(k => isK(k, k.s, 2.2));
+  // Geçici olanın bir de yazılı hâli: harita camı kapalıyken camdakinin aynısı (dalga ve ad) masadaki haritanın üstünde durur
+  let yazi = '';
+  HR.ping.forEach(k => {
+    const p = hrPingYer(k, id); if (!p) return;
+    isK(p, k.s, 2.2);
+    const o = H.isaret[H.isaret.length - 1].position, [u, v] = tavProj(o.x, -o.z, o.y);
+    yazi += hrPingEl(k, p, `left:${u.toFixed(2)}cqw;top:${v.toFixed(2)}cqw`);
+  });
+  if (pk && !HR.acik) pk.innerHTML = yazi;
   tavKick();
 }
 
