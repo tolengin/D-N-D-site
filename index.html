@@ -9818,7 +9818,7 @@ function renderNpcs() {
         <label class="f"><span class="f-l">Can</span><input type="number" data-npc="can" value="${int(n.can)}"></label>
         <label class="f"><span class="f-l">En çok</span><input type="number" data-npc="max" value="${int(n.max)}" min="0"></label>
         <label class="f"><span class="f-l">AC</span><input type="number" data-npc="ac" value="${int(n.ac)}" min="0"></label>
-        <label class="f" title="İnisiyatif bonusu: savaş başlayınca d20'ye eklenir"><span class="f-l">İnis.</span><input type="number" data-npc="ini" value="${int(n.ini)}"></label>
+        <label class="f" title="İnisiyatif bonusu: savaş başlayınca ya da savaş sürerken eklenince d20'ye eklenir"><span class="f-l">İnis.</span><input type="number" data-npc="ini" value="${int(n.ini)}"></label>
         <label class="f npc-silah" title="Düşmanın silahı (2026-11-25): katalogdan seçersen hasar zarı da gelir"><span class="f-l">Silah</span><input data-npc="silah" list="npcSilahList" value="${esc(n.silah || '')}" maxlength="40" placeholder="Scimitar"></label>
         <label class="f" title="Vuruş bonusu: d20'ye eklenir"><span class="f-l">Vuruş</span><input type="number" data-npc="vur" value="${int(n.vur)}"></label>
         <label class="f npc-hasar" title="Hasar zarı: 1d6+2 slashing gibi"><span class="f-l">Hasar</span><input data-npc="hasar" value="${esc(n.hasar || '')}" maxlength="30" placeholder="1d6+2"></label>
@@ -9841,6 +9841,7 @@ function npcSilahListe() {                                           // DM'in d�
   document.body.appendChild(d);
 }
 function npcDegisti(hemen) {
+  npcSiraya();                                                       // savaş sürerken eklenen NPC sıraya girsin
   hedefUI();
   clearTimeout(SAVAS.npcT);
   SAVAS.npcT = setTimeout(() => { if (store.net.role === 'dm') broadcastRoster(); }, hemen ? 0 : 400);
@@ -9959,7 +9960,7 @@ function siraSirali(oyuncuya) {
   return s.liste.map(e => {
     if (e.id.startsWith('n')) {
       const n = npcler().find(x => x.id === e.id);
-      return n && (!oyuncuya || n.gor) ? { id: e.id, ad: n.ad || 'Düşman', tip: 'npc', ini: e.ini, img: n.img || '', olu: int(n.max) > 0 && int(n.can) <= 0 } : null;
+      return n && (!oyuncuya || n.gor) ? { id: e.id, ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), tip: 'npc', ini: e.ini, img: n.img || '', olu: int(n.max) > 0 && int(n.can) <= 0 } : null;
     }
     const p = seated().find(x => x.seat === e.id);
     return p ? { id: e.id, ad: (p.char && p.char.name.trim()) || p.name, tip: 'oyuncu', ini: e.ini, img: '', olu: false } : null;
@@ -10027,18 +10028,37 @@ function renderSira() {
 }
 // Sıra değişti: kaydet, oyunculara yolla, masayı yenile
 function siraYay() { save(); if (store.net.role === 'dm') broadcastRoster(); renderSira(); renderDus(); hedefUI(); npcSavasUI(); }
+const npcSavasir = n => n.gor && !(int(n.max) > 0 && int(n.can) <= 0);   // masada ve ayakta
+const npcIni = (n, d) => clamp(d + int(n.ini), -20, 99);
+function npcIniZar(n, d) {                                           // düşmanın / dostun inisiyatifi masada atılır (DM gizliyse yalnızca DM görür)
+  const b = int(n.ini);
+  showRoll({ sistem: true, d20: true, kim: n.ad || (n.dost ? 'Dost' : 'Düşman'), label: 'İnisiyatif', total: String(d + b), detail: `d20 (${d})${b ? ` ${b > 0 ? '+' : '−'} ${Math.abs(b)} bonus` : ''}`,
+    flag: d === 20 ? 'crit-hit' : d === 1 ? 'crit-miss' : '', note: '', dice: [{ s: 20, v: d }] });
+}
+/* 2026-12-17 (oyunda çıktı: "DM savaşta dost ekledi, inisiyatif atmıyor"): savaş sürerken eklenen, masaya çıkarılan ya da
+   ayağa kalkan NPC'nin zarını site atar, sıradaki yerine girer. z: atılan d20; İnis. bonusu sonradan yazılırsa sıra yeniden hesaplanır. */
+function npcSiraya() {
+  const s = store.sira;
+  if (store.net.role !== 'dm' || !s || !s.aktif) return;
+  const yeni = []; let degisti = false;
+  npcler().forEach(n => {
+    const e = s.liste.find(x => x.id === n.id);
+    if (e) { if (e.z && e.ini !== npcIni(n, e.z)) { e.ini = npcIni(n, e.z); degisti = true; } return; }
+    if (!npcSavasir(n)) return;
+    const z = die(20);
+    s.liste.push({ id: n.id, ini: npcIni(n, z), z }); yeni.push({ n, d: z });
+  });
+  if (!yeni.length && !degisti) return;
+  siraYay();
+  yeni.forEach(({ n, d }) => npcIniZar(n, d));
+}
 function savasBaslat() {
   if (store.net.role !== 'dm') return;
-  const npcs = npcler().filter(n => n.gor && !(int(n.max) > 0 && int(n.can) <= 0));
-  const zar = npcs.map(n => ({ n, d: die(20) }));
-  store.sira = { aktif: true, tur: 1, simdi: '', liste: seated().filter(p => savasDurum(p.seat) === 'katil').map(p => ({ id: p.seat, ini: null })).concat(zar.map(x => ({ id: x.n.id, ini: x.d + int(x.n.ini) }))) };
+  const zar = npcler().filter(npcSavasir).map(n => ({ n, d: die(20) }));
+  store.sira = { aktif: true, tur: 1, simdi: '', liste: seated().filter(p => savasDurum(p.seat) === 'katil').map(p => ({ id: p.seat, ini: null })).concat(zar.map(x => ({ id: x.n.id, ini: npcIni(x.n, x.d), z: x.d }))) };
   store.atan = '';
   siraYay();
-  zar.forEach(({ n, d }) => {                                        // düşmanların inisiyatifi masada atılır (DM gizliyse yalnızca DM görür)
-    const b = int(n.ini);
-    showRoll({ sistem: true, d20: true, kim: n.ad || 'Düşman', label: 'İnisiyatif', total: String(d + b), detail: `d20 (${d})${b ? ` ${b > 0 ? '+' : '−'} ${Math.abs(b)} bonus` : ''}`,
-      flag: d === 20 ? 'crit-hit' : d === 1 ? 'crit-miss' : '', note: '', dice: [{ s: 20, v: d }] });
-  });
+  zar.forEach(({ n, d }) => npcIniZar(n, d));
   notify('Savaş başladı', 'Oyuncular inisiyatif zarını atınca sıra kendiliğinden dizilir. Hazır olunca "Sırayı başlat"a bas.');
 }
 function savasBitir() { store.sira = null; store.atan = ''; hedefBirak(); siraYay(); notify('Savaş bitti'); }
@@ -10047,6 +10067,7 @@ function hedefBirak() { if (!store.hedef && !SAVAS.hasarSecili && !(store.hedefl
 function siraIleri() {
   const s = store.sira;
   if (!s || !s.aktif) return;
+  npcSiraya();
   const all = siraSirali(false);
   if (!all.some(e => !e.olu)) return;
   let i = s.simdi ? all.findIndex(e => e.id === s.simdi) : -1;
@@ -10123,7 +10144,7 @@ Object.assign(ACTIONS, {
     const ayni = npcler().filter(n => n.img === h.k).length;           // ikinci goblin "Goblin 2" olur
     npcler().push({ id: 'n' + newCode().toLowerCase(), ad: ayni ? `${h.ad} ${ayni + 1}` : h.ad, can: h.max, max: h.max, ac: h.ac, ini: h.ini, img: h.k, gor: true, canGor: false,
       silah: h.silah || '', vur: h.vur || 0, hasar: h.hasar || '', kz: Object.assign({}, h.kz || {}) });
-    if (siraAktif()) notify(`${h.ad} eklendi`, 'Savaş sürüyor: sıraya girmesi için savaşı yeniden başlat ya da sıranın sonunda yerini söyle.');
+    if (siraAktif()) notify(`${h.ad} eklendi`, 'İnisiyatif zarı atıldı, savaş sırasına girdi.');
     save(); renderNpcs(); npcDegisti(true);
   },
   'savas': () => (siraAktif() ? savasBitir() : savasBaslat()),
