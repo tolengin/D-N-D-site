@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17141c">
-<title>Kervansaray — D&amp;D karakter defteri ve masası</title>
+<title>Kervansaray — Karakter defteri ve oyun masası</title>
 <!-- Yazı tipleri sitenin kendi klasöründe (yazitipleri/, OFL lisanslı; 2026-11-10). Dışarıdan (Google Fonts) çekilmez.
      Değişken yazı tipleri: tek dosya bütün kalınlıkları taşır. latin + latin-ext Türkçe harfleri kapsar. -->
 <link rel="preload" href="yazitipleri/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -2328,6 +2328,8 @@ body:not(.guide) .mc-rehber{display:none}
 .yl-kons{padding:1px 7px;border:1px solid var(--accent-2);color:var(--text)}
 .yl-kons b{font-weight:700}
 .yl-durum{padding:1px 7px;border:1px solid var(--bad);color:var(--text);font-weight:700}
+button.yl-durum{background:none;font:inherit;font-weight:700;cursor:pointer}
+button.yl-durum:hover{background:var(--bad);color:#fff}
 /* Yetenek kutuları */
 .mc-kut{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(6,88px);gap:var(--lw);background:var(--lead)!important}
 .mc-kt{position:relative;display:grid;grid-template-rows:1fr auto;min-height:104px;background:var(--surface)}
@@ -2647,7 +2649,7 @@ body.tv-full #tableView{height:100dvh}
   <canvas class="acilis-v" id="acilisTuval" aria-hidden="true"></canvas>
   <div class="acilis-on">
     <p class="acilis-ad">Kervansaray</p>
-    <p class="acilis-alt">D&amp;D karakter defteri ve masası</p>
+    <p class="acilis-alt">Karakter defteri ve oyun masası</p>
     <button class="btn lg accent" data-act="acilis-gir"><svg class="ic"><use href="#i-kapi"/></svg>Tavernaya gir</button>
   </div>
   <button class="btn sm acilis-gec" data-act="acilis-gec" hidden><svg class="ic"><use href="#i-gec"/></svg>Geç</button>
@@ -2870,7 +2872,7 @@ body.tv-full #tableView{height:100dvh}
   <div class="topbar-in">
     <div class="brand">
       <span class="brand-mark"><svg class="ic solid"><use href="#i-yildiz"/></svg></span>
-      <span class="brand-text"><strong>Kervansaray</strong><small>D&amp;D karakter defteri ve masası</small></span>
+      <span class="brand-text"><strong>Kervansaray</strong><small>Karakter defteri ve oyun masası</small></span>
     </div>
 
     <button class="btn icon ust-menu-btn" id="ustMenuBtn" data-act="ust-menu" aria-expanded="false" aria-controls="ustMenu" aria-label="Menü" title="Menü"><svg class="ic"><use href="#i-menu"/></svg></button>
@@ -3142,7 +3144,7 @@ body.tv-full #tableView{height:100dvh}
   <section class="card welcome" id="welcome" hidden>
     <div>
       <h2>Maceraya hoş geldin</h2>
-      <p>Bu defter karakterini bu tarayıcıda saklar ve sen yazdıkça kendiliğinden kaydeder. Kağıttaki sayılara basınca zar atılır. D&amp;D'yi hiç bilmiyorsan hazır bir karakter seç ya da adım adım oluştur.</p>
+      <p>Bu defter karakterini bu tarayıcıda saklar ve sen yazdıkça kendiliğinden kaydeder. Kağıttaki sayılara basınca zar atılır. Bu oyunu hiç bilmiyorsan hazır bir karakter seç ya da adım adım oluştur.</p>
     </div>
     <div class="welcome-act">
       <button class="btn accent lg" data-act="ol-ac"><svg class="ic"><use href="#i-plus"/></svg>Karakterini oluştur</button>
@@ -4517,7 +4519,7 @@ function hakHtml() {                                                  // C'nin h
       : `<span class="pips hk-pip">${Array.from({ length: h.max }, (_, i) => `<button class="pip${i < kalan ? ' on' : ''}" data-act="hak" data-k="${h.k}" data-v="${i < kalan ? i : i + 1}" aria-label="${esc(h.tr)}: ${i < kalan ? 'harca' : 'geri al'}"></button>`).join('')}</span>`;
     const u = hakEtki(h.k);
     const kul = h.k === 'elkoy' ? `<span class="hk-kul"><input type="number" class="hk-miktar" min="1" max="${kalan}" placeholder="Kaç" aria-label="Kaç can verilecek"><button class="btn sm good" data-act="hak-kullan" data-k="elkoy" title="Seçili hedefe (bir arkadaşın) ya da hedef yoksa sana can verir" ${kalan ? '' : 'disabled'}>Ver</button></span>`
-      : h.havuz ? '' : `<button class="btn sm${u ? ' accent' : ''} hk-kullan" data-act="hak-kullan" data-k="${h.k}" title="${esc(u ? `${u.e}: ${u.x}` : 'Bir hak harcar')}" ${kalan ? '' : 'disabled'}>Kullan</button>`;
+      : h.k === 'ofke' && C.ofke ? '<button class="btn sm hk-kullan" data-act="ofke-bit">Öfkeyi bitir</button>' : h.havuz ? '' : `<button class="btn sm${u ? ' accent' : ''} hk-kullan" data-act="hak-kullan" data-k="${h.k}" title="${esc(u ? `${u.e}: ${u.x}` : 'Bir hak harcar')}" ${kalan ? '' : 'disabled'}>Kullan</button>`;
     return `<li><span class="hk-ad"><b>${esc(h.tr)}</b><small>${esc(h.en)} · ${hakDinlenYazi(h)}</small></span>${say}${kul}</li>`;
   }).join('')}</ul>`;
 }
@@ -4553,6 +4555,12 @@ function hakKullan(k, btn) {
     return;
   }
   const u = hakEtki(k);
+  if (k === 'ofke') {
+    if (C.ofke) { notify('Zaten öfkelisin', 'Yeni bir hak harcanmadı.'); return; }
+    if (C.armorType === 'heavy') { notify('Ağır zırhla öfkelenilmez', 'Önce zırhını çıkar.'); return; }
+    if (etkisiz()) { notify('Şu an öfkelenemezsin', 'Etkisizken bonus eylem kullanamazsın.'); return; }
+    C.ofke = true; konsBitir(C);
+  }
   hakAyarla(k, kalan - 1);
   if (u && u.zar) rollExpr(u.zar, `${h.en} (${h.tr})${u.hasar ? ': ışıyan hasar' : ''}`, u.hasar ? { hasar: true, crit: !!SV.sonKrit } : { iyi: true, kendi: !!u.kendi });
   if (u && u.hasar) SV.sonKrit = false;
@@ -4565,6 +4573,7 @@ function hakAyarla(k, kalan) {
   changed(); if (mode === 'table') renderMe();
 }
 function hakDinlen(tur) {                                             // 'kisa' | 'uzun': yenilenenlerin adları
+  ofkeBit(C);
   const yen = [];
   C.hak = Object.assign({}, C.hak);
   hakListe().forEach(h => {
@@ -4966,12 +4975,12 @@ const BUYULU = [
   ["Dragon Slayer", "Ejder avcısı", "bSilah", "nadir", 0, 0, 0, "uzunkilic", "Herhangi bir basit ya da ustalık silahı. Vuruş ve hasara +1. Ejderhaya (Dragon) vurunca silahın türünde +3d6 hasar."],
   ["Trident of Fish Command", "Balık buyruğu yabası", "bSilah", "az", 1, 0, 4, "ucdisli", "3 yükü var, her şafak 1d3 dolar. Bir yük harcayıp yüzme hızı olan bir hayvana Dominate Beast yaparsın (ZD 15).", "Trident", 0],
 
-  ["Armor, +1", "Büyülü zırh +1", "bZirh", "nadir", 0, 0, 0, "zincirzirh", "Giyerken AC'ine +1. Hafif, orta ya da ağır herhangi bir zırh olur: hangisi olduğunu adına yaz. AC kendiliğinden artmaz: kağıtta AC'ni 1 artır. Fiyatına zırhın kendi fiyatı da eklenir."],
-  ["Armor, +2", "Büyülü zırh +2", "bZirh", "cok", 0, 0, 0, "zincirzirh", "Giyerken AC'ine +2. Hafif, orta ya da ağır herhangi bir zırh olur: hangisi olduğunu adına yaz. AC kendiliğinden artmaz: kağıtta AC'ni 2 artır. Fiyatına zırhın kendi fiyatı da eklenir."],
-  ["Armor, +3", "Büyülü zırh +3", "bZirh", "efsane", 0, 0, 0, "zincirzirh", "Giyerken AC'ine +3. Hafif, orta ya da ağır herhangi bir zırh olur: hangisi olduğunu adına yaz. AC kendiliğinden artmaz: kağıtta AC'ni 3 artır. Fiyatına zırhın kendi fiyatı da eklenir."],
-  ["Shield, +1", "Büyülü kalkan +1", "bZirh", "az", 0, 0, 6, "kalkan", "Tutarken kalkanın olağan +2'sine ek olarak AC'ine +1 (toplam +3). AC kendiliğinden artmaz: kağıtta elle ekle."],
-  ["Shield, +2", "Büyülü kalkan +2", "bZirh", "nadir", 0, 0, 6, "kalkan", "Tutarken kalkanın olağan +2'sine ek olarak AC'ine +2 (toplam +4). AC kendiliğinden artmaz: kağıtta elle ekle."],
-  ["Shield, +3", "Büyülü kalkan +3", "bZirh", "cok", 0, 0, 6, "kalkan", "Tutarken kalkanın olağan +2'sine ek olarak AC'ine +3 (toplam +5). AC kendiliğinden artmaz: kağıtta elle ekle."],
+  ["Armor, +1", "Büyülü zırh +1", "bZirh", "nadir", 0, 0, 0, "zincirzirh", "Giyerken AC'ine +1. Hafif, orta ya da ağır herhangi bir zırh olur: hangisi olduğunu adının yanına yaz (ör. Armor, +1 Plate Armor), kuşanınca AC kendiliğinden hesaplanır. Fiyatına zırhın kendi fiyatı da eklenir."],
+  ["Armor, +2", "Büyülü zırh +2", "bZirh", "cok", 0, 0, 0, "zincirzirh", "Giyerken AC'ine +2. Hafif, orta ya da ağır herhangi bir zırh olur: hangisi olduğunu adının yanına yaz (ör. Armor, +2 Plate Armor), kuşanınca AC kendiliğinden hesaplanır. Fiyatına zırhın kendi fiyatı da eklenir."],
+  ["Armor, +3", "Büyülü zırh +3", "bZirh", "efsane", 0, 0, 0, "zincirzirh", "Giyerken AC'ine +3. Hafif, orta ya da ağır herhangi bir zırh olur: hangisi olduğunu adının yanına yaz (ör. Armor, +3 Plate Armor), kuşanınca AC kendiliğinden hesaplanır. Fiyatına zırhın kendi fiyatı da eklenir."],
+  ["Shield, +1", "Büyülü kalkan +1", "bZirh", "az", 0, 0, 6, "kalkan", "Tutarken kalkanın olağan +2'sine ek olarak AC'ine +1 (toplam +3). Kuşanınca AC'ine kendiliğinden işler."],
+  ["Shield, +2", "Büyülü kalkan +2", "bZirh", "nadir", 0, 0, 6, "kalkan", "Tutarken kalkanın olağan +2'sine ek olarak AC'ine +2 (toplam +4). Kuşanınca AC'ine kendiliğinden işler."],
+  ["Shield, +3", "Büyülü kalkan +3", "bZirh", "cok", 0, 0, 6, "kalkan", "Tutarken kalkanın olağan +2'sine ek olarak AC'ine +3 (toplam +5). Kuşanınca AC'ine kendiliğinden işler."],
   ["Elven Chain", "Elf zinciri", "bZirh", "nadir", 0, 0, 20, "zincirgomlek", "Zincir gömlek ya da zincir zırh. Giyerken AC'ine +1; orta ya da ağır zırh eğitimin olmasa da bu zırhta eğitimli sayılırsın."],
   ["Glamoured Studded Leather", "Kılık değiştiren perçinli deri", "bZirh", "nadir", 0, 0, 13, "percinli", "Perçinli deri zırh, giyerken AC'ine +1. Bonus eylemle sıradan giysi ya da başka bir zırh gibi görünür; ağırlığı aynı kalır."],
   ["Sentinel Shield", "Nöbetçi kalkanı", "bZirh", "az", 0, 0, 6, "kalkan", "Tutarken inisiyatif zarlarında ve WIS (Perception) zarlarında avantajlısın. Üstünde bir göz işareti var."],
@@ -4983,7 +4992,7 @@ const BUYULU = [
   ["Bead of Nourishment", "Doyurucu boncuk", "bHarika", "yaygin", 0, 1, 0, "kumanya", "Dilinde erir; bir günlük kumanya kadar doyurur."],
   ["Boots of Elvenkind", "Elf çizmeleri", "bHarika", "az", 0, 0, 0, "giysi", "Ayak seslerin hiç duyulmaz; DEX (Stealth) zarlarında avantajlısın."],
   ["Cloak of Elvenkind", "Elf pelerini", "bHarika", "az", 1, 0, 0, "cuppe", "Seni fark etmek için atılan WIS (Perception) zarları dezavantajlı; DEX (Stealth) zarlarında avantajlısın."],
-  ["Cloak of Protection", "Koruma pelerini", "bHarika", "az", 1, 0, 0, "cuppe", "Giyerken AC'ine ve bütün kurtarma zarlarına +1. Kağıtta elle ekle."],
+  ["Cloak of Protection", "Koruma pelerini", "bHarika", "az", 1, 0, 0, "cuppe", "Giyerken AC'ine ve bütün kurtarma zarlarına +1. Kuşanıp uyum listene yazınca kendiliğinden işler."],
   ["Goggles of Night", "Gece gözlüğü", "bHarika", "az", 0, 0, 0, "buyutec", "60 ft karanlıkta görürsün (Darkvision); zaten görüyorsan 60 ft uzar."],
   ["Rope of Climbing", "Tırmanan halat", "bHarika", "az", 0, 0, 0, "halat", "60 ft uzunluğunda, 3.000 lb taşır. Bir ucunu tutarken büyü eylemiyle öbür ucu canlanır ve istediğin yere doğru ilerler (turda 10 ft)."],
   ["Immovable Rod", "Kımıldamaz çubuk", "bHarika", "az", 0, 0, 0, "degnek", "Düğmesine basınca (Utilize) olduğu yerde havada bile çakılı kalır; 8.000 lb'ye kadar taşır. Yerinden oynatmak için ZD 30 STR zarı gerekir."],
@@ -5014,7 +5023,7 @@ const BUYULU = [
   ["Efficient Quiver", "Becerikli sadak", "bHarika", "az", 0, 0, 2, "sadak", "Üç bölmesi var: 60 ok ya da cıvata, 18 cirit, 6 uzun eşya (yay, asa, mızrak). İçi ne kadar dolu olursa olsun 2 lb gelir."],
   ["Dust of Disappearance", "Kaybolma tozu", "bHarika", "az", 0, 1, 0, "kese", "Tek kullanımlık. Havaya atınca sen ve 10 ft içindeki her şey 2d4 dakika görünmez olur; saldırı zarı atan, hasar veren ya da büyü yapan için hemen biter."],
 
-  ["Ring of Protection", "Koruma yüzüğü", "bYuzuk", "nadir", 1, 0, 0, "kristal", "Takarken AC'ine ve bütün kurtarma zarlarına +1. Kağıtta elle ekle."],
+  ["Ring of Protection", "Koruma yüzüğü", "bYuzuk", "nadir", 1, 0, 0, "kristal", "Takarken AC'ine ve bütün kurtarma zarlarına +1. Kuşanıp uyum listene yazınca kendiliğinden işler."],
   ["Ring of Feather Falling", "Tüy düşüşü yüzüğü", "bYuzuk", "nadir", 1, 0, 0, "kristal", "Düşerken turda 60 ft yavaşça inersin, düşmekten hasar almazsın."],
   ["Ring of Jumping", "Zıplama yüzüğü", "bYuzuk", "az", 1, 0, 0, "kristal", "Takarken yalnızca kendine Jump büyüsü yaparsın."],
   ["Ring of Swimming", "Yüzme yüzüğü", "bYuzuk", "az", 0, 0, 0, "kristal", "Takarken 40 ft yüzme hızın olur."],
@@ -5284,7 +5293,7 @@ function blankChar() {
     abilities:{ str:10, dex:10, con:10, int:10, wis:10, cha:10 },
     saves:{ str:0, dex:0, con:0, int:0, wis:0, cha:0 },
     skills: Object.fromEntries(SKILLS.map(s => [s.k, 0])),          // 0 yok, 1 yetkin, 2 uzman
-    ac:10, armorType:'', shield:false, acOto:false, initBonus:0, speed:30,
+    ofke:false, pervasiz:false, ac:10, armorType:'', shield:false, acOto:false, initBonus:0, speed:30,
     hp:{ cur:10, max:10, temp:0 }, hitDie:'d8', hdUsed:0, ds:{ s:0, f:0 }, hak:{}, secim:{}, turSecim:{}, gun:0,
     conds:[], exh:0,
     spellAbility:'', slots: Array.from({ length:9 }, () => ({ t:0, u:0 })),   // t toplam, u harcanan
@@ -5437,7 +5446,7 @@ const ETKISIZ = ['incapacitated', 'paralyzed', 'petrified', 'stunned', 'unconsci
 const etkisiz = (c = C) => c.conds.some(k => ETKISIZ.includes(k));
 const saveYetkin = k => !!C.saves[k] || sinifMi('Monk', 14) || (sinifMi('Rogue', 15) && (k === 'wis' || k === 'cha'));   // Disciplined Survivor, Slippery Mind
 const koruAura = () => (sinifMi('Paladin', 6) && !etkisiz() ? Math.max(1, mod('cha')) : 0);                             // Aura of Protection
-const saveParts = k => [[k.toUpperCase(), mod(k)], ['yetkinlik', saveYetkin(k) ? pb() : 0], ['koruma aurası', koruAura()]];
+const saveParts = k => [[k.toUpperCase(), mod(k)], ['yetkinlik', saveYetkin(k) ? pb() : 0], ['koruma aurası', koruAura()], ['koruma eşyası', korumaEk(C).kurt]];
 const skillParts = k => [[SKILL[k].ab.toUpperCase(), mod(SKILL[k].ab)], [C.skills[k] === 2 ? 'uzmanlık' : 'yetkinlik', int(C.skills[k]) * pb()],
   ['her işin ehli', !int(C.skills[k]) && sinifMi('Bard', 2) ? Math.floor(pb() / 2) : 0]];                                // Jack of All Trades
 // Archery (+2) katalogdaki menzilli silahta kendiliğinden; "Ek bonus"a elle bir şey yazıldıysa karışmaz (iki kez eklenmesin)
@@ -5446,7 +5455,7 @@ const attackParts = a => [[a.ab.toUpperCase(), mod(a.ab)], ['yetkinlik', a.prof 
 const topla = parts => parts.reduce((t, [, v]) => t + int(v), 0);
 const saveBonus = k => topla(saveParts(k)), skillBonus = k => topla(skillParts(k)), attackBonus = a => topla(attackParts(a));
 const kritAlt = () => (sinifMi('Fighter', 3) && byAltSrd('Fighter') ? (int(C.level) >= 15 ? 18 : 19) : 20);             // Champion: silah ve yumruk
-const zirhEgitimsiz = () => !!C.armorType && !C.profs[C.armorType] && ['light', 'medium', 'heavy', 'shields'].some(k => C.profs[k]);
+const zirhEgitimsiz = () => !!C.armorType && !zirhDurum(C).egitim && !C.profs[C.armorType] && ['light', 'medium', 'heavy', 'shields'].some(k => C.profs[k]);
 /* Bir zarın avantajı / dezavantajı nereden geliyor. tur: 'saldiri' | 'yetenek' | 'save' | 'init'; ek: { ab, skill, a (saldırı satırı) }.
    Dönen: { av: [sebep], dz: [sebep], kal: kendiliğinden başarısızsa sebebi }. Hedefe bağlı olanlar (Grappled, Dwarf'ın zehir
    kurtarması, Reckless Attack…) burada yok: onları oyuncu tepside seçer. */
@@ -5456,9 +5465,11 @@ function zarKural(tur, ek = {}) {
   if (tur === 'saldiri') {
     ['blinded', 'frightened', 'poisoned', 'prone', 'restrained'].filter(var_).forEach(k => dz.push(ad(k)));
     if (var_('invisible')) av.push(ad('invisible'));
+    if (C.pervasiz && ek.ab === 'str') av.push('Reckless Attack');
     const e = ek.a && atkSilah(ek.a);
     if (e && silahOzSet(e).has('agir') && int(C.abilities[e.silah.menzilli ? 'dex' : 'str']) < 13) dz.push(`Heavy silah, ${e.silah.menzilli ? 'DEX' : 'STR'} 13'ten az`);
   }
+  if ((yet || tur === 'save') && ek.ab === 'str' && C.ofke) av.push('Rage');
   if (yet) ['frightened', 'poisoned'].filter(var_).forEach(k => dz.push(ad(k)));
   if (tur === 'init') {
     const e = ETKISIZ.find(var_); if (e) dz.push(ad(e));
@@ -5467,6 +5478,7 @@ function zarKural(tur, ek = {}) {
     if (sinifMi('Fighter', 3) && byAltSrd('Fighter')) av.push('Remarkable Athlete');
   }
   if (ek.skill === 'athletics' && sinifMi('Fighter', 3) && byAltSrd('Fighter')) av.push('Remarkable Athlete');
+  if ((tur === 'init' || ek.skill === 'perception') && C.items.some(it => it.eq && (esyaBul(it) || {}).k === 'Sentinel Shield')) av.push('Sentinel Shield');
   if (ek.skill === 'stealth') { const z = zirhDurum(C).govde; if (z && z.zirh.giz) dz.push(z.k); }
   if (tur === 'save') {
     if (ek.ab === 'str' || ek.ab === 'dex') { const k = ['paralyzed', 'petrified', 'stunned', 'unconscious'].find(var_); if (k) kal = ad(k); }
@@ -5484,6 +5496,11 @@ function hizSimdi() {                                                   // { ft,
   if (s) return { ft: 0, not: s };
   return { ft: Math.max(0, sp - 5 * int(C.exh) - (agir ? 10 : 0)), not: [C.exh ? 'bitkinlik' : '', agir ? `${z.k} için STR ${z.zirh.str} gerekir` : ''].filter(Boolean).join(', ') };
 }
+/* Öfke (Rage) ve pervasız saldırı (2026-12-16): C.ofke hak harcanınca yanar; STR zarlarına avantaj, STR'li vuruşlara ek hasar, büyü ve
+   konsantrasyon yok. Baygınlık, Incapacitated, dinlenme, savaşın bitmesi ya da "Öfkeyi bitir" söndürür. C.pervasiz bir sonraki turunda söner. */
+const ofkeHasar = ab => (C.ofke && ab === 'str' ? (int(C.level) >= 16 ? 4 : int(C.level) >= 9 ? 3 : 2) : 0);
+const zarEkle = (expr, n) => (n ? String(expr).replace(/^\s*[0-9dD+\-−\s]*[0-9]/, m => `${m}+${n}`) : String(expr));   // "1d8+3 slashing" → "1d8+3+2 slashing"
+function ofkeBit(c) { const v = c.ofke || c.pervasiz; c.ofke = false; c.pervasiz = false; return v; }
 /* Konsantrasyon (SRD): hasar alınca CON kurtarması, ZD 10 ya da hasarın yarısı (hangisi büyükse, en çok 30); Incapacitated olunca
    ya da ölünce biter. KONS: bekleyen kurtarma (bu oturumda); CON kurtarması atılınca sonucu kendiliğinden işlenir. */
 const KONS = { id: '', zd: 0 };
@@ -5503,7 +5520,7 @@ function silahsiz(c = C) {
   const monk = String(c.cls || '').trim().toLowerCase() === 'monk';
   const ab = monk && m('dex') > m('str') ? 'dex' : 'str', am = m(ab), lv = int(c.level);
   const dmg = monk ? `1d${lv >= 17 ? 12 : lv >= 11 ? 10 : lv >= 5 ? 8 : 6}${am ? (am > 0 ? '+' : '') + am : ''}` : String(Math.max(0, 1 + am));
-  return { ab, am, p, vurus: am + p, dmg, zd: 8 + am + p, monk };
+  return { ab, am, p, vurus: am + p, dmg: zarEkle(dmg, calc(c, () => ofkeHasar(ab))), zd: 8 + am + p, monk };
 }
 function silahsizCiz() {
   const u = silahsiz();
@@ -5563,14 +5580,14 @@ function pushHistory(r) {
   renderHistory();
 }
 // geriAl: verilirse bildirimde "Geri al" düğmesi çıkar (ör. silinen satır); basınca çağrılır ve bildirim kapanır
-function notify(text, sub, geriAl) {
+function notify(text, sub, geriAl, geriAd) {
   const t = $('#toast');
   t.className = 'toast show';
   t.innerHTML = `<div class="toast-body" style="padding-left:6px"><strong>${esc(text)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`
-    + (geriAl ? '<button class="btn sm" data-act="toast-geri"><svg class="ic"><use href="#i-geri"/></svg>Geri al</button>' : '');
+    + (geriAl ? '<button class="btn sm" data-act="toast-geri"><svg class="ic"><use href="#i-geri"/></svg>' + esc(geriAd || 'Geri al') + '</button>' : '');
   notify.geri = geriAl || null;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.classList.remove('show'); notify.geri = null; }, geriAl ? 7000 : 5000);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); notify.geri = null; }, geriAd ? 12000 : geriAl ? 7000 : 5000);
 }
 function renderHistory() {
   $('#history').innerHTML = rolls.length
@@ -5655,9 +5672,9 @@ function rollExpr(expr, label, opt = {}) {
       const n = opt.crit ? t.n * 2 : t.n;
       const r = Array.from({ length: n }, () => die(t.s));
       r.forEach(v => dice.push({ s: t.s, v }));
-      const sum = r.reduce((x, y) => x + y, 0);
+      const sum = r.reduce((x, y) => x + (opt.gwf ? Math.max(3, y) : y), 0);
       total += t.neg ? -sum : sum;
-      detail += `${op}${n}d${t.s} (${r.join(', ')})`;
+      detail += `${op}${n}d${t.s} (${r.map(v => (opt.gwf && v < 3 ? `${v} → 3` : v)).join(', ')})`;
     } else { total += t.neg ? -t.k : t.k; detail += op + t.k; }
   });
   if (cift) { label += sec === 'adv' ? ' (avantaj)' : ' (dezavantaj)'; setDiceMode('normal'); save(); }
@@ -5717,7 +5734,7 @@ function doRoll(btn) {
   else if (kind === 'damage') {
     const a = C.attacks[i]; if (!a) return;
     if (!String(a.dmg).trim()) { notify('Önce hasar zarını yaz', 'Örnek: 1d8+3 slashing'); return; }
-    rollExpr(atkHasar(a), `${a.name || 'Saldırı'}: hasar${a.el === 'iki' && atkHasar(a) !== String(a.dmg) ? ' (iki elle)' : ''}`, { crit: critRow === i, hasar: true });   // hedef seçiliyse hedefin canından düşer
+    rollExpr(atkHasar(a), `${a.name || 'Saldırı'}: hasar${a.el === 'iki' && elHasar(a) !== String(a.dmg) ? ' (iki elle)' : ''}${ofkeHasar(a.ab) ? ' (öfke)' : ''}`, { crit: critRow === i, hasar: true, gwf: gwfVar(a) });   // hedef seçiliyse hedefin canından düşer
     critRow = -1;
   }
   else if (kind === 'death' && mode !== 'peek') rollDeath();
@@ -5940,7 +5957,7 @@ function refresh() {
 
   // Savaş değerleri
   out('init', sign(mod('dex') + int(C.initBonus)));
-  if (C.acOto) { const v = acHesap(C); if (v !== int(C.ac)) { C.ac = v; setInput('ac'); } }
+  if (C.acOto) { const gv = zirhDurum(C).govde; C.armorType = gv ? { hafif: 'light', orta: 'medium', agir: 'heavy' }[gv.alt] : ''; const v = acHesap(C); if (v !== int(C.ac)) { C.ac = v; setInput('ac'); } }
   out('acNote', C.acOto ? acNotu() : C.armorType
     ? 'Zırhının verdiği değeri yaz' + (C.shield ? ', kalkan için 2 ekle.' : '.')
     : `Zırhsız hesap: 10 + DEX${C.shield ? ' + 2 kalkan' : ''} = ${10 + mod('dex') + (C.shield ? 2 : 0)}`);
@@ -6428,6 +6445,7 @@ const ACTIONS = {
   'ds-s': b => { const n = int(b.dataset.n) + 1, once = int(C.ds.s); C.ds.s = once === n ? n - 1 : n; if (C.ds.s > once && int(C.hp.cur) <= 0 && C.ds.f < 3) reviveAtOne(true); changed(); },
   'ds-f': b => { const n = int(b.dataset.n) + 1; C.ds.f = C.ds.f === n ? n - 1 : n; changed(); },
   cond: b => { const k = b.dataset.k, i = C.conds.indexOf(k); if (i < 0) C.conds.push(k); else C.conds.splice(i, 1);
+    if (i < 0 && ETKISIZ.includes(k)) ofkeBit(C);
     if (i < 0 && ETKISIZ.includes(k) && C.kons) notify(`${CONDS.find(x => x.k === k).en}`, konsBitir(C, 'aksiyon alamıyorsun').trim());
     changed(); },
   exh: b => { C.exh = clamp(int(C.exh) + int(b.dataset.d), 0, 6); changed(); },
@@ -6471,8 +6489,8 @@ const ACTIONS = {
     b.setAttribute('aria-pressed', String(v));
     if (f === 'eq') b.textContent = v ? 'Kuşanıldı' : 'Çantada';
     const ez = r.list === 'items' && f === 'eq' && esyaBul(C.items[r.i]);
-    if (ez && ez.zirh) {                                                   // aynı anda tek zırh, tek kalkan; AC kendiliğinden (BÖLÜM 8c)
-      if (v) C.items.forEach((x, j) => { const y = esyaBul(x); if (j !== r.i && x.eq && y && y.zirh && (y.alt === 'kalkan') === (ez.alt === 'kalkan')) x.eq = false; });
+    if (ez && zirhCoz(C.items[r.i])) {                                                   // aynı anda tek zırh, tek kalkan; AC kendiliğinden (BÖLÜM 8c)
+      if (v) C.items.forEach((x, j) => { const y = zirhCoz(x); if (j !== r.i && x.eq && y && y.kalkan === zirhCoz(C.items[r.i]).kalkan) x.eq = false; });
       zirhUygula(C); renderLists(); ['ac', 'armorType', 'shield'].forEach(setInput);
     }
     changed();
@@ -6891,7 +6909,7 @@ function olCiz() {
   $('#olAdimlar').hidden = a === 0;
   let h = '';
   if (a === 0) {
-    h = `<p class="ol-giris">D&amp;D'yi hiç bilmiyorsan hazır bir karakterle başla: yalnızca adını yazarsın, gerisi hazır. Kendin seçmek istersen altı adımda kurarız; her adımda ne seçtiğin kağıda kendiliğinden işlenir.</p>
+    h = `<p class="ol-giris">Bu oyunu hiç bilmiyorsan hazır bir karakterle başla: yalnızca adını yazarsın, gerisi hazır. Kendin seçmek istersen altı adımda kurarız; her adımda ne seçtiğin kağıda kendiliğinden işlenir.</p>
       <div class="ol-kartlar">
         ${olKart('ol-hazir', 'Wizard', 'Wizard', 'Hazır büyücü', 'Bilge bir büyücü. Ateş oku, sihirli füze, uyku büyüsü. Uzaktan savaşır.', 'Kolay: büyüye bas, zarı site atar', false, 'Hazır', portreYol('buyucu-2'))}
         ${olKart('ol-hazir', 'Paladin', 'Paladin', 'Hazır paladin', 'Yeminli bir asker. Zincir zırh, kalkan, uzun kılıç; dokunarak iyileştirir.', 'Kolay: önde durur, vurur, korur', false, 'Hazır', portreYol('paladin-1'))}
@@ -7122,7 +7140,10 @@ function elDegis(i) {
   C.attacks.forEach((x, j) => { if (j !== i && dolu.includes(x.el)) x.el = ''; });   // aynı ele ikinci silah girmez
   a.el = yeni; changed(); if (mode === 'table') renderMe();
 }
-function atkHasar(a) {                                                 // Versatile silah iki elle: büyük zar
+// Great Weapon Fighting: iki elle tutulan yakın dövüş silahının hasar zarında 1 ve 2, 3 sayılır
+const gwfVar = a => { const e = atkSilah(a), oz = silahOzSet(e); return !!e && !e.silah.menzilli && (oz.has('ikiel') || a.el === 'iki') && secimVar(C, 'Great Weapon Fighting'); };
+const atkHasar = a => zarEkle(elHasar(a), ofkeHasar(a.ab));
+function elHasar(a) {                                                 // Versatile silah iki elle: büyük zar
   const e = atkSilah(a), c = e && a.el === 'iki' ? e.silah.oz.find(o => o[0] === 'cift') : null;
   return c && c[1] ? String(a.dmg).replace(e.silah.zar, c[1]) : String(a.dmg);
 }
@@ -7139,7 +7160,7 @@ function ekSaldiri(c = C) {                                            // öbür
   if (!a) return null;
   const e = atkSilah(a), m = calc(c, () => mod(a.ab)), stil = secimVar(c, 'Two-Weapon Fighting'), nick = e.silah.u === 'Nick' && secimVar(c, e.k);
   const ek = stil || m < 0 ? m : 0;
-  return { a, i: c.attacks.indexOf(a), dmg: `${e.silah.zar}${ek ? (ek > 0 ? '+' : '') + ek : ''} ${HASAR_TR[e.silah.h][0]}`, nick, stil,
+  return { a, i: c.attacks.indexOf(a), dmg: zarEkle(`${e.silah.zar}${ek ? (ek > 0 ? '+' : '') + ek : ''} ${HASAR_TR[e.silah.h][0]}`, calc(c, () => ofkeHasar(a.ab))), nick, stil,
     ne: nick ? 'Saldırı eyleminin içinde (Nick)' : 'Bonus eylem', not: stil ? 'Two-Weapon Fighting: yetenek bonusu hasara eklenir' : 'yetenek bonusu hasara eklenmez' };
 }
 /* Yetenek kutusu (2026-11-25, R3 madde 0; kullanıcının LoL örneği): kendi camında silah, cantrip, ilahi vuruş, sinsi saldırı ve sınıf
@@ -7154,7 +7175,7 @@ const HAK_IC = { soluk: 'i-plus', atilim: 'i-gec', yilmaz: 'i-kalkan', ofke: 'i-
 function meKutular(c) {                                                 // kendi camının yetenek kutuları (sırayla)
   const ekS = ekSaldiri(c), l = [];
   c.attacks.slice(0, 6).forEach((a, i) => {
-    const o = atkOz(a), el = a.el || '', e = atkSilah(a), dmg = atkHasar(a), yan = dmg !== String(a.dmg);
+    const o = atkOz(a), el = a.el || '', e = atkSilah(a), dmg = calc(c, () => atkHasar(a)), yan = elHasar(a) !== String(a.dmg);
     l.push(kutuHTML({ row: i, cls: ' kt-silah', ic: e ? 'e-' + e.ic : 'i-hancer', n: sign(calc(c, () => attackBonus(a))), ad: a.name || 'Saldırı',
       ust: `data-act="roll" data-roll="attack" title="${esc(a.name || 'Saldırı')}: vuruş zarı at"`,
       chip: `<button class="mc-el${el ? ' on' : ''}" data-act="el-degis" title="Hangi elinde? Basınca değişir: ${elSecenek(a).map(k => EL_AD[k]).join(' → ')}">${EL_KISA[el]}</button>`,
@@ -7170,6 +7191,8 @@ function meKutular(c) {                                                 // kendi
     alt: `<button class="kt-alt" data-act="roll" data-roll="silahsiz-hasar" title="Hasar: ${esc(u.dmg)} ezici">${HASAR_IC}${esc(u.dmg)}</button>`,
     ip: `<b>Unarmed Strike</b> <i>Yumruk / tekme</i><p>Silahsız vuruş: ${esc(u.dmg)} ezici hasar. Tutmak ya da itmek için hedef ZD ${u.zd} kurtarması atar.</p>` }));
   l.push(smiteSatir(c));
+  if (calc(c, () => sinifMi('Barbarian', 2))) l.push(kutuHTML({ cls: c.pervasiz ? ' kt-buyu' : '', ic: 'i-hedef', n: c.pervasiz ? 'Açık' : 'Kapalı', ad: 'Pervasız', ust: `data-act="pervasiz" aria-pressed="${!!c.pervasiz}" title="Reckless Attack: aç ya da kapat"`,
+    alt: '<span class="kt-alt">bu tur</span>', ip: '<b>Reckless Attack</b> <i>Pervasız saldırı</i><p>Turunun ilk saldırısından önce aç: STR ile saldırıların avantajlı olur, ama sana yapılan saldırılar da. Sıran yeniden gelince kendiliğinden kapanır.</p>' }));
   if (sinsiZar(c)) l.push(kutuHTML({ ic: 'i-hedef', n: `${sinsiZar(c)}d6`, ad: 'Sinsi saldırı', cls: ' kt-buyu',
     ust: `data-act="roll" data-roll="sinsi" title="Sinsi saldırı hasarı: ${sinsiZar(c)}d6"`, alt: '<span class="kt-alt">turda bir kez</span>',
     ip: '<b>Sneak Attack</b> <i>Sinsi saldırı</i><p>Turda bir kez, avantajlıyken ya da hedefin 5 ft yanında bir dostun varken (dezavantajlı değilken) ince (Finesse) ya da menzilli silahla vurunca. Önce silahının hasarını at, sonra buna bas. Kritik vuruştan sonra zarlar iki kez.</p>' }));
@@ -7236,18 +7259,50 @@ function esyaKoy(c, k, adet = 1, not = '') {                         // not: "Bo
   return [e];
 }
 // Zırh sınıfı: kuşanılmış katalog zırhı ve kalkandan
+/* Büyülü zırh ve kalkan (2026-12-16): zirhCoz bir eşyanın zırh olarak ne olduğunu söyler, zırh değilse null. "Armor, +N"in hangi zırh
+   olduğu satırın adından okunur ("Armor, +1 Plate Armor" ya da "... Plaka zırh"; en uzun eşleşme). */
+const BUYULU_ZIRH = { 'Armor, +1': { arti: 1, adi: true }, 'Armor, +2': { arti: 2, adi: true }, 'Armor, +3': { arti: 3, adi: true }, 'Elven Chain': { arti: 1, taban: 'Chain Shirt', egitim: true },
+  'Glamoured Studded Leather': { arti: 1, taban: 'Studded Leather Armor' }, 'Shield, +1': { arti: 1, kalkan: true }, 'Shield, +2': { arti: 2, kalkan: true }, 'Shield, +3': { arti: 3, kalkan: true },
+  'Sentinel Shield': { arti: 0, kalkan: true }, 'Arrow-Catching Shield': { arti: 0, kalkan: true } };
+function zirhCoz(it) {
+  const e = esyaBul(it); if (!e) return null;
+  if (e.zirh) return { e: e.alt === 'kalkan' ? null : e, kalkan: e.alt === 'kalkan', arti: 0, egitim: false };
+  const b = BUYULU_ZIRH[e.k]; if (!b) return null;
+  let taban = b.taban || '', uz = 0;
+  if (b.adi || e.k === 'Elven Chain') {
+    const ad = String(it.name || '').toLocaleLowerCase('tr');
+    ZIRHLAR.forEach(([en, trAd, alt]) => { if (alt === 'kalkan') return; [en.toLowerCase(), en.toLowerCase().replace(/ armor$/, ''), trAd.toLocaleLowerCase('tr')].forEach(x => { if (x.length > uz && ad.includes(x)) { uz = x.length; taban = en; } }); });
+  }
+  return { e: ESYA[taban] || null, kalkan: !!b.kalkan, arti: b.arti, egitim: !!b.egitim, adsiz: !b.kalkan && !taban };
+}
 function zirhDurum(c) {
-  let govde = null, kalkan = false;
-  c.items.forEach(it => { if (!it.eq) return; const e = esyaBul(it); if (!e || !e.zirh) return; if (e.alt === 'kalkan') kalkan = true; else if (!govde) govde = e; });
-  return { govde, kalkan };
+  let govde = null, kalkan = false, arti = 0, kArti = 0, egitim = false, adsiz = false;
+  c.items.forEach(it => { const z = it.eq ? zirhCoz(it) : null; if (!z) return;
+    if (z.kalkan) { if (!kalkan || z.arti > kArti) kArti = z.arti; kalkan = true; } else if (z.adsiz) adsiz = true; else if (!govde) { govde = z.e; arti = z.arti; egitim = z.egitim; } });
+  return { govde, kalkan, arti, kArti, egitim, adsiz };
+}
+// Koruma eşyaları: kuşanılmış ve uyum listesinde yazılıysa işler (SRD: uyum gerekir). uyumsuz: kuşanılmış ama listede olmayanlar
+const KORUMA = { 'Cloak of Protection': { ac: 1, kurt: 1 }, 'Ring of Protection': { ac: 1, kurt: 1 }, 'Bracers of Defense': { ac: 2, kurt: 0, zirhsiz: true } };
+function korumaEk(c) {
+  const out = { ac: 0, kurt: 0, adlar: [], uyumsuz: [] }, sayilan = new Set();
+  c.items.forEach(it => {
+    const e = it.eq ? esyaBul(it) : null, k = e && KORUMA[e.k]; if (!k || sayilan.has(e.k)) return;
+    sayilan.add(e.k);
+    const ad = [e.k, e.tr].map(x => x.toLocaleLowerCase('tr'));
+    if (!c.attune.some(a => { const s = String(a).toLocaleLowerCase('tr'); return ad.some(x => s.includes(x)); })) { out.uyumsuz.push(e.k); return; }
+    out.kurt += k.kurt;
+    if (k.zirhsiz && (c.shield || zirhDurum(c).govde)) return;
+    out.ac += k.ac; out.adlar.push(`${k.ac} ${e.tr}`);
+  });
+  return out;
 }
 const ejderAc = c => calc(c, () => sinifMi('Sorcerer', 3) && byAltSrd('Sorcerer'));   // Draconic Resilience: zırhsızken 10 + DEX + CHA
 function acHesap(c) {
-  const { govde } = zirhDurum(c), dex = kMod(c, 'dex'), cls = String(c.cls || '').trim().toLowerCase();
+  const { govde, arti, kArti } = zirhDurum(c), dex = kMod(c, 'dex'), cls = String(c.cls || '').trim().toLowerCase();
   let ac;
-  if (govde) { const z = govde.zirh; ac = z.ac + (z.dex >= 99 ? dex : z.dex ? Math.min(z.dex, dex) : 0); }
+  if (govde) { const z = govde.zirh; ac = z.ac + arti + (z.dex >= 99 ? dex : z.dex ? Math.min(z.dex, dex) : 0); }
   else ac = 10 + dex + (cls === 'barbarian' ? kMod(c, 'con') : cls === 'monk' && !c.shield ? kMod(c, 'wis') : ejderAc(c) ? kMod(c, 'cha') : 0);   // zırhsız savunma
-  return ac + (c.shield ? 2 : 0) + (govde && secimVar(c, 'Defense') ? 1 : 0);              // Defense dövüş stili: zırhlıyken +1
+  return ac + (c.shield ? 2 + kArti : 0) + korumaEk(c).ac + (govde && secimVar(c, 'Defense') ? 1 : 0);              // Defense dövüş stili: zırhlıyken +1
 }
 function zirhUygula(c) {                                               // kuşanma değişince: tür, kalkan ve AC kendiliğinden
   const { govde, kalkan } = zirhDurum(c);
@@ -7256,13 +7311,15 @@ function zirhUygula(c) {                                               // kuşan
 }
 function acNotu() {                                                    // AC'nin altındaki not (refresh)
   if (!C.acOto) return '';
-  const { govde } = zirhDurum(C), z = govde && govde.zirh, uy = [];
-  const sat = govde ? `${govde.k}: ${z.ac}${z.dex >= 99 ? ' + DEX' : z.dex ? ' + DEX (en çok 2)' : ''}` : 'Zırhsız: 10 + DEX' + ({ barbarian: ' + CON', monk: C.shield ? '' : ' + WIS', sorcerer: ejderAc(C) ? ' + CHA' : '' }[String(C.cls).trim().toLowerCase()] || '');
+  const { govde, arti, kArti, egitim, adsiz } = zirhDurum(C), z = govde && govde.zirh, uy = [], kor = korumaEk(C);
+  if (adsiz) uy.push('büyülü zırhının hangi zırh olduğunu adının yanına yaz (ör. Armor, +1 Plate Armor)');
+  kor.uyumsuz.forEach(k => uy.push(`${k} işlemiyor: önce uyum listene yaz`));
+  const sat = govde ? `${govde.k}: ${z.ac}${arti ? ` + ${arti} büyü` : ''}${z.dex >= 99 ? ' + DEX' : z.dex ? ' + DEX (en çok 2)' : ''}` : 'Zırhsız: 10 + DEX' + ({ barbarian: ' + CON', monk: C.shield ? '' : ' + WIS', sorcerer: ejderAc(C) ? ' + CHA' : '' }[String(C.cls).trim().toLowerCase()] || '');
   if (govde && z.str && int(C.abilities.str) < z.str) uy.push(`STR ${z.str} gerekir: hızın 10 ft düşer`);
-  if (govde && !C.profs[{ hafif: 'light', orta: 'medium', agir: 'heavy' }[govde.alt]] && (C.profs.light || C.profs.medium || C.profs.heavy || C.profs.shields))
+  if (govde && !egitim && !C.profs[{ hafif: 'light', orta: 'medium', agir: 'heavy' }[govde.alt]] && (C.profs.light || C.profs.medium || C.profs.heavy || C.profs.shields))
     uy.push('bu zırhta eğitimin yok: STR / DEX zarlarında dezavantaj, büyü yapamazsın');
   if (C.shield && !C.profs.shields && (C.profs.light || C.profs.medium || C.profs.heavy)) uy.push('kalkan eğitimin yok: kurala göre +2 almazsın');
-  return `${sat}${C.shield ? ' + 2 kalkan' : ''}${govde && secimVar(C, 'Defense') ? ' + 1 Defense stili' : ''} = ${acHesap(C)}. Kuşandığın zırhtan kendiliğinden.${uy.length ? ' Dikkat: ' + uy.join('; ') + '.' : ''}`;
+  return `${sat}${C.shield ? ` + ${2 + kArti} kalkan` : ''}${kor.adlar.map(x => ' + ' + x).join('')}${govde && secimVar(C, 'Defense') ? ' + 1 Defense stili' : ''} = ${acHesap(C)}. Kuşandığın zırhtan kendiliğinden.${uy.length ? ' Dikkat: ' + uy.join('; ') + '.' : ''}`;
 }
 
 // ── Pencere ──
@@ -7936,6 +7993,7 @@ function smiteVur() {
 }
 function byYap(i, yuvaSec) {
   const s = C.spells[i]; if (!s) return;
+  if (C.ofke) { notify('Öfkeliyken büyü yapılmaz', 'Önce öfkeni bitir.'); return; }
   const b = buyuBul(s) || { a: s.name, t: s.name, s: int(s.lvl), x: s.note || '' };
   if ((b.at || b.sv) && !C.spellAbility) { notify('Önce büyü yeteneğini seç', 'Kağıdında Büyüler sekmesinin en üstünden.'); return; }
   let yuva = 0;
@@ -8007,6 +8065,12 @@ Object.assign(ACTIONS, {
   'by-yap': b => { const li = b.closest('li'), sel = li && $('select.mc-yuva', li); byYap(int(b.dataset.i), sel ? int(sel.value) : 0); },
   'by-zar': b => byZarAt(int(b.dataset.i), 'h'),
   'by-iyi': b => byZarAt(int(b.dataset.i), 'iy'),
+  'ofke-bit': () => { if (mode === 'peek') return; C.ofke = false; changed(); if (mode === 'table') renderMe(); notify('Öfken dindi'); },
+  pervasiz: () => {
+    if (mode === 'peek') return;
+    C.pervasiz = !C.pervasiz; changed(); if (mode === 'table') renderMe();
+    notify(C.pervasiz ? 'Pervasız saldırıyorsun' : 'Pervasız saldırı bitti', C.pervasiz ? 'STR ile saldırıların avantajlı; bir sonraki turuna kadar sana yapılan saldırılar da avantajlı.' : '');
+  },
   'by-kons': () => { C.kons = ''; KONS.id = ''; changed(); if (mode === 'table') renderMe(); },
   'me-yuva': b => { ACTIONS['slot-pip'](b); renderLists(); if (mode === 'table') renderMe(); },
 });
@@ -8508,7 +8572,7 @@ function tkOyuncuAl(msg) {
     if (it.qty <= 0) own.items.splice(own.items.indexOf(it), 1);
     const e = esyaBul(it);
     if (e && e.silah && !own.items.some(x => x.k === e.k || x.name === e.k)) own.attacks = own.attacks.filter(a => a.k !== e.k);
-    if (e && e.zirh && own.acOto) zirhUygula(own);
+    if (e && (e.zirh || BUYULU_ZIRH[e.k]) && own.acOto) zirhUygula(own);
     paraEkle(own, cp); ownYenile(own); ses('kupa');
     notify(`${t.ad} satıldı`, `${fiyatYaz(cp)} kesene girdi · kesende ${paraYaz(paraToplam(own))}.`);
     tkBitir(t);
@@ -9292,7 +9356,7 @@ function pcCard(p) {
     const who = [deger(c.species), deger(c.cls)].filter(Boolean).join(' ');
     const stat = (v, l, t) => `<div class="pc-stat" title="${t}"><b>${v}</b><span>${l}</span></div>`, pas = pasifDeger;
     const tags = c.conds.map(k => CONDS.find(x => x.k === k)).filter(Boolean).map(x => `<span class="tag bad" title="${esc(x.d)}">${x.en}</span>`).join('')
-      + (c.exh ? `<span class="tag bad">Bitkinlik ${int(c.exh)}</span>` : '') + (c.insp ? '<span class="tag">İlham var</span>' : '')
+      + (c.exh ? `<span class="tag bad">Bitkinlik ${int(c.exh)}</span>` : '') + (c.ofke ? '<span class="tag" title="Ezici, delici ve kesici hasarın yarısını alır">Öfkeli</span>' : '') + (c.pervasiz ? '<span class="tag bad" title="Reckless Attack">Pervasız: ona saldırılar avantajlı</span>' : '') + (c.insp ? '<span class="tag">İlham var</span>' : '')
       + (cur > 0 && int(c.ds.f) ? `<span class="tag bad" title="Uzun dinlenmeye kadar kalır">Ölüm başarısızlığı ${int(c.ds.f)}/3</span>` : '')
       + (int(c.ds.s) ? `<span class="tag" title="Uzun dinlenmeye kadar kalır">Kalkma hakkı ${3 - int(c.ds.s)}/3</span>` : '')
       + c.slots.map((s, i) => (s.t ? `<span class="tag" title="${i + 1}. seviye büyü yuvası: kalan / toplam">${i + 1}. sv ${s.t - s.u}/${s.t}</span>` : '')).join('');
@@ -9680,16 +9744,23 @@ function hasarDus(c, n, dogrudan) {                                   // düşer
   const t = dogrudan ? 0 : Math.min(Math.max(0, int(c.hp.temp)), n);
   c.hp.temp = int(c.hp.temp) - t;
   c.hp.cur = Math.max(0, int(c.hp.cur) - (n - t));
+  if (c.hp.cur <= 0) ofkeBit(c);
   return t;
 }
 const hasarAyrinti = (n, t, dogrudan) => dogrudan ? 'Doğrudan canından düştü (geçici can atlandı). ' : t ? `${t} tanesi geçici candan, ${n - t} tanesi candan düştü. ` : '';
 function hasarAl(miktar, kimden, dogrudan) {
   if (!miktar) return;
-  const c = ownChar(), t = hasarDus(c, miktar, dogrudan), ks = konsHasar(c, miktar);
+  const c = ownChar(), once = { cur: c.hp.cur, temp: c.hp.temp, ofke: c.ofke, pervasiz: c.pervasiz }, t = hasarDus(c, miktar, dogrudan), ks = konsHasar(c, miktar);
   if (C === c) { setInput('hp.cur'); setInput('hp.temp'); }
   changed();
   if (mode === 'table') { renderMe(); renderTable(); }
-  notify(`${kimden || 'Bir düşman'} sana ${miktar} hasar verdi`, hasarAyrinti(miktar, t, dogrudan) + (dusunce(c) || `Kalan can: ${c.hp.cur} / ${int(c.hp.max)}.`) + ks);
+  notify(`${kimden || 'Bir düşman'} sana ${miktar} hasar verdi`, hasarAyrinti(miktar, t, dogrudan) + (dusunce(c) || `Kalan can: ${c.hp.cur} / ${int(c.hp.max)}.`) + ks + (once.ofke ? ' Öfkelisin: ezici, delici ya da kesici hasarsa yarısını alırsın.' : ''),
+    once.ofke ? () => {
+      c.hp.cur = once.cur; c.hp.temp = once.temp; c.ofke = once.ofke; c.pervasiz = once.pervasiz; hasarDus(c, Math.floor(miktar / 2), dogrudan);
+      if (C === c) { setInput('hp.cur'); setInput('hp.temp'); }
+      changed(); if (mode === 'table') { renderMe(); renderTable(); }
+      notify(`Yarısını aldın: ${Math.floor(miktar / 2)} hasar`, dusunce(c) || `Kalan can: ${c.hp.cur} / ${int(c.hp.max)}.`);
+    } : null, once.ofke ? 'Yarısını al' : '');
 }
 
 /* ───────── Tepsideki atan / hedef / hasar ve "Zar at"ın üstündeki hedef etiketi ───────── */
@@ -9921,8 +9992,8 @@ function siraAl(gelen, savas) {
     else if (d === 'izle') notify('Masada bir savaş başladı', 'Bu savaşta yoksun ama izleyebilirsin.');
     else notify('Masada bir savaş başladı', 'Bu savaşta yoksun. DM seni savaşa alırsa haber gelir.');
   }
-  else if (!d && onceD) { notify('Savaş bitti'); hedefBirak(); }
-  if (s && me && d === 'katil' && s.simdi === me && (!once || once.simdi !== me)) { notify('Sıra sende!', 'Hamleni yap; bitince DM sıradakine geçer.'); ses('katildi'); }
+  else if (!d && onceD) { notify('Savaş bitti'); hedefBirak(); if (ofkeBit(ownChar())) { changed(); renderMe(); } }
+  if (s && me && d === 'katil' && s.simdi === me && (!once || once.simdi !== me)) { const own = ownChar(); if (own.pervasiz) { own.pervasiz = false; changed(); renderMe(); } notify('Sıra sende!', 'Hamleni yap; bitince DM sıradakine geçer.'); ses('katildi'); }
 }
 function koltukGorsel(id) {                                          // sıra şeridindeki oyuncu resmi
   if (id === meSeat()) return ownChar().portrait || '';
@@ -12384,7 +12455,7 @@ function renderMe() {
         <div class="mc-cb" title="Hit Points: can puanı${temp ? ` · ${temp} geçici can (önce o düşer)` : ''}">${bar}<span class="cb-n"><b>${Math.max(0, cur)}</b><span>/ ${max}</span>${temp ? `<em>+${temp}</em>` : ''}</span></div>
         ${down && !olu(c) ? `<button class="btn sm bad mc-olum" data-act="roll" data-roll="death" title="Kalkma hakkı ${3 - int(c.ds.s)}/3 · başarısızlık ${int(c.ds.f)}/3">Baygınsın: ölüm zarı at (${3 - int(c.ds.f)} hakkın kaldı)</button>`
           : olu(c) ? `<p class="mc-olum">${oluNeden(c)}</p>`
-          : yuvalar.length || c.kons || c.conds.length || int(c.exh) ? `<div class="mc-yl">${c.conds.map(k => CONDS.find(x => x.k === k)).filter(Boolean).map(x => `<span class="yl-durum" title="${esc(x.d)}">${x.en}</span>`).join('')}${int(c.exh) ? `<span class="yl-durum" title="d20 zarların −${2 * int(c.exh)}, hızın −${5 * int(c.exh)} ft">Bitkinlik ${int(c.exh)}</span>` : ''}${yuvalar.map(y => `<span title="${y.k}. seviye büyü yuvaları: ${y.kalan} / ${y.t} kaldı"><small>${y.k}</small>${Array.from({ length: y.t }, (_, n) => `<i class="${n < y.kalan ? 'on' : ''}"></i>`).join('')}</span>`).join('')}${c.kons ? `<span class="yl-kons" title="Konsantrasyon: hasar alınca CON kurtarması atarsın">Konsantrasyon: <b>${esc(c.kons)}</b></span>` : ''}</div>` : ''}
+          : yuvalar.length || c.kons || c.conds.length || int(c.exh) || c.ofke || c.pervasiz ? `<div class="mc-yl">${c.ofke ? '<button class="yl-durum" data-act="ofke-bit" title="Öfkelisin: STR zarların avantajlı, ezici / delici / kesici hasarın yarısını alırsın. Basınca biter.">Öfke ×</button>' : ''}${c.pervasiz ? '<span class="yl-durum" title="Sana yapılan saldırılar avantajlı">Pervasız</span>' : ''}${c.conds.map(k => CONDS.find(x => x.k === k)).filter(Boolean).map(x => `<span class="yl-durum" title="${esc(x.d)}">${x.en}</span>`).join('')}${int(c.exh) ? `<span class="yl-durum" title="d20 zarların −${2 * int(c.exh)}, hızın −${5 * int(c.exh)} ft">Bitkinlik ${int(c.exh)}</span>` : ''}${yuvalar.map(y => `<span title="${y.k}. seviye büyü yuvaları: ${y.kalan} / ${y.t} kaldı"><small>${y.k}</small>${Array.from({ length: y.t }, (_, n) => `<i class="${n < y.kalan ? 'on' : ''}"></i>`).join('')}</span>`).join('')}${c.kons ? `<span class="yl-kons" title="Konsantrasyon: hasar alınca CON kurtarması atarsın">Konsantrasyon: <b>${esc(c.kons)}</b></span>` : ''}</div>` : ''}
       </div>
       <div class="mc-kut" aria-label="Saldırılar ve yetenekler">${kutular}</div>
       <div class="mc-yet" aria-label="Yetenek zarları">${ABIL.map(a => `<button class="mc-y" data-act="roll" data-roll="ability" data-k="${a.k}" title="${a.en} (${a.tr}) zarı at · skor ${int(c.abilities[a.k])}"><small>${a.k.toUpperCase()}</small><b>${sign(mod(a.k))}</b><i>${int(c.abilities[a.k])}</i></button>`).join('')}</div>
