@@ -2327,6 +2327,7 @@ body:not(.guide) .mc-rehber{display:none}
 .mc-yl i.on{background:var(--accent);border-color:var(--accent)}
 .yl-kons{padding:1px 7px;border:1px solid var(--accent-2);color:var(--text)}
 .yl-kons b{font-weight:700}
+.yl-durum{padding:1px 7px;border:1px solid var(--bad);color:var(--text);font-weight:700}
 /* Yetenek kutuları */
 .mc-kut{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(6,88px);gap:var(--lw);background:var(--lead)!important}
 .mc-kt{position:relative;display:grid;grid-template-rows:1fr auto;min-height:104px;background:var(--surface)}
@@ -3222,7 +3223,7 @@ body.tv-full #tableView{height:100dvh}
         <span class="f-l">XP<i>Deneyim</i></span>
         <input type="number" data-bind="xp" min="0">
       </label>
-      <button class="stat insp" id="inspBtn" data-act="insp" aria-pressed="false" title="İlhamın varsa bir d20 zarını yeniden atabilirsin. Masadayken ilhamı yalnızca DM verir; kullanınca yıldıza basıp söndür.">
+      <button class="stat insp" id="inspBtn" data-act="insp" aria-pressed="false" title="İlhamın varsa attığın herhangi bir zarı (hasar zarı da olur) hemen yeniden atabilirsin; yeni sonuç geçerlidir. Masadayken ilhamı yalnızca DM verir; kullanınca yıldıza basıp söndür.">
         <svg class="ic"><use href="#i-star"/></svg>
         <span class="f-l">Heroic Inspiration<i>İlham</i></span>
       </button>
@@ -3807,20 +3808,20 @@ const SKILLS = [
 const SKILL = Object.fromEntries(SKILLS.map(s => [s.k, s]));
 
 const CONDS = [
-  { k:'blinded',       en:'Blinded',       tr:'Kör',          d:'Göremezsin. Sana yapılan saldırılar avantajlı, senin saldırıların dezavantajlı olur.' },
-  { k:'charmed',       en:'Charmed',       tr:'Büyülenmiş',   d:'Seni büyüleyene saldıramazsın. O kişi seninle olan sosyal zarlarında avantajlıdır.' },
+  { k:'blinded',       en:'Blinded',       tr:'Kör',          d:'Göremezsin; görmeye dayanan zarlarda kendiliğinden başarısız olursun. Sana yapılan saldırılar avantajlı, senin saldırıların dezavantajlı olur.' },
+  { k:'charmed',       en:'Charmed',       tr:'Büyülenmiş',   d:'Seni büyüleyene saldıramaz, ona zarar veren büyü ya da yetenek kullanamazsın. O kişi seninle olan sosyal zarlarında avantajlıdır.' },
   { k:'deafened',      en:'Deafened',      tr:'Sağır',        d:'Duyamazsın. Duymaya dayanan zarlarda kendiliğinden başarısız olursun.' },
-  { k:'frightened',    en:'Frightened',    tr:'Korkmuş',      d:'Korktuğun şeyi gördüğün sürece yetenek zarların ve saldırıların dezavantajlıdır. Ona kendi isteğinle yaklaşamazsın.' },
-  { k:'grappled',      en:'Grappled',      tr:'Yakalanmış',   d:'Hızın 0 olur. Seni tutan dışındaki hedeflere saldırıların dezavantajlıdır.' },
-  { k:'incapacitated', en:'Incapacitated', tr:'Etkisiz',      d:'Aksiyon, bonus aksiyon ve reaksiyon kullanamazsın. Konsantrasyonun bozulur.' },
-  { k:'invisible',     en:'Invisible',     tr:'Görünmez',     d:'Görülemezsin. Saldırıların avantajlı, sana yapılanlar dezavantajlıdır. İnisiyatif zarında avantajlısın.' },
-  { k:'paralyzed',     en:'Paralyzed',     tr:'Felçli',       d:'Hareket edemez, aksiyon alamazsın. STR ve DEX kurtarma zarlarında kendiliğinden başarısız olursun. Sana yapılan saldırılar avantajlıdır, 5 ft içinden gelen vuruşlar kritik sayılır.' },
-  { k:'petrified',     en:'Petrified',     tr:'Taşlaşmış',    d:'Taşa dönersin, hareket edemezsin. Tüm hasara dirençlisin. STR ve DEX kurtarma zarlarında kendiliğinden başarısız olursun.' },
+  { k:'frightened',    en:'Frightened',    tr:'Korkmuş',      d:'Korktuğun şeyi gördüğün sürece yetenek zarların ve saldırıların dezavantajlıdır (görmüyorsan zar tepsisinde Avantaj seç: ikisi birbirini götürür). Ona kendi isteğinle yaklaşamazsın.' },
+  { k:'grappled',      en:'Grappled',      tr:'Yakalanmış',   d:'Hızın 0 olur. Seni tutan dışındaki hedeflere saldırıların dezavantajlıdır (bunu zar tepsisinden sen seçersin).' },
+  { k:'incapacitated', en:'Incapacitated', tr:'Etkisiz',      d:'Aksiyon, bonus aksiyon ve reaksiyon kullanamaz, konuşamazsın. Konsantrasyonun bozulur. İnisiyatif zarın dezavantajlıdır.' },
+  { k:'invisible',     en:'Invisible',     tr:'Görünmez',     d:'Görülemezsin. Saldırıların avantajlı, sana yapılanlar dezavantajlıdır (seni bir şekilde görebilene karşı değil). İnisiyatif zarında avantajlısın.' },
+  { k:'paralyzed',     en:'Paralyzed',     tr:'Felçli',       d:'Etkisizsin (Incapacitated), hızın 0. STR ve DEX kurtarma zarlarında kendiliğinden başarısız olursun. Sana yapılan saldırılar avantajlıdır, 5 ft içinden gelen vuruşlar kritik sayılır.' },
+  { k:'petrified',     en:'Petrified',     tr:'Taşlaşmış',    d:'Taşa dönersin: etkisizsin (Incapacitated), hızın 0. Sana yapılan saldırılar avantajlıdır. STR ve DEX kurtarma zarlarında kendiliğinden başarısız olursun. Tüm hasara dirençlisin, zehirlenmezsin.' },
   { k:'poisoned',      en:'Poisoned',      tr:'Zehirlenmiş',  d:'Saldırıların ve yetenek zarların dezavantajlıdır.' },
-  { k:'prone',         en:'Prone',         tr:'Yerde',        d:'Yalnızca sürünebilirsin, saldırıların dezavantajlıdır. 5 ft içinden sana yapılan saldırılar avantajlı, uzaktan yapılanlar dezavantajlıdır.' },
+  { k:'prone',         en:'Prone',         tr:'Yerde',        d:'Yalnızca sürünebilir ya da hızının yarısını harcayıp kalkabilirsin. Saldırıların dezavantajlıdır. 5 ft içinden sana yapılan saldırılar avantajlı, uzaktan yapılanlar dezavantajlıdır.' },
   { k:'restrained',    en:'Restrained',    tr:'Bağlı',        d:'Hızın 0 olur. Saldırıların dezavantajlı, sana yapılanlar avantajlıdır. DEX kurtarma zarların dezavantajlıdır.' },
-  { k:'stunned',       en:'Stunned',       tr:'Sersemlemiş',  d:'Aksiyon alamazsın. STR ve DEX kurtarma zarlarında kendiliğinden başarısız olursun. Sana yapılan saldırılar avantajlıdır.' },
-  { k:'unconscious',   en:'Unconscious',   tr:'Baygın',       d:'Yere düşersin, elindekini bırakırsın, çevrenin farkında olmazsın. 5 ft içinden gelen vuruşlar kritik sayılır.' },
+  { k:'stunned',       en:'Stunned',       tr:'Sersemlemiş',  d:'Etkisizsin (Incapacitated). STR ve DEX kurtarma zarlarında kendiliğinden başarısız olursun. Sana yapılan saldırılar avantajlıdır.' },
+  { k:'unconscious',   en:'Unconscious',   tr:'Baygın',       d:'Etkisizsin (Incapacitated) ve yerdesin (Prone), elindekini bırakırsın, hızın 0, çevrenin farkında olmazsın. STR ve DEX kurtarma zarlarında kendiliğinden başarısız olursun. Sana yapılan saldırılar avantajlıdır, 5 ft içinden gelen vuruşlar kritik sayılır.' },
 ];
 
 /* Sınıf ayarları: can zarı, yetkin kurtarma zarları, büyü yeteneği,
@@ -4180,6 +4181,7 @@ const OZ_BOON = ['Epic Boon', 'Destansı nimet', 'Bir Epic Boon hüneri ya da ba
    ve 20. seviyede Barbarian / Monk'un +4'leri kendiliğinden. Atılan can zarı pencere kapansa da o seviye için saklanır (LV.kayit:
    yeniden atılıp beğenilen seçilemesin). "Geri al": son seviye atlamadan önceki kağıt (yalnızca bu oturumda). */
 const LV = { l: 0, can: null, ayrinti: '', asi: { tur: 'iki', a: 'str', a1: 'str', b1: 'dex' }, kayit: null, geri: null };
+const HIZ_ARTIS = { Barbarian: { 5: 10 }, Monk: { 2: 10, 6: 5, 10: 5, 14: 5, 18: 5 }, Ranger: { 6: 10 } };   // Fast / Unarmored Movement, Roving: seviye atlayınca hıza eklenir
 function lvBilgi(l) {
   const cl = findClass(), ad = cl ? cl.name : '', v = SINIF_OZ[ad] || null;
   const altAd = v ? v.alt : '', benim = deger(C.subclass);
@@ -4196,7 +4198,9 @@ function lvBilgi(l) {
     const bas = s => s.split(':')[0];
     kay = simdi.filter(s => !once.includes(s)).map(s => { const o = once.find(x => bas(x) === bas(s)); return { s, once: o ? o.slice(bas(o).length + 1).trim() : '' }; });
   }
-  return { cl, ad, v, altAd, altBaska, oz, alt, altVarmi: altHepsi.length > 0, asi, altSec, ejder, kay };
+  const hiz = (HIZ_ARTIS[ad] || {})[l] || 0;
+  if (hiz) kay.push({ s: `Hız: ${int(C.speed) + hiz} ft (kağıda işlenir)`, once: `${int(C.speed)} ft` });
+  return { hiz, cl, ad, v, altAd, altBaska, oz, alt, altVarmi: altHepsi.length > 0, asi, altSec, ejder, kay };
 }
 function lvHd() { const cl = findClass(); return cl ? cl.hd : C.hitDie; }
 function lvAc() {
@@ -4287,6 +4291,9 @@ function lvUygula() {
   if (asi) Object.entries(asi.deg).forEach(([k, n]) => { C.abilities[k] = Math.min(20, int(C.abilities[k]) + n); });
   if (l === 20 && (b.ad === 'Barbarian' || b.ad === 'Monk')) (b.ad === 'Barbarian' ? ['str', 'con'] : ['dex', 'wis']).forEach(k => { C.abilities[k] = Math.min(25, int(C.abilities[k]) + 4); });
   if (b.v && l >= 3 && !deger(C.subclass)) C.subclass = b.altAd;
+  if (b.hiz) C.speed = int(C.speed) + b.hiz;
+  const p0 = 2 + Math.floor((l - 2) / 4), p1 = 2 + Math.floor((l - 1) / 4);
+  if (p1 !== p0 && int(C.initBonus) === p0 && C.feats.some(f => /^Alert\b/i.test(f.name))) C.initBonus = p1;   // Alert: inisiyatife yetkinlik bonusu
   if (b.cl && b.cl.cast) {                                             // büyü yuvaları yeni seviyenin tablosuna; büyü değiştirme hakkı (BÖLÜM 8e)
     slotsFor(b.cl, l).forEach((t, i) => { C.slots[i].t = t; C.slots[i].u = clamp(C.slots[i].u, 0, t); });
     if (!C.spellAbility && b.cl.sp) C.spellAbility = b.cl.sp;
@@ -4576,6 +4583,7 @@ function hakCiz() {                                                   // refresh
 // Kısa dinlenme: kısa dinlenmede dolan haklar (Warlock'ta antlaşma yuvaları da) + canın eksikse bir can zarı
 function kisaDinlen() {
   if (mode === 'peek') return;
+  if (int(C.hp.cur) <= 0) { notify('0 canla dinlenilmez', 'Dinlenmeye başlamak için en az 1 canın olmalı: önce iyileş ya da ölüm zarıyla ayağa kalk.'); return; }
   const yen = hakDinlen('kisa'), cl = findClass();
   if (cl && cl.name === 'Warlock' && C.slots.some(s => int(s.u) > 0)) { C.slots.forEach(s => { s.u = 0; }); yen.push('antlaşma yuvaları'); }
   const zar = int(C.level) - int(C.hdUsed) > 0 && int(C.hp.cur) < int(C.hp.max);
@@ -5422,9 +5430,70 @@ function convertLegacy(d) {
    ═══════════════════════════════════════════════════════════════════ */
 const mod = k => Math.floor((int(C.abilities[k]) - 10) / 2);       // skor 16 → modifiye +3
 const pb = () => 2 + Math.floor((C.level - 1) / 4);                // seviye 1-4 → +2, 5-8 → +3 …
-const saveBonus = k => mod(k) + (C.saves[k] ? pb() : 0);
-const skillBonus = k => mod(SKILL[k].ab) + int(C.skills[k]) * pb();
-const attackBonus = a => mod(a.ab) + (a.prof ? pb() : 0) + int(a.bonus);
+/* Kurallar zarlara kendiliğinden işler (2026-12-16, SRD 5.2.1 ile karşılaştırma). parts: zarın yazısında görünen ekler, yani
+   sayfadaki bonus ile atılan zar hep aynı yerden hesaplanır. Alt sınıf boşsa SRD'deki sayılır (byAltSrd). */
+const sinifMi = (ad, l = 1) => deger(C.cls).trim().toLowerCase() === ad.toLowerCase() && int(C.level) >= l;
+const ETKISIZ = ['incapacitated', 'paralyzed', 'petrified', 'stunned', 'unconscious'];      // hepsi Incapacitated sayılır
+const etkisiz = (c = C) => c.conds.some(k => ETKISIZ.includes(k));
+const saveYetkin = k => !!C.saves[k] || sinifMi('Monk', 14) || (sinifMi('Rogue', 15) && (k === 'wis' || k === 'cha'));   // Disciplined Survivor, Slippery Mind
+const koruAura = () => (sinifMi('Paladin', 6) && !etkisiz() ? Math.max(1, mod('cha')) : 0);                             // Aura of Protection
+const saveParts = k => [[k.toUpperCase(), mod(k)], ['yetkinlik', saveYetkin(k) ? pb() : 0], ['koruma aurası', koruAura()]];
+const skillParts = k => [[SKILL[k].ab.toUpperCase(), mod(SKILL[k].ab)], [C.skills[k] === 2 ? 'uzmanlık' : 'yetkinlik', int(C.skills[k]) * pb()],
+  ['her işin ehli', !int(C.skills[k]) && sinifMi('Bard', 2) ? Math.floor(pb() / 2) : 0]];                                // Jack of All Trades
+// Archery (+2) katalogdaki menzilli silahta kendiliğinden; "Ek bonus"a elle bir şey yazıldıysa karışmaz (iki kez eklenmesin)
+const okcuBonus = a => { const e = atkSilah(a), k = a.k && ESYA[a.k]; return e && e.silah.menzilli && k && int(a.bonus) === int(k.vb) && secimVar(C, 'Archery') ? 2 : 0; };
+const attackParts = a => [[a.ab.toUpperCase(), mod(a.ab)], ['yetkinlik', a.prof ? pb() : 0], ['ek bonus', a.bonus], ['Archery', okcuBonus(a)]];
+const topla = parts => parts.reduce((t, [, v]) => t + int(v), 0);
+const saveBonus = k => topla(saveParts(k)), skillBonus = k => topla(skillParts(k)), attackBonus = a => topla(attackParts(a));
+const kritAlt = () => (sinifMi('Fighter', 3) && byAltSrd('Fighter') ? (int(C.level) >= 15 ? 18 : 19) : 20);             // Champion: silah ve yumruk
+const zirhEgitimsiz = () => !!C.armorType && !C.profs[C.armorType] && ['light', 'medium', 'heavy', 'shields'].some(k => C.profs[k]);
+/* Bir zarın avantajı / dezavantajı nereden geliyor. tur: 'saldiri' | 'yetenek' | 'save' | 'init'; ek: { ab, skill, a (saldırı satırı) }.
+   Dönen: { av: [sebep], dz: [sebep], kal: kendiliğinden başarısızsa sebebi }. Hedefe bağlı olanlar (Grappled, Dwarf'ın zehir
+   kurtarması, Reckless Attack…) burada yok: onları oyuncu tepside seçer. */
+function zarKural(tur, ek = {}) {
+  const av = [], dz = [], var_ = k => C.conds.includes(k), ad = k => CONDS.find(x => x.k === k).en, yet = tur === 'yetenek' || tur === 'init';
+  let kal = '';
+  if (tur === 'saldiri') {
+    ['blinded', 'frightened', 'poisoned', 'prone', 'restrained'].filter(var_).forEach(k => dz.push(ad(k)));
+    if (var_('invisible')) av.push(ad('invisible'));
+    const e = ek.a && atkSilah(ek.a);
+    if (e && silahOzSet(e).has('agir') && int(C.abilities[e.silah.menzilli ? 'dex' : 'str']) < 13) dz.push(`Heavy silah, ${e.silah.menzilli ? 'DEX' : 'STR'} 13'ten az`);
+  }
+  if (yet) ['frightened', 'poisoned'].filter(var_).forEach(k => dz.push(ad(k)));
+  if (tur === 'init') {
+    const e = ETKISIZ.find(var_); if (e) dz.push(ad(e));
+    if (var_('invisible')) av.push(ad('invisible'));
+    if (sinifMi('Barbarian', 7)) av.push('Feral Instinct');
+    if (sinifMi('Fighter', 3) && byAltSrd('Fighter')) av.push('Remarkable Athlete');
+  }
+  if (ek.skill === 'athletics' && sinifMi('Fighter', 3) && byAltSrd('Fighter')) av.push('Remarkable Athlete');
+  if (ek.skill === 'stealth') { const z = zirhDurum(C).govde; if (z && z.zirh.giz) dz.push(z.k); }
+  if (tur === 'save') {
+    if (ek.ab === 'str' || ek.ab === 'dex') { const k = ['paralyzed', 'petrified', 'stunned', 'unconscious'].find(var_); if (k) kal = ad(k); }
+    if (ek.ab === 'dex' && var_('restrained')) dz.push(ad('restrained'));
+    if (ek.ab === 'dex' && sinifMi('Barbarian', 2) && !etkisiz()) av.push('Danger Sense');
+    if (['int', 'wis', 'cha'].includes(ek.ab) && turKey() === 'Gnome') av.push('Gnomish Cunning');
+  }
+  if ((ek.ab === 'str' || ek.ab === 'dex') && zirhEgitimsiz()) dz.push('eğitimsiz zırh');
+  return { av, dz, kal };
+}
+const pasifDeger = k => { const z = zarKural('yetenek', { ab: SKILL[k].ab, skill: k }), a = !!z.av.length, d = !!z.dz.length; return 10 + skillBonus(k) + (a === d ? 0 : a ? 5 : -5); };   // avantaj +5, dezavantaj −5
+const hizSifir = () => { const k = ['grappled', 'restrained', 'paralyzed', 'petrified', 'unconscious'].find(x => C.conds.includes(x)); return k ? CONDS.find(x => x.k === k).en : ''; };
+function hizSimdi() {                                                   // { ft, not }: durumlar, bitkinlik ve ağır zırh işlenmiş hız
+  const sp = Math.max(0, int(C.speed)), s = hizSifir(), z = zirhDurum(C).govde, agir = z && z.zirh.str && int(C.abilities.str) < z.zirh.str;
+  if (s) return { ft: 0, not: s };
+  return { ft: Math.max(0, sp - 5 * int(C.exh) - (agir ? 10 : 0)), not: [C.exh ? 'bitkinlik' : '', agir ? `${z.k} için STR ${z.zirh.str} gerekir` : ''].filter(Boolean).join(', ') };
+}
+/* Konsantrasyon (SRD): hasar alınca CON kurtarması, ZD 10 ya da hasarın yarısı (hangisi büyükse, en çok 30); Incapacitated olunca
+   ya da ölünce biter. KONS: bekleyen kurtarma (bu oturumda); CON kurtarması atılınca sonucu kendiliğinden işlenir. */
+const KONS = { id: '', zd: 0 };
+function konsBitir(c, neden) { const b = c.kons; c.kons = ''; if (KONS.id === c.id) KONS.id = ''; return b ? ` Konsantrasyonun bozuldu: ${b} bitti${neden ? ` (${neden})` : ''}.` : ''; }
+function konsHasar(c, n) {
+  if (!c.kons || n <= 0) return '';
+  if (int(c.hp.cur) <= 0) return konsBitir(c, 'baygınsın');
+  KONS.zd = clamp(Math.floor(n / 2), 10, 30); KONS.id = c.id;
+  return ` Konsantrasyon (${c.kons}): CON kurtarması at, ZD ${KONS.zd}.`;
+}
 /* Yumruk / tekme (2026-11-10, kullanıcının isteği): SRD 5.2.1 "Unarmed Strike" (2024 kuralları). Herkes silahsız vuruşta yetkindir:
    vuruş STR + yetkinlik, hasar 1 + STR (ezici). Tutma ya da itme: hedef ZD = 8 + STR + yetkinlik ile STR ya da DEX kurtarma zarı atar.
    Monk (Martial Arts): STR ile DEX'ten yüksek olanı kullanır (tutma / itme ZD'sinde de); hasar Martial Arts zarı + o yetenek
@@ -5512,26 +5581,48 @@ function renderHistory() {
 /* d20 atışı. parts = [['DEX', 3], ['yetkinlik', 2]] gibi eklenecek sayılar.
    opt.free → karakterden bağımsız atış (bitkinlik cezası uygulanmaz) */
 function rollD20(label, parts, opt = {}) {
-  const mode = store.diceMode;
-  const a = die(20), b = mode === 'normal' ? 0 : die(20);
-  const kept = !b ? a : mode === 'adv' ? Math.max(a, b) : Math.min(a, b);
-  let total = kept;
-  let detail = !b ? `d20 (${a})` : `d20 (${a} ve ${b}, ${mode === 'adv' ? 'yüksek' : 'düşük'} olan ${kept})`;
+  // Avantaj / dezavantaj: tepside seçtiğin + kuraldan gelenler (opt.kural → zarKural). İkisi birden varsa birbirini götürür (kaç tane olursa olsun).
+  const sec = store.diceMode, K = opt.kural && !opt.free ? zarKural(opt.kural.tur, opt.kural) : { av: [], dz: [], kal: '' };
+  const avVar = sec === 'adv' || K.av.length > 0, dzVar = sec === 'dis' || K.dz.length > 0, mode = avVar === dzVar ? 'normal' : avVar ? 'adv' : 'dis';
+  let a = die(20), b = mode === 'normal' ? 0 : die(20), sans = '';
+  const alinan = () => (!b ? a : mode === 'adv' ? Math.max(a, b) : Math.min(a, b));
+  if (alinan() === 1 && !opt.free && turKey() === 'Halfling') {        // Luck: 1 gelen zar bir kez yeniden atılır, yeni sonuç geçerli
+    const y = die(20); if (a === 1) a = y; else b = y;
+    sans = ` · Luck: 1 geldi, yeniden atıldı (${y})`;
+  }
+  const kept = alinan(), krit = kept >= (opt.saldiri ? opt.kritAlt || 20 : 20);
+  const say = opt.guvenilir && kept < 10 ? 10 : kept;                   // Reliable Talent: yetkin olduğun zarda 9 ve altı 10 sayılır
+  let total = say;
+  let detail = !b ? `d20 (${a})` : `d20 (${kept} alındı, ${a === kept ? b : a} atıldı)`;
+  if (say !== kept) detail += ' → 10 (Reliable Talent)';
   parts.forEach(([name, v]) => { v = int(v); if (!v) return; total += v; detail += ` ${v > 0 ? '+' : '−'} ${Math.abs(v)} ${name}`; });
   const pen = opt.free ? 0 : exhPenalty();
   if (pen) { total -= pen; detail += ` − ${pen} bitkinlik`; }
   let flag = '', note = '';
-  if (kept === 20) { flag = 'crit-hit'; note = opt.on20 || 'Doğal 20!'; }
-  else if (kept === 1) { flag = 'crit-miss'; note = opt.on1 || 'Doğal 1!'; }
+  if (krit) { flag = 'crit-hit'; note = opt.on20 || 'Doğal 20!'; }
+  else if (kept === 1 && say === kept) { flag = 'crit-miss'; note = opt.on1 || 'Doğal 1!'; }
+  else if (mode === 'adv' && Math.min(a, b) === 1) note = 'Avantajda yüksek zar geçerlidir: öbür zarda gelen 1 sayılmaz.';
   // SRD 5.2.1: saldırıda doğal 1 bonusa bakmadan ıskalar; sonuç "1" yazar. Yetenek ve kurtarma zarında bonus yine eklenir.
-  if (opt.saldiri) SV.sonKrit = kept === 20;                          // son saldırı kritik miydi (sinsi saldırı zarları da ikiye katlanır)
-  if (opt.saldiri && kept === 1 && total !== 1) { total = 1; detail = `d20 (${!b ? a : `${a} ve ${b}`}) · doğal 1, bonus eklenmez`; }
+  if (opt.saldiri) SV.sonKrit = krit;                                  // son saldırı kritik miydi (sinsi saldırı zarları da ikiye katlanır)
+  if (opt.saldiri && kept === 1 && total !== 1) { total = 1; detail = `${detail.split(')')[0]}) · doğal 1, bonus eklenmez`; }
+  if (K.kal) { total = 0; flag = 'crit-miss'; note = `${K.kal}: STR ve DEX kurtarması kendiliğinden başarısız.`; detail = `d20 (${kept}) sayılmaz`; }
+  else {
+    if (K.av.length) detail += ` · avantaj: ${K.av.join(', ')}`;
+    if (K.dz.length) detail += ` · dezavantaj: ${K.dz.join(', ')}`;
+    if (avVar && dzVar) detail += ' · avantaj ve dezavantaj birbirini götürdü';
+  }
+  detail += sans;
   const tag = mode === 'adv' ? ' (avantaj)' : mode === 'dis' ? ' (dezavantaj)' : '';
   const dice = [{ s:20, v:a }];
   if (b) { dice.push({ s:20, v:b }); dice[(mode === 'adv' ? a < b : a > b) ? 0 : 1].x = 1; }   // atılan (düşük ya da yüksek) zarı işaretle
+  if (opt.kural && opt.kural.tur === 'save' && opt.kural.ab === 'con' && KONS.id && KONS.id === C.id) {   // bekleyen konsantrasyon kurtarması
+    const ok = total >= KONS.zd; KONS.id = '';
+    note = `${note ? note + ' ' : ''}ZD ${KONS.zd}: ${ok ? `konsantrasyonun (${C.kons}) sürüyor.` : `konsantrasyonun bozuldu, ${C.kons} bitti.`}`;
+    if (!ok) { C.kons = ''; changed(); if (typeof renderMe === 'function' && store.net.role !== 'dm') setTimeout(renderMe, SAVAS.gecikme); }
+  }
   showRoll({ label: label + tag, total, detail, flag, note, dice, d20: true, ini: !!opt.ini });   // d20: hasar sayılmaz; ini: savaş sırasına yazılır (BÖLÜM 10b)
-  if (mode !== 'normal') { setDiceMode('normal'); save(); }   // avantaj / dezavantaj tek atışlıktır
-  return { kept, total };
+  if (sec !== 'normal') { setDiceMode('normal'); save(); }   // elle seçilen avantaj / dezavantaj tek atışlıktır
+  return { kept, total, krit };
 }
 
 /* "2d6+3" ya da "1d8+3 slashing" gibi bir ifadeyi parçalarına ayırır */
@@ -5552,10 +5643,15 @@ function rollExpr(expr, label, opt = {}) {
   const terms = parseDice(expr);
   if (!terms.length) { notify('Zar ifadesi anlaşılamadı', 'Şöyle yaz: 1d8+3 ya da 2d6'); return null; }
   let total = 0, detail = '';
-  const dice = [];
+  const dice = [], sec = store.diceMode, d20 = terms.filter(t => t.s === 20);
+  const cift = sec !== 'normal' && !opt.hasar && !opt.crit && d20.length === 1 && d20[0].n === 1 ? d20[0] : null;   // elle yazılan "1d20+5": avantaj burada da geçer
   terms.forEach((t, i) => {
     const op = i === 0 ? (t.neg ? '−' : '') : (t.neg ? ' − ' : ' + ');
-    if (t.s) {
+    if (t === cift) {
+      const a = die(20), b = die(20), kept = sec === 'adv' ? Math.max(a, b) : Math.min(a, b), at = a === kept ? b : a;
+      dice.push({ s: 20, v: kept }, { s: 20, v: at, x: 1 });
+      total += t.neg ? -kept : kept; detail += `${op}d20 (${kept} alındı, ${at} atıldı)`;
+    } else if (t.s) {
       const n = opt.crit ? t.n * 2 : t.n;
       const r = Array.from({ length: n }, () => die(t.s));
       r.forEach(v => dice.push({ s: t.s, v }));
@@ -5564,29 +5660,31 @@ function rollExpr(expr, label, opt = {}) {
       detail += `${op}${n}d${t.s} (${r.join(', ')})`;
     } else { total += t.neg ? -t.k : t.k; detail += op + t.k; }
   });
+  if (cift) { label += sec === 'adv' ? ' (avantaj)' : ' (dezavantaj)'; setDiceMode('normal'); save(); }
   showRoll({ label, total, detail, flag: opt.crit ? 'crit-hit' : '', note: opt.crit ? 'Kritik vuruş: hasar zarları iki kez atıldı.' : (opt.note || ''), dice, hasar: !!opt.hasar, hedefsiz: !!opt.hedefsiz, iyi: !!opt.iyi, kendi: !!opt.kendi, kurt: opt.kurt || null });
   return total;
 }
 
+const skillOpt = k => ({ kural: { tur: 'yetenek', ab: SKILL[k].ab, skill: k }, guvenilir: int(C.skills[k]) > 0 && sinifMi('Rogue', 7) });
 /* Sayfadaki zar düğmelerinin hepsi buraya gelir */
 function doRoll(btn) {
   const kind = btn.dataset.roll, k = btn.dataset.k;
   const row = btn.closest('.li, [data-row]');          // kağıttaki satır ya da masadaki kutumdaki satır
   const i = row ? int(row.dataset.i) : -1;
 
-  if (kind === 'ability') { const a = ABIL.find(x => x.k === k); rollD20(`${a.en} (${a.tr}) zarı`, [[a.k.toUpperCase(), mod(k)]]); }
-  else if (kind === 'save') { const a = ABIL.find(x => x.k === k); rollD20(`${a.en} kurtarma zarı`, [[a.k.toUpperCase(), mod(k)], ['yetkinlik', C.saves[k] ? pb() : 0]]); }
-  else if (kind === 'skill') { const s = SKILL[k]; rollD20(`${s.en} (${s.tr})`, [[s.ab.toUpperCase(), mod(s.ab)], [C.skills[k] === 2 ? 'uzmanlık' : 'yetkinlik', int(C.skills[k]) * pb()]]); }
-  else if (kind === 'init') rollD20('İnisiyatif', [['DEX', mod('dex')], ['ek bonus', C.initBonus]], { ini: true });
+  if (kind === 'ability') { const a = ABIL.find(x => x.k === k); rollD20(`${a.en} (${a.tr}) zarı`, [[a.k.toUpperCase(), mod(k)]], { kural: { tur: 'yetenek', ab: k } }); }
+  else if (kind === 'save') { const a = ABIL.find(x => x.k === k); rollD20(`${a.en} kurtarma zarı`, saveParts(k), { kural: { tur: 'save', ab: k } }); }
+  else if (kind === 'skill') { const s = SKILL[k]; rollD20(`${s.en} (${s.tr})`, skillParts(k), skillOpt(k)); }
+  else if (kind === 'init') rollD20('İnisiyatif', [['DEX', mod('dex')], ['ek bonus', C.initBonus]], { ini: true, kural: { tur: 'init', ab: 'dex' } });
   else if (kind === 'spellatk') {
     if (!C.spellAbility) { notify('Önce büyü yeteneğini seç', 'Büyüler sekmesinin en üstündeki listeden.'); return; }
-    rollD20('Büyü saldırısı', [[C.spellAbility.toUpperCase(), mod(C.spellAbility)], ['yetkinlik', pb()]], { on20:'Kritik vuruş! Hasar zarlarını iki kez at.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true });
+    rollD20('Büyü saldırısı', [[C.spellAbility.toUpperCase(), mod(C.spellAbility)], ['yetkinlik', pb()]], { on20:'Kritik vuruş! Hasar zarlarını iki kez at.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true, kural: { tur: 'saldiri', ab: C.spellAbility } });
   }
   else if (kind === 'attack') {
     const a = C.attacks[i]; if (!a) return;
-    const r = rollD20(`${a.name || 'Saldırı'}: vuruş zarı`, [[a.ab.toUpperCase(), mod(a.ab)], ['yetkinlik', a.prof ? pb() : 0], ['ek bonus', a.bonus]],
-      { on20:'Kritik vuruş! Şimdi hasar zarına bas, zarlar iki kez atılır.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true });
-    critRow = r.kept === 20 ? i : -1;
+    const r = rollD20(`${a.name || 'Saldırı'}: vuruş zarı`, attackParts(a),
+      { on20:'Kritik vuruş! Şimdi hasar zarına bas, zarlar iki kez atılır.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true, kritAlt: kritAlt(), kural: { tur: 'saldiri', ab: a.ab, a } });
+    critRow = r.krit ? i : -1;
   }
   else if (kind === 'sinsi') {
     const n = sinsiZar(C); if (!n) return;
@@ -5597,9 +5695,9 @@ function doRoll(btn) {
   }
   else if (kind === 'ek-vurus') {                                    // öbür eldeki hafif silahla ek saldırı (R3 madde 42)
     const x = ekSaldiri(); if (!x) return;
-    const r = rollD20(`${x.a.name}: ek saldırı (öbür el)`, [[x.a.ab.toUpperCase(), mod(x.a.ab)], ['yetkinlik', x.a.prof ? pb() : 0], ['ek bonus', x.a.bonus]],
-      { on20:'Kritik vuruş! Şimdi ek saldırının hasar zarına bas.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true });
-    critRow = r && r.kept === 20 ? 'ek' : -1;
+    const r = rollD20(`${x.a.name}: ek saldırı (öbür el)`, attackParts(x.a),
+      { on20:'Kritik vuruş! Şimdi ek saldırının hasar zarına bas.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true, kritAlt: kritAlt(), kural: { tur: 'saldiri', ab: x.a.ab, a: x.a } });
+    critRow = r && r.krit ? 'ek' : -1;
   }
   else if (kind === 'ek-hasar') {
     const x = ekSaldiri(); if (!x) return;
@@ -5609,8 +5707,8 @@ function doRoll(btn) {
   else if (kind === 'silahsiz') {                                     // yumruk / tekme (masada kendi camımdan da: C her zaman benim kağıdım ya da DM'in baktığı)
     const u = silahsiz();
     const r = rollD20('Yumruk / tekme: vuruş zarı', [[u.ab.toUpperCase(), u.am], ['yetkinlik', u.p]],
-      { on20:'Kritik vuruş! Şimdi hasar zarına bas.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true });
-    critRow = r && r.kept === 20 ? 'silahsiz' : -1;
+      { on20:'Kritik vuruş! Şimdi hasar zarına bas.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true, kritAlt: kritAlt(), kural: { tur: 'saldiri', ab: u.ab } });
+    critRow = r && r.krit ? 'silahsiz' : -1;
   }
   else if (kind === 'silahsiz-hasar') {
     rollExpr(silahsiz().dmg, 'Yumruk / tekme: hasar (ezici)', { crit: critRow === 'silahsiz', hasar: true });
@@ -5838,7 +5936,7 @@ function refresh() {
     b.title = ['Yetkin değil', 'Yetkin', 'Uzman: yetkinlik bonusu iki kez eklenir'][int(C.skills[s.k])];
     $(`[data-roll="skill"][data-k="${s.k}"]`).textContent = sign(skillBonus(s.k));
   });
-  ['perception', 'investigation', 'insight'].forEach(k => out('passive.' + k, 10 + skillBonus(k)));
+  ['perception', 'investigation', 'insight'].forEach(k => out('passive.' + k, pasifDeger(k)));
 
   // Savaş değerleri
   out('init', sign(mod('dex') + int(C.initBonus)));
@@ -5846,8 +5944,8 @@ function refresh() {
   out('acNote', C.acOto ? acNotu() : C.armorType
     ? 'Zırhının verdiği değeri yaz' + (C.shield ? ', kalkan için 2 ekle.' : '.')
     : `Zırhsız hesap: 10 + DEX${C.shield ? ' + 2 kalkan' : ''} = ${10 + mod('dex') + (C.shield ? 2 : 0)}`);
-  const sp = Math.max(0, int(C.speed)), slow = Math.max(0, sp - 5 * int(C.exh));
-  out('speedAlt', `${tr(sp / 5)} kare, yaklaşık ${tr(Math.round(sp * 0.3))} m` + (C.exh ? `. Bitkinlikle ${slow} ft` : ''));
+  const sp = Math.max(0, int(C.speed)), hz = hizSimdi();
+  out('speedAlt', `${tr(sp / 5)} kare, yaklaşık ${tr(Math.round(sp * 0.3))} m` + (hz.ft !== sp ? `. Şu an ${hz.ft} ft (${hz.not})` : ''));
 
   const max = Math.max(0, int(C.hp.max)), cur = int(C.hp.cur);
   const pct = max ? clamp(cur / max, 0, 1) : 0;
@@ -5865,7 +5963,7 @@ function refresh() {
 
   // Durumlar
   $$('#conds .chip').forEach(b => b.setAttribute('aria-pressed', String(C.conds.includes(b.dataset.k))));
-  $('#condNotes').innerHTML = CONDS.filter(c => C.conds.includes(c.k)).map(c => `<p><b>${c.en} (${c.tr}):</b> ${c.d}</p>`).join('');
+  $('#condNotes').innerHTML = CONDS.filter(c => C.conds.includes(c.k)).map(c => `<p><b>${c.en} (${c.tr}):</b> ${c.d}</p>`).join('') + (C.conds.length ? '<p class="hint">Avantaj ve dezavantajlar senin zarlarına kendiliğinden işler.</p>' : '');
   out('exh', C.exh);
   out('exhNote', C.exh >= 6 ? '6. kademe: karakter ölür.' : C.exh ? `d20 zarlarına −${2 * C.exh}, hıza −${5 * C.exh} ft. Zarlara kendiliğinden uygulanır.` : 'Bitkin değilsin.');
 
@@ -5882,8 +5980,8 @@ function refresh() {
 
   // Envanter
   const carried = C.items.reduce((sum, it) => sum + Math.max(0, num(it.qty)) * Math.max(0, num(it.wt)), 0);
-  const cap = int(C.abilities.str) * 15 * (C.size === 'Large' ? 2 : 1);
-  out('carry', `Toplam yük ${tr(carried)} lb. Taşıma kapasiten ${tr(cap)} lb (STR skoru × 15${C.size === 'Large' ? ' × 2' : ''}).` + (carried > cap ? ' Kapasiteni aştın: hızın düşer.' : ''));
+  const katK = (C.size === 'Large' ? 2 : 1) * (turKey() === 'Goliath' ? 2 : 1), cap = int(C.abilities.str) * 15 * katK;   // Powerful Build: bir boy büyük sayılır
+  out('carry', `Toplam yük ${tr(carried)} lb. Taşıma kapasiten ${tr(cap)} lb (STR skoru × 15${katK > 1 ? ` × ${katK}` : ''}).` + (carried > cap ? ' Kapasiteni aştın: hızın en çok 5 ft olur.' : ''));
   const gp = int(C.coins.cp) / 100 + int(C.coins.sp) / 10 + int(C.coins.ep) / 2 + int(C.coins.gp) + int(C.coins.pp) * 10;
   out('coinTotal', `Toplam değer: ${tr(gp)} altın (GP)`);
 
@@ -6260,7 +6358,7 @@ const ACTIONS = {
   insp: () => {
     if (store.net.role === 'player') {        // masadayken ilhamı yalnızca DM verir; oyuncu elindekini harcayabilir
       if (!C.insp) { notify('İlhamı yalnızca DM verebilir', 'DM verdiğinde yıldız kendiliğinden yanar.'); return; }
-      C.insp = false; changed(); notify('İlhamını kullandın', 'Bir d20 zarını yeniden atabilirsin.'); return;
+      C.insp = false; changed(); notify('İlhamını kullandın', 'Az önce attığın bir zarı yeniden at; yeni sonuç geçerli.'); return;
     }
     C.insp = !C.insp; changed(); if (C.insp) ses('ilham');
   },
@@ -6280,8 +6378,8 @@ const ACTIONS = {
     const inp = b.dataset.src === 'me' ? $('#meAmount') : $('#hpAmount'), n = Math.max(0, int(inp.value));
     if (!n) { inp.focus(); notify('Önce miktarı yaz', 'Kutuya sayıyı gir, sonra düğmeye bas.'); return; }
     if (b.dataset.k === 'dmg') {
-      const dog = !!($(b.dataset.src === 'me' ? '#meDogrudan' : '#hpDogrudan') || {}).checked, t = hasarDus(C, n, dog);
-      notify(`${n} hasar aldın`, hasarAyrinti(n, t, dog) + (dusunce(C) || `Kalan can: ${C.hp.cur}`));
+      const dog = !!($(b.dataset.src === 'me' ? '#meDogrudan' : '#hpDogrudan') || {}).checked, t = hasarDus(C, n, dog), ks = konsHasar(C, n);
+      notify(`${n} hasar aldın`, hasarAyrinti(n, t, dog) + (dusunce(C) || `Kalan can: ${C.hp.cur}.`) + ks);
     } else {
       C.hp.cur = Math.min(Math.max(0, int(C.hp.max)), Math.max(0, int(C.hp.cur)) + n);
       notify(`${n} can yeniledin`, `Şimdiki can: ${C.hp.cur}`);
@@ -6294,6 +6392,7 @@ const ACTIONS = {
     setInput('hp.cur'); setInput('hp.temp'); changed();
   },
   hitdie: () => {
+    if (int(C.hp.cur) <= 0) { notify('0 canla dinlenilmez', 'Can zarı kısa dinlenmede harcanır; dinlenmek için en az 1 canın olmalı.'); return; }
     if (C.level - int(C.hdUsed) <= 0) { notify('Can zarın kalmadı', 'Uzun dinlenmede hepsi geri gelir.'); return; }
     if (int(C.hp.cur) >= int(C.hp.max)) { notify('Canın zaten dolu', 'Can zarını canın azaldığında harca.'); return; }   // yeni başlayan tek zarını boşa harcamasın
     const sides = int(C.hitDie.slice(1)), r = die(sides), heal = Math.max(1, r + mod('con'));
@@ -6315,10 +6414,10 @@ const ACTIONS = {
   kaydet: () => { flush(); const ok = $('#saveState').dataset.s === 'ok'; notify(ok ? 'Kaydedildi' : 'Kaydedilemedi', ok ? 'Karakterlerin bu tarayıcıda saklı. Başka cihaz için “Karakterler > Dışa aktar”.' : $('#saveState').parentNode.title); },
   longrest: async () => {
     if (mode === 'peek') return;
-    if (!await confirmBox('Uzun dinlenme yapılsın mı? Canın, can zarların, büyü yuvaların ve sınıf hakların yenilenir, geçici can ve ölüm zarı işaretleri sıfırlanır, bitkinlik bir kademe azalır.', 'Dinlen')) return;
+    if (!await confirmBox((int(C.hp.cur) <= 0 ? 'Canın 0: kurala göre dinlenmeye başlamak için en az 1 can gerekir (DM izin veriyorsa devam et). ' : '') + 'Uzun dinlenme yapılsın mı? Canın, can zarların, büyü yuvaların ve sınıf hakların yenilenir, geçici can ve ölüm zarı işaretleri sıfırlanır, bitkinlik bir kademe azalır.', 'Dinlen')) return;
     C.hp.cur = Math.max(0, int(C.hp.max)); C.hp.temp = 0; C.hdUsed = 0; C.ds = { s:0, f:0 };
     C.gun = int(C.gun) + 1;                                           // oyun günü: kitap okuma (BÖLÜM 8d)
-    C.slots.forEach(s => { s.u = 0; }); C.kons = '';                  // uyuyunca konsantrasyon da biter (BÖLÜM 8e)
+    C.slots.forEach(s => { s.u = 0; }); C.kons = ''; KONS.id = '';                  // uyuyunca konsantrasyon da biter (BÖLÜM 8e)
     C.exh = Math.max(0, int(C.exh) - 1);
     const hak = hakDinlen('uzun');
     if (turKey() === 'Human') C.insp = true;                          // Resourceful: her uzun dinlenmede ilham
@@ -6328,7 +6427,9 @@ const ACTIONS = {
   },
   'ds-s': b => { const n = int(b.dataset.n) + 1, once = int(C.ds.s); C.ds.s = once === n ? n - 1 : n; if (C.ds.s > once && int(C.hp.cur) <= 0 && C.ds.f < 3) reviveAtOne(true); changed(); },
   'ds-f': b => { const n = int(b.dataset.n) + 1; C.ds.f = C.ds.f === n ? n - 1 : n; changed(); },
-  cond: b => { const k = b.dataset.k, i = C.conds.indexOf(k); if (i < 0) C.conds.push(k); else C.conds.splice(i, 1); changed(); },
+  cond: b => { const k = b.dataset.k, i = C.conds.indexOf(k); if (i < 0) C.conds.push(k); else C.conds.splice(i, 1);
+    if (i < 0 && ETKISIZ.includes(k) && C.kons) notify(`${CONDS.find(x => x.k === k).en}`, konsBitir(C, 'aksiyon alamıyorsun').trim());
+    changed(); },
   exh: b => { C.exh = clamp(int(C.exh) + int(b.dataset.d), 0, 6); changed(); },
 
   'slot-total': b => { const s = C.slots[int(b.dataset.i)]; s.t = clamp(s.t + int(b.dataset.d), 0, 9); s.u = clamp(s.u, 0, s.t); changed(); },
@@ -7140,12 +7241,13 @@ function zirhDurum(c) {
   c.items.forEach(it => { if (!it.eq) return; const e = esyaBul(it); if (!e || !e.zirh) return; if (e.alt === 'kalkan') kalkan = true; else if (!govde) govde = e; });
   return { govde, kalkan };
 }
+const ejderAc = c => calc(c, () => sinifMi('Sorcerer', 3) && byAltSrd('Sorcerer'));   // Draconic Resilience: zırhsızken 10 + DEX + CHA
 function acHesap(c) {
   const { govde } = zirhDurum(c), dex = kMod(c, 'dex'), cls = String(c.cls || '').trim().toLowerCase();
   let ac;
   if (govde) { const z = govde.zirh; ac = z.ac + (z.dex >= 99 ? dex : z.dex ? Math.min(z.dex, dex) : 0); }
-  else ac = 10 + dex + (cls === 'barbarian' ? kMod(c, 'con') : cls === 'monk' && !c.shield ? kMod(c, 'wis') : 0);   // zırhsız savunma
-  return ac + (c.shield ? 2 : 0);
+  else ac = 10 + dex + (cls === 'barbarian' ? kMod(c, 'con') : cls === 'monk' && !c.shield ? kMod(c, 'wis') : ejderAc(c) ? kMod(c, 'cha') : 0);   // zırhsız savunma
+  return ac + (c.shield ? 2 : 0) + (govde && secimVar(c, 'Defense') ? 1 : 0);              // Defense dövüş stili: zırhlıyken +1
 }
 function zirhUygula(c) {                                               // kuşanma değişince: tür, kalkan ve AC kendiliğinden
   const { govde, kalkan } = zirhDurum(c);
@@ -7155,12 +7257,12 @@ function zirhUygula(c) {                                               // kuşan
 function acNotu() {                                                    // AC'nin altındaki not (refresh)
   if (!C.acOto) return '';
   const { govde } = zirhDurum(C), z = govde && govde.zirh, uy = [];
-  const sat = govde ? `${govde.k}: ${z.ac}${z.dex >= 99 ? ' + DEX' : z.dex ? ' + DEX (en çok 2)' : ''}` : 'Zırhsız: 10 + DEX' + ({ barbarian: ' + CON', monk: C.shield ? '' : ' + WIS' }[String(C.cls).trim().toLowerCase()] || '');
+  const sat = govde ? `${govde.k}: ${z.ac}${z.dex >= 99 ? ' + DEX' : z.dex ? ' + DEX (en çok 2)' : ''}` : 'Zırhsız: 10 + DEX' + ({ barbarian: ' + CON', monk: C.shield ? '' : ' + WIS', sorcerer: ejderAc(C) ? ' + CHA' : '' }[String(C.cls).trim().toLowerCase()] || '');
   if (govde && z.str && int(C.abilities.str) < z.str) uy.push(`STR ${z.str} gerekir: hızın 10 ft düşer`);
   if (govde && !C.profs[{ hafif: 'light', orta: 'medium', agir: 'heavy' }[govde.alt]] && (C.profs.light || C.profs.medium || C.profs.heavy || C.profs.shields))
     uy.push('bu zırhta eğitimin yok: STR / DEX zarlarında dezavantaj, büyü yapamazsın');
   if (C.shield && !C.profs.shields && (C.profs.light || C.profs.medium || C.profs.heavy)) uy.push('kalkan eğitimin yok: kurala göre +2 almazsın');
-  return `${sat}${C.shield ? ' + 2 kalkan' : ''} = ${acHesap(C)}. Kuşandığın zırhtan kendiliğinden.${uy.length ? ' Dikkat: ' + uy.join('; ') + '.' : ''}`;
+  return `${sat}${C.shield ? ' + 2 kalkan' : ''}${govde && secimVar(C, 'Defense') ? ' + 1 Defense stili' : ''} = ${acHesap(C)}. Kuşandığın zırhtan kendiliğinden.${uy.length ? ' Dikkat: ' + uy.join('; ') + '.' : ''}`;
 }
 
 // ── Pencere ──
@@ -7430,7 +7532,7 @@ Object.assign(ACTIONS, {
   'kitap-bak': b => {
     const it = C.items[int(b.dataset.i)], e = esyaBul(it); if (!e || !e.kitap) return;
     const s = SKILL[e.kitap.x];
-    rollD20(`${s.en} (${s.tr}) · kitaba bakarak`, [[s.ab.toUpperCase(), mod(s.ab)], [C.skills[e.kitap.x] === 2 ? 'uzmanlık' : 'yetkinlik', int(C.skills[e.kitap.x]) * pb()], ['kitap', 5]]);
+    rollD20(`${s.en} (${s.tr}) · kitaba bakarak`, skillParts(e.kitap.x).concat([['kitap', 5]]), skillOpt(e.kitap.x));
   },
 });
 /* Tür / sınıf / geçmiş kutusu (2026-11-12, kullanıcının isteği): bir sınıf yazılıyken başkası da seçilebilsin.
@@ -7845,14 +7947,14 @@ function byYap(i, yuvaSec) {
     if (C.byHak && C.byHak.p === 'hepsi') C.byHak = Object.assign({}, C.byHak, { p: 0 });
   }
   BY.son = { a: b.a, yuva }; BY.krit = '';
-  const once = C.kons; if (b.c) C.kons = b.a;
+  const once = C.kons; if (b.c) { C.kons = b.a; KONS.id = ''; }
   const ad = `${b.a}${b.t !== b.a ? ` (${b.t})` : ''}${yuva > b.s ? ` · ${yuva}. sv yuva` : ''}`;
   const isin = b.a === 'Eldritch Blast' ? byCantripKat(int(C.level)) : 0;
   const kons = b.c && once && once !== b.a ? ` Konsantrasyonun ${once} büyüsünden buna geçti.` : '';
   if (b.at) {
     const r = rollD20(`${ad}: büyü saldırısı${isin > 1 ? ` (${isin} ışından biri)` : ''}`, [[C.spellAbility.toUpperCase(), mod(C.spellAbility)], ['yetkinlik', pb()]],
-      { on20: 'Kritik vuruş! Şimdi hasar zarına bas, zarlar iki kez atılır.', on1: 'Doğal 1: büyü ıskalar.', saldiri: true });
-    BY.krit = r && r.kept === 20 ? b.a : '';
+      { on20: 'Kritik vuruş! Şimdi hasar zarına bas, zarlar iki kez atılır.', on1: 'Doğal 1: büyü ıskalar.', saldiri: true, kural: { tur: 'saldiri', ab: C.spellAbility } });
+    BY.krit = r && r.krit ? b.a : '';
     if (kons) notify('Konsantrasyon', kons.trim());
   } else if (b.sv) {
     const hl = hedefListe();
@@ -7905,7 +8007,7 @@ Object.assign(ACTIONS, {
   'by-yap': b => { const li = b.closest('li'), sel = li && $('select.mc-yuva', li); byYap(int(b.dataset.i), sel ? int(sel.value) : 0); },
   'by-zar': b => byZarAt(int(b.dataset.i), 'h'),
   'by-iyi': b => byZarAt(int(b.dataset.i), 'iy'),
-  'by-kons': () => { C.kons = ''; changed(); if (mode === 'table') renderMe(); },
+  'by-kons': () => { C.kons = ''; KONS.id = ''; changed(); if (mode === 'table') renderMe(); },
   'me-yuva': b => { ACTIONS['slot-pip'](b); renderLists(); if (mode === 'table') renderMe(); },
 });
 Object.assign(ACTIONS, {
@@ -8420,7 +8522,7 @@ function tkCevap(id, evet) {
 function tkZarAt(id) {
   const t = tkBenim(id); if (!t || t.durum !== 'zar') return;
   const s = SKILL[t.beceri], own = ownChar(), k = t.beceri;
-  const r = calc(own, () => rollD20(`${s.en} (${s.tr}) · tüccarla pazarlık, ZD ${t.zd}`, [[s.ab.toUpperCase(), mod(s.ab)], [own.skills[k] === 2 ? 'uzmanlık' : 'yetkinlik', int(own.skills[k]) * pb()]]));
+  const r = calc(own, () => rollD20(`${s.en} (${s.tr}) · tüccarla pazarlık, ZD ${t.zd}`, skillParts(k), skillOpt(k)));
   t.durum = 'bekle'; tkCiz();
   setTimeout(() => send(net.conn, { t: 'teklif-zar', id: t.id, total: r ? r.total : 0, kept: r ? r.kept : 0 }), SAVAS.gecikme);   // sonuç zar yere inince gitsin
 }
@@ -8935,7 +9037,7 @@ function playerReceive(conn, msg) {
     const own = ownChar(), on = !!msg.on;
     if (own.insp !== on) { own.insp = on; changed(); }
     if (on) ses('ilham');
-    notify(on ? 'DM sana ilham verdi' : 'DM ilhamını geri aldı', on ? 'Bir d20 zarını yeniden atabilirsin. Kullanınca yıldıza bas.' : '');
+    notify(on ? 'DM sana ilham verdi' : 'DM ilhamını geri aldı', on ? 'Attığın bir zarı (hasar da olur) hemen yeniden atabilirsin. Kullanınca yıldıza bas.' : '');
   }
   else if (msg.t === 'roster') { net.roster = readRoster(msg.roster); net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); if (msg.dm) net.dmName = short(msg.dm, 30); net.dmPortre = DM_PORTRE.includes(msg.dmp) ? msg.dmp : ''; renderNetUI(); renderTable(); }
   else if (msg.t === 'hasar') hasarAl(clamp(int(msg.miktar), 0, 9999), short(msg.kimden, 40), !!msg.dogrudan);   // DM'in uyguladığı hasar (BÖLÜM 10b)
@@ -9188,7 +9290,7 @@ function pcCard(p) {
   return calc(c, () => {
     const max = Math.max(0, int(c.hp.max)), cur = int(c.hp.cur), temp = int(c.hp.temp), pct = max ? clamp(cur / max, 0, 1) : 0;
     const who = [deger(c.species), deger(c.cls)].filter(Boolean).join(' ');
-    const stat = (v, l, t) => `<div class="pc-stat" title="${t}"><b>${v}</b><span>${l}</span></div>`, pas = k => 10 + skillBonus(k);
+    const stat = (v, l, t) => `<div class="pc-stat" title="${t}"><b>${v}</b><span>${l}</span></div>`, pas = pasifDeger;
     const tags = c.conds.map(k => CONDS.find(x => x.k === k)).filter(Boolean).map(x => `<span class="tag bad" title="${esc(x.d)}">${x.en}</span>`).join('')
       + (c.exh ? `<span class="tag bad">Bitkinlik ${int(c.exh)}</span>` : '') + (c.insp ? '<span class="tag">İlham var</span>' : '')
       + (cur > 0 && int(c.ds.f) ? `<span class="tag bad" title="Uzun dinlenmeye kadar kalır">Ölüm başarısızlığı ${int(c.ds.f)}/3</span>` : '')
@@ -9206,11 +9308,11 @@ function pcCard(p) {
       <div class="pc-stats">
         ${stat(int(c.ac), 'AC', 'Armor Class: vurmak için tutturulması gereken sayı')}
         ${stat(sign(mod('dex') + int(c.initBonus)), 'İnisiyatif', 'Initiative bonusu')}
-        ${stat(int(c.speed), 'Hız (ft)', 'Speed')}
+        ${stat(hizSimdi().ft, 'Hız (ft)', 'Speed')}
         ${stat(pas('perception'), 'Pasif algı', 'Passive Perception: zar atmadan fark ettikleri')}
       </div>
       <p class="pc-pas" title="Passive Investigation ve Passive Insight">Pasif araştırma <b>${pas('investigation')}</b> · pasif sezgi <b>${pas('insight')}</b></p>
-      <div class="pc-saves" title="Kurtarma zarı bonusları. Renkli olanlarda yetkin.">${ABIL.map(a => `<span class="${c.saves[a.k] ? 'p' : ''}">${a.k.toUpperCase()} <b>${sign(saveBonus(a.k))}</b></span>`).join('')}</div>
+      <div class="pc-saves" title="Kurtarma zarı bonusları. Renkli olanlarda yetkin.">${ABIL.map(a => `<span class="${saveYetkin(a.k) ? 'p' : ''}">${a.k.toUpperCase()} <b>${sign(saveBonus(a.k))}</b></span>`).join('')}</div>
       ${tags ? `<div class="tags">${tags}</div>` : ''}
       ${p.lastRoll ? `<p class="pc-last">Son zar: ${esc(p.lastRoll.label)} <b>${esc(p.lastRoll.total)}</b></p>` : ''}
       <footer class="pc-act"><button class="btn sm" data-act="peek" data-pid="${esc(p.pid)}"><svg class="ic"><use href="#i-scroll"/></svg>Kağıdı</button><button class="btn sm" data-act="give-insp" data-pid="${esc(p.pid)}" title="Heroic Inspiration: oyuncu bir d20 zarını yeniden atabilir">${c.insp ? 'İlhamı geri al' : 'İlham ver'}</button><button class="btn sm" data-act="esya-ver-ac" data-pid="${esc(p.pid)}" title="Çantasına eşya koy: katalogdan ya da kendi yazdığın (büyülü olabilir)">Eşya ver</button><button class="btn sm bad" data-act="kick" data-pid="${esc(p.pid)}">Çıkar</button></footer>
@@ -9583,11 +9685,11 @@ function hasarDus(c, n, dogrudan) {                                   // düşer
 const hasarAyrinti = (n, t, dogrudan) => dogrudan ? 'Doğrudan canından düştü (geçici can atlandı). ' : t ? `${t} tanesi geçici candan, ${n - t} tanesi candan düştü. ` : '';
 function hasarAl(miktar, kimden, dogrudan) {
   if (!miktar) return;
-  const c = ownChar(), t = hasarDus(c, miktar, dogrudan);
+  const c = ownChar(), t = hasarDus(c, miktar, dogrudan), ks = konsHasar(c, miktar);
   if (C === c) { setInput('hp.cur'); setInput('hp.temp'); }
   changed();
   if (mode === 'table') { renderMe(); renderTable(); }
-  notify(`${kimden || 'Bir düşman'} sana ${miktar} hasar verdi`, hasarAyrinti(miktar, t, dogrudan) + (dusunce(c) || `Kalan can: ${c.hp.cur} / ${int(c.hp.max)}`));
+  notify(`${kimden || 'Bir düşman'} sana ${miktar} hasar verdi`, hasarAyrinti(miktar, t, dogrudan) + (dusunce(c) || `Kalan can: ${c.hp.cur} / ${int(c.hp.max)}.`) + ks);
 }
 
 /* ───────── Tepsideki atan / hedef / hasar ve "Zar at"ın üstündeki hedef etiketi ───────── */
@@ -9880,7 +9982,7 @@ function siraIleri() {
   siraYay();
 }
 // Oyuncu: kendi inisiyatif zarı (kağıttaki İnisiyatif ile aynı hesap)
-function iniAt() { calc(ownChar(), () => rollD20('İnisiyatif', [['DEX', mod('dex')], ['ek bonus', C.initBonus]], { ini: true })); }
+function iniAt() { calc(ownChar(), () => rollD20('İnisiyatif', [['DEX', mod('dex')], ['ek bonus', C.initBonus]], { ini: true, kural: { tur: 'init', ab: 'dex' } })); }
 
 /* ───────── İsimliğe basınca (yalnızca DM): hedef yap ───────── */
 function koltukAc(el, tag) {
@@ -12246,19 +12348,19 @@ function renderMe() {
     const amount = document.activeElement && document.activeElement.id === 'meAmount' ? document.activeElement.value : '';
     detay = `<div class="mc-detay">
       <section><h3 lang="en">Saving Throws<em lang="tr">Kurtarma zarları</em></h3>
-        <div class="mc-kz">${ABIL.map(a => `<button class="mc-k roll${c.saves[a.k] ? ' p' : ''}" data-act="roll" data-roll="save" data-k="${a.k}" title="${a.en} kurtarma zarı at${c.saves[a.k] ? ' (yetkinsin)' : ''}"><span>${a.k.toUpperCase()}</span>${sign(saveBonus(a.k))}</button>`).join('')}</div></section>
+        <div class="mc-kz">${ABIL.map(a => `<button class="mc-k roll${saveYetkin(a.k) ? ' p' : ''}" data-act="roll" data-roll="save" data-k="${a.k}" title="${a.en} kurtarma zarı at${saveYetkin(a.k) ? ' (yetkinsin)' : ''}"><span>${a.k.toUpperCase()}</span>${sign(saveBonus(a.k))}</button>`).join('')}</div></section>
       <section><h3>Can<em>hasar ya da iyileşme</em></h3>
         <div class="mc-hp"><input type="number" id="meAmount" min="0" placeholder="Miktar" aria-label="Hasar ya da iyileşme miktarı" value="${esc(amount)}">
           <button class="btn sm bad" data-act="hp" data-k="dmg" data-src="me">Hasar</button><button class="btn sm good" data-act="hp" data-k="heal" data-src="me">İyileş</button></div>
         ${int(c.hp.temp) ? `<label class="check mc-dog" title="Hasar geçici canı (${int(c.hp.temp)}) atlayıp doğrudan canından düşsün"><input type="checkbox" id="meDogrudan"> Doğrudan cana (geçici canı atla)</label>` : ''}
         ${down && !olu(c) ? `<button class="btn sm bad" data-act="roll" data-roll="death" title="Kalkma hakkı ${3 - int(c.ds.s)}/3 · başarısızlık ${int(c.ds.f)}/3 (uzun dinlenmeye kadar)">Ölüm zarı at (${3 - int(c.ds.f)} hakkın kaldı)</button>` : ''}
         ${olu(c) ? `<p class="hp-note" style="margin:0">${oluNeden(c)}</p>` : ''}
-        ${c.insp ? '<button class="me-insp" data-act="insp" title="Kullanınca bas: bir d20 zarını yeniden atabilirsin"><svg class="ic"><use href="#i-star"/></svg>İlhamın var: kullan</button>' : ''}</section>
+        ${c.insp ? '<button class="me-insp" data-act="insp" title="Kullanınca bas: az önce attığın bir zarı yeniden atarsın, yeni sonuç geçerli"><svg class="ic"><use href="#i-star"/></svg>İlhamın var: kullan</button>' : ''}</section>
       <section style="grid-column:1/-1"><div class="mc-dort">
         <div class="mc-s" title="Proficiency: yetkin olduğun zarlara eklenir"><b>${sign(pb())}</b><span>Yetkinlik</span></div>
-        <div class="mc-s" title="Speed: bir turda yürüyebileceğin mesafe"><b>${int(c.speed)}</b><span>Hız (ft)</span></div>
+        <div class="mc-s" title="Speed: bir turda yürüyebileceğin mesafe${hizSimdi().not ? ` · ${esc(hizSimdi().not)}` : ''}"><b>${hizSimdi().ft}</b><span>Hız (ft)</span></div>
         <button class="mc-s" data-act="roll" data-roll="init" title="Initiative: inisiyatif zarı at"><b>${sign(mod('dex') + int(c.initBonus))}</b><span>İnisiyatif</span></button>
-        <div class="mc-s" title="Passive Perception: zar atmadan fark ettiklerin"><b>${10 + skillBonus('perception')}</b><span>Pasif algı</span></div></div>
+        <div class="mc-s" title="Passive Perception: zar atmadan fark ettiklerin"><b>${pasifDeger('perception')}</b><span>Pasif algı</span></div></div>
         <div class="me-foot"><button class="btn sm" data-act="me-look" title="Masadaki figürünü değiştir (kadın ya da erkek)">Figür: ${c.look === 'f' ? 'kadın' : c.look === 'm' ? 'erkek' : 'seçilmedi'}</button></div></section>
     </div>`;
   }
@@ -12282,7 +12384,7 @@ function renderMe() {
         <div class="mc-cb" title="Hit Points: can puanı${temp ? ` · ${temp} geçici can (önce o düşer)` : ''}">${bar}<span class="cb-n"><b>${Math.max(0, cur)}</b><span>/ ${max}</span>${temp ? `<em>+${temp}</em>` : ''}</span></div>
         ${down && !olu(c) ? `<button class="btn sm bad mc-olum" data-act="roll" data-roll="death" title="Kalkma hakkı ${3 - int(c.ds.s)}/3 · başarısızlık ${int(c.ds.f)}/3">Baygınsın: ölüm zarı at (${3 - int(c.ds.f)} hakkın kaldı)</button>`
           : olu(c) ? `<p class="mc-olum">${oluNeden(c)}</p>`
-          : yuvalar.length || c.kons ? `<div class="mc-yl">${yuvalar.map(y => `<span title="${y.k}. seviye büyü yuvaları: ${y.kalan} / ${y.t} kaldı"><small>${y.k}</small>${Array.from({ length: y.t }, (_, n) => `<i class="${n < y.kalan ? 'on' : ''}"></i>`).join('')}</span>`).join('')}${c.kons ? `<span class="yl-kons" title="Konsantrasyon: hasar alınca CON kurtarması atarsın">Konsantrasyon: <b>${esc(c.kons)}</b></span>` : ''}</div>` : ''}
+          : yuvalar.length || c.kons || c.conds.length || int(c.exh) ? `<div class="mc-yl">${c.conds.map(k => CONDS.find(x => x.k === k)).filter(Boolean).map(x => `<span class="yl-durum" title="${esc(x.d)}">${x.en}</span>`).join('')}${int(c.exh) ? `<span class="yl-durum" title="d20 zarların −${2 * int(c.exh)}, hızın −${5 * int(c.exh)} ft">Bitkinlik ${int(c.exh)}</span>` : ''}${yuvalar.map(y => `<span title="${y.k}. seviye büyü yuvaları: ${y.kalan} / ${y.t} kaldı"><small>${y.k}</small>${Array.from({ length: y.t }, (_, n) => `<i class="${n < y.kalan ? 'on' : ''}"></i>`).join('')}</span>`).join('')}${c.kons ? `<span class="yl-kons" title="Konsantrasyon: hasar alınca CON kurtarması atarsın">Konsantrasyon: <b>${esc(c.kons)}</b></span>` : ''}</div>` : ''}
       </div>
       <div class="mc-kut" aria-label="Saldırılar ve yetenekler">${kutular}</div>
       <div class="mc-yet" aria-label="Yetenek zarları">${ABIL.map(a => `<button class="mc-y" data-act="roll" data-roll="ability" data-k="${a.k}" title="${a.en} (${a.tr}) zarı at · skor ${int(c.abilities[a.k])}"><small>${a.k.toUpperCase()}</small><b>${sign(mod(a.k))}</b><i>${int(c.abilities[a.k])}</i></button>`).join('')}</div>
