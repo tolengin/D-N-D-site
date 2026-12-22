@@ -4768,6 +4768,7 @@ const ESYA_DIGER = [
   ['macera', 'Map', 'Harita', 0, 100, 'harita', 'Doğru bir haritaya bakınca yol bulmak için Survival zarına +5.'],
   ['macera', 'Mirror', 'Ayna', 0.5, 500, 'ayna', 'Çelik el aynası: köşeden bakmak, ışıkla işaret vermek için.'],
   ['macera', 'Net', 'Ağ', 3, 100, 'ag', 'Saldırılarından birinin yerine 15 ft uzağa atarsın: hedef DEX kurtarması, başaramazsa kurtulana kadar bağlı (Restrained).'],
+  ['macera', 'Molotov Cocktail', 'Molotof kokteyli', 1, 1000, 'iksir', 'Masanın kendi eşyası (SRD\'de yok; 2026-12-22). Ağzı bezle tıkanmış yanıcı şişe. Saldırılarından birinin yerine 20 ft uzağa atarsın: düştüğü yerin 5 ft çevresindekiler DEX kurtarması atar (ZD 8 + DEX + yetkinlik); başaramayan 2d6 ateş hasarı alır ve tutuşur, başaran yarısını alır.'],
   ['macera', 'Oil', 'Yağ', 1, 10, 'sise', 'Kandil ve fener yakıtı. Birine atıp ıslatırsın; ateş değerse fazladan 5 ateş hasarı.'],
   ['macera', 'Paper', 'Kâğıt', 0, 20, 'parsomen', 'Bir sayfa, yaklaşık 250 kelime.'],
   ['macera', 'Parchment', 'Parşömen', 0, 10, 'parsomen', 'Bir sayfa, yaklaşık 250 kelime.'],
@@ -5729,6 +5730,10 @@ function doRoll(btn) {
     const r = rollD20(`${x.a.name}: ek saldırı (öbür el)`, attackParts(x.a),
       { on20:'Kritik vuruş! Şimdi ek saldırının hasar zarına bas.', on1:'Doğal 1: saldırı ıskalar.', saldiri: true, kritAlt: kritAlt(), kural: { tur: 'saldiri', ab: x.a.ab, a: x.a } });
     critRow = r && r.krit ? 'ek' : -1;
+  }
+  else if (kind === 'firlat-hasar') {                                 // atılan şişenin hasarı (2026-12-22)
+    const k = btn.dataset.k, t = FIRLAT[k]; if (!t) return;
+    rollExpr(t.zar, `${ESYA[k].tr}: ${t.h} hasarı`, { hasar: true, kurt: firlatKurt(k) });
   }
   else if (kind === 'cift-vurus') {                                  // iki elle: önce ana el, sonra öbür el (2026-12-22)
     const x = ekSaldiri(); if (!x) return;
@@ -7118,7 +7123,10 @@ Object.assign(ACTIONS, {
    zırh ve kalkan kuşanınca AC kendiliğinden hesaplanır (C.acOto; AC'yi elle yazınca kapanır). Paketler içindekilere açılır.
    Pencerenin kipleri (KAT.mod): 'kagit' (bedava ekler), 'olustur' (oluşturmada altınla alır), 'pazar' / 'pazar-dm' (BÖLÜM 10g).
    ═══════════════════════════════════════════════════════════════════ */
-const ESYA_KUCUK = Object.fromEntries(Object.keys(ESYA).map(k => [k.toLowerCase(), k]));
+// 2026-12-22: Türkçe adla yazılan da bulunur ("Molotof kokteyli", "molotof"); İngilizce ad her zaman önce gelir
+const ESYA_KUCUK = Object.fromEntries([['molotof', 'Molotov Cocktail'], ['molotov', 'Molotov Cocktail']]
+  .concat(Object.values(ESYA).filter(e => e.tr && e.kat !== 'paket').flatMap(e => [[e.tr.toLowerCase(), e.k], [e.tr.toLocaleLowerCase('tr'), e.k]]))
+  .concat(Object.keys(ESYA).map(k => [k.toLowerCase(), k])));
 const esyaBul = x => { if (!x) return null; if (x.k && ESYA[x.k]) return ESYA[x.k]; const k = ESYA_KUCUK[String(x.name || '').trim().toLowerCase()]; return k ? ESYA[k] : null; };
 const esyaAdet = e => { const m = /\((\d+)\)$/.exec(e.tr); return e.kat === 'cephane' && m ? int(m[1]) : 1; };   // cephane bir satışta kaç tane
 const ESYA_IC = e => `<svg class="ic esya-ic" aria-hidden="true"><use href="#e-${e.ic}"/></svg>`;
@@ -7211,6 +7219,39 @@ function kutuHTML(o) {
     ${o.alt}${o.ip ? `<div class="kt-ip" role="tooltip">${o.ip}</div>` : ''}</div>`;
 }
 const HAK_IC = { soluk: 'i-plus', atilim: 'i-gec', yilmaz: 'i-kalkan', ofke: 'i-flame', ilham: 'i-nota', ilahi: 'i-star', vahsi: 'i-eye', butunluk: 'i-plus', smite: 'i-star', gozde: 'i-hedef' };
+/* Atılan şişeler (2026-12-22, kullanıcının isteği: "molotof kokteyl ekle"): çantada varsa kendi camında kutu. Atınca bir tane eksilir,
+   seçili hedefler DEX kurtarması atar (büyü kartı gibi DM'e gider; ZD 8 + DEX + yetkinlik, SRD 5.2.1 Acid / Alchemist's Fire gibi),
+   sonra hasar zarı. Molotof masanın kendi eşyası: 5 ft alan, 2d6 ateş, başaran yarısını alır ("Birden çok" hedefle). */
+const FIRLAT = {
+  'Molotov Cocktail': { zar: '2d6', h: 'ateş', yari: true, alan: true },
+  "Alchemist's Fire": { zar: '1d4', h: 'ateş', yari: false },
+  'Acid': { zar: '2d6', h: 'asit', yari: false },
+};
+const firlatZd = () => 8 + mod('dex') + pb();
+const firlatKurt = k => ({ buyu: ESYA[k].tr, sv: 'dex', zd: firlatZd(), yari: !!FIRLAT[k].yari });
+const firlatEsya = (c, k) => c.items.find(x => (esyaBul(x) || {}).k === k && int(x.qty) > 0);
+function firlatKutular(c) {
+  return Object.keys(FIRLAT).filter(k => firlatEsya(c, k)).slice(0, 2).map(k => {
+    const t = FIRLAT[k], e = ESYA[k], n = firlatEsya(c, k).qty, zd = calc(c, firlatZd), ht = t.h;
+    return kutuHTML({ cls: ' kt-buyu', ic: 'e-' + e.ic, n: `<small>ZD</small>${zd}`, ad: `${e.tr} ×${int(n)}`,
+      ust: `data-act="firlat" data-k="${esc(k)}" title="${esc(e.tr)}: at (bir tane eksilir); hedefler DEX kurtarması atar, ZD ${zd}"`,
+      alt: `<button class="kt-alt" data-act="roll" data-roll="firlat-hasar" data-k="${esc(k)}" title="Hasar zarı: ${t.zar} ${esc(ht)}">${HASAR_IC}${t.zar}</button>`,
+      ip: `<b>${esc(e.k)}</b> <i>${esc(e.tr)}</i><p>${esc(e.d)}</p><small>${t.alan ? 'Alan: hedefleri "Birden çok" ile seç · ' : ''}DEX kurtarması, ZD ${zd} · çantanda ${int(n)} tane</small>` });
+  }).join('');
+}
+function firlat(k) {
+  const t = FIRLAT[k], e = ESYA[k], it = t && firlatEsya(C, k); if (mode === 'peek' || !t) return;
+  if (!it) { notify(`Çantanda ${e.tr} kalmadı`); return; }
+  const hl = hedefListe(), role = store.net.role, kurt = firlatKurt(k);
+  if (role && !hl.length) { notify(`${e.tr}: önce hedef seç`, t.alan ? 'Alan: "Zar at" → "Birden çok" aç, düştüğü yerin 5 ft çevresindekileri seç (ya da kartlara bas).' : 'Zar tepsisinde "Hedef"ten ya da savaş kartına basarak.'); return; }
+  it.qty = int(it.qty) - 1;
+  if (role === 'player') send(net.conn, Object.assign({ t: 'kurt-iste', hedefler: hl, h: true }, kurt));
+  else if (role === 'dm') kartAc({ kimden: myName(), seat: 'dm', hedefler: hl, kurt, h: true });
+  ses('kupa');
+  notify(`${e.tr} atıldı`, `${hl.length ? hedefAdlar(hl) + ' ' : ''}DEX kurtarması atar (ZD ${kurt.zd}). Sonra hasar zarına bas (${t.zar}); ${t.yari ? 'başaran yarısını alır' : 'başaran hiç almaz'}.${t.alan && hl.length === 1 ? ' Alan: yanındakileri de "Birden çok" ile ekleyebilirdin.' : ''} Kalan: ${int(it.qty)}.`);
+  changed(); renderLists(); if (mode === 'table') renderMe();
+}
+Object.assign(ACTIONS, { firlat: b => firlat(b.dataset.k) });
 function meKutular(c) {                                                 // kendi camının yetenek kutuları (sırayla)
   const ekS = ekSaldiri(c), l = [];
   c.attacks.slice(0, 6).forEach((a, i) => {
@@ -7238,6 +7279,7 @@ function meKutular(c) {                                                 // kendi
   if (sinsiZar(c)) l.push(kutuHTML({ ic: 'i-hedef', n: `${sinsiZar(c)}d6`, ad: 'Sinsi saldırı', cls: ' kt-buyu',
     ust: `data-act="roll" data-roll="sinsi" title="Sinsi saldırı hasarı: ${sinsiZar(c)}d6"`, alt: '<span class="kt-alt">turda bir kez</span>',
     ip: '<b>Sneak Attack</b> <i>Sinsi saldırı</i><p>Turda bir kez, avantajlıyken ya da hedefin 5 ft yanında bir dostun varken (dezavantajlı değilken) ince (Finesse) ya da menzilli silahla vurunca. Önce silahının hasarını at, sonra buna bas. Kritik vuruştan sonra zarlar iki kez.</p>' }));
+  l.push(firlatKutular(c));
   l.push(byCamSatir(c));
   calc(c, () => hakListe().filter(h => hakEtki(h.k)).slice(0, 3).forEach(h => {
     const e = hakEtki(h.k), k = hakKalan(h);
