@@ -2063,7 +2063,24 @@ button.mz-sec:hover{background:var(--lit)}
 .ks-bil label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
 .ks-bil select{flex:1;min-width:0;padding:4px 6px;font-size:13px}
 @media (max-width:560px){.ks-kart{grid-template-columns:56px minmax(0,1fr)}.ks-av{width:56px;height:56px}.ks-kart .dk-is{grid-column:1/-1;justify-content:flex-start}}
-.tv-konus{position:absolute;z-index:9;left:calc(var(--povw) / var(--hud,1) + 72px);top:12px;display:flex;align-items:center;gap:calc(1 * var(--u));max-width:min(440px,46%);
+.tv-saat{position:absolute;z-index:10;left:calc(var(--povw) / var(--hud,1) + 12px);top:12px;color:var(--text)}
+.tv-saat[hidden]{display:none}
+.sa-gor{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 8px;background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow);color:inherit;font:inherit;text-align:left}
+button.sa-gor{cursor:pointer}
+button.sa-gor:hover{background:var(--surface-2)}
+.sa-gor .ic{width:22px;height:22px;flex:none;color:var(--g-saat,var(--accent))}
+.sa-gor b{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.sa-gor small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
+.sa-gor.gece{--g-saat:#9fb4ff}
+.sa-gor.gunduz{--g-saat:#f2c14e}
+.sa-pop{margin-top:6px;display:grid;gap:8px;width:264px;padding:10px 12px;background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow)}
+.sa-pop[hidden]{display:none}
+.sa-pop h4{margin:0;font-size:12px;font-weight:600;color:var(--muted)}
+.sa-sira{display:flex;flex-wrap:wrap;gap:6px}
+.sa-sira label{display:flex;align-items:center;gap:6px;font-size:13px}
+.sa-sira input{width:64px}
+.sa-sira input[type=time]{width:96px}
+.tv-konus{position:absolute;z-index:9;left:calc(var(--povw) / var(--hud,1) + 12px);top:64px;display:flex;align-items:center;gap:calc(1 * var(--u));max-width:min(440px,46%);
   padding:var(--lw) calc(1.2 * var(--u)) var(--lw) var(--lw);background:var(--lead);border:var(--lw) solid var(--lead);box-shadow:var(--shadow);color:var(--text);
   animation:konusGel .35s cubic-bezier(.2,.8,.3,1)}
 .tv-konus[hidden]{display:none}
@@ -2686,6 +2703,7 @@ body.tv-full #tableView{height:100dvh}
   <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 4h11.5a2 2 0 0 1 0 4H17v10.5a2 2 0 0 1-2 2H5.5a2 2 0 0 1 0-4H7zM7 16.5h8.5M7 4a2 2 0 0 0-2 2v2h2M10 10h4.5M10 13h4.5"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.5 9.5 4.6 12 6c2.5-1.4 5.5-1.5 8-.5v13c-2.5-1-5.5-.9-8 .5-2.5-1.4-5.5-1.5-8-.5zM12 6v13"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6L3.3 9.3l6.1-.7z"/></symbol>
+  <symbol id="i-gunes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-harita" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5zM9 4v13.5M15 6.5V20"/></symbol>
@@ -3000,6 +3018,8 @@ body.tv-full #tableView{height:100dvh}
       <input type="file" id="ksResimIn" accept="image/*" hidden>
       <!-- Konuşma (2026-11-26, R4 madde 30): DM bir NPC'yle konuşmayı başlatınca herkesin ekranında sol üstte (ksKartCiz) -->
       <div class="tv-konus" id="tvKonus" role="status" aria-live="polite" hidden></div>
+      <!-- Oyun içi saat (2026-12-22, yol haritası 34'ün ilk adımı): DM ayarlar, herkes görür (BÖLÜM 10i) -->
+      <div class="tv-saat" id="tvSaat" hidden></div>
       <div class="tv-ust">
         <!-- Tam ekran: tarayıcı desteklemiyorsa (ör. iPhone Safari) JS gizler -->
         <button class="btn sm tv-fs" id="tvFull" data-act="tv-full" aria-pressed="false" title="Tam ekran" hidden><svg class="ic"><use href="#i-expand"/></svg><span>Tam ekran</span></button>
@@ -8593,6 +8613,67 @@ function ksAl(msg) {                                                   // oyuncu
   if (k && (!once || once.ad !== k.ad)) { notify(`Şu an ${k.ad} ile konuşuyorsunuz`, k.unvan || ''); ses('tik'); }
   ksKartCiz();
 }
+/* ═══ BÖLÜM 10i — Oyun içi saat (2026-12-22, kullanıcı: "saat eklenmedi"; yol haritası 34'ün ilk adımı) ═══
+   DM (ya da tek başına oynayan) oyunun gününü ve saatini tutar: store.saat = { gun, dk } (dk: gün içindeki dakika, 0–1439).
+   Herkesin ekranında sol üstte: "Gün 3 · 21:00 · Gece". DM basınca açılır: +10 dk, +1 saat, +8 saat (uzun dinlenme), günün vakitleri,
+   elle gün ve saat. Oyunculara {t:'saat'} ile gider; geç gelen roster / welcome paketinde alır. Taverna ışığı (gece / gündüz) sonra. */
+const SAAT = { acik: false, html: '' };
+const saatTemiz = v => (v && typeof v === 'object' ? { gun: clamp(int(v.gun) || 1, 1, 9999), dk: ((int(v.dk) % 1440) + 1440) % 1440 } : null);
+const saatDuzenler = () => store.net.role !== 'player';                // DM ve tek başına oynayan
+function saatY() {
+  if (store.net.role === 'player') return net.saat || null;
+  if (!saatTemiz(store.saat)) store.saat = { gun: 1, dk: 8 * 60 };
+  return store.saat;
+}
+const saatPaket = () => (store.net.role === 'dm' ? saatTemiz(store.saat) : null);
+function saatAl(v) { const t = saatTemiz(v); if (!t) return; net.saat = t; saatCiz(); }
+function saatVakit(dk) {                                               // [ad, gece mi]
+  const h = dk / 60;
+  return h < 5 ? ['Gece', true] : h < 8 ? ['Şafak', false] : h < 12 ? ['Sabah', false] : h < 17 ? ['Öğle', false] : h < 20 ? ['Akşam', false] : ['Gece', true];
+}
+const saatYaz = dk => `${String(Math.floor(dk / 60)).padStart(2, '0')}:${String(dk % 60).padStart(2, '0')}`;
+function saatDegis(f) {
+  if (!saatDuzenler()) return;
+  const s = saatY(), once = s.gun * 1440 + s.dk, yeni = Math.max(1440, f(once));
+  store.saat = { gun: Math.floor(yeni / 1440), dk: yeni % 1440 };
+  save(); saatCiz();
+  if (store.net.role === 'dm') net.players.forEach(p => send(p.conn, { t: 'saat', saat: store.saat }));
+  if (Math.floor(yeni / 1440) > Math.floor(once / 1440)) notify(`Gün ${store.saat.gun} başladı`, saatYaz(store.saat.dk));
+}
+function saatCiz() {
+  const box = $('#tvSaat'); if (!box) return;
+  const s = mode === 'table' ? saatY() : null;
+  box.hidden = !s;
+  if (!s) { SAAT.html = ''; box.innerHTML = ''; return; }
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // yazarken bozma
+  const [vakit, gece] = saatVakit(s.dk), dz = saatDuzenler(), tag = dz ? 'button' : 'div';
+  const gor = `<${tag} class="sa-gor ${gece ? 'gece' : 'gunduz'}"${dz ? ` data-act="saat-ac" aria-expanded="${SAAT.acik}" title="Oyunun saati: ilerletmek ya da değiştirmek için bas"` : ` title="Oyunun saati (DM ayarlar)"`}>
+    <svg class="ic" aria-hidden="true"><use href="#${gece ? 'i-moon' : 'i-gunes'}"/></svg><span><b>${saatYaz(s.dk)}</b><small>Gün ${s.gun} · ${vakit}</small></span></${tag}>`;
+  const pop = dz && SAAT.acik ? `<div class="sa-pop" role="group" aria-label="Saati ayarla">
+    <h4>İlerlet</h4><div class="sa-sira">
+      <button class="btn sm" data-act="saat-ekle" data-dk="10">+10 dk</button><button class="btn sm" data-act="saat-ekle" data-dk="60">+1 saat</button>
+      <button class="btn sm" data-act="saat-ekle" data-dk="480" title="Uzun dinlenme 8 saat">+8 saat</button><button class="btn sm" data-act="saat-ekle" data-dk="-60" title="Yanlışlıkla ilerlettiysen">−1 saat</button></div>
+    <h4>Vakit (gerekirse ertesi güne geçer)</h4><div class="sa-sira">
+      <button class="btn sm" data-act="saat-vakit" data-dk="360">Şafak</button><button class="btn sm" data-act="saat-vakit" data-dk="720">Öğle</button>
+      <button class="btn sm" data-act="saat-vakit" data-dk="1080">Akşam</button><button class="btn sm" data-act="saat-vakit" data-dk="1320">Gece</button></div>
+    <h4>Elle</h4><div class="sa-sira"><label>Gün <input type="number" id="saatGun" min="1" max="9999" value="${s.gun}"></label><label>Saat <input type="time" id="saatDk" value="${saatYaz(s.dk)}"></label>
+      <button class="btn sm accent" data-act="saat-yaz">Ayarla</button></div></div>` : '';
+  const html = gor + pop;
+  if (html !== SAAT.html) { SAAT.html = html; box.innerHTML = html; }
+}
+Object.assign(ACTIONS, {
+  'saat-ac': () => { SAAT.acik = !SAAT.acik; saatCiz(); },
+  'saat-ekle': b => saatDegis(t => t + int(b.dataset.dk)),
+  'saat-vakit': b => saatDegis(t => { const g = Math.floor(t / 1440), h = int(b.dataset.dk); return t % 1440 < h ? g * 1440 + h : (g + 1) * 1440 + h; }),
+  'saat-yaz': () => {
+    const g = clamp(int($('#saatGun').value) || 1, 1, 9999), m = /^(\d{1,2}):(\d{2})$/.exec($('#saatDk').value || '');
+    if (!m) { notify('Saati 21:30 gibi yaz'); return; }
+    $('#saatGun').blur(); $('#saatDk').blur();
+    saatDegis(() => g * 1440 + clamp(int(m[1]), 0, 23) * 60 + clamp(int(m[2]), 0, 59));
+  },
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'saatGun' || e.target.id === 'saatDk')) { e.preventDefault(); ACTIONS['saat-yaz'](); } });
+document.addEventListener('pointerdown', e => { if (SAAT.acik && !e.target.closest('#tvSaat')) { SAAT.acik = false; saatCiz(); } });
 function ksKartCiz() {                                                 // sol üstteki konuşma kartı
   const box = $('#tvKonus'); if (!box) return;
   const dm = store.net.role === 'dm', k = dm ? ksPaket(ksBul(store.konus)) : store.net.role === 'player' ? net.konus : null;
@@ -8942,7 +9023,7 @@ function stopNet(clearRole = true) {
   net.peer = null; net.conn = null;
   if (peer) { try { peer.destroy(); } catch (e) { /* zaten kapalı */ } }
   net.players.clear(); net.feed = []; net.roster = []; net.dmName = ''; net.sentPortrait = null;
-  net.mySeat = ''; net.faces.clear(); net.dropped = false; net.npcs = []; net.sira = null; net.savas = '';
+  net.mySeat = ''; net.faces.clear(); net.dropped = false; net.npcs = []; net.sira = null; net.savas = ''; net.saat = null;
   HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null; HR.ping = []; HR.isForm = null; HR.isaretle = false;   // harita (BÖLÜM 10d); DM'inki kalıcı depoda durur
   sozSifirla();                                                      // sohbet (BÖLÜM 10e): hiçbir yere kaydedilmez
   net.gifK = ''; GIF.liste = []; GIF.on.clear(); sozPopAc('gif', false); sozPopAc('emo', false);   // GIF anahtarı yalnızca bellekteydi
@@ -9038,7 +9119,7 @@ function dmReceive(pid, conn, msg) {
   p.seen = Date.now();
   if (msg.t === 'ping') send(conn, { t:'pong', want: !p.char });        // kağıt henüz gelmediyse yeniden iste
   else if (msg.t === 'hello') {
-    send(conn, Object.assign({ t:'welcome', dm: store.net.name || 'DM', publicRolls: !!store.net.publicRolls, roster: rosterList(), you: p.seat, npcs: npcRoster() }, siraIcin(p)));
+    send(conn, Object.assign({ t:'welcome', dm: store.net.name || 'DM', publicRolls: !!store.net.publicRolls, roster: rosterList(), you: p.seat, npcs: npcRoster(), saat: saatPaket() }, siraIcin(p)));
     hrHosgeldin(p, msg.hr);                                          // harita: yapı, piyonlar, oyuncuda olmayan açık resimler (BÖLÜM 10d)
     sozGecmisYolla(p);                                               // sohbetin son mesajları (BÖLÜM 10e)
     if (gifAnahtar()) gifYay(p);                                     // GIF anahtarı (KLIPY): yalnızca bellekte tutulur
@@ -9123,7 +9204,8 @@ function broadcastRoster() {
   const roster = rosterList(), dm = short(store.net.name || 'DM', 30);
   const npcs = npcRoster();                                           // masadaki düşmanlar (BÖLÜM 10b)
   const dmp = DM_PORTRE.includes(store.net.dmPortre) ? store.net.dmPortre : '';   // DM'in hazır portresinin adı (resmi değil)
-  net.players.forEach(p => send(p.conn, Object.assign({ t:'roster', roster, you: p.seat, dm, dmp, npcs }, siraIcin(p))));   // you = alıcının kendi koltuğu; savaş: kişiye göre
+  const saat = saatPaket();
+  net.players.forEach(p => send(p.conn, Object.assign({ t:'roster', roster, you: p.seat, dm, dmp, npcs, saat }, siraIcin(p))));   // you = alıcının kendi koltuğu; savaş: kişiye göre
   hrYay();                                                           // haritadaki piyonlar koltuklara göre (yeni gelen, giden)
   renderNetUI();                                                     // DM'in kendi "Masada:" listesi ve masa görünümü
 }
@@ -9216,6 +9298,7 @@ function playerReceive(conn, msg) {
   if (msg.t === 'welcome') {
     net.dmName = short(msg.dm, 30); net.publicRolls = !!msg.publicRolls;
     if (msg.roster) net.roster = readRoster(msg.roster);
+    if (msg.saat) saatAl(msg.saat);
     net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas);
     if (!net.welcomed) {
       net.welcomed = true;
@@ -9243,7 +9326,8 @@ function playerReceive(conn, msg) {
     if (on) ses('ilham');
     notify(on ? 'DM sana ilham verdi' : 'DM ilhamını geri aldı', on ? 'Attığın bir zarı (hasar da olur) hemen yeniden atabilirsin. Kullanınca yıldıza bas.' : '');
   }
-  else if (msg.t === 'roster') { net.roster = readRoster(msg.roster); net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); if (msg.dm) net.dmName = short(msg.dm, 30); net.dmPortre = DM_PORTRE.includes(msg.dmp) ? msg.dmp : ''; renderNetUI(); renderTable(); }
+  else if (msg.t === 'saat') saatAl(msg.saat);
+  else if (msg.t === 'roster') { if (msg.saat) saatAl(msg.saat); net.roster = readRoster(msg.roster); net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); if (msg.dm) net.dmName = short(msg.dm, 30); net.dmPortre = DM_PORTRE.includes(msg.dmp) ? msg.dmp : ''; renderNetUI(); renderTable(); }
   else if (msg.t === 'hasar') hasarAl(clamp(int(msg.miktar), 0, 9999), short(msg.kimden, 40), !!msg.dogrudan);   // DM'in uyguladığı hasar (BÖLÜM 10b)
   else if (msg.t === 'iyi') iyiAl(clamp(int(msg.miktar), 0, 9999), short(msg.kimden, 40));
   else if (msg.t === 'kurt-sor') kurtSor(msg);                                                                         // bir büyünün hedefisin: kurtarma at                          // arkadaşın iyileştirdi (R3 madde 43)
@@ -12370,6 +12454,7 @@ function platePos(s, a, x, y, v, f, outer) {
 // Koltukları çizer. Var olan kutular yerinde kalır, yalnızca yeri ve içeriği değişir; böylece kayarak yer değiştirirler.
 function renderTable() {
   if (mode !== 'table') return;
+  saatCiz();
   const scene = $('#tvScene'), seats = seatList(), seen = new Set(), v = tvView();
   const lay = seatLayout(seats.length), f = lay.f;
   scene.style.setProperty('--f', f);
