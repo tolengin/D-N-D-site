@@ -153,6 +153,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .hb-btn .btn{flex:1 1 auto}
 .hb-kart{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .hb-kart .hb-ust>.ic{color:var(--accent)}
+.hedef-hep{display:flex;flex-wrap:wrap;gap:6px}
+.hedef-hep[hidden]{display:none}
 .hk-hl{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:220px;overflow:auto}
 .hk-hl li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;background:var(--surface)}
 .hk-hl li>span:first-child{min-width:0}
@@ -2140,7 +2142,7 @@ body.hud-yok .tv-konus{display:none}
 .tv-wrap.pov-tek .tv-me{z-index:10}
 /* Savaş sahnesi (BÖLÜM 10c): savaş açıkken taverna yerine 2D orman açıklığı. Solda oyuncular, sağda düşmanlar; ayakta
    duran kare kart figürler. Zarlar iki tarafın arasına, havaya iner. Taverna arkada durur ama görünmez ve çizilmez. */
-.sv-sahne{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#26332a center / cover no-repeat;-webkit-user-select:none;user-select:none}
+.sv-sahne{position:absolute;inset:0;isolation:isolate;overflow:hidden;border-radius:inherit;background:#26332a center / cover no-repeat;-webkit-user-select:none;user-select:none}
 .sv-sahne[hidden]{display:none}
 .sv-orman{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sv-sahne.gir{animation:svGir .8s ease both}
@@ -3662,6 +3664,7 @@ body.tv-full #tableView{height:100dvh}
     <label class="f" id="atanAlan" hidden><span class="f-l">Atan<i>kimin adına</i></span><select id="atanSec"></select></label>
     <label class="f"><span class="f-l">Hedef<i>zar kime gidiyor</i></span><select id="hedefSec"></select></label>
     <button class="btn sm" id="hedefCokBtn" data-act="hedef-cok" aria-pressed="false" title="Birden çok hedef: alan büyüleri için (Fireball, Bless…). Açıkken kartlara basarak hedef ekle / çıkar"><svg class="ic"><use href="#i-hedef"/></svg>Birden çok</button>
+    <span class="hedef-hep" id="hedefHep" hidden></span>
     <button class="btn sm" id="hasarBtn" data-act="hasar-sec" aria-pressed="false" hidden title="Açıksa tepsiden atacağın bir sonraki zar hasar sayılır ve hedefin canından düşer"><svg class="ic"><use href="#i-hancer"/></svg>Sonraki zar hasar</button>
   </div>
   <div class="dice-grid">
@@ -7996,6 +7999,7 @@ function smiteVur() {
 }
 function byYap(i, yuvaSec) {
   const s = C.spells[i]; if (!s) return;
+  if (C.ofke && !/barbar/i.test(deger(C.cls))) C.ofke = false;      // 2026-12-22: barbar olmayanda kalmış öfke büyüyü engellemesin
   if (C.ofke) { notify('Öfkeliyken büyü yapılmaz', 'Önce öfkeni bitir.'); return; }
   const b = buyuBul(s) || { a: s.name, t: s.name, s: int(s.lvl), x: s.note || '' };
   if ((b.at || b.sv) && !C.spellAbility) { notify('Önce büyü yeteneğini seç', 'Kağıdında Büyüler sekmesinin en üstünden.'); return; }
@@ -8061,8 +8065,11 @@ function byCamSek(c) {                                                 // "Büy�
       ${zar ? `<button class="roll die" data-act="by-zar" data-i="${i}" title="Hasar zarı at: ${esc(zar)}" aria-label="Hasar zarı">${HASAR_IC}</button>` : ''}
       ${iy ? `<button class="btn sm good" data-act="by-iyi" data-i="${i}" title="İyileştirme zarı at: ${esc(iy)}. Hedef seçtiysen (ör. bir arkadaşın) ona, seçmediysen sana can gelir.">+can</button>` : ''}</li>`;
   }).join('');
+  // 2026-12-22 (kullanıcının arkadaşı Ray of Sickness'ı bulamadı): kitapta olup hazırlanmamış büyüler camda görünmez; bunu söyle
+  const hazirsiz = c.spells.filter(s => String(s.name || '').trim() && int(s.lvl) > 0 && !s.prep && s.kay !== 'hep');
+  const hzYazi = hazirsiz.length ? `<p class="mc-bos">Hazırlanmamış ${hazirsiz.length} büyün var (${esc(hazirsiz.slice(0, 3).map(s => s.name).join(', '))}${hazirsiz.length > 3 ? '…' : ''}): burada görünmez. <b>Kağıdım</b> → Büyüler → "Büyü seç" → <b>Hazırla</b>.</p>` : '';
   return `<section class="mc-sek" aria-label="Büyüler"><h3>Büyüler<em>Yap: yuva harcanır · hasar ve iyileştirme zarları yanında</em></h3>${ust}
-    ${satir ? `<ul class="mc-by">${satir}</ul>` : '<p class="mc-bos">Hazır büyün yok. <b>Kağıdım</b> → Büyüler → "Büyü seç".</p>'}</section>`;
+    ${satir ? `<ul class="mc-by">${satir}</ul>` : '<p class="mc-bos">Hazır büyün yok. <b>Kağıdım</b> → Büyüler → "Büyü seç".</p>'}${hzYazi}</section>`;
 }
 Object.assign(ACTIONS, {
   'by-yap': b => { const li = b.closest('li'), sel = li && $('select.mc-yuva', li); byYap(int(b.dataset.i), sel ? int(sel.value) : 0); },
@@ -8918,7 +8925,7 @@ function dmReceive(pid, conn, msg) {
   else if (msg.t === 'mz-is') mzDmIs(p, msg);                        // müzik: oyuncu çal / durdur / sonraki / seç
   else if (msg.t === 'pazar-al') pzDmAl(p, msg);
   else if (msg.t === 'kurt-iste') {                                    // oyuncu kurtarmalı bir büyü yaptı (R3 madde 16)
-    const ids = (Array.isArray(msg.hedefler) ? msg.hedefler : []).slice(0, 12).map(cleanHedef).filter(id => npcler().some(n => n.id === id && n.gor) || seated().some(o => o.seat === id && o.pid !== pid));
+    const ids = (Array.isArray(msg.hedefler) ? msg.hedefler : []).slice(0, HEDEF_EN).map(cleanHedef).filter(id => npcler().some(n => n.id === id && n.gor) || seated().some(o => o.seat === id && o.pid !== pid));
     const kurt = cleanKurt(msg);
     if (ids.length && kurt) { kartAc({ kimden: (p.char && p.char.name.trim()) || p.name, seat: p.seat, hedefler: ids, kurt, h: !!msg.h }); notify(`${(p.char && p.char.name.trim()) || p.name}: ${kurt.buyu}`, `${ids.length} hedef ${kurt.sv.toUpperCase()} kurtarması atacak (ZD ${kurt.zd}). Sağ alttaki kartta "Düşmanların kurtarmalarını at".`); }
   }
@@ -8941,7 +8948,7 @@ function dmReceive(pid, conn, msg) {
     const hedef = cleanHedef(msg.hedef);
     const savasDisi = siraAktif() && savasDurum(p.seat) !== 'katil';  // savaşı izleyen ya da dışarıdaki oyuncu vuramaz
     const gecer = id => !!id && (npcler().some(n => n.id === id && n.gor) || seated().some(o => o.seat === id && o.pid !== pid));
-    const hl = (Array.isArray(msg.hedefler) ? msg.hedefler : []).slice(0, 12).map(cleanHedef).filter(gecer), kurt = cleanKurt(msg.kurt), kim = entry.char.trim() || p.name;
+    const hl = (Array.isArray(msg.hedefler) ? msg.hedefler : []).slice(0, HEDEF_EN).map(cleanHedef).filter(gecer), kurt = cleanKurt(msg.kurt), kim = entry.char.trim() || p.name;
     const hepsi = hl.length ? hl : gecer(hedef) ? [hedef] : [];
     if (msg.hasar && !savasDisi && hepsi.length && (hepsi.length > 1 || kurt)) setTimeout(() => kartAc({ kimden: kim, seat: p.seat, hedefler: hepsi, kurt, miktar: roll.total, detail: roll.detail }), SAVAS.gecikme);   // DM karar verir
     else if (msg.hasar && !savasDisi && hepsi.length) hasarUygula(hepsi[0], roll.total, kim);
@@ -9529,7 +9536,7 @@ const npcler = () => (Array.isArray(store.npcs) ? store.npcs : (store.npcs = [])
 // dost (2026-11-25, R3 madde 21): DM'in yönettiği müttefik NPC; oyuncuların yanında durur, canı ve AC'si herkese görünür
 const npcRoster = () => npcler().filter(n => n.gor).map(n => Object.assign({ id: n.id, ad: n.ad, img: n.img || '', dost: n.dost ? 1 : 0 },
   n.canGor || n.dost ? { can: int(n.can), max: int(n.max), ac: int(n.ac) } : {}));
-const readNpcs = list => (Array.isArray(list) ? list : []).slice(0, 30).filter(n => n && typeof n === 'object' && cleanHedef(n.id).startsWith('n'))
+const readNpcs = list => (Array.isArray(list) ? list : []).slice(0, 80).filter(n => n && typeof n === 'object' && cleanHedef(n.id).startsWith('n'))
   .map(n => ({ id: n.id, ad: short(n.ad, 40), img: cleanNpcImg(n.img), can: n.can === undefined ? null : clamp(int(n.can), -999, 9999),
     max: n.max === undefined ? null : clamp(int(n.max), 0, 9999), ac: n.ac === undefined ? null : clamp(int(n.ac), 0, 99), dost: !!n.dost }));
 // Hazır düşmanlar: görselleri masa/npc/<k>.webp (Nano Banana 2). Sayılar yalnızca başlangıç içindir; DM değiştirir.
@@ -9551,9 +9558,10 @@ function hedefler() {
   // ek: düşmanın canı ve AC'si (DM her zaman görür; oyuncu yalnızca DM "Can görünsün" dediyse)
   const ek = n => (n.max ? `${Math.max(0, int(n.can))}/${int(n.max)} can` : '') + (n.ac ? `${n.max ? ', ' : ''}AC ${int(n.ac)}` : '');
   if (role === 'dm') return seated().map(p => ({ id: p.seat, ad: (p.char && p.char.name.trim()) || p.name, tur: 'Oyuncular' }))
-    .concat(npcler().map(n => ({ id: n.id, ad: n.ad || (n.dost ? 'İsimsiz dost' : 'İsimsiz düşman'), tur: n.dost ? 'Dostlar' : 'Düşmanlar', ek: ek(n) })));
+    .concat(npcler().map(n => ({ id: n.id, ad: n.ad || (n.dost ? 'İsimsiz dost' : 'İsimsiz düşman'), tur: n.dost ? 'Dostlar' : 'Düşmanlar', ek: ek(n), olu: int(n.max) > 0 && int(n.can) <= 0 })));
   if (role === 'player') return net.savas === 'izle' || net.savas === 'dis' ? []                 // savaşı izleyen ya da dışarıdaki vuramaz
-    : net.npcs.map(n => ({ id: n.id, ad: n.ad || (n.dost ? 'İsimsiz dost' : 'İsimsiz düşman'), tur: n.dost ? 'Takım' : 'Düşmanlar', ek: ek(n) }))
+    : net.npcs.map(n => ({ id: n.id, ad: n.ad || (n.dost ? 'İsimsiz dost' : 'İsimsiz düşman'), tur: n.dost ? 'Takım' : 'Düşmanlar', ek: ek(n),
+        olu: (int(n.max) > 0 && int(n.can) <= 0) || !!(net.sira && net.sira.liste.some(e => e.id === n.id && e.olu)) }))
       // 2026-11-25 (R3 madde 43, 44): takım arkadaşı da hedef olur: iyileştirmek için ya da hikâye gereği vurmak için
       .concat(net.roster.filter(r => r.id && r.id !== net.mySeat).map(r => ({ id: r.id, ad: r.char || r.name, tur: 'Takım',
         ek: (r.hp ? `${Math.max(0, r.hp.cur)}/${r.hp.max} can` : '') + (r.ac ? `${r.hp ? ', ' : ''}AC ${r.ac}` : '') })));
@@ -9563,6 +9571,7 @@ const hedefAd = id => (hedefler().find(h => h.id === id) || {}).ad || '';
 function gecerliHedef() { const h = cleanHedef(store.hedef); return h && hedefler().some(x => x.id === h) ? h : ''; }
 /* Birden çok hedef (2026-11-25, R3 madde 16, 17): "Birden çok" açıkken karta / düşmana basmak hedefi listeye ekler ya da çıkarır
    (store.hedefler; store.hedef listenin ilki). Kapalıyken tek hedef. Alan büyüsünün hasarı ve kurtarmaları her hedefe ayrı uygulanır. */
+const HEDEF_EN = 80;                                                   // birden çok hedefte en çok (2026-12-22: 12'ydi, DM 18 haydutun hepsine vuramıyordu)
 function hedefListe() {
   const ok = new Set(hedefler().map(x => x.id));
   if (store.hedefCok) return [...new Set((store.hedefler || []).map(cleanHedef))].filter(id => id && ok.has(id));
@@ -9782,6 +9791,10 @@ function hedefUI() {
   const hb = $('#hasarBtn');
   hb.hidden = !h; hb.setAttribute('aria-pressed', String(!!h && SAVAS.hasarSecili));
   $('#hedefCokBtn').setAttribute('aria-pressed', String(!!store.hedefCok));
+  // 2026-12-22 (kullanıcı: "DM herkese hasar vereceği zaman veremiyor"): birden çok hedef açıkken bir grubun hepsini tek tuşla seç
+  const hep = $('#hedefHep'), gr = [...new Set(list.filter(x => !x.olu).map(x => x.tur))];
+  hep.hidden = !store.hedefCok || !gr.length;
+  hep.innerHTML = store.hedefCok ? gr.map(t => `<button class="btn sm" data-act="hedef-hep" data-t="${esc(t)}" title="${esc(t)}: ayakta olanların hepsini hedeflere ekle (yeniden basınca çıkar)">${esc(t)}: hepsi</button>`).join('') : '';
   const hl = hedefListe();
   $('#hedefChip').hidden = !h && !a && !store.hedefCok;
   document.body.classList.toggle('hedef-var', !$('#hedefChip').hidden);   // sağ sütun (sohbetin yazı kutusu) şeridin altında kalmasın
@@ -9974,7 +9987,7 @@ function siraPaket() {
 }
 const readSira = s => (s && typeof s === 'object' && s.aktif ? {
   aktif: true, tur: clamp(int(s.tur), 1, 999), simdi: s.simdi === 'gizli' ? 'gizli' : cleanHedef(s.simdi),
-  liste: (Array.isArray(s.liste) ? s.liste : []).slice(0, 40).filter(e => e && cleanHedef(e.id)).map(e => ({
+  liste: (Array.isArray(s.liste) ? s.liste : []).slice(0, 100).filter(e => e && cleanHedef(e.id)).map(e => ({
     id: e.id, ad: short(e.ad, 40), tip: e.tip === 'npc' ? 'npc' : 'oyuncu', ini: e.ini === null || e.ini === undefined ? null : clamp(int(e.ini), -20, 99),
     img: e.tip === 'npc' ? cleanNpcImg(e.img) : '', olu: !!e.olu })),
 } : null);
@@ -10129,10 +10142,18 @@ Object.assign(ACTIONS, {
     SAVAS.hasarSecili = false; save(); hedefUI(); renderTable();
     if (store.hedefCok) notify('Birden çok hedef', 'Şimdi kartlara ya da düşmanlara basarak hedefleri ekle, yeniden basınca çıkar. Alan büyüsünün hasarı hepsine gider.');
   },
+  'hedef-hep': b => {
+    if (!store.hedefCok) return;
+    const t = b.dataset.t, grup = hedefler().filter(x => x.tur === t && !x.olu).map(x => x.id), l = hedefListe();
+    const hepsi = grup.length && grup.every(id => l.includes(id));
+    store.hedefler = (hepsi ? l.filter(id => !grup.includes(id)) : [...new Set(l.concat(grup))]).slice(0, HEDEF_EN);
+    store.hedef = store.hedefler[0] || '';
+    SAVAS.hasarSecili = false; save(); koltukKapa(); hedefUI(); renderTable();
+  },
   'hedef-yap': b => {
     if (store.hedefCok) {
       const id = cleanHedef(b.dataset.id), l = hedefListe();
-      store.hedefler = l.includes(id) ? l.filter(x => x !== id) : l.concat(id).slice(0, 12);
+      store.hedefler = l.includes(id) ? l.filter(x => x !== id) : l.concat(id).slice(0, HEDEF_EN);
       store.hedef = store.hedefler[0] || '';
       SAVAS.hasarSecili = false; save(); koltukKapa(); hedefUI(); renderTable(); return;
     }
@@ -10209,7 +10230,9 @@ const svAcik = () => SV.acik;
 // Sahnedekiler: oyuncular (DM hariç) ve düşmanlar. can/max null: bu tarayıcı o canı bilmiyor.
 function svListe() {
   const role = store.net.role, dm = role === 'dm';
-  const icerde = new Set((dm ? siraSirali(false) : net.sira ? net.sira.liste : []).map(e => e.id));   // savaştaki oyuncular (izleyen ve dışarıdaki yok)
+  const sl = dm ? siraSirali(false) : net.sira ? net.sira.liste : [];
+  const icerde = new Set(sl.map(e => e.id));                         // savaştaki oyuncular (izleyen ve dışarıdaki yok)
+  const siraOlu = new Set(sl.filter(e => e.olu).map(e => e.id));     // 2026-12-22: canı gizli düşman da ölünce yere düşsün (sıra şeridi biliyordu, kart bilmiyordu)
   const oyuncu = seatList().filter(s => !s.dm && icerde.has(s.id)).map(s => {
     const hp = s.me ? ownChar().hp : s.hp || null;                    // 2026-11-25: oyuncular da birbirinin canını görür (masa listesinden)
     return { id: s.id, tip: 'oyuncu', ad: s.char || s.name, img: s.img || '', me: !!s.me, off: !s.on, ac: s.me ? int(ownChar().ac) : int(s.ac), olu: !!s.olu,
@@ -10218,7 +10241,7 @@ function svListe() {
   const kaynak = dm ? npcler().map(n => ({ id: n.id, ad: n.ad, img: n.img, can: n.can, max: n.max, ac: n.ac, gizli: !n.gor, dost: !!n.dost }))
     : role === 'player' ? net.npcs : [];
   const dus = kaynak.map(n => ({ id: n.id, tip: 'npc', ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), img: npcSrc(n.img), gizli: !!n.gizli, ac: int(n.ac), dost: !!n.dost,
-    can: int(n.max) ? int(n.can) : null, max: int(n.max) ? int(n.max) : null }));
+    can: int(n.max) ? int(n.can) : null, max: int(n.max) ? int(n.max) : null, dustu: siraOlu.has(n.id) || (int(n.max) > 0 && int(n.can) <= 0) || !!n.olu }));
   return { oyuncu: oyuncu.concat(dus.filter(n => n.dost)), dus: dus.filter(n => !n.dost) };
 }
 // Bir tarafın kartları (l…r arası, piksel): az kişide tek sıra; çoksa ön sıra (aşağıda) ve arasına düşen arka sıra.
@@ -10249,7 +10272,7 @@ function svRender() {
   const yo = svYerler(oyuncu.length, L, SV.mid - gap, H, kw, alt), yd = svYerler(dus.length, SV.mid + gap, R, H, kw, alt);
   const hs = new Set(hedefListe()), simdi = siraSimdi(), secilir = new Set(hedefler().map(x => x.id));
   const kart = (o, p, i) => {
-    const olu = o.max !== null && o.can <= 0, pct = o.max ? clamp(o.can / o.max, 0, 1) : 0;
+    const olu = (o.max !== null && o.can <= 0) || !!o.dustu, pct = o.max ? clamp(o.can / o.max, 0, 1) : 0;
     const acGor = o.ac && (o.tip === 'oyuncu' || o.dost || store.net.role === 'dm' || o.max !== null);    // AC kalkanı (2026-11-25, R3 madde 23)
     const bilgi = (o.dost ? 'dost · ' : '') + (o.max !== null ? `${Math.max(0, o.can)} / ${o.max} can` : '');
     const alt = olu ? (o.tip === 'npc' ? 'yere düştü' : o.olu ? 'öldü' : 'baygın · ölüm zarı atıyor') : o.me ? `sen${o.max !== null ? ` · ${Math.max(0, o.can)} / ${o.max}` : ''}` : o.gizli ? 'gizli' : bilgi;
