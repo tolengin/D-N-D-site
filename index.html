@@ -153,6 +153,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .hb-btn .btn{flex:1 1 auto}
 .hb-kart{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .hb-kart .hb-ust>.ic{color:var(--accent)}
+.mc-taban{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.1}
+.mc-ad-in{flex:1;min-width:0;font:inherit;padding:2px 6px}
 .hedef-hep{display:flex;flex-wrap:wrap;gap:6px}
 .hedef-hep[hidden]{display:none}
 .hk-hl{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:220px;overflow:auto}
@@ -7130,7 +7132,7 @@ const esyaOzet = e => e.silah ? silahOzet(e, true) : e.zirh ? zirhOzet(e) : e.d;
    dövüş stili varsa eklenir). Versatile silah iki elle tutulunca büyük zarı atar. */
 const EL_AD = { '': 'Ele al', sag: 'Sağ elde', sol: 'Sol elde', iki: 'İki elle', ikisi: 'İki elde' };
 const EL_KISA = { '': 'el', sag: 'Sağ', sol: 'Sol', iki: '2 el', ikisi: 'Çift' };   // kutudaki küçük etiket
-const atkSilah = a => { const e = esyaBul({ name: a.name }); return e && e.silah ? e : e && e.taban && ESYA[e.taban] && ESYA[e.taban].silah ? ESYA[e.taban] : null; };   // büyülü silahta tabanı
+const atkSilah = a => { const e = esyaBul({ k: a.k, name: a.name }); return e && e.silah ? e : e && e.taban && ESYA[e.taban] && ESYA[e.taban].silah ? ESYA[e.taban] : null; };   // büyülü silahta tabanı
 const silahOzSet = e => new Set(e ? e.silah.oz.map(o => o[0]) : []);
 const secimVar = (c, v) => Object.values(c.secim || {}).some(l => Array.isArray(l) && l.includes(v));
 function elSecenek(a) {
@@ -7249,17 +7251,27 @@ function buyuluSilahSatiri(c, e) {
   return Object.assign(a, { name: e.k, k: e.k, bonus: vb, note: `${t.k} (${t.tr}), büyülü${a.note ? ': ' + a.note : ''}` });
 }
 // Bir katalog eşyasını karakterin çantasına koyar: paket içindekilere açılır, silah saldırı satırı da kurar, zırh boştaysa giyilir.
+/* Silahlar ayrı satır (2026-12-22, kullanıcı: "aynı kılıçtan birden fazla eklenmiyor", "kılıcın adını değiştirince öbür oyuncular da
+   görsün"): her silah kendi satırıdır (id), böylece ikinci kılıç ayrı adlandırılır ve öbür ele alınır. Her silahın kendi saldırı satırı
+   olur (a.iid = eşyanın id'si), ama aynı silahtan en çok iki (iki el); üçüncü hançer yalnızca çantada. Ok, meşale gibiler yine toplanır. */
+const esyaId = () => 'e' + Math.random().toString(36).slice(2, 9);
+const silahMi = e => !!e && (!!e.silah || !!(e.taban && ESYA[e.taban] && ESYA[e.taban].silah));
 function esyaKoy(c, k, adet = 1, not = '') {                         // not: "Book (prayers)" gibi ayrı satır
   const e = ESYA[k]; if (!e) return [];
   if (e.kat === 'paket') return PAKET[k].flatMap(([a, n]) => esyaKoy(c, a, n * adet));
-  const n = esyaAdet(e) * adet, eski = !not && !e.kitap && c.items.find(x => x.k === k && x.name === k && !e.zirh);   // kitap: her biri kendi okuma sayacıyla
-  if (eski) eski.qty = int(eski.qty) + n;                              // aynı eşya (hançer, ok, meşale…) tek satırda toplanır
+  if (silahMi(e) && adet > 1) { for (let j = 0; j < adet; j++) esyaKoy(c, k, 1, not); return [e]; }
+  const n = esyaAdet(e) * adet, eski = !not && !e.kitap && !silahMi(e) && c.items.find(x => x.k === k && x.name === k && !e.zirh);   // kitap: her biri kendi okuma sayacıyla
+  let yeni = null;
+  if (eski) eski.qty = int(eski.qty) + n;                              // aynı eşya (ok, meşale…) tek satırda toplanır
   else {
-    const giy = (e.silah && !c.attacks.some(a => a.k === k)) || (e.zirh && !zirhDurum(c)[e.alt === 'kalkan' ? 'kalkan' : 'govde']);
-    c.items.push({ qty: n, name: not ? `${k} (${not})` : k, wt: Math.round(e.lb / esyaAdet(e) * 1000) / 1000, eq: !!giy, k });
+    const giy = (silahMi(e) && c.attacks.filter(a => a.k === k).length < 2) || (e.zirh && !zirhDurum(c)[e.alt === 'kalkan' ? 'kalkan' : 'govde']);
+    yeni = { qty: n, name: not ? `${k} (${not})` : k, wt: Math.round(e.lb / esyaAdet(e) * 1000) / 1000, eq: !!giy, k };
+    if (silahMi(e)) yeni.id = esyaId();
+    c.items.push(yeni);
   }
-  if (e.silah && !c.attacks.some(a => a.k === k)) c.attacks.push(silahSatiri(c, e));
-  if (e.taban && ESYA[e.taban] && ESYA[e.taban].silah && !c.attacks.some(a => a.k === k)) c.attacks.push(buyuluSilahSatiri(c, e));   // büyülü silah (Yıldırım ciridi…)
+  const elde = c.attacks.filter(a => a.k === k).length < 2, iid = yeni && yeni.id;
+  if (e.silah && elde) c.attacks.push(Object.assign(silahSatiri(c, e), iid ? { iid } : {}));
+  if (e.taban && ESYA[e.taban] && ESYA[e.taban].silah && elde) c.attacks.push(Object.assign(buyuluSilahSatiri(c, e), iid ? { iid } : {}));   // büyülü silah (Yıldırım ciridi…)
   if (/staff\)$/.test(k) && !c.attacks.some(a => a.k === 'Quarterstaff')) c.attacks.push(silahSatiri(c, ESYA.Quarterstaff));   // asa biçimli odak: asa gibi de vurulur
   if (e.zirh) zirhUygula(c);
   return [e];
@@ -7444,6 +7456,48 @@ document.addEventListener('keydown', e => {                           // kağıt
   const sira = C.items.map((_, n) => n); sira[i] = j; sira[j] = i;
   siralaUygula('items', sira);
   const b = $(`#items [data-i="${j}"] .it-tut`); if (b) b.focus();
+});
+// ── Eşyaya ad verme (2026-12-22) ──
+// esyaBagla: eski kayıtlarda silahlara id verir, saldırı satırlarını aynı silahın satırına bağlar (a.iid).
+function esyaBagla(c) {
+  c.items.forEach(it => { const e = esyaBul(it); if (silahMi(e)) { if (!it.id) it.id = esyaId(); if (!it.k) it.k = e.k; } });
+  c.attacks.forEach(a => {
+    if (a.iid && c.items.some(x => x.id === a.iid)) return;
+    const k = a.k || (esyaBul({ name: a.name }) || {}).k; if (!k) return;
+    const it = c.items.find(x => x.id && x.k === k && !c.attacks.some(b => b !== a && b.iid === x.id));
+    if (it) { a.iid = it.id; if (!a.k) a.k = k; }
+  });
+}
+// Eşyanın adını değiştirir; bağlı saldırı satırı da aynı adı alır (zar kaydında herkes bu adı görür). Katalogla bağı kopmaz (it.k).
+function esyaAdVer(c, i, ad) {
+  const it = c.items[i]; ad = short(String(ad || '').replace(/\s+/g, ' ').trim(), 60);
+  if (!it || !ad || ad === it.name) return false;
+  const e = esyaBul(it); if (e && !it.k) it.k = e.k;
+  esyaBagla(c);
+  it.name = ad;
+  c.attacks.forEach(a => { if (it.id && a.iid === it.id) a.name = ad; });
+  return true;
+}
+function meAdBasla(li) {                                               // masadaki envanterde satırın adı yazılır kutu olur
+  const it = C.items[int(li.dataset.i)], sp = li && $('span[data-sirala="me"]', li); if (!it || !sp) return;
+  const inp = document.createElement('input');
+  inp.className = 'mc-ad-in'; inp.maxLength = 60; inp.value = it.name; inp.setAttribute('aria-label', 'Eşyanın yeni adı');
+  let bitti = false;
+  const bit = kaydet => { if (bitti) return; bitti = true; if (kaydet && esyaAdVer(C, int(li.dataset.i), inp.value)) { ownYenile(C); notify('Eşyanın adı değişti', `Artık "${C.items[int(li.dataset.i)].name}". Zar atınca masadakiler bu adı görür.`); } else renderMe(); };
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); bit(true); } else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); bit(false); } });
+  inp.addEventListener('blur', () => bit(true));
+  sp.replaceWith(inp); inp.focus(); inp.select();
+}
+const ESYA_AD = { i: -1, ad: '' };
+document.addEventListener('focusin', e => { const el = e.target, r = el.dataset && el.dataset.f === 'name' && rowOf(el); if (r && r.list === 'items' && C.items[r.i]) { ESYA_AD.i = r.i; ESYA_AD.ad = C.items[r.i].name; const x = esyaBul(C.items[r.i]); if (x && !C.items[r.i].k) C.items[r.i].k = x.k; } });
+document.addEventListener('change', e => {                             // kağıtta eşyanın adı değişince bağlı saldırı satırı da değişir
+  const el = e.target; if (mode === 'peek' || el.dataset.f !== 'name') return;
+  const r = rowOf(el); if (!r || r.list !== 'items') return;
+  const it = C.items[r.i]; if (!it) return;
+  esyaBagla(C);
+  let deg = false;
+  C.attacks.forEach(a => { if (it.id && a.iid === it.id && a.name !== it.name && String(it.name || '').trim()) { a.name = it.name; deg = true; } });
+  if (deg) { renderLists(); changed(); }
 });
 // ── Masada bulunan eşya ──
 function meEsyaEkle() {
@@ -12471,7 +12525,9 @@ function renderMe() {
       <select id="meKeseTur" aria-label="Para türü">${PARA_AD.map(([k, ad]) => `<option value="${k}"${k === kt ? ' selected' : ''}>${ad}</option>`).join('')}</select>
       <button class="btn sm good" data-act="me-kese" data-d="1" title="Keseye koy (bulduğun, kazandığın)">Ekle</button><button class="btn sm" data-act="me-kese" data-d="-1" title="Keseden harca (yetmezse büyük para bozulur, üstü gelir)">Harca</button></div>`;
     const satir = c.items.map((x, i) => { if (!String(x.name || '').trim()) return ''; const e = esyaBul(x), ip = esyaAciklama(x, e);
-      return `<li data-row data-i="${i}"${int(x.qty) ? '' : ' class="sifir"'}>${e ? ESYA_IC(e).replace('<svg ', '<svg data-sirala="me" ') : x.buyu ? '<svg class="ic esya-ic buyu" data-sirala="me" aria-label="büyülü"><use href="#i-star"/></svg>' : '<i class="esya-ic" data-sirala="me" aria-hidden="true"></i>'}<span data-sirala="me" title="${esc((ip || x.name) + ' · sürükleyerek sırala')}">${esc(x.name)}</span>
+      const taban = e && x.name !== e.k && x.name !== e.tr ? e.k : '';   // adı değişmişse katalogdaki adı küçük
+      return `<li data-row data-i="${i}"${int(x.qty) ? '' : ' class="sifir"'}>${e ? ESYA_IC(e).replace('<svg ', '<svg data-sirala="me" ') : x.buyu ? '<svg class="ic esya-ic buyu" data-sirala="me" aria-label="büyülü"><use href="#i-star"/></svg>' : '<i class="esya-ic" data-sirala="me" aria-hidden="true"></i>'}<span data-sirala="me" title="${esc((ip || x.name) + ' · sürükleyerek sırala')}">${esc(x.name)}${taban ? `<small class="mc-taban">${esc(taban)}</small>` : ''}</span>
+        <button class="icon-btn mc-adbtn" data-act="me-ad" title="Adını değiştir (öbür oyuncular zar kaydında bu adı görür)" aria-label="${esc(x.name)}: adını değiştir"><svg class="ic"><use href="#i-pencil"/></svg></button>
         <button class="icon-btn" data-act="me-adet" data-d="-1" title="Bir azalt (kullandın, harcadın)" aria-label="${esc(x.name)}: bir azalt"><svg class="ic"><use href="#i-minus"/></svg></button><b>${int(x.qty)}</b>
         <button class="icon-btn" data-act="me-adet" data-d="1" title="Bir artır" aria-label="${esc(x.name)}: bir artır"><svg class="ic"><use href="#i-plus"/></svg></button></li>`; }).join('');
     const ev = document.activeElement && document.activeElement.id === 'meEsyaIn' ? document.activeElement.value : '';
@@ -13216,9 +13272,12 @@ function tvReset() {                                                 // masadan 
 Object.assign(ACTIONS, {
   'me-min': () => { store.meMin = !store.meMin; save(); renderMe(); renderTable(); },   // isimlikler kutunun yeni boyuna göre yerleşsin
   'me-sek': b => { store.meSek = store.meSek === b.dataset.k ? '' : b.dataset.k; save(); renderMe(); renderTable(); },   // beceriler / envanter camı
+  'me-ad': b => meAdBasla(b.closest('[data-row]')),
   'me-adet': b => {                                                       // masadaki envanterde adet −/+ (kağıttaki satır da değişir)
     const x = C.items[int(b.closest('[data-row]').dataset.i)];
     if (!x) return;
+    const e = esyaBul(x);
+    if (int(b.dataset.d) > 0 && silahMi(e) && int(x.qty) >= 1) { esyaKoy(C, e.k); ownYenile(C); notify(`İkinci ${x.name} ayrı satır oldu`, 'Kendi adını verebilir, öbür eline alabilirsin.'); return; }   // 2026-12-22
     x.qty = Math.max(0, int(x.qty) + int(b.dataset.d)); renderLists(); changed();
   },
   'me-kese': b => {                                                       // masadaki kese: ekle / harca (2026-11-17)
