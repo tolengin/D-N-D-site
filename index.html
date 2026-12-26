@@ -2320,6 +2320,28 @@ button.sv-kisi:focus-visible .sv-kart{outline:2px solid var(--accent);outline-of
   font-size:16px;font-weight:600;line-height:1.35;text-align:center;text-wrap:balance}
 .mc-rehber b{color:color-mix(in srgb,var(--accent) 45%,#fff)}
 body:not(.guide) .mc-rehber{display:none}
+/* DM'in zar isteği (2026-12-26, BÖLÜM 10j): rehber satırının yerinde, senin camında; gelince bir kez arkadan ışık alır.
+   Dev sayı zarın kendisidir (basınca atılır), "Zar at" ana iş. ZD burada hiç yazmaz. */
+.zi-oylar{display:flex;flex-direction:column;align-items:center;gap:8px}
+.zi-oy{width:min(460px,calc(100vw - 40px));display:grid;gap:8px;padding:10px 14px 12px;color:var(--text);
+  background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:var(--lw) solid var(--lead);box-shadow:var(--shadow)}
+.zi-oy.yeni{animation:ziIsik 1.2s ease-out both}
+@keyframes ziIsik{from{background:var(--lit)}to{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}}
+@media (prefers-reduced-motion:reduce){.zi-oy.yeni{animation:none}}
+.zi-oy-ust{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.zi-dm{flex:none;width:9px;height:9px;transform:rotate(45deg);background:var(--g-dm)}
+.zi-oy-ic{display:flex;align-items:center;gap:14px}
+.zi-oy-ad{flex:1;min-width:0}
+.zi-oy-ad>b{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.1}
+.zi-oy-ad small{display:block;font-size:13px;color:var(--muted)}
+.zi-oy-ad p{margin:4px 0 0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.zi-oy-say{position:relative;flex:none;width:78px;height:64px;display:grid;place-items:center;padding:0;cursor:pointer;
+  background:var(--field);border:1px solid var(--line);border-radius:0;color:var(--text)}
+.zi-oy-say>b{font-family:var(--font-display);font-size:36px;font-weight:700;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.zi-oy-say>.ic{position:absolute;left:5px;top:5px;width:18px;height:18px;color:var(--muted)}
+.zi-oy-say:hover,.zi-oy-say:focus-visible{background:var(--accent);color:var(--on-accent)}
+.zi-oy-say:hover>.ic,.zi-oy-say:focus-visible>.ic{color:var(--on-accent)}
+.zi-oy-at{justify-self:end}
 /* Kurşun ızgara: içindeki camların arası tek kalınlıkta kurşun */
 .mc-izgara{display:flex;gap:var(--lw);padding:var(--lw);background:var(--lead);box-shadow:var(--shadow)}
 .mc-izgara>*{background:var(--surface)}
@@ -9038,6 +9060,34 @@ function ziKartHTML(K) {
   </div>`;
 }
 function ziKapat(id) { ZI.istek = ZI.istek.filter(K => K.id !== id); renderBekleyen(); }
+// ── Oyuncu: gelen istek kartı (kendi camının üstünde, rehber satırının yerinde; en çok üç) ──
+function ziOyuncuAl(msg) {
+  const id = hrTemiz(msg.id);
+  if (msg.t === 'zar-iptal') { ZI.gelen = ZI.gelen.filter(g => g.id !== id); renderMe(); return; }
+  const t = zrTanim(msg.z); if (!t || !id || ZI.gelen.some(g => g.id === id)) return;
+  ZI.gelen.push({ id, z: t.z, gizli: !!msg.gizli, neden: short(String(msg.neden || '').trim(), 120), ts: Date.now() });
+  if (ZI.gelen.length > 3) ZI.gelen.shift();
+  ses('tik'); renderMe();
+  if (mode !== 'table') notify(`DM senden ${t.en} (${t.tr}) zarı istiyor`, 'Masaya dönünce kart kendi camının üstünde.');
+}
+function ziOyHTML(c, g) {                                              // c: kendi karakterin
+  const t = zrTanim(g.z), b = zrBonus(c, g.z), ms = Date.now() - g.ts;
+  return `<section class="zi-oy${ms < 1200 ? ' yeni' : ''}"${ms < 1200 ? ` style="animation-delay:-${ms}ms"` : ''} data-zi="${g.id}" aria-label="DM senden ${esc(t.en)} zarı istiyor">
+    <div class="zi-oy-ust"><span class="zi-dm" aria-hidden="true"></span>DM senden zar istiyor${g.gizli ? ' · gizli: sonucu yalnızca DM görür' : ''}</div>
+    <div class="zi-oy-ic"><div class="zi-oy-ad"><b lang="en">${esc(t.en)}</b><small>${esc(t.tr)} · ${t.ab.toUpperCase()}</small><p>${esc(g.neden || t.hint)}</p></div>
+      <button class="zi-oy-say" data-act="zi-at" data-id="${g.id}" title="${esc(t.en)} zarı at: d20 ${sign(b)}" aria-label="${esc(t.en)} zarı at, bonus ${sign(b)}"><svg class="ic"><use href="#i-d20"/></svg><b>${sign(b)}</b></button></div>
+    <button class="btn accent zi-oy-at" data-act="zi-at" data-id="${g.id}"><svg class="ic"><use href="#i-d20"/></svg>Zar at</button>
+  </section>`;
+}
+function ziAt(id) {                                                    // bir kez atılır; sonuç zar yere inince DM'e gider
+  const g = ZI.gelen.find(x => x.id === id); if (!g) return;
+  ZI.gelen = ZI.gelen.filter(x => x !== g);
+  const r = zrAt(ownChar(), g.z, { gizli: g.gizli, etiket: 'DM istedi' });
+  renderMe();
+  if (g.gizli) notify(`Zarın DM'e gitti`, 'Gizli istek: sonucu yalnızca DM görür.');
+  setTimeout(() => send(net.conn, { t: 'zar-sonuc', id: g.id, total: r ? r.total : 0, kept: r ? r.kept : 0, krit: !!(r && r.krit) }), SAVAS.gecikme);
+}
+ACTIONS['zi-at'] = b => ziAt(b.dataset.id);
 $('#katModal').addEventListener('input', e => { const f = e.target.dataset.zi; if (KAT.mod === 'zar-iste' && (f === 'zd' || f === 'neden')) ZI.sec[f] = e.target.value; });
 Object.assign(ACTIONS, {
   'zi-ac': b => ziAc(b.dataset.id),
@@ -9172,6 +9222,7 @@ function stopNet(clearRole = true) {
   net.konus = null;                                                  // konuşulan NPC (DM'inki store.konus'ta)
   net.muzik = null;                                                  // müzik (BÖLÜM 10f): oyuncunun DM'den aldığı sıra
   TK.gelen = []; TK.benim = []; tkCiz();                             // satış teklifleri (BÖLÜM 10h)
+  ZI.gelen = []; ZI.istek = [];                                      // zar istekleri (BÖLÜM 10j): kaydedilmez
   net.dukkan = null; PZ.bekle = ''; TC.acik = ''; if (!$('#katModal').hidden && /^(pazar|dukkan-sec)/.test(KAT.mod) && store.net.role !== 'dm') katKapa();   // dükkanlar (BÖLÜM 10g); DM'inkiler store.dukkanlar'da kalır
   if (clearRole) store.sira = null;                                 // masa kapanınca savaş da biter
   if (clearRole) { tvReset(); store.net.role = ''; save(); if (mode !== 'sheet') setMode('table'); }   // DM ekranından ya da masadan: tek başına masaya
@@ -9496,6 +9547,7 @@ function playerReceive(conn, msg) {
   else if (msg.t === 'dukkan') dkAl(msg);                            // dükkanlar (BÖLÜM 10g)
   else if (msg.t === 'pazar-ok') pzOk(msg);
   else if (['teklif-ok', 'teklif-red', 'teklif-karsi', 'teklif-ikna'].includes(msg.t)) tkOyuncuAl(msg);   // satış (BÖLÜM 10h)
+  else if (msg.t === 'zar-iste' || msg.t === 'zar-iptal') ziOyuncuAl(msg);   // DM'in zar isteği (BÖLÜM 10j)
   else if (msg.t === 'pazar-red') pzRed(msg);
   else if (msg.t === 'mz-yavas') notify(msg.is ? 'Biraz yavaş' : 'Şarkın eklenmedi', msg.is ? 'Müzik düğmelerine çok hızlı bastın. Birkaç saniye sonra yeniden dene.' : 'Dakikada en çok 4 yeni şarkı. Biraz sonra yeniden dene.');
   else if (msg.t === 'soz-yavas') notify('Mesajın gitmedi', 'Çok hızlı yazıyorsun. Birkaç saniye bekleyip yeniden dene.');
@@ -12864,7 +12916,7 @@ function renderMe() {
   }
   const kay = ['.mc-esya', '.mc-by', '.mc-bc'].map(s => { const el = $(s, box); return el ? el.scrollTop : 0; });   // yeniden çizince kaydırma yeri kalsın (+/− basınca yukarı atmasın)
   const kutular = meKutular(c), ikiSira = (kutular.match(/class="mc-kt[ "]/g) || []).length > 6;
-  box.innerHTML = `${rehber && min && !sek ? `<p class="mc-rehber" role="status">${rehber}</p>` : ''}${sekCam}${detay}
+  box.innerHTML = `${ZI.gelen.length ? `<div class="zi-oylar">${ZI.gelen.map(g => ziOyHTML(c, g)).join('')}</div>` : rehber && min && !sek ? `<p class="mc-rehber" role="status">${rehber}</p>` : ''}${sekCam}${detay}
     <div class="mc-izgara mc-ust">
       <button class="btn${sek === 'beceri' ? ' on' : ''}" data-act="me-sek" data-k="beceri" aria-expanded="${sek === 'beceri'}" title="Beceri zarları: kağıda dönmeden at"><svg class="ic"><use href="#i-d20"/></svg>Beceriler</button>
       ${calc(c, () => hakListe().length) ? `<button class="btn${sek === 'hak' ? ' on' : ''}" data-act="me-sek" data-k="hak" aria-expanded="${sek === 'hak'}" title="Sınıf hakların: Öfke, İkinci soluk… harcadıkça dokun"><svg class="ic"><use href="#i-flame"/></svg>Haklar</button>` : ''}
