@@ -9006,7 +9006,7 @@ const KURT_IPUCU = {                                                   // kurtar
 const ZAR_HEPSI = [...ABIL.map(a => 'ability:' + a.k), ...ABIL.map(a => 'save:' + a.k), ...SKILLS.map(x => 'skill:' + x.k)];
 function zrTanim(z) {                                                  // → { z, tur, k, ab, en, tr, hint } ya da null
   const [tur, k] = String(z || '').split(':');
-  if (tur === 'skill') { const x = SKILL[k]; return x ? { z, tur, k, ab: x.ab, en: x.en, tr: x.tr, hint: x.hint } : null; }
+  if (tur === 'skill') { const x = Object.hasOwn(SKILL, k) ? SKILL[k] : null; return x ? { z, tur, k, ab: x.ab, en: x.en, tr: x.tr, hint: x.hint } : null; }
   const a = ABIL.find(y => y.k === k); if (!a) return null;
   if (tur === 'save') return { z, tur, k, ab: k, en: `${a.en} save`, tr: `${a.tr} kurtarması`, hint: KURT_IPUCU[k] };
   if (tur === 'ability') return { z, tur, k, ab: k, en: a.en, tr: a.tr, hint: a.hint };
