@@ -643,7 +643,7 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .fab .ic{width:28px;height:28px;stroke-width:1.5}
 .tray{position:fixed;right:20px;bottom:20px;z-index:40;width:min(350px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 100px));
   display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--bar);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow);
+  box-shadow:var(--shadow);overflow-y:auto;overscroll-behavior:contain;   /* arama sonuçlarıyla uzarsa zarlar ekrandan taşmasın: içinde kaydırılır */
   transform:translateY(16px);opacity:0;visibility:hidden;transition:transform .2s,opacity .2s,visibility .2s}
 .tray.open{transform:none;opacity:1;visibility:visible}
 .tray>*{flex-shrink:0}
