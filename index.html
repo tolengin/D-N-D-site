@@ -173,6 +173,23 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .zi-kime{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
 .zi-kime .f-l{margin-right:4px}
 .btn.zi-kisi{border-left:4px solid var(--g)}
+/* Zar arama (BÖLÜM 10j): tepsinin en üstünde. Satırlar kurşun ızgarada; bonus Eczar ile büyük. Karışan iki beceri için
+   üstte tek satırlık ayrım notu (ışıklı camın rengiyle dolu, yan çizgi yok). */
+.zar-ara{display:grid;gap:6px}
+.zar-ara input{width:100%}
+.zar-ara-sonuc{display:grid;gap:6px}
+.zar-ara-sonuc:empty{display:none}
+.zar-ara-liste{display:grid;gap:var(--lw);background:var(--lead);border:var(--lw) solid var(--lead)}
+.zar-ara-satir{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;min-height:44px;padding:6px 10px;
+  border:0;border-radius:0;background:var(--surface-2);color:var(--text);text-align:left;cursor:pointer}
+.zar-ara-satir:hover{background:color-mix(in srgb,var(--accent) 14%,var(--surface-2))}
+.zar-ara-satir:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.zar-ara-ad b{font-weight:700;font-size:13.5px}
+.zar-ara-ad small{display:block;font-size:12px;color:var(--muted);line-height:1.25}
+.zar-ara-say b{font-family:var(--font-display);font-size:22px;font-weight:600;line-height:1}
+.zar-ara-not{margin:0;padding:7px 10px;font-size:12.5px;line-height:1.35;background:var(--lit);color:var(--text)}
+.zar-ara-not b{font-weight:700}
+.zar-ara-bos{margin:0;font-size:12.5px;color:var(--muted)}
 .btn.zi-kisi[aria-pressed="true"]{border-color:var(--g);background:color-mix(in srgb,var(--g) 30%,var(--surface))}
 .zi-zd input{width:76px}
 .zi-neden{flex:1 1 260px}
@@ -3737,6 +3754,12 @@ body.tv-full #tableView{height:100dvh}
 <button class="fab" data-act="dice-toggle" aria-label="Zar tepsisini aç" title="Zar tepsisi: serbest zar at, avantaj / dezavantaj seç"><svg class="ic"><use href="#i-d20"/></svg><span>Zar at</span></button>
 <aside class="tray" id="tray" aria-label="Zar tepsisi">
   <div class="tray-h"><strong>Zar tepsisi</strong><button class="icon-btn" data-act="dice-toggle" title="Kapat" aria-label="Zar tepsisini kapat"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <!-- Zar arama (2026-12-26, BÖLÜM 10j): "Hangisi?" yardımı. Becerinin adını ya da ne yapmak istediğini yaz -->
+  <div class="zar-ara">
+    <label class="f"><span class="f-l">Hangisi?<i>hangi zarı atacağını bul</i></span>
+      <input id="zarAraIn" type="search" placeholder="Ne yapmak istiyorsun? (tırman, yalan, kilit…)" autocomplete="off" spellcheck="false" aria-controls="zarAraSonuc"></label>
+    <div class="zar-ara-sonuc" id="zarAraSonuc" aria-live="polite"></div>
+  </div>
   <div class="seg" role="radiogroup" aria-label="d20 atış türü">
     <button role="radio" aria-checked="false" data-act="dice-mode" data-mode="dis">Dezavantaj</button>
     <button role="radio" aria-checked="true"  data-act="dice-mode" data-mode="normal">Normal</button>
@@ -6646,7 +6669,7 @@ const ACTIONS = {
 };
 
 // DM bir oyuncunun kağıdını izlerken yalnızca bu düğmeler çalışır (kağıt değiştirilemez)
-const PEEK_OK = new Set(['el', 'guide', 'tab', 'roll', 'sp-acik', 'dice-toggle', 'dice-mode', 'dice-quick', 'history-clear', 'chars-open', 'drawers-close', 'mode-dm', 'mode-sheet', 'table-open', 'table-close', 'copy-code']);
+const PEEK_OK = new Set(['el', 'guide', 'tab', 'roll', 'zar-ara-at', 'sp-acik', 'dice-toggle', 'dice-mode', 'dice-quick', 'history-clear', 'chars-open', 'drawers-close', 'mode-dm', 'mode-sheet', 'table-open', 'table-close', 'copy-code']);
 Object.assign(ACTIONS, {                                              // silah ustalığı seçici (ssCiz)
   'ss-ac': b => {
     const l = b.nextElementSibling, ac = l.hidden;
@@ -9097,6 +9120,84 @@ function ziAt(id) {                                                    // bir ke
   setTimeout(() => send(net.conn, { t: 'zar-sonuc', id: g.id, total: r ? r.total : 0, kept: r ? r.kept : 0, krit: !!(r && r.krit) }), SAVAS.gecikme);
 }
 ACTIONS['zi-at'] = b => ziAt(b.dataset.id);
+// ── Zar arama ("Hangisi?"): adı (İngilizce, Türkçe, STR / DEX…) ya da ne yapmak istediğini yazınca en çok dört zar ──
+// Durum sözcükleri kökler hâlinde: "tırmanmak" da "tırman" da tutar. Kullanıcı gözden geçirecek (2026-12-26).
+const ZAR_SOZ = {
+  'skill:acrobatics':     ['denge', 'takla', 'sıyrıl', 'yuvarlan', 'kaygan', 'cambaz'],
+  'skill:animalHandling': ['hayvan', 'köpek', 'binek', 'eyer', 'evcil', 'ehli'],
+  'skill:arcana':         ['büyü', 'sihir', 'rün', 'tılsım', 'portal', 'düzlem'],
+  'skill:athletics':      ['tırman', 'yüzmek', 'atla', 'güreş', 'itmek', 'tutun'],
+  'skill:deception':      ['yalan', 'blöf', 'kandır', 'kılık', 'numara', 'sahte'],
+  'skill:history':        ['geçmiş', 'eski', 'krallık', 'efsane', 'hanedan', 'savaş'],
+  'skill:insight':        ['niyet', 'yalan', 'güven', 'samimi', 'şüphe', 'dürüst'],
+  'skill:intimidation':   ['tehdit', 'korkut', 'sindir', 'gözdağı', 'bağır', 'sert'],
+  'skill:investigation':  ['ipucu', 'ara', 'incele', 'tuzak', 'geçit', 'çöz'],
+  'skill:medicine':       ['yara', 'kanama', 'dengele', 'hastalık', 'teşhis', 'bayıl'],
+  'skill:nature':         ['bitki', 'mantar', 'hava', 'arazi', 'iklim', 'orman'],
+  'skill:perception':     ['fark', 'duy', 'gör', 'dinle', 'nöbet', 'ara'],
+  'skill:performance':    ['şarkı', 'dans', 'müzik', 'sahne', 'hikaye', 'eğlendir'],
+  'skill:persuasion':     ['razı', 'pazarlık', 'rica', 'yalvar', 'anlaş', 'indirim'],
+  'skill:religion':       ['tanrı', 'tapınak', 'ayin', 'tarikat', 'kutsal', 'rahip'],
+  'skill:sleightHand':    ['çal', 'yankesici', 'cep', 'sakla', 'avuç', 'yerleştir'],
+  'skill:stealth':        ['saklan', 'gizlen', 'sessiz', 'sızmak', 'pusu', 'sinsi'],
+  'skill:survival':       ['iz', 'avlan', 'kaybol', 'kamp', 'yön', 'yiyecek'],
+  'ability:str':          ['kır', 'zorla', 'kaldır', 'bük', 'taşı'],
+  'ability:dex':          ['kilit', 'maymuncuk'],
+  'ability:con':          ['nefes', 'dayan', 'uykusuz'],
+};
+const KARIS = [                                                        // sık karışan çiftler ve tek satırlık ayrımı
+  ['skill:athletics', 'skill:acrobatics', 'Gücünle yapıyorsan (tırmanmak, yüzmek, itmek) <b>Athletics</b>; dengeyle, çeviklikle yapıyorsan <b>Acrobatics</b>.'],
+  ['skill:perception', 'skill:investigation', 'Gözünle, kulağınla fark ediyorsan <b>Perception</b>; ipuçlarını kafanda birleştirip arıyorsan <b>Investigation</b>.'],
+  ['skill:insight', 'skill:perception', 'Bir kişinin niyetini okuyorsan <b>Insight</b>; çevrende bir şeyi görüp duyuyorsan <b>Perception</b>.'],
+  ['skill:deception', 'skill:insight', 'Yalanı sen söylüyorsan <b>Deception</b>; karşındakinin yalanını yakalamaya çalışıyorsan <b>Insight</b>.'],
+  ['skill:persuasion', 'skill:deception', 'Doğruyu söyleyip razı ediyorsan <b>Persuasion</b>; yalanla kandırıyorsan <b>Deception</b>.'],
+  ['skill:stealth', 'skill:sleightHand', 'Kendini saklıyorsan <b>Stealth</b>; elindeki bir şeyi gizlice alıp koyuyorsan <b>Sleight of Hand</b>.'],
+];
+const KURT_SOZ = ['kurtarma', 'kurtarmasi', 'kurtaris', 'save', 'saving', 'throw'];
+const katla = t => String(t || '').toLocaleLowerCase('tr').replace(/[ıîİ]/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c')
+  .replace(/ğ/g, 'g').replace(/[öô]/g, 'o').replace(/[üû]/g, 'u').replace(/â/g, 'a');   // "Tırman" → "tirman"
+function zarAra(q) {                                                   // → { satirlar: [z…] (en çok 4), karis, notlar: [html…] }
+  const bos = { satirlar: [], karis: false, notlar: [] };
+  let ks = katla(q).split(/[^a-z0-9]+/).filter(Boolean); if (!ks.length) return bos;
+  const abBul = k => ABIL.find(a => k === a.k || katla(a.en).startsWith(k) && k.length >= 3 || katla(a.tr).startsWith(k) && k.length >= 3);
+  if (ks.some(k => KURT_SOZ.includes(k))) {                            // "dex kurtarma", "wisdom save"
+    const ab = [...new Set(ks.filter(k => !KURT_SOZ.includes(k)).map(abBul).filter(Boolean))];
+    return { satirlar: ab.slice(0, 4).map(a => 'save:' + a.k), karis: false, notlar: [] };
+  }
+  const puan = [];
+  for (const z of ZAR_HEPSI) {
+    if (z.startsWith('save:')) continue;
+    const t = zrTanim(z), adlar = [t.en, t.tr, t.tur === 'ability' ? t.k : ''].map(katla).join(' ').split(/\s+/).filter(Boolean);
+    const soz = (ZAR_SOZ[z] || []).map(katla);
+    let p = 0, adla = false;
+    for (const k of ks) {
+      if (adlar.includes(k)) { p += 12; adla = true; }
+      else if (adlar.some(a => a.startsWith(k))) { p += 10; adla = true; }
+      else if (k.length >= 3 && adlar.some(a => a.includes(k))) { p += 8; adla = true; }
+      else if (k.length >= 2 && soz.some(w => w.startsWith(k) || w.length >= 3 && k.startsWith(w))) p += 5;
+    }
+    if (p) puan.push({ z, p, adla });
+  }
+  puan.sort((a, b) => b.p - a.p);
+  const satirlar = puan.slice(0, 4).map(x => x.z), sozle = puan.filter(x => !x.adla).slice(0, 4);
+  if (sozle.length === 1 && satirlar.length < 4) {                     // tek durum eşleşmesi: karışan eşini de göster
+    const es = KARIS.find(c => c.includes(sozle[0].z)); const o = es && es.slice(0, 2).find(z => z !== sozle[0].z);
+    if (o && !satirlar.includes(o)) satirlar.splice(satirlar.indexOf(sozle[0].z) + 1, 0, o);
+  }
+  const notlar = sozle.length ? KARIS.filter(c => satirlar.includes(c[0]) && satirlar.includes(c[1])).slice(0, 2).map(c => c[2]) : [];
+  return { satirlar, karis: notlar.length > 0, notlar };
+}
+function zarAraCiz() {
+  const el = $('#zarAraSonuc'), q = $('#zarAraIn').value; if (!el) return;
+  if (!q.trim()) { el.innerHTML = ''; return; }
+  const r = zarAra(q), c = C || ownChar();
+  if (!r.satirlar.length) { el.innerHTML = `<p class="zar-ara-bos">Bulamadım. Becerinin adını ya da ne yapmak istediğini yaz.</p>`; return; }
+  el.innerHTML = (r.karis ? `<p class="zar-ara-not">İkisi karışıyor: ${r.notlar.join(' ')}</p>` : '')
+    + `<div class="zar-ara-liste">${r.satirlar.map(z => { const t = zrTanim(z);
+      return `<button type="button" class="zar-ara-satir" data-act="zar-ara-at" data-z="${z}"><span class="zar-ara-ad"><b>${esc(t.en)}</b> <small>${esc(t.tr)} · ${t.ab.toUpperCase()}</small><small>${esc(t.hint)}</small></span><span class="zar-ara-say"><b>${c ? sign(zrBonus(c, z)) : ''}</b></span></button>`; }).join('')}</div>`;
+}
+$('#zarAraIn').addEventListener('input', zarAraCiz);
+ACTIONS['zar-ara-at'] = b => { const c = C || ownChar(); if (c) zrAt(c, b.dataset.z); };
 $('#katModal').addEventListener('input', e => { const f = e.target.dataset.zi; if (KAT.mod === 'zar-iste' && (f === 'zd' || f === 'neden')) ZI.sec[f] = e.target.value; });
 Object.assign(ACTIONS, {
   'zi-ac': b => ziAc(b.dataset.id),
