@@ -153,6 +153,41 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .hb-btn .btn{flex:1 1 auto}
 .hb-kart{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .hb-kart .hb-ust>.ic{color:var(--accent)}
+/* Zar isteği (2026-12-26, BÖLÜM 10j). DM'in penceresi: yeteneğe göre altı sıra (yetenek, kurtarma, becerileri) kurşun ızgarada;
+   seçili zar DM'in camıyla (sedef) dolar. Kime düğmeleri oyuncunun kendi camında. Sağ alttaki sonuç kartı büyü kartının dilinde. */
+.zi-izgara{display:grid;gap:var(--lw);background:var(--lead);border:var(--lw) solid var(--lead)}
+.zi-sira{display:grid;grid-template-columns:84px 1fr;gap:var(--lw)}
+.zi-ab{display:flex;flex-direction:column;justify-content:center;padding:6px 12px;background:var(--bar)}
+.zi-ab b{font-weight:800;font-size:13px;letter-spacing:.14em}
+.zi-ab small{font-size:12px;color:var(--muted)}
+.zi-dug{display:flex;flex-wrap:wrap;gap:var(--lw);background:var(--lead)}
+.zi-z{flex:1 1 118px;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 10px;text-align:left;
+  border:0;border-radius:0;background:var(--surface-2);color:var(--text);cursor:pointer}
+.zi-z b{font-weight:700;font-size:13.5px;line-height:1.15}
+.zi-z small{font-size:12px;color:var(--muted);line-height:1.15}
+.zi-z:hover{background:color-mix(in srgb,var(--g-dm) 18%,var(--surface-2))}
+.zi-z[aria-pressed="true"]{background:var(--g-dm);color:var(--on-accent)}
+.zi-z[aria-pressed="true"] small{color:color-mix(in srgb,var(--on-accent) 75%,transparent)}
+.zi-z:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.zi-ayar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px;margin-top:14px}
+.zi-kime{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
+.zi-kime .f-l{margin-right:4px}
+.btn.zi-kisi{border-left:4px solid var(--g)}
+.btn.zi-kisi[aria-pressed="true"]{border-color:var(--g);background:color-mix(in srgb,var(--g) 30%,var(--surface))}
+.zi-zd input{width:76px}
+.zi-neden{flex:1 1 260px}
+.zi-neden input{width:100%}
+.zi-kart{background:color-mix(in srgb,var(--g-dm) 10%,var(--surface))}
+.zi-kart .hb-ust>.ic{color:var(--g-dm)}
+.zi-kart .hb-ust>span{flex:1;min-width:0}
+.zi-kart .hb-ust .icon-btn{flex:none;margin:-4px -6px 0 0}
+.zi-kart.bitti{opacity:.72}
+.zi-kart .hk-hl li{border-left:4px solid var(--g)}
+.zi-gizli{font-style:normal;font-weight:700;color:var(--text)}
+.zi-bek{flex:none;width:10px;height:10px;margin-right:6px;transform:rotate(45deg);border:1.5px solid var(--muted)}   /* boş elmas: bekliyor */
+.zi-son{display:flex;align-items:baseline;gap:6px;flex:none}
+.zi-son>b{font-family:var(--font-display);font-size:20px;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+.zi-son .iyi{color:var(--good)} .zi-son .kotu{color:var(--bad)}
 .mc-taban{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.1}
 .mc-ad-in{flex:1;min-width:0;font:inherit;padding:2px 6px}
 .hedef-hep{display:flex;flex-wrap:wrap;gap:6px}
@@ -3025,6 +3060,8 @@ body.tv-full #tableView{height:100dvh}
         <button class="btn sm tv-fs" id="tvFull" data-act="tv-full" aria-pressed="false" title="Tam ekran" hidden><svg class="ic"><use href="#i-expand"/></svg><span>Tam ekran</span></button>
         <!-- DM ekranı (2026-11-12): yalnızca DM'de. Eskiden üstteki masa şeridindeydi; şerit masada kalktı -->
         <button class="btn sm" id="tvDm" data-act="mode-dm" title="DM ekranı: oyuncular, düşmanlar, zarlar" hidden><svg class="ic"><use href="#i-users"/></svg><span>DM ekranı</span></button>
+        <!-- Zar iste (2026-12-26, BÖLÜM 10j): yalnızca DM'de. Oyunculardan beceri, kurtarma ya da yetenek zarı ister -->
+        <button class="btn sm" id="tvZar" data-act="zi-ac" aria-pressed="false" title="Zar iste: oyunculardan beceri, kurtarma ya da yetenek zarı iste" hidden><svg class="ic"><use href="#i-d20"/></svg><span>Zar iste</span></button>
         <!-- NPC'ler (2026-11-26, R4 madde 30): yalnızca DM'de. Konuşan NPC'ler: resim, ad, iş, dükkan; "Konuş" herkesin ekranına kart çıkarır -->
         <button class="btn sm" id="tvKisi" data-act="ks-ac" aria-pressed="false" title="NPC'ler: resim ve ad yükle, dükkana çalışan koy, konuş" hidden><svg class="ic"><use href="#i-konus"/></svg><span>NPC'ler</span></button>
         <!-- Karakter kağıdını açar: kamera koltuğa yaklaşır, kağıt masanın üstünde açılır (madde 7) -->
@@ -8941,6 +8978,76 @@ function zrAt(c, z, o = {}) {                                          // o: { g
     return rollD20(`${a.en} (${a.tr}) zarı${ek}`, [[t.k.toUpperCase(), mod(t.k)]], Object.assign({ kural: { tur: 'yetenek', ab: t.k } }, g));
   });
 }
+// ── DM: "Zar iste" penceresi (katalog penceresinin kalıbı) ve sonuç kartları ──
+// Mesajlar: zar-iste {id, z, gizli, neden} ve zar-iptal {id} (DM → oyuncu); zar-sonuc {id, total, kept, krit} (oyuncu → DM).
+// ZD hiçbir zaman oyuncuya gitmez: DM'in kartında kalır.
+const ZI = { gelen: [], istek: [], sec: { z: '', kime: new Set(), zd: '', gizli: false, neden: '' } };
+const ziMasa = () => seated().filter(o => o.online);                 // zar istenebilecekler: bağlı oyuncular
+const ziAd = o => (o.char && o.char.name.trim()) || o.name || 'oyuncu';
+function ziAc(seat) {
+  if (store.net.role !== 'dm') return;
+  const ol = ziMasa(), tek = seat && ol.some(o => o.seat === seat);
+  ZI.sec = { z: '', kime: new Set(tek ? [seat] : ol.map(o => o.seat)), zd: '', gizli: false, neden: '' };
+  $('#koltukPop').hidden = true;
+  katAc('zar-iste', null, {
+    baslik: ['Zar iste', 'Bir zar seç ve kimden istediğini işaretle. Oyuncunun ekranına açıklamalı bir kart çıkar, tek tuşla atar. Zorluğu (ZD) yalnızca sen görürsün.'],
+    ozelCiz: ziCiz, altYazi: ziAltYazi,
+    kapaninca: () => $('#tvZar').setAttribute('aria-pressed', 'false'),
+  });
+  $('#tvZar').setAttribute('aria-pressed', 'true');
+}
+function ziDug(z) {
+  const t = zrTanim(z), [b, k] = t.tur === 'skill' ? [t.en, t.tr] : t.tur === 'save' ? ['Save', 'Kurtarma'] : ['Check', 'Yetenek zarı'];
+  return `<button class="zi-z" data-act="zi-z" data-z="${z}" aria-pressed="${ZI.sec.z === z}" title="${esc(t.hint)}"><b lang="en">${esc(b)}</b><small>${esc(k)}</small></button>`;
+}
+function ziCiz() {
+  const S = ZI.sec, ol = ziMasa();
+  return `<div class="zi-izgara">${ABIL.map(a => `<div class="zi-sira"><span class="zi-ab"><b lang="en">${a.k.toUpperCase()}</b><small>${esc(a.tr)}</small></span>
+      <div class="zi-dug">${['ability:' + a.k, 'save:' + a.k, ...SKILLS.filter(x => x.ab === a.k).map(x => 'skill:' + x.k)].map(ziDug).join('')}</div></div>`).join('')}</div>
+    <div class="zi-ayar">
+      <div class="zi-kime"><span class="f-l">Kime</span>${ol.length ? `<button class="btn sm" data-act="zi-herkes" aria-pressed="${ol.every(o => S.kime.has(o.seat))}">Herkes</button>`
+        + ol.map(o => `<button class="btn sm zi-kisi" data-act="zi-kime" data-id="${o.seat}" aria-pressed="${S.kime.has(o.seat)}" style="--g:${camOf(o.seat)}">${esc(ziAd(o))}</button>`).join('') : '<span class="hint">Masada bağlı oyuncu yok.</span>'}</div>
+      <label class="f zi-zd"><span class="f-l">ZD<i>oyuncu görmez</i></span><input type="number" data-zi="zd" min="1" max="30" value="${esc(S.zd)}" placeholder="yok"></label>
+      <button class="btn sm" data-act="zi-gizli" aria-pressed="${S.gizli}" title="Açıksa sonucu yalnızca sen görürsün; oyuncu kendi zarının yüzünü bile görmez">Gizli</button>
+      <label class="f zi-neden"><span class="f-l">Neden<i>isteğe bağlı, oyuncunun kartında yazar</i></span><input data-zi="neden" maxlength="120" value="${esc(S.neden)}" placeholder="ör. Adamın yalan söyleyip söylemediğini anlamak için"></label>
+    </div>`;
+}
+const ziAltYazi = () => `<button class="btn accent" data-act="zi-gonder"${ZI.sec.z && ZI.sec.kime.size ? '' : ' disabled'}><svg class="ic"><use href="#i-d20"/></svg>İste</button>`
+  + `<span>${ZI.sec.z ? `${esc(zrTanim(ZI.sec.z).en)} · ${ZI.sec.kime.size ? ZI.sec.kime.size + ' kişi' : 'kimse seçili değil'}` : 'Önce bir zar seç.'}</span>`;
+function ziGonder() {
+  const S = ZI.sec, t = zrTanim(S.z); if (!t || store.net.role !== 'dm') return;
+  const id = newCode().toLowerCase(), zd = int(S.zd) > 0 ? clamp(int(S.zd), 1, 30) : 0, neden = short(String(S.neden || '').trim(), 120);
+  const K = { id, z: S.z, zd, gizli: !!S.gizli, neden, kisiler: [] };
+  ziMasa().filter(o => S.kime.has(o.seat)).forEach(o => {
+    if (send(o.conn, { t: 'zar-iste', id, z: S.z, gizli: K.gizli, neden })) K.kisiler.push({ pid: o.pid, seat: o.seat, ad: ziAd(o), total: null, kept: null, krit: false });
+  });
+  if (!K.kisiler.length) { notify('Gönderilemedi', 'Seçtiğin oyuncuların bağlantısı kopmuş olabilir.'); return; }
+  ZI.istek.push(K); if (ZI.istek.length > 4) ZI.istek.shift();
+  katKapa(); renderBekleyen();
+  notify(`${t.en} istendi`, `${K.kisiler.map(x => x.ad).join(', ')}. Sonuçlar sağ alttaki kartta.`);
+}
+function ziKartHTML(K) {
+  const t = zrTanim(K.z) || { en: '?', tr: '' }, bitti = K.kisiler.every(x => x.total !== null);
+  return `<div class="hb zi-kart${bitti ? ' bitti' : ''}" data-zi="${K.id}">
+    <div class="hb-ust"><svg class="ic"><use href="#i-d20"/></svg><span><b lang="en">${esc(t.en)}${K.zd ? ` · ZD ${K.zd}` : ''}</b>
+      <small>${esc(t.tr)}${K.gizli ? ' · <em class="zi-gizli">Gizli</em>' : ''}${K.neden ? ` · ${esc(K.neden)}` : ''}</small></span>
+      <button class="icon-btn" data-act="zi-kapat" title="Kartı kapat" aria-label="Zar isteği kartını kapat"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <ul class="hk-hl">${K.kisiler.map(x => `<li style="--g:${camOf(x.seat)}"><span><b>${esc(x.ad)}</b>${x.total === null ? '<small>zarını bekliyor</small>' : ''}</span>`
+      + (x.total === null ? '<span class="zi-bek" aria-hidden="true"></span>'
+        : `<span class="zi-son"><b>${esc(x.total)}</b>${K.zd ? (int(x.total) >= K.zd ? '<small class="iyi">geçti</small>' : '<small class="kotu">geçemedi</small>') : ''}</span>`) + '</li>').join('')}</ul>
+  </div>`;
+}
+function ziKapat(id) { ZI.istek = ZI.istek.filter(K => K.id !== id); renderBekleyen(); }
+$('#katModal').addEventListener('input', e => { const f = e.target.dataset.zi; if (KAT.mod === 'zar-iste' && (f === 'zd' || f === 'neden')) ZI.sec[f] = e.target.value; });
+Object.assign(ACTIONS, {
+  'zi-ac': b => ziAc(b.dataset.id),
+  'zi-z': b => { ZI.sec.z = ZI.sec.z === b.dataset.z ? '' : b.dataset.z; katCiz(); },
+  'zi-kime': b => { const k = ZI.sec.kime, id = b.dataset.id; if (k.has(id)) k.delete(id); else k.add(id); katCiz(); },
+  'zi-herkes': () => { const ol = ziMasa(), hepsi = ol.every(o => ZI.sec.kime.has(o.seat)); ZI.sec.kime = new Set(hepsi ? [] : ol.map(o => o.seat)); katCiz(); },
+  'zi-gizli': () => { ZI.sec.gizli = !ZI.sec.gizli; katCiz(); },
+  'zi-gonder': () => ziGonder(),
+  'zi-kapat': b => { const k = b.closest('.zi-kart'); if (k) ziKapat(k.dataset.zi); },
+});
 // Yetenek skoru seçimi (yer değiştirme), geçmiş artışı ve ad
 $('#olustur').addEventListener('change', e => {
   const el = e.target, n = el.dataset.ol; if (!OL || !n) return;
@@ -9487,7 +9594,7 @@ function whoList() {
 function renderNetUI() {
   const role = store.net.role, code = prettyCode(store.net.code);
   pzDugme();                                                         // pazar düğmesi (BÖLÜM 10g)
-  $('#tvDm').hidden = role !== 'dm';                                 // araç şeridinde "DM ekranı" (2026-11-12)
+  $('#tvDm').hidden = role !== 'dm'; $('#tvZar').hidden = role !== 'dm';                                 // araç şeridinde "DM ekranı" (2026-11-12)
   $('#tvKisi').hidden = role !== 'dm';                               // NPC'ler (2026-11-26)
   ksKartCiz();
   document.body.classList.toggle('role-dm', role === 'dm');          // DM isimliklere basıp hedef seçebilir (imleç)
@@ -9974,8 +10081,9 @@ function hasarBekle(r, kimden) {
 }
 function renderBekleyen() {
   const box = $('#hasarBekle'), list = store.net.role === 'dm' ? SAVAS.bekleyen : [], kartlar = store.net.role === 'dm' ? SAVAS.kartlar || [] : [];
-  box.hidden = !list.length && !kartlar.length;
-  box.innerHTML = kartlar.map(kartHTML).join('') + list.map(b => `<div class="hb" data-id="${b.id}">
+  const zik = store.net.role === 'dm' ? ZI.istek : [];                 // zar istekleri (BÖLÜM 10j)
+  box.hidden = !list.length && !kartlar.length && !zik.length;
+  box.innerHTML = zik.map(ziKartHTML).join('') + kartlar.map(kartHTML).join('') + list.map(b => `<div class="hb" data-id="${b.id}">
     <div class="hb-ust"><svg class="ic"><use href="#i-hancer"/></svg><span><b>${esc(b.kimden)} → ${esc(b.ad || 'hedef')}</b><small>${esc(b.label.replace(/\s*→.*$/, ''))} · ${esc(b.detail)}</small></span></div>
     <div class="hb-say">
       <button class="icon-btn" data-act="hb-ayar" data-d="-1" title="Bir azalt" aria-label="Hasarı bir azalt"><svg class="ic"><use href="#i-minus"/></svg></button>
@@ -10347,6 +10455,7 @@ function koltukAc(el, tag) {
   const h = hedefListe().includes(s.id);
   pop.innerHTML = `<div class="kp-ad">${esc(s.char || s.name)}<small>${esc(s.char ? s.name : '')}</small></div>
     <div class="kp-btn"><button class="btn sm${h ? '' : ' accent'}" data-act="hedef-yap" data-id="${s.id}"><svg class="ic"><use href="#i-hedef"/></svg>${h ? 'Hedefi kaldır' : 'Hedef yap'}</button>
+      ${seated().some(p => p.seat === s.id) ? `<button class="btn sm" data-act="zi-ac" data-id="${s.id}" title="Bu oyuncudan bir zar iste: beceri, kurtarma ya da yetenek"><svg class="ic"><use href="#i-d20"/></svg>Zar iste</button>` : ''}
       ${seated().some(p => p.seat === s.id) ? `<button class="btn sm" data-act="esya-ver-ac" data-id="${s.id}" title="Çantasına eşya koy: katalogdan ya da kendi yazdığın (büyülü olabilir)"><svg class="ic"><use href="#i-canta"/></svg>Eşya ver</button>` : ''}</div>
     <div class="kp-xp"><input type="number" id="kpXp" min="1" max="100000" placeholder="XP" aria-label="Verilecek XP"><button class="btn sm" data-act="xp-ver" data-id="${s.id}">XP ver</button></div>`;
   pop.hidden = false; pop.dataset.id = s.id;
