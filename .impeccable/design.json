@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-21T12:00:00Z",
+  "generatedAt": "2026-12-26T12:00:00Z",
   "title": "Design System: Kervansaray",
   "extensions": {
     "colorMeta": {
@@ -475,6 +475,11 @@
         "purpose": "En yeni son atış satırı atanın renginde ışık alıp söner."
       },
       {
+        "name": "request-backlight",
+        "value": "1.2s ease-out",
+        "purpose": "DM'in zar isteği kartı gelince bir kez arkadan ışık alır (ziIsik)."
+      },
+      {
         "name": "lancet-lit",
         "value": ".25s ease",
         "purpose": "Sırası gelen pencere dolar ve uzar."
@@ -517,6 +522,10 @@
       {
         "name": "tablet",
         "value": "820px"
+      },
+      {
+        "name": "narrow",
+        "value": "760px"
       },
       {
         "name": "phone-portrait-table",
@@ -697,6 +706,11 @@
         "section": "shapes"
       },
       {
+        "name": "The Die Or Field Rule",
+        "body": "Bir sayı ya zardır ya yazılır alandır, ikisine birden benzemez. Zar = kuyu + zar işareti; yanındaki yazılır ikinci sayı (yetenek skoru) kuyu taşımaz: karakter adı gibi kesikli alt çizgi, küçük ve soluk.",
+        "section": "components"
+      },
+      {
         "name": "The Never Hide Data Rule",
         "body": "Sade dolu bir alanı asla saklamaz; içi dolu parça görünür kalır. Yazarken bir alan yalnız görünür hâle geçebilir; gizlenmesi görünüm ya da karakter değişince olur.",
         "section": "components"
@@ -729,5 +743,10 @@
       "**Don't** 12px'in altında okunması gereken yazı kullanma.",
       "**Don't** sayfanın altındaki İngilizce Fan Content ve SRD atıf metnine dokunma."
     ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "2f54344f9e0deaaa1ad3b5b5bd0012dba4885a18ed0dc3580ad72fee883efb89"
   }
 }
