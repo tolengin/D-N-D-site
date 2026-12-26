@@ -9044,7 +9044,7 @@ function ziGonder() {
     if (send(o.conn, { t: 'zar-iste', id, z: S.z, gizli: K.gizli, neden })) K.kisiler.push({ pid: o.pid, seat: o.seat, ad: ziAd(o), total: null, kept: null, krit: false });
   });
   if (!K.kisiler.length) { notify('Gönderilemedi', 'Seçtiğin oyuncuların bağlantısı kopmuş olabilir.'); return; }
-  ZI.istek.push(K); if (ZI.istek.length > 4) ZI.istek.shift();
+  ZI.istek.push(K); if (ZI.istek.length > 4) ziIptalYolla(ZI.istek.shift());
   katKapa(); renderBekleyen();
   notify(`${t.en} istendi`, `${K.kisiler.map(x => x.ad).join(', ')}. Sonuçlar sağ alttaki kartta.`);
 }
@@ -9059,7 +9059,16 @@ function ziKartHTML(K) {
         : `<span class="zi-son"><b>${esc(x.total)}</b>${K.zd ? (int(x.total) >= K.zd ? '<small class="iyi">geçti</small>' : '<small class="kotu">geçemedi</small>') : ''}</span>`) + '</li>').join('')}</ul>
   </div>`;
 }
-function ziKapat(id) { ZI.istek = ZI.istek.filter(K => K.id !== id); renderBekleyen(); }
+function ziIptalYolla(K) {                                            // kart kapandı: henüz atmamış oyuncunun kartı da kalksın
+  if (K) K.kisiler.filter(x => x.total === null).forEach(x => { const o = net.players.get(x.pid); if (o) send(o.conn, { t: 'zar-iptal', id: K.id }); });
+}
+function ziKapat(id) { ziIptalYolla(ZI.istek.find(K => K.id === id)); ZI.istek = ZI.istek.filter(K => K.id !== id); renderBekleyen(); }
+function ziDmAl(p, msg) {                                              // yalnızca o istekteki ve henüz atmamış oyuncudan
+  const K = ZI.istek.find(x => x.id === hrTemiz(msg.id)), x = K && K.kisiler.find(y => y.pid === p.pid);
+  if (!x || x.total !== null) return;
+  x.total = clamp(int(msg.total), -20, 99); x.kept = clamp(int(msg.kept), 1, 20); x.krit = !!msg.krit;
+  renderBekleyen(); ses('tik');
+}
 // ── Oyuncu: gelen istek kartı (kendi camının üstünde, rehber satırının yerinde; en çok üç) ──
 function ziOyuncuAl(msg) {
   const id = hrTemiz(msg.id);
@@ -9332,6 +9341,7 @@ function dmReceive(pid, conn, msg) {
     const kurt = cleanKurt(msg);
     if (ids.length && kurt) { kartAc({ kimden: (p.char && p.char.name.trim()) || p.name, seat: p.seat, hedefler: ids, kurt, h: !!msg.h }); notify(`${(p.char && p.char.name.trim()) || p.name}: ${kurt.buyu}`, `${ids.length} hedef ${kurt.sv.toUpperCase()} kurtarması atacak (ZD ${kurt.zd}). Sağ alttaki kartta "Düşmanların kurtarmalarını at".`); }
   }
+  else if (msg.t === 'zar-sonuc') ziDmAl(p, msg);                    // istenen zarın sonucu (BÖLÜM 10j)
   else if (/^teklif/.test(msg.t)) tkDmAl(p, msg);                    // satış teklifi (BÖLÜM 10h)                     // pazar: oyuncu satın almak istiyor (BÖLÜM 10g)
   else if (msg.t === 'sheet' && msg.char && typeof msg.char === 'object') {
     const portrait = typeof msg.portrait === 'string' ? guvenliPortre(msg.portrait) : (p.char ? p.char.portrait : '');
