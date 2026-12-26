@@ -5594,7 +5594,7 @@ let critRow = -1;          // doğal 20 atılan saldırı satırı: bir sonraki 
 /* r.dice = [{ s: zarın yüz sayısı, v: gelen sayı, x: 1 ise hesaba katılmayan zar }]
    Bu liste yalnızca masa görünümündeki zar çizimi içindir; sonucu etkilemez. */
 function showRoll(r, opt = {}) {
-  if (!opt.remote) zarHedefle(r);        // masadaysan: kimin adına, kime, hasar mı (BÖLÜM 10b)
+  if (!opt.remote && !opt.gizliIstek) zarHedefle(r);        // masadaysan: kimin adına, kime, hasar mı (BÖLÜM 10b)
   if (mode !== 'table') {                // masa görünümünde sonucu zar yere inince masa söyler; bildirim kutusu erken söylemesin
     const t = $('#toast');
     t.className = 'toast show' + (r.flag ? ' ' + r.flag : '');
@@ -5606,7 +5606,7 @@ function showRoll(r, opt = {}) {
   if (mode === 'table') opt = Object.assign({}, opt, { hist: r });
   else pushHistory(r);
   tableRoll(r, opt);                      // masadaysan: masa görünümünde zarı yuvarla, son atışlar listesine ekle
-  if (!opt.remote) shareRoll(r);          // masadaysan zarı DM'e (ve izin varsa diğerlerine) bildir
+  if (!opt.remote && !opt.gizliIstek) shareRoll(r);   // masadaysan zarı DM'e (ve izin varsa diğerlerine) bildir; gizli istekte sonuç yalnızca istek kartıyla gider (BÖLÜM 10j)
   if (!opt.remote && r.hasar) hasarBekle(r, (atanNpc() || {}).ad || myName());   // DM'in kendi hasar zarı: DM onaylayınca vurulur (BÖLÜM 10b)
 }
 function pushHistory(r) {
@@ -5672,7 +5672,8 @@ function rollD20(label, parts, opt = {}) {
     note = `${note ? note + ' ' : ''}ZD ${KONS.zd}: ${ok ? `konsantrasyonun (${C.kons}) sürüyor.` : `konsantrasyonun bozuldu, ${C.kons} bitti.`}`;
     if (!ok) { C.kons = ''; changed(); if (typeof renderMe === 'function' && store.net.role !== 'dm') setTimeout(renderMe, SAVAS.gecikme); }
   }
-  showRoll({ label: label + tag, total, detail, flag, note, dice, d20: true, ini: !!opt.ini });   // d20: hasar sayılmaz; ini: savaş sırasına yazılır (BÖLÜM 10b)
+  if (opt.gizliIstek) showRoll({ label: label + tag, total: '?', detail: '', flag: '', note: '', dice: dice.map(d => ({ s: d.s })), d20: true }, { gizliIstek: true });   // DM'in gizli isteği (BÖLÜM 10j): sayı bu ekranda bile görünmez
+  else showRoll({ label: label + tag, total, detail, flag, note, dice, d20: true, ini: !!opt.ini });   // d20: hasar sayılmaz; ini: savaş sırasına yazılır (BÖLÜM 10b)
   if (sec !== 'normal') { setDiceMode('normal'); save(); }   // elle seçilen avantaj / dezavantaj tek atışlıktır
   return { kept, total, krit };
 }
@@ -5724,9 +5725,7 @@ function doRoll(btn) {
   const row = btn.closest('.li, [data-row]');          // kağıttaki satır ya da masadaki kutumdaki satır
   const i = row ? int(row.dataset.i) : -1;
 
-  if (kind === 'ability') { const a = ABIL.find(x => x.k === k); rollD20(`${a.en} (${a.tr}) zarı`, [[a.k.toUpperCase(), mod(k)]], { kural: { tur: 'yetenek', ab: k } }); }
-  else if (kind === 'save') { const a = ABIL.find(x => x.k === k); rollD20(`${a.en} kurtarma zarı`, saveParts(k), { kural: { tur: 'save', ab: k } }); }
-  else if (kind === 'skill') { const s = SKILL[k]; rollD20(`${s.en} (${s.tr})`, skillParts(k), skillOpt(k)); }
+  if (kind === 'ability' || kind === 'save' || kind === 'skill') zrAt(C, kind + ':' + k);   // yetenek, kurtarma, beceri: tek yol (BÖLÜM 10j)
   else if (kind === 'init') rollD20('İnisiyatif', [['DEX', mod('dex')], ['ek bonus', C.initBonus]], { ini: true, kural: { tur: 'init', ab: 'dex' } });
   else if (kind === 'spellatk') {
     if (!C.spellAbility) { notify('Önce büyü yeteneğini seç', 'Büyüler sekmesinin en üstündeki listeden.'); return; }
@@ -8907,6 +8906,41 @@ Object.assign(ACTIONS, {
     t.beceri = kart.querySelector('.tk-beceri').value; t.zd = clamp(int(kart.querySelector('.tk-zd').value) || 15, 1, 30); delete t.zar;
     if (tkGonder(t, { t: 'teklif-ikna', zd: t.zd, beceri: t.beceri })) { t.durum = 'zar'; tkCiz(); } },
 });
+
+/* ═══════════════════════════════════════════════════════════════════
+   BÖLÜM 10j — Zar isteği ve zar arama (2026-12-26, R8 1. iş; kullanıcının isteği: "DM saving throw ya da skill zarı istediğinde
+   arkadaşlar nereden atacaklarını, hangi beceri olduğunu bilmiyor")
+   Zar anahtarı: 'skill:insight', 'save:dex', 'ability:str' (30 zar). zrAt hepsini atar; kağıttaki sayılar da (doRoll) buradan geçer.
+   Gizli istekte (DM'in kararı) zar atanın ekranında da yüzü boş yuvarlanır, son atışlara düşmez; sonuç yalnızca DM'e gider.
+   ═══════════════════════════════════════════════════════════════════ */
+const KURT_IPUCU = {                                                   // kurtarma zarlarının tek satırlık açıklaması (kendi sözlerimiz)
+  str: 'İtilmeye, yere serilmeye, ezilmeye karşı direnmek.',
+  dex: 'Patlamadan, tuzaktan ya da düşen kayadan son anda sıçramak.',
+  con: 'Zehre, hastalığa, yorgunluğa dayanmak; büyüne odaklı kalmak.',
+  int: 'Zihnine saldıran yanılsamaları ve büyüleri çözmek.',
+  wis: 'Büyülenmeye, korkuya, aklını çelen büyülere direnmek.',
+  cha: 'Ruhunu ele geçirmek ya da seni sürgün etmek isteyen güçlere direnmek.',
+};
+const ZAR_HEPSI = [...ABIL.map(a => 'ability:' + a.k), ...ABIL.map(a => 'save:' + a.k), ...SKILLS.map(x => 'skill:' + x.k)];
+function zrTanim(z) {                                                  // → { z, tur, k, ab, en, tr, hint } ya da null
+  const [tur, k] = String(z || '').split(':');
+  if (tur === 'skill') { const x = SKILL[k]; return x ? { z, tur, k, ab: x.ab, en: x.en, tr: x.tr, hint: x.hint } : null; }
+  const a = ABIL.find(y => y.k === k); if (!a) return null;
+  if (tur === 'save') return { z, tur, k, ab: k, en: `${a.en} save`, tr: `${a.tr} kurtarması`, hint: KURT_IPUCU[k] };
+  if (tur === 'ability') return { z, tur, k, ab: k, en: a.en, tr: a.tr, hint: a.hint };
+  return null;
+}
+const zrBonus = (c, z) => { const t = zrTanim(z); if (!t) return 0;   // kartta ve aramada görünen bonus (zarın kendisiyle aynı hesap)
+  return calc(c, () => t.tur === 'skill' ? skillBonus(t.k) : t.tur === 'save' ? saveBonus(t.k) : mod(t.k)); };
+function zrAt(c, z, o = {}) {                                          // o: { gizli, etiket } → { kept, total, krit } ya da null
+  const t = zrTanim(z); if (!t) return null;
+  const a = ABIL.find(y => y.k === t.ab), ek = o.etiket ? ` · ${o.etiket}` : '', g = { gizliIstek: !!o.gizli };
+  return calc(c, () => {
+    if (t.tur === 'skill') return rollD20(`${t.en} (${t.tr})${ek}`, skillParts(t.k), Object.assign(skillOpt(t.k), g));
+    if (t.tur === 'save') return rollD20(`${a.en} kurtarma zarı${ek}`, saveParts(t.k), Object.assign({ kural: { tur: 'save', ab: t.k } }, g));
+    return rollD20(`${a.en} (${a.tr}) zarı${ek}`, [[t.k.toUpperCase(), mod(t.k)]], Object.assign({ kural: { tur: 'yetenek', ab: t.k } }, g));
+  });
+}
 // Yetenek skoru seçimi (yer değiştirme), geçmiş artışı ve ad
 $('#olustur').addEventListener('change', e => {
   const el = e.target, n = el.dataset.ol; if (!OL || !n) return;
@@ -12998,10 +13032,10 @@ function tableRoll(r, opt) {
     mine: !opt.remote,                       // bu tarayıcıdaki kişinin kendi atışı mı? (telefonda POV kutusu yalnızca bunlarda açılır)
     npc: (opt.remote ? opt.npc : r.npc) || '',   // DM bir düşman adına attıysa: savaş sahnesinde zar o düşmanın kartından çıkar
     hist: opt.hist || null,                  // zar tepsisinin geçmişine, zar yere inince eklenecek atış
-    gizli: !!opt.gizli,                      // oyuncuda: DM'in perde arkası atışı (sonucu bilinmiyor: yüzler boş, toplam "?")
+    gizli: !!opt.gizli || !!opt.gizliIstek,  // oyuncuda: DM'in perde arkası atışı ya da DM'in gizli isteği (sonucu bilinmiyor: yüzler boş, toplam "?")
     perde: !!opt.gizli || (!opt.remote && role === 'dm' && (mode === 'peek' || !!store.net.dmSecret)),   // zar DM'in perdesinin arkasına düşer
     // Kendi ekranımda küçük bir hatırlatma: bu zarı kimler görüyor?
-    tag: opt.remote || !role ? '' : role === 'dm' ? (mode === 'peek' || store.net.dmSecret ? 'Gizli: oyuncular görmez' : '') : (!net.publicRolls ? 'Yalnızca DM görür' : ''),
+    tag: opt.gizliIstek ? 'Gizli istek: sonucu yalnızca DM görür' : opt.remote || !role ? '' : role === 'dm' ? (mode === 'peek' || store.net.dmSecret ? 'Gizli: oyuncular görmez' : '') : (!net.publicRolls ? 'Yalnızca DM görür' : ''),
   };
   if (mode !== 'table') {                                           // kağıtta sonuç hemen yazılır: zar sesi olmaz (sayıdan sonra çalardı)
     if (item.mine) sesSonuc(item.flag);
