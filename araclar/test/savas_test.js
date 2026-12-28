@@ -1,0 +1,95 @@
+/* 3D savaş alanı: saf hesapların denemeleri (R8 2. iş, 1. adım). Tarayıcı gerekmez: node araclar/test/savas_test.js
+   Kurallar SRD 5.2.1 (2024) metninden: "Playing on a Grid", "Moving around Other Creatures", "Cover", "Opportunity Attacks",
+   "Ranged Attacks in Close Combat", "Dash", "Disengage", "Prone". */
+'use strict';
+const fs = require('fs'), path = require('path'), assert = require('assert/strict');
+const kok = path.join(__dirname, '..', '..');
+require(path.join(kok, 'savas', 'altigen.js'));
+require(path.join(kok, 'savas', 'hakem.js'));
+const { HX, HAKEM } = globalThis;
+
+let gecen = 0, kalan = 0;
+const dene = (ad, f) => { try { f(); gecen++; console.log('  geçti  ' + ad); } catch (e) { kalan++; console.log('  KALDI  ' + ad + '\n         ' + String(e.message).split('\n').slice(0, 6).join('\n         ')); } };
+
+// Yarıçapı n olan altıgen biçimli boş yer
+const alan = (n, ek = {}) => {
+  const zemin = [];
+  for (let q = -n; q <= n; q++) for (let r = -n; r <= n; r++) if (Math.abs(q + r) <= n) zemin.push(HX.ad(q, r));
+  return { zemin, duvarlar: [], esyalar: [], baslangic: { oyuncu: [], dusman: [] }, ...ek };
+};
+const oy = (ek = {}) => ({ taraf: 'oyuncu', hiz: 30, erisim: 5, ...ek }), du = (ek = {}) => ({ taraf: 'dusman', hiz: 30, erisim: 5, ...ek });
+const durum = (yer, kisiler) => ({ yer, kisi: Object.fromEntries(Object.entries(kisiler).map(([id, [k]]) => [id, k])), bilgi: Object.fromEntries(Object.entries(kisiler).map(([id, [, b]]) => [id, b])) });
+const durulan = g => [...g].filter(([, v]) => v.dur).length;
+
+console.log('Altıgen hesabı');
+dene('bozuk ad kabul edilmez', () => { for (const v of ['', 'a,b', '1', '1,2,3', '1.5,2', '9999,0', null, undefined, {}, '__proto__', ' 1,2']) assert.equal(HX.coz(v), null, String(v)); assert.deepEqual(HX.coz('-3,4'), [-3, 4]); });
+dene('eksi sıfır tek ada iner', () => assert.equal(HX.ad(-0, 0), '0,0'));
+dene('komşu altı tane ve hepsi 1 uzakta', () => { const k = HX.komsu('2,-1'); assert.equal(new Set(k).size, 6); k.forEach(x => assert.equal(HX.uzak('2,-1', x), 1)); });
+dene('çizgi uçları içerir, her adım komşudur', () => { const c = HX.cizgi('0,0', '4,-2'); assert.equal(c[0], '0,0'); assert.equal(c.at(-1), '4,-2'); assert.equal(c.length, HX.uzak('0,0', '4,-2') + 1); for (let i = 1; i < c.length; i++) assert.equal(HX.uzak(c[i - 1], c[i]), 1); });
+dene('konum ve altıgen birbirine döner', () => { for (const k of ['0,0', '3,-5', '-7,2']) { const [x, z] = HX.konum(k); assert.equal(HX.bul(x + 0.3, z - 0.3), k); } });
+
+console.log('Yürüme');
+dene('düz zeminde 30 ft = 6 adım, kendi yeriyle 127 altıgen', () => { const D = durum(alan(12), { s1: ['0,0', oy()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.size, 127); assert.equal(HX.yol(g, '6,0').length, 6); assert.equal(g.has('7,0'), false); });
+dene('zor zemin iki adım; üst üste binmez', () => { const y = alan(6, { esyalar: [{ k: 'cali', id: '1,0', zor: true }, { k: 'moloz', id: '1,0', zor: true }] }); const D = durum(y, { s1: ['0,0', oy()] }); assert.equal(HAKEM.ulas(D, 's1', 30).get('1,0').bedel, 2); assert.equal(HAKEM.ulas(D, 's1', 5).has('1,0'), false); });
+dene('duvardan geçilmez, dolaşılır; kapalı odaya girilmez', () => { const y = alan(6, { duvarlar: ['1,0', '1,-1', '0,1'] }); const D = durum(y, { s1: ['0,0', oy()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.has('1,0'), false); assert.ok(HX.yol(g, '2,0').length > 2); const k = durum(alan(6, { duvarlar: HX.komsu('0,0') }), { s1: ['0,0', oy()] }); assert.equal(HAKEM.ulas(k, 's1', 30).size, 1); });
+dene('haritanın dışına çıkılmaz', () => assert.equal(HAKEM.ulas(durum(alan(2), { s1: ['0,0', oy()] }), 's1', 30).size, 19));
+dene('dostun içinden bedelsiz geçilir, üstünde durulmaz', () => { const D = durum(alan(6), { s1: ['0,0', oy()], s2: ['1,0', oy()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.get('1,0').dur, false); assert.equal(g.get('2,0').bedel, 2); assert.equal(durulan(g), 126); assert.deepEqual(HX.yol(g, '1,0'), []); });
+dene('düşmanın içinden geçilmez', () => { const D = durum(alan(6), { s1: ['0,0', oy()], n1: ['1,0', du()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.has('1,0'), false); assert.equal(g.get('2,0').bedel, 3); });
+dene('yerde yatan düşmanın içinden geçilir ama zor zemindir (SRD)', () => { const D = durum(alan(6), { s1: ['0,0', oy()], n1: ['1,0', du({ baygin: true })] }); const e = HAKEM.ulas(D, 's1', 30).get('1,0'); assert.equal(e.bedel, 2); assert.equal(e.dur, false); });
+dene('sürünürken her adım bir fazla (SRD)', () => { const g = HAKEM.ulas(durum(alan(8), { s1: ['0,0', oy({ yerde: true })] }), 's1', 30); assert.equal(g.has('3,0'), true); assert.equal(g.has('4,0'), false); });
+dene('uzağa, dolu yere, bozuk ada yürünmez', () => { const D = durum(alan(8), { s1: ['0,0', oy()], s2: ['1,0', oy()] }); for (const h of ['7,0', '1,0', '0,0', 'x', '99,99']) assert.equal(HAKEM.yuru(D, 's1', h, 30).ok, false, h); assert.equal(HAKEM.yuru(D, 'yok', '1,1', 30).ok, false); });
+dene('yürüyüş yolu ve ft bedeli döner', () => { const y = HAKEM.yuru(durum(alan(8), { s1: ['0,0', oy()] }), 's1', '3,0', 30); assert.equal(y.ok, true); assert.equal(y.ft, 15); assert.equal(y.yol.at(-1), '3,0'); });
+dene('gizli düşman: oyuncu önünde durur, haber yalnızca DM\'e', () => { const y0 = alan(4); y0.zemin = y0.zemin.filter(k => k.endsWith(',0')); const D = durum(y0, { s1: ['0,0', oy()], n1: ['2,0', du({ gizli: true })] }); assert.equal(HAKEM.ulas(D, 's1', 30).has('3,0'), true, 'oyuncunun mavisi gizliyi ele vermez'); for (const h of ['3,0', '2,0']) { const y = HAKEM.yuru(D, 's1', h, 30); assert.equal(y.ok, true); assert.deepEqual(y.yol, ['1,0']); assert.equal(y.ft, 5); assert.equal(y.kesen, 'n1'); } });
+dene('gizli düşmandan önceki yer dolu ise daha geride durur', () => { const y0 = alan(4); y0.zemin = y0.zemin.filter(k => k.endsWith(',0')); const D = durum(y0, { s1: ['0,0', oy()], s2: ['2,0', oy()], n1: ['3,0', du({ gizli: true })] }); assert.deepEqual(HAKEM.yuru(D, 's1', '4,0', 30).yol, ['1,0']); });
+
+console.log('Fırsat saldırısı');
+const F = durum(alan(8), { s1: ['0,0', oy()], n1: ['1,0', du()], n2: ['0,3', du({ erisim: 10 })] });
+dene('erişimden çıkınca doğar', () => assert.deepEqual(HAKEM.firsat(F, 's1', ['-1,0', '-2,0']).map(x => [x.id, x.once]), [['n1', '0,0']]));
+dene('erişim içinde dolaşınca doğmaz', () => assert.deepEqual(HAKEM.firsat(F, 's1', ['1,-1']), []));
+dene('Disengage kapatır; yerde yatan düşman vuramaz', () => { assert.deepEqual(HAKEM.firsat(F, 's1', ['-1,0'], { ayril: true }), []); const D = durum(alan(8), { s1: ['0,0', oy()], n1: ['1,0', du({ baygin: true })] }); assert.deepEqual(HAKEM.firsat(D, 's1', ['-1,0']), []); });
+dene('10 ft erişim iki altıgendir', () => { assert.equal(HAKEM.firsat(F, 's1', ['0,1', '0,0']).some(x => x.id === 'n2'), true); });
+dene('gizli düşman yalnızca DM hesabında', () => { const D = durum(alan(8), { s1: ['0,0', oy()], n1: ['1,0', du({ gizli: true })] }); assert.equal(HAKEM.firsat(D, 's1', ['-1,0']).length, 0); assert.equal(HAKEM.firsat(D, 's1', ['-1,0'], { hepsi: true }).length, 1); });
+
+console.log('Siper ve menzil');
+const siperle = (esyalar, ek = {}, duvarlar = []) => HAKEM.siper(durum(alan(8, { esyalar, duvarlar }), { s1: ['0,0', oy()], n1: ['4,0', du()], ...ek }), 's1', 'n1').ac;
+dene('arada bir şey yoksa siper yok; yan yana siper yok', () => { assert.equal(siperle([]), 0); assert.equal(HAKEM.siper(durum(alan(3), { s1: ['0,0', oy()], n1: ['1,0', du()] }), 's1', 'n1').ac, 0); });
+dene('yarım +2, dörtte üç +5, toplanmaz: en iyisi', () => { assert.equal(siperle([{ k: 'fici', id: '2,0', siper: 2 }]), 2); assert.equal(siperle([{ k: 'fici', id: '2,0', siper: 2 }, { k: 'sutun', id: '3,0', siper: 5 }]), 5); });
+dene('aradaki yaratık yarım siper verir (SRD); yerde yatan vermez', () => { assert.equal(siperle([], { s2: ['2,0', oy()] }), 2); assert.equal(siperle([], { s2: ['2,0', oy({ baygin: true })] }), 0); });
+dene('duvar tam siper: hedef alınamaz', () => { assert.equal(siperle([], {}, ['2,0']), 9); const D = durum(alan(8, { duvarlar: ['2,0'] }), { s1: ['0,0', oy()], n1: ['4,0', du()] }); assert.equal(HAKEM.menzil(D, 's1', 'n1', { menzil: [150, 600] }).durum, 'kapali'); });
+dene('iki altıgenin arasından geçen çizgide saldıranın yararına', () => { const D = durum(alan(4, { duvarlar: ['1,0'] }), { s1: ['0,0', oy()], n1: ['1,1', du()] }); assert.equal(HAKEM.siper(D, 's1', 'n1').ac, 0); });
+dene('siper iki yönde aynı', () => { const y = alan(6, { duvarlar: ['1,1', '-2,3'], esyalar: [{ k: 'f', id: '2,-1', siper: 2 }, { k: 's', id: '-1,-1', siper: 5 }] }); for (const a of y.zemin) { const D = durum(y, { s1: ['0,0', oy()], n1: [a, du()] }); if (a !== '0,0') assert.equal(HAKEM.siper(D, 's1', 'n1').ac, HAKEM.siper(D, 'n1', 's1').ac, a); } });
+dene('yakın silah: 5 ft yeter, 10 ft uzak; erişimli silah 10 ft', () => { const D = k => durum(alan(8), { s1: ['0,0', oy()], n1: [k, du()] }); assert.equal(HAKEM.menzil(D('1,0'), 's1', 'n1', { erisim: 5 }).durum, 'yeter'); const u = HAKEM.menzil(D('2,0'), 's1', 'n1', { erisim: 5 }); assert.equal(u.durum, 'uzak'); assert.equal(u.ft, 10); assert.equal(HAKEM.menzil(D('2,0'), 's1', 'n1', { erisim: 10 }).durum, 'yeter'); });
+dene('Longbow 150 / 600', () => { const y = alan(1); y.zemin = Array.from({ length: 125 }, (_, i) => HX.ad(i, 0)); const m = k => HAKEM.menzil(durum(y, { s1: ['0,0', oy()], n1: [HX.ad(k, 0), du()] }), 's1', 'n1', { menzil: [150, 600] }); assert.equal(m(30).durum, 'yeter'); assert.deepEqual(m(30).dz, []); assert.equal(m(31).durum, 'yeter'); assert.equal(m(31).dz.length, 1); assert.equal(m(120).durum, 'yeter'); assert.equal(m(121).durum, 'uzak'); });
+dene('dibinde düşman varken menzilli atış dezavantajlı', () => { const D = b => durum(alan(8), { s1: ['0,0', oy()], n1: ['4,0', du()], n2: ['-1,0', du(b)] }); assert.equal(HAKEM.menzil(D(), 's1', 'n1', { menzil: [80, 320] }).dz.length, 1); assert.equal(HAKEM.menzil(D({ baygin: true }), 's1', 'n1', { menzil: [80, 320] }).dz.length, 0); assert.equal(HAKEM.menzil(D(), 's1', 'n2', { erisim: 5 }).dz.length, 0); });
+
+console.log('Tur hakları');
+const T0 = () => HAKEM.hakAc('s1', 30), harca = (t, ...is) => is.reduce((x, [ne, ek]) => { const s = HAKEM.hakHarca(x, ne, ek); assert.equal(s.ok, true, ne + ': ' + s.neden); return s.tur; }, t);
+dene('Extra Attack: iki vuruş bir eylem, üçüncüsü olmaz', () => { const t = harca(T0(), ['vurus', { hak: 2 }], ['vurus', { hak: 2 }]); assert.equal(t.eylem, 0); assert.equal(HAKEM.hakHarca(t, 'vurus', { hak: 2 }).ok, false); });
+dene('Action Surge bir eylem daha; büyüye harcanmaz (SRD)', () => { const t = harca(T0(), ['eylem'], ['surge'], ['vurus', { hak: 2 }], ['vurus', { hak: 2 }]); assert.equal(HAKEM.hakHarca(t, 'eylem').ok, false); const b = harca(T0(), ['eylem', { buyu: true }], ['surge']); assert.equal(HAKEM.hakHarca(b, 'eylem', { buyu: true }).ok, false); assert.equal(HAKEM.hakHarca(b, 'vurus', { hak: 1 }).ok, true); });
+dene('önce Action Surge, sonra vuruş: büyü hakkı durur', () => { const t = harca(T0(), ['surge'], ['vurus', { hak: 1 }], ['eylem', { buyu: true }]); assert.equal(t.eylem + t.surge, 0); });
+dene('Dash ile 60 ft; hız sıfırsa sıfır', () => { assert.equal(HAKEM.kalanFt(harca(T0(), ['dash'])), 60); assert.equal(HAKEM.kalanFt(harca(HAKEM.hakAc('s1', 0), ['dash'])), 0); });
+dene('Rogue Dash\'i bonus eylemle yapar', () => { const t = harca(T0(), ['dash', { bonus: true }]); assert.equal(t.eylem, 1); assert.equal(t.bonus, 0); });
+dene('yürüme bölünür, fazlası olmaz', () => { const t = harca(T0(), ['yuru', { ft: 10 }], ['vurus', { hak: 1 }], ['yuru', { ft: 20 }]); assert.equal(HAKEM.kalanFt(t), 0); assert.equal(HAKEM.hakHarca(t, 'yuru', { ft: 5 }).ok, false); });
+dene('yerden kalkmak hızın yarısı (SRD)', () => assert.equal(HAKEM.kalanFt(harca(T0(), ['kalk'])), 15));
+dene('DM izni hakkı eksiye düşürmez; verilen tur değişmez', () => { const t = harca(T0(), ['eylem']), s = HAKEM.hakHarca(t, 'eylem', { izin: true }); assert.equal(s.ok, true); assert.equal(s.tur.eylem, 0); const a = T0(); HAKEM.hakHarca(a, 'eylem'); assert.equal(a.eylem, 1); });
+dene('bilinmeyen iş ve bozuk sayı reddedilir', () => { assert.equal(HAKEM.hakHarca(T0(), 'uc').ok, false); for (const ft of [-5, NaN, Infinity, '10', undefined]) assert.equal(HAKEM.hakHarca(T0(), 'yuru', { ft }).ok, false, String(ft)); });
+
+console.log('Dizilim');
+dene('herkes kendi ucunda, kimse üst üste değil; 30 düşman taşmaz', () => {
+  const y = alan(8, { duvarlar: ['0,0'], esyalar: [{ k: 'kaya', id: '6,-1', gecilmez: true }], baslangic: { oyuncu: ['-6,0', '-6,1'], dusman: ['6,0', '6,-1'] } });
+  const l = [...Array(5)].map((_, i) => ({ id: 's' + i, taraf: 'oyuncu' })).concat([...Array(30)].map((_, i) => ({ id: 'n' + i, taraf: 'dusman' })));
+  const k = HAKEM.dizil(y, l), v = Object.values(k); assert.equal(v.length, 35); assert.equal(new Set(v).size, 35); v.forEach(x => assert.ok(y.zemin.includes(x) && x !== '0,0' && x !== '6,-1')); assert.equal(k.s0, '-6,0');
+});
+dene('sonradan gelen, var olanları kıpırdatmaz', () => { const y = alan(3, { baslangic: { oyuncu: ['0,0'], dusman: ['3,0'] } }); const k = HAKEM.dizil(y, [{ id: 's1', taraf: 'oyuncu' }, { id: 's2', taraf: 'oyuncu' }], { s1: '0,0' }); assert.equal(k.s1, '0,0'); assert.equal(HX.uzak(k.s2, '0,0'), 1); });
+dene('yer kalmazsa yersiz kalan listede olmaz', () => { const y = alan(1, { baslangic: { oyuncu: ['0,0'], dusman: [] } }); assert.equal(Object.keys(HAKEM.dizil(y, [...Array(9)].map((_, i) => ({ id: 's' + i, taraf: 'oyuncu' })))).length, 7); });
+
+console.log('Zar (sitedeki die işlevi, 1\'er milyon atış)');
+{
+  const kaynak = (fs.readFileSync(path.join(kok, 'index.html'), 'utf8').match(/^function die\(sides\) \{[\s\S]*?^\}/m) || [])[0];
+  const kod = fs.readFileSync(path.join(kok, 'index.html'), 'utf8');
+  const die = kaynak && new Function('window', 'crypto', kaynak + '; return die;')({ crypto: globalThis.crypto }, globalThis.crypto);
+  for (const kim of ['oyuncu', 'düşman']) dene(`${kim}: d20'nin her yüzü %5 ± 0,15`, () => { const s = Array(21).fill(0), N = 1e6; for (let i = 0; i < N; i++) s[die(20)]++; for (let y = 1; y <= 20; y++) assert.ok(Math.abs(s[y] / N * 100 - 5) < 0.15, `${y}: %${(s[y] / N * 100).toFixed(3)}`); });
+  dene('düşmanın inisiyatifi de aynı zardan', () => assert.match(kod, /npcler\(\)\.filter\(npcSavasir\)\.map\(n => \(\{ n, d: die\(20\) \}\)\)/));
+}
+console.log(`\n${gecen} geçti, ${kalan} kaldı`);
+process.exitCode = kalan ? 1 : 0;
