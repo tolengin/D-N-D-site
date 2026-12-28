@@ -3881,6 +3881,8 @@ body.tv-full #tableView{height:100dvh}
 </div>
 
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
+<!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
+<script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script>
 (() => {
 'use strict';
@@ -5484,6 +5486,7 @@ function load() {
   if (!store.chars[store.activeId]) store.activeId = store.order[0];
   delete store.element;                                 // dört element teması kalktı (2026-10-21)
   store.net = Object.assign({}, NET_DEFAULTS, store.net && typeof store.net === 'object' ? store.net : {});
+  if (store.alan && window.ALAN) store.alan = ALAN.kayitOku(store.alan);   // savaş alanının kaydı (BÖLÜM 10k); bozuksa kartlı ekran
   if (!['', 'dm', 'player'].includes(store.net.role)) store.net.role = '';
   if (!store.net.pid) store.net.pid = uid() + uid();
   C = store.chars[store.activeId];
@@ -5755,7 +5758,7 @@ function rollD20(label, parts, opt = {}) {
     if (!ok) { C.kons = ''; changed(); if (typeof renderMe === 'function' && store.net.role !== 'dm') setTimeout(renderMe, SAVAS.gecikme); }
   }
   if (opt.gizliIstek) showRoll({ label: label + tag, total: '?', detail: '', flag: '', note: '', dice: dice.map(d => ({ s: d.s })), d20: true }, { gizliIstek: true });   // DM'in gizli isteği (BÖLÜM 10j): sayı bu ekranda bile görünmez
-  else showRoll({ label: label + tag, total, detail, flag, note, dice, d20: true, ini: !!opt.ini });   // d20: hasar sayılmaz; ini: savaş sırasına yazılır (BÖLÜM 10b)
+  else showRoll({ label: label + tag, total, detail, flag, note, dice, d20: true, ini: !!opt.ini, vur: !!opt.saldiri || (!!opt.kural && opt.kural.tur === 'saldiri') });   // d20: hasar sayılmaz; ini: savaş sırasına yazılır (BÖLÜM 10b)
   if (sec !== 'normal') { setDiceMode('normal'); save(); }   // elle seçilen avantaj / dezavantaj tek atışlıktır
   return { kept, total, krit };
 }
@@ -9250,6 +9253,7 @@ const net = {
   conn: null, dmName:'', roster: [], publicRolls: true, lastPong: 0, sentPortrait: null, welcomed: false,   // oyuncu tarafı
   mySeat: '', faces: new Map(),                              // oyuncu tarafı: kendi koltuk kimliğim, öbürlerinin küçük portreleri
   dropped: false,                                            // oyuncu tarafı: bağlantı koptu, "yeniden bağlandın" bildirimi bekleniyor
+  alan: null, alanN: 0, olay: null,                          // oyuncu tarafı: savaş alanının bana görünen hâli, son yürüme isteğimin numarası (BÖLÜM 10k)
   npcs: [], sira: null,                                      // oyuncu tarafı: DM'in masaya koyduğu düşmanlar ve savaş sırası (BÖLÜM 10b)
 };
 let mode = 'sheet';        // sheet = kendi kağıdım, dm = DM ekranı, peek = DM bir oyuncunun kağıdına bakıyor, table = masa görünümü
@@ -9334,7 +9338,8 @@ function stopNet(clearRole = true) {
   TK.gelen = []; TK.benim = []; tkCiz();                             // satış teklifleri (BÖLÜM 10h)
   ZI.gelen = []; ZI.istek = [];                                      // zar istekleri (BÖLÜM 10j): kaydedilmez
   net.dukkan = null; PZ.bekle = ''; TC.acik = ''; if (!$('#katModal').hidden && /^(pazar|dukkan-sec)/.test(KAT.mod) && store.net.role !== 'dm') katKapa();   // dükkanlar (BÖLÜM 10g); DM'inkiler store.dukkanlar'da kalır
-  if (clearRole) store.sira = null;                                 // masa kapanınca savaş da biter
+  net.alan = null; net.alanN = 0; net.olay = null;
+  if (clearRole) store.sira = store.alan = null;                    // masa kapanınca savaş da biter
   if (clearRole) { tvReset(); store.net.role = ''; save(); if (mode !== 'sheet') setMode('table'); }   // DM ekranından ya da masadan: tek başına masaya
   setNet('off', '');
 }
@@ -9421,7 +9426,7 @@ function dmReceive(pid, conn, msg) {
   p.seen = Date.now();
   if (msg.t === 'ping') send(conn, { t:'pong', want: !p.char });        // kağıt henüz gelmediyse yeniden iste
   else if (msg.t === 'hello') {
-    send(conn, Object.assign({ t:'welcome', dm: store.net.name || 'DM', publicRolls: !!store.net.publicRolls, roster: rosterList(), you: p.seat, npcs: npcRoster(), saat: saatPaket() }, siraIcin(p)));
+    send(conn, Object.assign({ t:'welcome', dm: store.net.name || 'DM', publicRolls: !!store.net.publicRolls, roster: rosterList(), you: p.seat, saat: saatPaket() }, siraIcin(p)));
     hrHosgeldin(p, msg.hr);                                          // harita: yapı, piyonlar, oyuncuda olmayan açık resimler (BÖLÜM 10d)
     sozGecmisYolla(p);                                               // sohbetin son mesajları (BÖLÜM 10e)
     if (gifAnahtar()) gifYay(p);                                     // GIF anahtarı (KLIPY): yalnızca bellekte tutulur
@@ -9442,13 +9447,16 @@ function dmReceive(pid, conn, msg) {
     const kurt = cleanKurt(msg);
     if (ids.length && kurt) { kartAc({ kimden: (p.char && p.char.name.trim()) || p.name, seat: p.seat, hedefler: ids, kurt, h: !!msg.h }); notify(`${(p.char && p.char.name.trim()) || p.name}: ${kurt.buyu}`, `${ids.length} hedef ${kurt.sv.toUpperCase()} kurtarması atacak (ZD ${kurt.zd}). Sağ alttaki kartta "Düşmanların kurtarmalarını at".`); }
   }
+  else if (msg.t === 'yuru') yuruAl(p, msg);                         // savaş alanı: oyuncu yürümek istiyor (BÖLÜM 10k)
   else if (msg.t === 'zar-sonuc') ziDmAl(p, msg);                    // istenen zarın sonucu (BÖLÜM 10j)
   else if (/^teklif/.test(msg.t)) tkDmAl(p, msg);                    // satış teklifi (BÖLÜM 10h)                     // pazar: oyuncu satın almak istiyor (BÖLÜM 10g)
   else if (msg.t === 'sheet' && msg.char && typeof msg.char === 'object') {
     const portrait = typeof msg.portrait === 'string' ? guvenliPortre(msg.portrait) : (p.char ? p.char.portrait : '');
     const c = normalize(Object.assign({}, msg.char, { portrait }));
     const renamed = seatSig(p.char) !== seatSig(c);          // ad, sınıf, figür, can, AC ya da seviye değiştiyse masadakilere bildir
+    const eskiCan = p.char && int(p.char.hp.max) > 0 ? int(p.char.hp.cur) : null;
     p.char = c;
+    if (eskiCan !== null && (eskiCan > 0) !== (int(c.hp.cur) > 0)) olayYay(eskiCan > 0 ? 'dus' : 'kalk', '', p.seat);   // savaş alanındaki askeri (BÖLÜM 10k)
     updateFace(p);                                                    // portre değiştiyse küçük kopyasını öbürlerine yolla
     if (renamed) broadcastRoster();
     if (mode === 'peek' && peekPid === pid) { C = c; showChar(); applyReadonly(); }
@@ -9466,6 +9474,7 @@ function dmReceive(pid, conn, msg) {
     const hepsi = hl.length ? hl : gecer(hedef) ? [hedef] : [];
     if (msg.hasar && !savasDisi && hepsi.length && (hepsi.length > 1 || kurt)) setTimeout(() => kartAc({ kimden: kim, seat: p.seat, hedefler: hepsi, kurt, miktar: roll.total, detail: roll.detail }), SAVAS.gecikme);   // DM karar verir
     else if (msg.hasar && !savasDisi && hepsi.length) hasarUygula(hepsi[0], roll.total, kim);
+    if (msg.vur === true && !savasDisi && hepsi.length) setTimeout(() => olayYay('vur', p.seat, hepsi[0]), SAVAS.gecikme);   // savaş alanı: zar indi, askeri vurur
     if (msg.iyi && !msg.hasar && !savasDisi) hepsi.forEach(id => iyiUygula(id, roll.total, kim));
     // İnisiyatif zarı savaş sırasına yazılır (zar yere indikten sonra; sonuç zardan önce görünmesin)
     if (msg.ini && store.sira && store.sira.aktif && !savasDisi) setTimeout(() => {
@@ -9504,11 +9513,11 @@ const kamuBilgi = c => c ? { hp: [int(c.hp.cur), Math.max(0, int(c.hp.max)), Mat
 const rosterList = () => seated().map(p => Object.assign({ id: p.seat, name: p.name, char: p.char ? short(p.char.name.trim(), 40) : '', on: !!p.online, cls: classKey(p.char), look: p.char ? p.char.look : '' }, kamuBilgi(p.char)));
 const seatSig = c => (c ? [c.name, classKey(c), c.look, int(c.hp.cur), int(c.hp.max), int(c.hp.temp), int(c.ac), int(c.level), olu(c)].join('|') : '');
 function broadcastRoster() {
+  alanEsitle();                                                       // savaş alanı: gelen, giden, sırası değişen (BÖLÜM 10k)
   const roster = rosterList(), dm = short(store.net.name || 'DM', 30);
-  const npcs = npcRoster();                                           // masadaki düşmanlar (BÖLÜM 10b)
   const dmp = DM_PORTRE.includes(store.net.dmPortre) ? store.net.dmPortre : '';   // DM'in hazır portresinin adı (resmi değil)
   const saat = saatPaket();
-  net.players.forEach(p => send(p.conn, Object.assign({ t:'roster', roster, you: p.seat, dm, dmp, npcs, saat }, siraIcin(p))));   // you = alıcının kendi koltuğu; savaş: kişiye göre
+  net.players.forEach(p => send(p.conn, Object.assign({ t:'roster', roster, you: p.seat, dm, dmp, saat }, siraIcin(p))));   // you = alıcının kendi koltuğu; savaş ve düşmanlar: kişiye göre
   hrYay();                                                           // haritadaki piyonlar koltuklara göre (yeni gelen, giden)
   renderNetUI();                                                     // DM'in kendi "Masada:" listesi ve masa görünümü
 }
@@ -9602,7 +9611,7 @@ function playerReceive(conn, msg) {
     net.dmName = short(msg.dm, 30); net.publicRolls = !!msg.publicRolls;
     if (msg.roster) net.roster = readRoster(msg.roster);
     if (msg.saat) saatAl(msg.saat);
-    net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas);
+    net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); alanAl(msg.alan);
     if (!net.welcomed) {
       net.welcomed = true;
       if (net.dropped) { net.dropped = false; notify('Masaya yeniden bağlandın'); }
@@ -9630,7 +9639,11 @@ function playerReceive(conn, msg) {
     notify(on ? 'DM sana ilham verdi' : 'DM ilhamını geri aldı', on ? 'Attığın bir zarı (hasar da olur) hemen yeniden atabilirsin. Kullanınca yıldıza bas.' : '');
   }
   else if (msg.t === 'saat') saatAl(msg.saat);
-  else if (msg.t === 'roster') { if (msg.saat) saatAl(msg.saat); net.roster = readRoster(msg.roster); net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); if (msg.dm) net.dmName = short(msg.dm, 30); net.dmPortre = DM_PORTRE.includes(msg.dmp) ? msg.dmp : ''; renderNetUI(); renderTable(); }
+  else if (msg.t === 'alan') {                                        // savaş alanı değişti: biri yürüdü ya da isteğim reddedildi (BÖLÜM 10k)
+    net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); alanAl(msg.alan, msg.red); renderSira(); renderDus(); hedefUI();
+  }
+  else if (msg.t === 'olay') alanOlay(window.ALAN && net.alan ? ALAN.olayOku(msg.olay) : null);
+  else if (msg.t === 'roster') { if (msg.saat) saatAl(msg.saat); net.roster = readRoster(msg.roster); net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); alanAl(msg.alan); if (msg.dm) net.dmName = short(msg.dm, 30); net.dmPortre = DM_PORTRE.includes(msg.dmp) ? msg.dmp : ''; renderNetUI(); renderTable(); }
   else if (msg.t === 'hasar') hasarAl(clamp(int(msg.miktar), 0, 9999), short(msg.kimden, 40), !!msg.dogrudan);   // DM'in uyguladığı hasar (BÖLÜM 10b)
   else if (msg.t === 'iyi') iyiAl(clamp(int(msg.miktar), 0, 9999), short(msg.kimden, 40));
   else if (msg.t === 'kurt-sor') kurtSor(msg);                                                                         // bir büyünün hedefisin: kurtarma at                          // arkadaşın iyileştirdi (R3 madde 43)
@@ -9678,10 +9691,11 @@ function queueSheet() { if (store.net.role !== 'player') return; clearTimeout(ne
 
 /* ───────── Zarların paylaşılması ───────── */
 function shareRoll(r) {
-  if (store.net.role === 'player') send(net.conn, { t:'roll', roll: cleanRoll(r), hedef: r.hedef || '', hasar: !!r.hasar, ini: !!r.ini, iyi: !!r.iyi, hedefler: r.hedefler || [], kurt: r.kurt || null });
+  if (store.net.role === 'player') send(net.conn, { t:'roll', roll: cleanRoll(r), hedef: r.hedef || '', hasar: !!r.hasar, ini: !!r.ini, iyi: !!r.iyi, vur: !!r.vur, hedefler: r.hedefler || [], kurt: r.kurt || null });
   else if (store.net.role === 'dm' && net.peer) {
     const secret = mode === 'peek' || !!store.net.dmSecret;
     pushFeed(Object.assign(cleanRoll(r), { who: r.kim || 'DM', char: mode === 'peek' ? `${C.name.trim() || 'oyuncu'} adına` : '', ts: Date.now(), secret }));
+    if (!secret && r.vur && r.npc && r.hedef) { const [k, h] = [r.npc, r.hedef]; setTimeout(() => olayYay('vur', k, h), SAVAS.gecikme); }   // gizli atışta vuruş hareketi de gitmez
     if (!secret) net.players.forEach(p => send(p.conn, { t:'roll', who: short(r.kim, 30) || store.net.name || 'DM', char:'DM', seat:'dm', npc: r.npc || '', roll: cleanRoll(r) }));
     // Gizli atış (2026-10-28): oyuncular DM'in perdenin arkasına zar attığını görür ama sonucu görmez. Yalnızca zar türleri gider;
     // sayı, toplam, ne için atıldığı ve düşmanın adı bu tarayıcıdan hiç çıkmaz (ağdan da okunamaz)
@@ -10052,7 +10066,8 @@ const cleanHedef = v => (/^[sn][a-z0-9]{4,10}$/.test(String(v || '')) ? String(v
 const npcler = () => (Array.isArray(store.npcs) ? store.npcs : (store.npcs = []));
 // Oyunculara giden düşman listesi: yalnızca masadakiler; can ve AC yalnızca DM izin verdiyse
 // dost (2026-11-25, R3 madde 21): DM'in yönettiği müttefik NPC; oyuncuların yanında durur, canı ve AC'si herkese görünür
-const npcRoster = () => npcler().filter(n => n.gor).map(n => Object.assign({ id: n.id, ad: n.ad, img: n.img || '', dost: n.dost ? 1 : 0 },
+// gorulen (Set): savaş alanı açıkken yalnızca bu oyuncunun gördükleri (BÖLÜM 10k)
+const npcRoster = gorulen => npcler().filter(n => n.gor && (!gorulen || gorulen.has(n.id))).map(n => Object.assign({ id: n.id, ad: n.ad, img: n.img || '', dost: n.dost ? 1 : 0 },
   n.canGor || n.dost ? { can: int(n.can), max: int(n.max), ac: int(n.ac) } : {}));
 const readNpcs = list => (Array.isArray(list) ? list : []).slice(0, 80).filter(n => n && typeof n === 'object' && cleanHedef(n.id).startsWith('n'))
   .map(n => ({ id: n.id, ad: short(n.ad, 40), img: cleanNpcImg(n.img), can: n.can === undefined ? null : clamp(int(n.can), -999, 9999),
@@ -10124,11 +10139,14 @@ function hasarUygula(hedef, miktar, kimden, hemen, dogrudan) {
     const n = npcler().find(x => x.id === hedef);
     if (n) {
       if (!int(n.max) && !int(n.can)) { notify(`${n.ad || 'Düşman'} ${miktar} hasar aldı`, 'Canı yazılı değil: DM ekranından canını gir.'); return; }
+      const ayakta = int(n.can) > 0;
       n.can = Math.max(0, int(n.can) - miktar); save(); renderNpcs(); npcDegisti(true);
+      olayYay('hasar', '', n.id); if (ayakta && !n.can) olayYay('dus', '', n.id);
       notify(`${n.ad || 'Düşman'} ${miktar} hasar aldı`, n.can <= 0 ? 'Canı bitti: yere düştü.' : `Kalan can: ${n.can} / ${int(n.max)}`);
       return;
     }
     const p = seated().find(x => x.seat === hedef);
+    if (p) olayYay('hasar', '', p.seat);
     if (p && !send(p.conn, { t:'hasar', miktar, kimden: short(kimden, 40), dogrudan: dogrudan ? 1 : 0 })) notify(`${p.name} şu an bağlı değil`, `${miktar} hasarı kağıdından elle düş.`);
     else if (p && hemen) notify(`${(p.char && p.char.name.trim()) || p.name} ${miktar} hasar aldı`, `${kimden || 'Düşman'} vurdu.${dogrudan ? ' Doğrudan canından.' : ''}`);
   }, hemen ? 0 : SAVAS.gecikme);
@@ -10140,7 +10158,7 @@ function iyiUygula(hedef, miktar, kimden) {
   if (!miktar || store.net.role !== 'dm') return;
   setTimeout(() => {
     const n = npcler().find(x => x.id === hedef);
-    if (n) { if (int(n.max)) { n.can = Math.min(int(n.max), Math.max(0, int(n.can)) + miktar); save(); renderNpcs(); npcDegisti(true); } return; }
+    if (n) { if (int(n.max)) { const yerdeydi = int(n.can) <= 0; n.can = Math.min(int(n.max), Math.max(0, int(n.can)) + miktar); save(); renderNpcs(); npcDegisti(true); if (yerdeydi) olayYay('kalk', '', n.id); } return; }
     const p = seated().find(x => x.seat === hedef);
     if (p && !send(p.conn, { t:'iyi', miktar, kimden: short(kimden, 40) })) notify(`${p.name} şu an bağlı değil`, `${miktar} canı kağıdına elle ekle.`);
   }, SAVAS.gecikme);
@@ -10462,8 +10480,8 @@ const siraAktif = () => (store.net.role === 'dm' ? !!(store.sira && store.sira.a
 const KATIL_AD = { katil: 'Savaşta', izle: 'İzliyor', dis: 'Dışarıda' }, KATIL_SIRA = ['katil', 'izle', 'dis'];
 const savasDurum = seat => { const d = store.savasDurum && store.savasDurum[seat]; return d === 'izle' || d === 'dis' ? d : 'katil'; };
 function siraIcin(p) {                                                // bu oyuncuya giden savaş bilgisi
-  const sp = siraPaket(), d = savasDurum(p.seat);
-  return d === 'dis' ? { sira: null, savas: sp ? 'dis' : '' } : { sira: sp, savas: sp ? d : '' };
+  const g = alanGorulen(p.seat), sp = siraPaket(g), d = savasDurum(p.seat), npcs = npcRoster(g);
+  return d === 'dis' ? { npcs, sira: null, savas: sp ? 'dis' : '', alan: null } : { npcs, sira: sp, savas: sp ? d : '', alan: alanPaket(p.seat) };
 }
 function katilDegis(seat) {                                           // DM: Savaşta → İzliyor → Dışarıda → Savaşta
   if (store.net.role !== 'dm' || !seated().some(p => p.seat === seat)) return;
@@ -10498,10 +10516,10 @@ function siraSirali(oyuncuya) {
     return p ? { id: e.id, ad: (p.char && p.char.name.trim()) || p.name, tip: 'oyuncu', ini: e.ini, img: '', olu: false } : null;
   }).filter(Boolean).sort((a, b) => (b.ini ?? -99) - (a.ini ?? -99) || (a.tip === 'npc') - (b.tip === 'npc'));
 }
-function siraPaket() {
+function siraPaket(gorulen) {
   const s = store.sira;
   if (!s || !s.aktif) return null;
-  const liste = siraSirali(true);
+  const liste = siraSirali(true).filter(e => e.tip !== 'npc' || !gorulen || gorulen.has(e.id));   // görmediği düşmanın sırası 'gizli' (Sıra DM'de)
   return { aktif: true, tur: s.tur, simdi: !s.simdi || liste.some(e => e.id === s.simdi) ? s.simdi : 'gizli', liste };
 }
 const readSira = s => (s && typeof s === 'object' && s.aktif ? {
@@ -10593,7 +10611,7 @@ function savasBaslat() {
   zar.forEach(({ n, d }) => npcIniZar(n, d));
   notify('Savaş başladı', 'Oyuncular inisiyatif zarını atınca sıra kendiliğinden dizilir. Hazır olunca "Sırayı başlat"a bas.');
 }
-function savasBitir() { store.sira = null; store.atan = ''; hedefBirak(); siraYay(); notify('Savaş bitti'); }
+function savasBitir() { store.sira = store.alan = null; store.atan = ''; hedefBirak(); siraYay(); notify('Savaş bitti'); }
 // Savaş bitince seçili hedef bırakılır (bir sonraki savaşta eski hedefe yanlışlıkla vurulmasın)
 function hedefBirak() { if (!store.hedef && !SAVAS.hasarSecili && !(store.hedefler || []).length) return; store.hedef = ''; store.hedefler = []; SAVAS.hasarSecili = false; save(); hedefUI(); }
 function siraIleri() {
@@ -10610,6 +10628,68 @@ function siraIleri() {
 }
 // Oyuncu: kendi inisiyatif zarı (kağıttaki İnisiyatif ile aynı hesap)
 function iniAt() { calc(ownChar(), () => rollD20('İnisiyatif', [['DEX', mod('dex')], ['ek bonus', C.initBonus]], { ini: true, kural: { tur: 'init', ab: 'dex' } })); }
+
+/* ═══ BÖLÜM 10k — 3D savaş alanı: DM'in kaydı ve ağ (R8 2. iş, 2. adım, 2026-12-28) ═══
+   Hakem DM'in tarayıcısıdır. Kayıt store.alan'da (biçimi savas/alan.js); null iken her şey eskisi gibi: kartlı ekran. Şimdilik onu
+   açan bir düğme yok (hazırlık paneli 5. adımda, 3D sahne 3. adımda gelir).
+   Görüş: oyuncuya görmediği düşman hiç gitmez: ne yeri, ne adı, ne sıradaki kartı (siraIcin).
+   Mesajlar: DM → oyuncu 'alan' (o oyuncunun gördüğü bütün hâl; 'welcome' ve 'roster' da taşır), 'olay' { ne, id, hedef };
+   oyuncu → DM 'yuru' { hedef, n } (n: artan istek numarası). */
+const alanVar = () => !!(store.alan && window.ALAN && store.net.role === 'dm');
+function alanBilgi() {                                                // savaştakiler, kuralların bildiği biçimde
+  const b = {};
+  seated().filter(p => savasDurum(p.seat) === 'katil').forEach(p => {
+    const c = p.char;
+    b[p.seat] = { taraf: 'oyuncu', erisim: 5, hiz: c ? calc(c, () => hizSimdi().ft) : 30, gizli: false,
+      baygin: !!c && ((int(c.hp.max) > 0 && int(c.hp.cur) <= 0) || etkisiz(c)), yerde: !!c && c.conds.includes('prone') };
+  });
+  npcler().filter(n => cleanHedef(n.id)).forEach(n => {
+    b[n.id] = { taraf: n.dost ? 'oyuncu' : 'dusman', erisim: int(n.erisim) || 5, hiz: n.hiz === undefined ? 30 : Math.max(0, int(n.hiz)), gizli: !n.gor, baygin: int(n.max) > 0 && int(n.can) <= 0, yerde: false };
+  });
+  return b;
+}
+function alanEsitle() {
+  if (!alanVar()) return;
+  const s = store.sira, once = JSON.stringify(store.alan);
+  store.alan = ALAN.esitle(store.alan, alanBilgi(), (s && s.aktif && s.simdi) || '', s ? int(s.tur) : 0);
+  if (JSON.stringify(store.alan) !== once) save();
+}
+const alanGorulen = seat => (alanVar() ? ALAN.gorduk(store.alan, alanBilgi(), seat) : null);
+const alanPaket = seat => (alanVar() ? ALAN.paket(store.alan, alanBilgi(), seat) : null);
+const alanYolla = (p, red) => send(p.conn, Object.assign({ t:'alan' }, red ? { red } : {}, siraIcin(p)));
+// DM: savaş alanını açar. Savaş bitince kendiliğinden kapanır (savasBitir)
+function alanAc(yer, gorus) {
+  if (store.net.role !== 'dm' || !window.ALAN) return false;
+  const a = ALAN.kur(yer, gorus);
+  if (!a) return false;
+  store.alan = a; siraYay();
+  return true;
+}
+function yuruAl(p, msg) {                                             // DM'de: oyuncunun yürüme isteği
+  if (!alanVar() || savasDurum(p.seat) !== 'katil') return;
+  const s = ALAN.yuru(store.alan, alanBilgi(), p.seat, msg.hedef, msg.n), ad = (p.char && p.char.name.trim()) || p.name;
+  store.alan = s.alan; save();
+  if (s.kesen) { const n = npcler().find(x => x.id === s.kesen); notify(`${ad} durdu`, `Yolunun üstünde görmediği biri var: ${(n && n.ad) || 'düşman'}. Bunu yalnızca sen biliyorsun.`); }
+  if (s.ok) net.players.forEach(o => alanYolla(o)); else alanYolla(p, s.neden);
+}
+// Olay (zar indikten sonra): askerin vurması, sarsılması, düşmesi, kalkması. Herkese gördüğü kadarı gider
+function olayYay(ne, id, hedef) {
+  if (!alanVar()) return;
+  const b = alanBilgi();
+  net.players.forEach(p => { const o = savasDurum(p.seat) === 'dis' ? null : ALAN.olay(store.alan, b, p.seat, { ne, id, hedef }); if (o) send(p.conn, { t:'olay', olay: o }); });
+  alanOlay({ ne, id, hedef });
+}
+const alanOlay = o => { if (o) net.olay = o; };                       // 3D sahne (3. adım) bunu oynatacak
+const ALAN_RED = { uzak: 'Oraya bu turda yetişemiyorsun.', yuru: 'Oraya bu turda yetişemiyorsun.', dolu: 'Orada biri duruyor.', sira: 'Sıra sende değil.', baygin: 'Şu an yürüyemezsin.', kesildi: 'O yoldan geçemedin.' };
+function alanAl(v, red) {                                             // oyuncuda: DM'den gelen hâl
+  net.alan = v && window.ALAN ? ALAN.oku(v) : null;
+  net.alanN = net.alan ? Math.max(net.alanN, net.alan.n) : 0;
+  if (red && Object.prototype.hasOwnProperty.call(ALAN_RED, red)) notify('Yürüyemedin', ALAN_RED[red]);
+}
+function alanYuru(hedef) {                                            // oyuncuda: yürüme isteği; yer DM'den cevap gelince değişir
+  if (store.net.role !== 'player' || !net.alan) return false;
+  return send(net.conn, { t:'yuru', hedef: String(hedef), n: ++net.alanN });
+}
 
 /* ───────── İsimliğe basınca (yalnızca DM): hedef yap ───────── */
 function koltukAc(el, tag) {

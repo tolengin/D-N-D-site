@@ -1,0 +1,42 @@
+/* 3D savaş alanı: DM'in kaydı ve ağa giden hâli (R8 2. iş, 2. adım). Tarayıcı gerekmez: node araclar/test/alan_test.js */
+'use strict';
+const path = require('path'), assert = require('assert/strict'), kok = path.join(__dirname, '..', '..', 'savas');
+['altigen', 'hakem', 'yerler', 'alan'].forEach(d => require(path.join(kok, d + '.js')));
+const { HX, HAKEM, YERLER, ALAN } = globalThis;
+let gecen = 0, kalan = 0;
+const dene = (ad, f) => { try { f(); gecen++; console.log('  geçti  ' + ad); } catch (e) { kalan++; console.log('  KALDI  ' + ad + '\n         ' + String(e.message).split('\n').slice(0, 6).join('\n         ')); } };
+const oy = (ek = {}) => ({ taraf: 'oyuncu', hiz: 30, erisim: 5, ...ek }), du = (ek = {}) => ({ taraf: 'dusman', hiz: 30, erisim: 5, ...ek });
+const B = () => ({ saaaa: oy(), sbbbb: oy(), n1111: du(), n2222: du(), n3333: du({ gizli: true }) });
+const ac = (b = B(), simdi = 'saaaa') => ALAN.esitle(ALAN.kur('zindan'), b, simdi, 1);
+const agdan = v => JSON.parse(JSON.stringify(v));
+const Z = YERLER.zindan, bos = A => Z.zemin.filter(k => !Z.duvarlar.includes(k) && !Z.esyalar.some(e => e.id === k && e.gecilmez) && !Object.values(A.kisi).includes(k));
+
+console.log('Kayıt');
+dene('zindanda başlangıçta iki taraf birbirini görmez', () => { for (const p of Z.baslangic.oyuncu) for (const d of Z.baslangic.dusman) assert.equal(HAKEM.gorunur({ yer: Z, gorus: 'kendi', kisi: { a: p, b: d }, bilgi: { a: oy(), b: du() } }, 'a', 'b'), false, p + ' ' + d); });
+dene('herkes yerleşir; bilinmeyen yer kurulmaz', () => { const A = ac(); assert.equal(new Set(Object.values(A.kisi)).size, 5); for (const k of ['ay', '__proto__', 'constructor', null]) assert.equal(ALAN.kur(k), null); });
+dene('sonradan gelen eklenir, giden kalkar, kalan kıpırdamaz', () => { const A = ac(), b = B(); delete b.sbbbb; b.scccc = oy(); const C = ALAN.esitle(A, b, 'saaaa', 1); assert.equal(C.kisi.saaaa, A.kisi.saaaa); assert.equal('sbbbb' in C.kisi, false); assert.ok(C.kisi.scccc); });
+dene('sıra değişince haklar baştan açılır, aynı turda yeniden açılmaz', () => { let A = ac(); A = ALAN.yuru(A, B(), 'saaaa', HX.komsu(A.kisi.saaaa).find(k => bos(A).includes(k)), 1).alan; assert.equal(A.tur.yur, 5); A = ALAN.esitle(A, B(), 'saaaa', 1); assert.equal(A.tur.yur, 5); assert.ok(A.geri); A = ALAN.esitle(A, B(), 'sbbbb', 1); assert.equal(A.tur.id, 'sbbbb'); assert.equal(A.geri, null); assert.equal(ALAN.esitle(A, B(), 'sbbbb', 2).tur.yur, 0); });
+dene('sırası gelen masadan ayrılırsa tur düşer; sıra başlamadan tur yok', () => { const b = B(); delete b.saaaa; assert.equal(ALAN.esitle(ac(), b, 'saaaa', 1).tur, null); assert.equal(ALAN.esitle(ALAN.kur('zindan'), B()).tur, null); });
+dene('sayfa yenilenince aynı kayıt; bozuk kayıt atılır', () => { const A = ac(), y = ALAN.yuru(A, B(), 'saaaa', HX.komsu(A.kisi.saaaa).find(k => bos(A).includes(k)), 3).alan; assert.deepEqual(ALAN.kayitOku(agdan(y)), y); for (const v of [null, 5, {}, { yer: 'x' }, []]) assert.equal(ALAN.kayitOku(v), null); });
+
+console.log('Oyuncuya giden');
+dene('gizli ve görülmeyen düşman pakette hiç geçmez', () => { const s = JSON.stringify(ALAN.paket(ac(), B(), 'saaaa')); for (const id of ['n1111', 'n2222', 'n3333']) assert.equal(s.includes(id), false, id); assert.ok(s.includes('sbbbb')); });
+dene('sıra görülmeyen düşmandaysa kimde olduğu gitmez', () => { const A = ac(B(), 'n1111'), p = ALAN.paket(A, B(), 'saaaa'); assert.equal(p.tur, null); assert.equal(JSON.stringify(p).includes('n1111'), false); });
+dene('görünen düşman gider; gizli olan görüş alanında da gitmez', () => { const A = ac(); A.kisi.n1111 = '-4,2'; A.kisi.n3333 = '-5,2'; A.kisi.saaaa = '-6,2'; const p = ALAN.paket(A, B(), 'saaaa'); assert.equal(p.kisi.n1111, '-4,2'); assert.equal('n3333' in p.kisi, false); });
+dene('yalnız ben: arkadaşımın gördüğü bana gelmez; takımda gelir', () => { const A = ac(); A.kisi.sbbbb = '2,2'; A.kisi.n1111 = '1,2'; A.kisi.saaaa = '-6,-3'; assert.equal('n1111' in ALAN.paket(A, B(), 'saaaa').kisi, false); assert.ok('n1111' in ALAN.paket(A, B(), 'sbbbb').kisi); assert.ok('n1111' in ALAN.paket({ ...A, gorus: 'takim' }, B(), 'saaaa').kisi); });
+dene('izleyen, oyunculardan birinin gördüğünü görür', () => { const A = ac(); A.kisi.sbbbb = '2,2'; A.kisi.n1111 = '1,2'; const p = ALAN.paket(A, B(), 'sizle'); assert.ok('n1111' in p.kisi && 'saaaa' in p.kisi); assert.equal('n3333' in p.kisi, false); });
+dene('paket ağdan geçip süzülünce aynı kalır', () => { const p = ALAN.paket(ac(), B(), 'saaaa'); assert.deepEqual(ALAN.oku(agdan(p)), p); });
+dene('oyuncuda bozuk paket zarar vermez', () => { for (const v of [null, 'x', { yer: 'yok' }, { yer: '__proto__' }]) assert.equal(ALAN.oku(v), null); const o = ALAN.oku({ yer: 'zindan', gorus: 'x', kisi: { saaaa: '99,99', '<b>': '0,0', sbbbb: '-7,-1' }, tur: { id: 'sbbbb', hiz: 1e99, yur: 'a' }, n: -4 }); assert.deepEqual(o.kisi, { sbbbb: '-7,-1' }); assert.equal(o.gorus, 'kendi'); assert.equal(o.tur.hiz, 500); assert.equal(o.tur.yur, 0); assert.equal(o.n, 0); });
+dene('olay: görülmeyen taraf boş gider, ikisi de görülmüyorsa hiç gitmez', () => { const A = ac(), f = (id, hedef) => ALAN.olay(A, B(), 'saaaa', { ne: 'hasar', id, hedef }); assert.deepEqual(f('n1111', 'saaaa'), { ne: 'hasar', id: '', hedef: 'saaaa' }); assert.equal(f('n1111', 'n2222'), null); assert.equal(ALAN.olayOku({ ne: 'patla', id: 'saaaa' }), null); assert.deepEqual(ALAN.olayOku({ ne: 'vur', id: 'saaaa', hedef: '<i>' }), { ne: 'vur', id: 'saaaa', hedef: '' }); });
+
+console.log('Yürüme isteği');
+const git = (A, id, k, n, b = B()) => ALAN.yuru(A, b, id, k, n);
+dene('sırası gelen yürür, hakkı azalır, verilen kayıt değişmez', () => { const A = ac(), once = agdan(A), k = bos(A).find(x => HX.uzak(x, A.kisi.saaaa) === 2 && git(A, 'saaaa', x, 1).ok), y = git(A, 'saaaa', k, 1); assert.equal(y.alan.kisi.saaaa, y.yol.at(-1)); assert.equal(y.alan.tur.yur, y.ft); assert.equal(y.alan.geri.yer, A.kisi.saaaa); assert.deepEqual(agdan(A), once); });
+dene('sırası olmayan, çok uzak, dolu yer, duvar, bozuk ad reddedilir; asker yerinde', () => { const A = ac(), t = (id, k, neden) => { const y = git(A, id, k, 1); assert.equal(y.ok, false, String(k)); assert.equal(y.neden, neden, String(k)); assert.deepEqual(y.alan.kisi, A.kisi); assert.equal(y.alan.n[id], 1); }; t('sbbbb', bos(A)[0], 'sira'); t('saaaa', '8,0', 'uzak'); t('saaaa', A.kisi.sbbbb, 'dolu'); t('saaaa', Z.duvarlar[0], 'uzak'); for (const k of ['x', null, {}, '1.5,2', '__proto__']) t('saaaa', k, 'gecersiz'); });
+dene('eski, çift ya da bozuk numara işlenmez', () => { const A = ac(), k = HX.komsu(A.kisi.saaaa).find(x => bos(A).includes(x)), C = git(A, 'saaaa', k, 5).alan; for (const n of [5, 4, 0, -1, NaN, '6', 6.5, Infinity, undefined, 1e12]) assert.equal(git(C, 'saaaa', A.kisi.saaaa, n).neden, 'eski', String(n)); assert.equal(git(C, 'saaaa', A.kisi.saaaa, 6).ok, true); });
+dene('baygın ve hızı sıfır olan yürüyemez; masada olmayan kimlik reddedilir', () => { const A = ac(), k = HX.komsu(A.kisi.saaaa).find(x => bos(A).includes(x)); assert.equal(git(A, 'saaaa', k, 1, { ...B(), saaaa: oy({ baygin: true }) }).neden, 'baygin'); const b = { ...B(), saaaa: oy({ hiz: 0 }) }; assert.equal(git(ac(b), 'saaaa', k, 1, b).ok, false); assert.equal(git(A, 'syoks', k, 1).neden, 'gecersiz'); });
+dene('sıra bu arada değiştiyse geç gelen yürüyüş reddedilir', () => { const A = ac(), k = HX.komsu(A.kisi.saaaa).find(x => bos(A).includes(x)); assert.equal(git(ALAN.esitle(A, B(), 'sbbbb', 1), 'saaaa', k, 1).neden, 'sira'); });
+dene('birkaç yürüyüşün toplamı hızı geçmez', () => { let A = ac(), n = 0, ft = 0; for (let i = 0; i < 40; i++) { const k = bos(A)[(i * 37) % bos(A).length], y = git(A, 'saaaa', k, ++n); A = y.alan; if (y.ok) ft += y.ft; } for (let i = 0; i < 12; i++) { const k = HX.komsu(A.kisi.saaaa).find(x => bos(A).includes(x)), y = git(A, 'saaaa', k, ++n); A = y.alan; if (y.ok) ft += y.ft; } assert.equal(ft, 30); assert.equal(A.tur.yur, 30); });
+dene('gizli düşmanın yerinden geçmek isteyen önünde durur; kim olduğu yalnızca DM\'e', () => { const b = B(); delete b.n1111; delete b.n2222; const A = ac(b); A.kisi.saaaa = '-4,2'; A.kisi.n3333 = '-1,2'; const y = git(A, 'saaaa', '0,2', 1, b); assert.equal(y.ok, true); assert.equal(y.kesen, 'n3333'); assert.equal(y.alan.kisi.saaaa, '-2,2'); assert.equal(JSON.stringify(ALAN.paket(y.alan, b, 'saaaa')).includes('n3333'), false); });
+console.log(`\n${gecen} geçti, ${kalan} kaldı`);
+process.exitCode = kalan ? 1 : 0;
