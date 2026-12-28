@@ -80,3 +80,16 @@ garson-erkek.glb, garson-erkek.js
   Degisiklik: araclar/karakter_kur_blender.py ile hafifletildi, kilici silindi, kullanicinin kagidina
             (garson-halfelf-erkek.jpg) gore yeniden boyandi (sakal kapatildi, siyah sac, yelek, krem gomlek ve onluk),
             sivri kulak ve kupali tepsi eklendi, iskelet, poz, yurume ve bekleme hareketi verildi.
+
+savas/ (fighter, wizard, rogue, monk, ork, haydut: .glb ve .js)
+  Ne icin : 3D savas alanindaki askerler (2026-12-28)
+  Kaynak  : fighter: Medieval knight - 3dUVpro (Sketchfab), https://skfb.ly/ptqFR
+            wizard : Black magic character - 3dUVpro (Sketchfab), https://skfb.ly/p8FAs
+            rogue  : Dark_Hooded_Rogue - SagePeeker (Sketchfab), https://skfb.ly/putBw
+            monk   : Monk - creator424 (Sketchfab), https://skfb.ly/6Uty8
+            ork    : Red Humonoid Devil 3D Model - 3D Stocks (Sketchfab), https://skfb.ly/pvEpr
+            haydut : Cult Member (Enemy Character) - DivyeSh PanchAl (Sketchfab), https://skfb.ly/6WEED
+  Lisans  : hepsi CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)  Atif GEREKIR.
+  Degisiklik: araclar/asker_blender.py ile tek parcaya birlestirildi, en cok 14 bin ucgene ve 512 piksel dokuya
+            kucultuldu; haydutun zemini ve yere sapli oklari cikarildi.
+savas/zindan.glb: bize ait (araclar/zindan_blockout_blender.py uretir).

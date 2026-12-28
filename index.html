@@ -15,6 +15,7 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
+<link rel="stylesheet" href="savas/savas.css"><!-- 3D savaş alanı (BÖLÜM 10k) -->
 <!-- Kütüphaneler (2026-11-10'dan beri sitenin kendi klasöründe: kutuphaneler/, MIT lisansları yanında; dışarıdan çekilmez):
      three.js 0.170.0 (NPR taverna, BÖLÜM 11b; yalnızca masa görünümü açılınca indirilir), PeerJS 1.5.5 (masa, BÖLÜM 10), cannon-es 0.20.0 (zar fiziği).
      KUT_CDN: bilgisayardan açılan dosyada (file://) tarayıcı yerel modül dosyalarını açmaz; yalnızca orada eski adresten (jsdelivr) iner.
@@ -3135,6 +3136,7 @@ body.tv-full #tableView{height:100dvh}
             <canvas class="sv-orman" id="svOrman" aria-hidden="true"></canvas>
             <div class="sv-bocek" id="svBocek" aria-hidden="true"></div>
             <div class="sv-kisiler" id="svKisiler"></div>
+            <div class="a3" id="a3" hidden></div><!-- 3D savaş alanı (BÖLÜM 10k): açıkken kartların üstünü kaplar -->
             <div class="sv-baslik" id="svBaslik" aria-hidden="true"><b>Savaş!</b></div>
           </div>
           <!-- Tablo: oyun masası katmanı (BÖLÜM 11b), koltuklar ve kupalar JS tarafından buraya eklenir -->
@@ -3705,7 +3707,7 @@ body.tv-full #tableView{height:100dvh}
       3D karakter: <a href="https://sketchfab.com/3d-models/poly-art-wizard-medieval-fantasy-01d1bacb3e9942cdb8808481ea9cb2f7" target="_blank" rel="noopener">“Poly-Art Wizard Medieval Fantasy”</a>,
       <a href="https://sketchfab.com/denysalmaral" target="_blank" rel="noopener">Denys Almaral</a>,
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (oturur poza getirildi, asası çıkarıldı).
-      Öbür 3D karakterler (DM, hancı, garsonlar, sınıflar) aşağıdaki Sketchfab modellerinden yararlanılarak yapıldı: yeniden boyandı, parçalar alındı, eklendi ve çıkarıldı, iskelet ve poz verildi.
+      Öbür 3D karakterler (DM, hancı, garsonlar, sınıflar) aşağıdaki Sketchfab modellerinden yararlanılarak yapıldı: yeniden boyandı, parçalar alındı, eklendi ve çıkarıldı, iskelet ve poz verildi. Savaş alanındaki askerler aynı modellerin küçültülmüş hâli.
       Ses efektleri: <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> kullanıcıları, CC0.
       Müzik: “Mead and Moonlight”, sitenin yapımcısı (Suno ile).
       Yazı tipleri: Eczar (Rosetta Type), Figtree (Erik Kennedy), SIL Open Font License 1.1. Kütüphaneler: three.js, PeerJS, cannon-es (MIT; lisansları kutuphaneler/ içinde).
@@ -3718,7 +3720,7 @@ body.tv-full #tableView{height:100dvh}
         <li>kadın garson: <a href="https://skfb.ly/pLo76" target="_blank" rel="noopener">“Classic Maid Uniform”</a>, restore50, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>erkek garson (ve masadaki paladin'in başı): <a href="https://skfb.ly/pITrW" target="_blank" rel="noopener">“Medieval Peasant Warrior”</a>, Azura_SQ, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>barbarian erkek: <a href="https://skfb.ly/pIYIN" target="_blank" rel="noopener">“Barbarian Warrior”</a>, Manoj Mihiranga, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-        <li>barbarian kırmızı ork: <a href="https://skfb.ly/pvEpr" target="_blank" rel="noopener">“Red Humonoid Devil 3D Model”</a>, 3D Stocks, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        <li>barbarian kırmızı ork (savaş alanındaki ork): <a href="https://skfb.ly/pvEpr" target="_blank" rel="noopener">“Red Humonoid Devil 3D Model”</a>, 3D Stocks, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>barbarian ogre fantasy: <a href="https://skfb.ly/pNJVN" target="_blank" rel="noopener">“Fantasy Ogre Warrior”</a>, ItsKrish7, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>paladin v1: <a href="https://skfb.ly/pCpoS" target="_blank" rel="noopener">“Paladin of Shadows”</a>, mahmoud.420f, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>paladin v2 (masadaki paladin'in gövdesi): <a href="https://skfb.ly/pLUxs" target="_blank" rel="noopener">“Fallen Paladin in Corrupted Black Plate Armor”</a>, Pigcraft, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
@@ -3728,13 +3730,13 @@ body.tv-full #tableView{height:100dvh}
         <li>druid v1: <a href="https://skfb.ly/pLUOq" target="_blank" rel="noopener">“Miniature Firbolg”</a>, EriGa, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>druid v2: <a href="https://skfb.ly/pIYos" target="_blank" rel="noopener">“Swamp Druid”</a>, Azura_SQ, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>druid v3: <a href="https://skfb.ly/oG6zw" target="_blank" rel="noopener">“Druid character. Free Model.”</a>, onlymorozov, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-        <li>fighter v2: <a href="https://skfb.ly/ptqFR" target="_blank" rel="noopener">“Medieval knight”</a>, 3dUVpro, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-        <li>Monk: <a href="https://skfb.ly/6Uty8" target="_blank" rel="noopener">“Monk”</a>, creator424, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        <li>fighter v2 (savaş alanındaki fighter): <a href="https://skfb.ly/ptqFR" target="_blank" rel="noopener">“Medieval knight”</a>, 3dUVpro, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        <li>Monk (savaş alanındaki monk): <a href="https://skfb.ly/6Uty8" target="_blank" rel="noopener">“Monk”</a>, creator424, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>archer v1 (masadaki fighter): <a href="https://skfb.ly/pLwIt" target="_blank" rel="noopener">“GA Free_251_The Shrewd Scoundrel”</a>, Galaxy Abundant, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>archer v2: <a href="https://skfb.ly/oSH8I" target="_blank" rel="noopener">“Maki (Archer)”</a>, Blue Spirit, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-        <li>archer v3: <a href="https://skfb.ly/6WEED" target="_blank" rel="noopener">“Cult Member (Enemy Character)”</a>, DivyeSh PanchAl, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        <li>archer v3 (savaş alanındaki haydut): <a href="https://skfb.ly/6WEED" target="_blank" rel="noopener">“Cult Member (Enemy Character)”</a>, DivyeSh PanchAl, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>Rogue v1: <a href="https://skfb.ly/pwzRW" target="_blank" rel="noopener">“The Hooded Wanderer”</a>, Ikk1, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-        <li>Rogue v2: <a href="https://skfb.ly/putBw" target="_blank" rel="noopener">“Dark_Hooded_Rogue”</a>, SagePeeker, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        <li>Rogue v2 (savaş alanındaki rogue): <a href="https://skfb.ly/putBw" target="_blank" rel="noopener">“Dark_Hooded_Rogue”</a>, SagePeeker, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>Rogue v3 (masadaki rogue'un gövdesi): <a href="https://skfb.ly/pMzyZ" target="_blank" rel="noopener">“Night Hunter Assassin - Dark Fantasy”</a>, Pigcraft, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>Sorcerer v1: <a href="https://skfb.ly/oNGnQ" target="_blank" rel="noopener">“Swamp Witch (Personal Design)”</a>, Blue Spirit, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>Sorcerer v2: <a href="https://skfb.ly/oPTyY" target="_blank" rel="noopener">“Tarhun, Paladin. - DRAGONBORN D&amp;D”</a>, shila, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
@@ -3742,7 +3744,7 @@ body.tv-full #tableView{height:100dvh}
         <li>Warlock v1: <a href="https://skfb.ly/pHPWy" target="_blank" rel="noopener">“Obsidian Warden shadow hunter”</a>, iRahulRajput, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>Warlock v2: <a href="https://skfb.ly/pLOyO" target="_blank" rel="noopener">“Dark Necromancer - Corrupted Staff &amp; Skulls”</a>, Pigcraft, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
         <li>Wizard v1: <a href="https://skfb.ly/pHMrs" target="_blank" rel="noopener">“Lady Wizard”</a>, Didacusdev, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
-        <li>Wizard v2: <a href="https://skfb.ly/p8FAs" target="_blank" rel="noopener">“Black magic character”</a>, 3dUVpro, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        <li>Wizard v2 (savaş alanındaki wizard): <a href="https://skfb.ly/p8FAs" target="_blank" rel="noopener">“Black magic character”</a>, 3dUVpro, <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
       </ul>
     </details>
   </footer>
@@ -3883,6 +3885,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
+<script src="savas/hareket.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
 (() => {
 'use strict';
@@ -10607,6 +10610,7 @@ function savasBaslat() {
   const zar = npcler().filter(npcSavasir).map(n => ({ n, d: die(20) }));
   store.sira = { aktif: true, tur: 1, simdi: '', liste: seated().filter(p => savasDurum(p.seat) === 'katil').map(p => ({ id: p.seat, ini: null })).concat(zar.map(x => ({ id: x.n.id, ini: npcIni(x.n, x.d), z: x.d }))) };
   store.atan = '';
+  if (A3_YER) store.alan = ALAN.kur(A3_YER);                          // ?savas=zindan (BÖLÜM 10k)
   siraYay();
   zar.forEach(({ n, d }) => npcIniZar(n, d));
   notify('Savaş başladı', 'Oyuncular inisiyatif zarını atınca sıra kendiliğinden dizilir. Hazır olunca "Sırayı başlat"a bas.');
@@ -10631,7 +10635,7 @@ function iniAt() { calc(ownChar(), () => rollD20('İnisiyatif', [['DEX', mod('de
 
 /* ═══ BÖLÜM 10k — 3D savaş alanı: DM'in kaydı ve ağ (R8 2. iş, 2. adım, 2026-12-28) ═══
    Hakem DM'in tarayıcısıdır. Kayıt store.alan'da (biçimi savas/alan.js); null iken her şey eskisi gibi: kartlı ekran. Şimdilik onu
-   açan bir düğme yok (hazırlık paneli 5. adımda, 3D sahne 3. adımda gelir).
+   açan bir düğme yok (hazırlık paneli 5. adımda gelir): DM siteyi ?savas=zindan ile açarsa savaş 3D başlar.
    Görüş: oyuncuya görmediği düşman hiç gitmez: ne yeri, ne adı, ne sıradaki kartı (siraIcin).
    Mesajlar: DM → oyuncu 'alan' (o oyuncunun gördüğü bütün hâl; 'welcome' ve 'roster' da taşır), 'olay' { ne, id, hedef };
    oyuncu → DM 'yuru' { hedef, n } (n: artan istek numarası). */
@@ -10670,7 +10674,7 @@ function yuruAl(p, msg) {                                             // DM'de: 
   const s = ALAN.yuru(store.alan, alanBilgi(), p.seat, msg.hedef, msg.n), ad = (p.char && p.char.name.trim()) || p.name;
   store.alan = s.alan; save();
   if (s.kesen) { const n = npcler().find(x => x.id === s.kesen); notify(`${ad} durdu`, `Yolunun üstünde görmediği biri var: ${(n && n.ad) || 'düşman'}. Bunu yalnızca sen biliyorsun.`); }
-  if (s.ok) net.players.forEach(o => alanYolla(o)); else alanYolla(p, s.neden);
+  if (s.ok) { net.players.forEach(o => alanYolla(o)); svRender(); } else alanYolla(p, s.neden);
 }
 // Olay (zar indikten sonra): askerin vurması, sarsılması, düşmesi, kalkması. Herkese gördüğü kadarı gider
 function olayYay(ne, id, hedef) {
@@ -10679,7 +10683,7 @@ function olayYay(ne, id, hedef) {
   net.players.forEach(p => { const o = savasDurum(p.seat) === 'dis' ? null : ALAN.olay(store.alan, b, p.seat, { ne, id, hedef }); if (o) send(p.conn, { t:'olay', olay: o }); });
   alanOlay({ ne, id, hedef });
 }
-const alanOlay = o => { if (o) net.olay = o; };                       // 3D sahne (3. adım) bunu oynatacak
+const alanOlay = o => { if (!o) return; net.olay = o; if (A3.hal === 'acik') A3.s.oynat(o); };
 const ALAN_RED = { uzak: 'Oraya bu turda yetişemiyorsun.', yuru: 'Oraya bu turda yetişemiyorsun.', dolu: 'Orada biri duruyor.', sira: 'Sıra sende değil.', baygin: 'Şu an yürüyemezsin.', kesildi: 'O yoldan geçemedin.' };
 function alanAl(v, red) {                                             // oyuncuda: DM'den gelen hâl
   net.alan = v && window.ALAN ? ALAN.oku(v) : null;
@@ -10690,6 +10694,66 @@ function alanYuru(hedef) {                                            // oyuncud
   if (store.net.role !== 'player' || !net.alan) return false;
   return send(net.conn, { t:'yuru', hedef: String(hedef), n: ++net.alanN });
 }
+
+/* ───────── 3D sahne (R8 2. iş, 3. adım, 2026-12-28; çizen: savas/sahne.js) ─────────
+   Savaş alanı açıkken kartların yerine gelir. three.js ya da bir dosya açılamazsa kartlı ekrana dönülür (A3.hal = 'bozuk').
+   ASKER_3D: false yapılırsa herkes resimli piyon olur. */
+const ASKER_3D = true;
+const A3_YER = (() => { const k = new URLSearchParams(location.search).get('savas'); return window.ALAN && window.savasSahne && ALAN.kur(k || '') ? k : ''; })();
+const A3 = { s: null, hal: '', yer: '', no: 0, an: '', gezi: null };    // hal: '' / 'yukleniyor' / 'acik' / 'bozuk'
+const a3Alan = () => (store.net.role === 'dm' ? store.alan : store.net.role === 'player' ? net.alan : null);
+const a3Olur = () => !!a3Alan() && !!window.savasSahne && A3.hal !== 'bozuk';
+const a3Renk = v => { const m = /^var\((--[a-z-]+)\)$/.exec(v); return (m && getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()) || '#4b7bec'; };
+function a3Kapat() { if (A3.s) A3.s.kapat(); A3.s = null; A3.hal = A3.yer = A3.an = ''; A3.gezi = null; A3.no++; $('#a3').hidden = true; $('#a3').innerHTML = ''; }
+function a3Ciz() {                                                    // svRender'dan: true ise kartlar çizilmez
+  if (!a3Olur()) { if (A3.yer && A3.hal !== 'bozuk') a3Kapat(); return false; }
+  if (A3.yer !== a3Alan().yer) a3Ac(a3Alan().yer);
+  else if (A3.hal === 'acik') a3Ver();
+  return true;
+}
+async function a3Ac(yer) {
+  a3Kapat();
+  const no = A3.no, kutu = $('#a3'), y = YERLER[yer]; A3.yer = yer; A3.hal = 'yukleniyor';
+  $('#svKisiler').innerHTML = ''; SV.html = '';                       // savaş kartlarla başlamışsa kartlar altta kalıp tıklamayı kesmesin
+  kutu.innerHTML = `<canvas aria-label="${esc(y.ad)}: 3D savaş alanı"></canvas><div class="a3-etiket"></div><div class="a3-perde" role="status">${esc(y.ad)} hazırlanıyor</div>${A3_YER ? '<div class="a3-olcu" aria-hidden="true"></div>' : ''}`;
+  kutu.hidden = false;
+  const bozuk = e => { if (no !== A3.no) return; console.warn('3D savaş alanı açılamadı:', e); a3Kapat(); A3.hal = 'bozuk'; notify('3D savaş alanı açılamadı', 'Savaş kartlı ekranda sürüyor.'); svOrmanBoya(); svRender(); };
+  try {
+    const [THREE, { GLTFLoader }] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js')]);
+    if (no !== A3.no) return;
+    const L = new GLTFLoader(), olc = $('.a3-olcu', kutu);
+    const s = savasSahne(THREE, $('canvas', kutu), {
+      etiket: $('.a3-etiket', kutu), asker3d: ASKER_3D, azalt: () => reduceMotion.matches,
+      ac: ad => tavVeri('savas/' + ad, ad.toUpperCase() + (YERLER[ad] ? '_YER_GLB' : '_ASKER_GLB')).then(b => new Promise((ok, fail) => L.parse(b, '', ok, fail))),
+      olay: { altigen: a3Bas, kisi: id => { if (hedefler().some(x => x.id === id)) ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
+        olcu: o => { if (olc) olc.textContent = o.kare ? `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms` : 'dinleniyor'; } } });
+    A3.s = s;
+    await s.yer(y);
+    if (no !== A3.no) return;
+    A3.hal = 'acik'; const hazir = a3Ver(); s.calis(true);
+    await hazir;
+    if (no !== A3.no) return;
+    $('.a3-perde', kutu).classList.add('git');
+  } catch (e) { bozuk(e); }
+}
+// Savaşın o anki hâlini sahneye verir; değişmediyse dokunmaz
+function a3Ver() {
+  const a = a3Alan(), dm = store.net.role === 'dm', me = meSeat(), { oyuncu, dus } = svListe(), hs = hedefListe(), simdi = a.tur ? a.tur.id : siraSimdi();
+  const liste = oyuncu.concat(dus).filter(o => a.kisi[o.id]).map(o => ({ id: o.id, k: a.kisi[o.id], ad: o.ad, model: o.cls, img: o.img, renk: a3Renk(o.tip === 'npc' ? (o.dost ? 'var(--g-dm)' : 'var(--g-dus)') : camOf(o.id)),
+    dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, can: o.max === null ? null : o.can, max: o.max }));
+  const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus]);
+  if (an === A3.an) return null;
+  A3.an = an;
+  const oy = liste.filter(x => !x.dusman && x.id.startsWith('s'));
+  A3.s.gozler(dm || !a.gorus ? null : a.gorus === 'kendi' && a.kisi[me] ? [me] : oy.filter(x => !x.olu || x.id === me).map(x => x.id));
+  const hazir = A3.s.kisiler(liste), ben = !!tur && tur.id === me;
+  // Gidebileceğin yerler (mavi). Pakette yalnızca görülenler olduğu için burada görüş yeniden hesaplanmaz
+  const bilgi = Object.fromEntries(liste.map(x => [x.id, { taraf: x.dusman ? 'dusman' : 'oyuncu', erisim: 5, baygin: x.olu, yerde: x.ben && ownChar().conds.includes('prone'), gizli: false }]));
+  A3.gezi = ben && !bilgi[me].baygin ? HAKEM.ulas({ yer: YERLER[a.yer], gorus: '', kisi: Object.fromEntries(liste.map(x => [x.id, x.k])), bilgi }, me, HAKEM.kalanFt(tur)) : null;
+  A3.s.isaret({ gezi: A3.gezi, benim: ben });
+  return hazir;
+}
+function a3Bas(k) { if (A3.gezi && A3.gezi.has(k) && A3.gezi.get(k).dur && A3.gezi.get(k).bedel > 0) alanYuru(k); }   // yere basıldı: sıra bendeyse oraya yürümek isterim
 
 /* ───────── İsimliğe basınca (yalnızca DM): hedef yap ───────── */
 function koltukAc(el, tag) {
@@ -10835,12 +10899,12 @@ function svListe() {
   const siraOlu = new Set(sl.filter(e => e.olu).map(e => e.id));     // 2026-12-22: canı gizli düşman da ölünce yere düşsün (sıra şeridi biliyordu, kart bilmiyordu)
   const oyuncu = seatList().filter(s => !s.dm && icerde.has(s.id)).map(s => {
     const hp = s.me ? ownChar().hp : s.hp || null;                    // 2026-11-25: oyuncular da birbirinin canını görür (masa listesinden)
-    return { id: s.id, tip: 'oyuncu', ad: s.char || s.name, img: s.img || '', me: !!s.me, off: !s.on, ac: s.me ? int(ownChar().ac) : int(s.ac), olu: !!s.olu,
+    return { id: s.id, tip: 'oyuncu', ad: s.char || s.name, img: s.img || '', cls: s.cls || '', me: !!s.me, off: !s.on, ac: s.me ? int(ownChar().ac) : int(s.ac), olu: !!s.olu,
       can: hp && int(hp.max) ? int(hp.cur) : null, max: hp && int(hp.max) ? int(hp.max) : null };
   });
   const kaynak = dm ? npcler().map(n => ({ id: n.id, ad: n.ad, img: n.img, can: n.can, max: n.max, ac: n.ac, gizli: !n.gor, dost: !!n.dost }))
     : role === 'player' ? net.npcs : [];
-  const dus = kaynak.map(n => ({ id: n.id, tip: 'npc', ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), img: npcSrc(n.img), gizli: !!n.gizli, ac: int(n.ac), dost: !!n.dost,
+  const dus = kaynak.map(n => ({ id: n.id, tip: 'npc', ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), img: npcSrc(n.img), cls: NPC_HAZIR.some(h => h.k === n.img) ? n.img : '', gizli: !!n.gizli, ac: int(n.ac), dost: !!n.dost,
     can: int(n.max) ? int(n.can) : null, max: int(n.max) ? int(n.max) : null, dustu: siraOlu.has(n.id) || (int(n.max) > 0 && int(n.can) <= 0) || !!n.olu }));
   return { oyuncu: oyuncu.concat(dus.filter(n => n.dost)), dus: dus.filter(n => !n.dost) };
 }
@@ -10861,6 +10925,11 @@ function svRender() {
   if (!ac || (mode !== 'table' && !kagitUstte)) return;
   const st = $('#tvStage').getBoundingClientRect(), W = st.width, H = st.height;
   if (!W) return;
+  if (a3Ciz()) {                                                       // 3D savaş alanı (BÖLÜM 10k); açılamazsa kartlar
+    const m = $('#tvMe'), b = m && !m.hidden && m.offsetParent ? st.bottom - m.getBoundingClientRect().top : 0;
+    if (A3.s) A3.s.altBosluk(b);                                       // kendi camın askerini örtmesin
+    SV.mid = W * 0.24; svMerkez(); return;                             // zar yana iner: ortadaki askerin üstünü kapatmasın
+  }
   const { oyuncu, dus } = svListe(), u = Math.min(W / 100, H / 56.25), kw = 9.5 * u;
   // Sağ kenar: oyuncunun sağ alttaki kutusu ve (kartların boyuna uzanıyorsa) sağ sütun kartları kapatmasın
   const sag = [$('#tvMe'), ...$$('.cam'), $('#saPano')].filter(el => el && !el.hidden && el.offsetParent).map(el => el.getBoundingClientRect())
@@ -10924,6 +10993,8 @@ function svMerkez() {
 function svKaynak(item) {
   if (!SV.acik) return null;
   const sc = $('#tvScene').getBoundingClientRect(), u = sc.width / 100 || 1, st = $('#tvStage').getBoundingClientRect();
+  const e3 = A3.hal === 'acik' && (A3.s.ekran(item.npc) || A3.s.ekran(item.seat));   // 3D savaş alanında: askerin başından
+  if (e3) return [(e3[0] - sc.left) / u, (e3[1] - sc.top) / u];
   const el = (item.npc && $(`#svKisiler [data-id="${item.npc}"] .sv-kart`)) || (item.seat && $(`#svKisiler [data-id="${item.seat}"] .sv-kart`));
   const r = el ? el.getBoundingClientRect() : { left: st.left + SV.mid, width: 0, top: st.top - st.height * 0.1, height: 0 };
   return [(r.left + r.width / 2 - sc.left) / u, (r.top + r.height * 0.4 - sc.top) / u];
@@ -10935,10 +11006,10 @@ function svGecis(ac) {
   if (ac) {
     sah.hidden = false; sah.classList.remove('cik', 'gir'); void sah.offsetWidth; sah.classList.add('gir');
     bas.classList.remove('on'); void bas.offsetWidth; bas.classList.add('on');
-    svResimDene(); svBocekler(); requestAnimationFrame(svOrmanBoya);
+    svResimDene(); svBocekler(); if (!a3Olur()) requestAnimationFrame(svOrmanBoya);
   } else {
     sah.classList.remove('gir'); sah.classList.add('cik');
-    SV.t = setTimeout(() => { sah.hidden = true; sah.classList.remove('cik'); $('#svKisiler').innerHTML = ''; SV.html = ''; }, 500);
+    SV.t = setTimeout(() => { sah.hidden = true; sah.classList.remove('cik'); $('#svKisiler').innerHTML = ''; SV.html = ''; a3Kapat(); }, 500);
     SV.can.clear();
   }
   svMerkez(); povGoster(); tavKick(); saPanoYer();                    // sahne panosu savaşta sağ sütunda
@@ -11097,7 +11168,7 @@ function svOrmanBoya() {
 }
 if (window.ResizeObserver) new ResizeObserver(() => {
   if (!SV.acik) return;
-  cancelAnimationFrame(SV.raf); SV.raf = requestAnimationFrame(() => { svOrmanBoya(); svRender(); });
+  cancelAnimationFrame(SV.raf); SV.raf = requestAnimationFrame(() => { if (a3Olur()) { if (A3.s) A3.s.boyut(); } else svOrmanBoya(); svRender(); });
 }).observe($('#svSahne'));
 
 /* ═══════════════════════════════════════════════════════════════════

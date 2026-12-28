@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>3D savaş alanı denemesi</title>
+<!-- Site kullanmaz. Çift tıklanınca açılır (three.js için internet ister). 5 oyuncu + 8 düşman; sol altta kare hızı.
+     Sahne sitedekinin aynısı: savas/sahne.js. Adresin sonuna #test: saat elle ilerler (görünmez Edge denemesi için). -->
+<style>
+@font-face{font-family:Eczar;font-weight:500 800;src:url(../../yazitipleri/eczar-latin-ext.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Eczar;font-weight:500 800;src:url(../../yazitipleri/eczar-latin.woff2);unicode-range:U+0000-00FF,U+0131,U+2212}
+@font-face{font-family:Figtree;font-weight:400 800;src:url(../../yazitipleri/figtree-latin-ext.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Figtree;font-weight:400 800;src:url(../../yazitipleri/figtree-latin.woff2);unicode-range:U+0000-00FF,U+0131,U+2212}
+body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif}
+.a3{position:fixed}
+.pn{position:fixed;right:12px;top:12px;width:250px;background:#17141c;border:3px solid #0a080d;padding:12px;display:grid;gap:8px;z-index:3}
+.pn h1{font:700 21px/1.2 Eczar,serif;margin:0}.pn p{margin:0;color:#b4abbf;font-size:14px}
+.pn button{font:600 15px Figtree,sans-serif;color:#f1ecf6;background:#26212e;border:2px solid #0a080d;padding:8px;cursor:pointer}
+.pn button:hover{background:#332c3d}.pn button[aria-pressed=true]{background:#4b7bec;color:#0a080d}
+.pn div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.a3-olcu{font-size:16px}
+</style><link rel="stylesheet" href="../../savas/savas.css"></head><body>
+<div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Zindan hazırlanıyor</div><div class="a3-olcu"></div></div>
+<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p id="bilgi">Sıra sende. Mavi yere bas: yürü. Düşmana bas: vur. Boş yeri sürükle: kamera döner. Tekerlek: yaklaş.</p>
+<button id="oto" aria-pressed="false">Kendiliğinden dövüşsünler</button>
+<div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
+<p>Renk ve ışık</p><div style="grid-template-columns:1fr 1fr 1fr" id="gorunum"><button data-v="mor">A Mor taş</button><button data-v="gece">B Gece</button><button data-v="sarnic">C Sarnıç</button></div>
+<button id="bas">Baştan</button><p id="ozet"></p></div>
+<script src="../../savas/altigen.js"></script><script src="../../savas/hakem.js"></script><script src="../../savas/yerler.js"></script><script src="../../savas/hareket.js"></script><script src="../../savas/sahne.js"></script>
+<script>
+{ const k = location.protocol === 'file:' ? 'https://cdn.jsdelivr.net/npm/three@0.170.0/' : '../../kutuphaneler/three/', im = document.createElement('script');
+  im.type = 'importmap'; im.textContent = JSON.stringify({ imports: { three: new URL(k, location.href) + 'build/three.module.min.js', 'three/addons/': new URL(k, location.href) + 'examples/jsm/' } }); document.head.append(im); }
+</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const $ = q => document.querySelector(q), L = new GLTFLoader(), Y = YERLER.zindan, TEST = location.hash.includes('test'), KOK = '../../masa/';
+const betik = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+const YEREL = location.protocol === 'file:'; if (YEREL) await betik(KOK + 'savas/piyon.js');
+const ham = {};                                                      // dosya bir kez okunur; "Baştan" ve "Hepsi piyon" yeniden kurar
+const ac = async ad => {
+  if (!ham[ad]) { if (YEREL) { await betik(KOK + `savas/${ad}.js`); const g = ad.toUpperCase() + (YERLER[ad] ? '_YER_GLB' : '_ASKER_GLB'); ham[ad] = Uint8Array.from(atob(window[g]), c => c.charCodeAt(0)).buffer; } else ham[ad] = await (await fetch(KOK + `savas/${ad}.glb`)).arrayBuffer(); }
+  return new Promise((ok, no) => L.parse(ham[ad].slice(0), '', ok, no));
+};
+const resim = s => (YEREL && PIYON_RESIM[s] ? PIYON_RESIM[s] : KOK + `npc/${s}.webp`), O = Y.baslangic.oyuncu, U = Y.baslangic.dusman;
+const ILK = [['s1', 'Dorin', 'fighter', '', '#4b7bec', O[1], 28], ['s2', 'Elvan', 'wizard', '', '#f2b33d', O[4], 18], ['s3', 'Kuzgun', 'rogue', '', '#9a6ae3', O[3], 21], ['s4', 'Sena', 'monk', '', '#25b4c6', O[2], 22], ['s5', 'Barış', '', '', '#e0709a', O[0], 24],
+  ['n1', 'Ork', 'ork', '', '', U[0], 15], ['n2', 'Ork 2', 'ork', '', '', U[2], 15], ['n3', 'Ork 3', 'ork', '', '', U[7], 15], ['n4', 'Haydut', 'haydut', '', '', U[4], 11], ['n5', 'Haydut 2', 'haydut', '', '', U[5], 11],
+  ['n6', 'Goblin', '', 'goblin', '', U[1], 10], ['n7', 'İskelet', '', 'iskelet', '', U[3], 13], ['n8', 'Kurt', '', 'kurt', '', U[6], 11]];
+let L0, sira, hedef, s = null, dmGoz = false, piyon = false, oto = 0, gezi = null, mesgul = false, olc = [], gorn = 'mor';
+const canli = x => x.can > 0, bul = id => L0.find(x => x.id === id), bekle = ms => new Promise(r => setTimeout(r, ms));
+const durum = () => ({ yer: Y, gorus: 'kendi', kisi: Object.fromEntries(L0.map(x => [x.id, x.k])), bilgi: Object.fromEntries(L0.map(x => [x.id, { taraf: x.dusman ? 'dusman' : 'oyuncu', erisim: 5, baygin: !canli(x), gizli: false }])) });
+function ver() {
+  const D = durum(), ben = 's1';
+  s.gozler(dmGoz ? null : [ben]);
+  const h = s.kisiler(L0.filter(x => dmGoz || HAKEM.gorunur(D, ben, x.id)).map(x => ({ ...x, ben: !dmGoz && x.id === ben, simdi: x.id === sira, hedef: x.id === hedef, olu: !canli(x) })));
+  gezi = canli(bul(sira)) && !mesgul && !bul(sira).dusman ? HAKEM.ulas(D, sira, 30) : null; s.isaret({ gezi, benim: sira === ben });
+  return h;
+}
+async function kur() {
+  mesgul = false; L0 = ILK.map(([id, ad, model, img, renk, k, can]) => ({ id, ad, model, img: img ? resim(img) : '', renk: renk || '#c8465f', k, can, max: can, dusman: id[0] === 'n' })); sira = 's1'; hedef = '';
+  if (s) { s.kapat(); $('.a3 canvas').replaceWith(document.createElement('canvas')); }
+  $('.a3-perde').classList.remove('git');
+  s = savasSahne(THREE, $('.a3 canvas'), { etiket: $('.a3-etiket'), ac, asker3d: !piyon, gorunum: gorn, azalt: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+    olay: { altigen: k => { if (!oto && gezi && gezi.has(k) && gezi.get(k).dur) git(bul(sira), k); }, kisi: id => { const b = bul(id); if (!oto && b.dusman && canli(b)) vur(bul(sira), b); }, koptu: () => { $('#bilgi').textContent = 'Ekran kartı bağlantısı koptu.'; },
+      olcu: o => { if (o.hareketli) olc.push(o.kare); $('.a3-olcu').textContent = `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms`; const l = olc.slice(-30); if (l.length > 2) $('#ozet').textContent = `Hareket varken: ortalama ${Math.round(l.reduce((a, b) => a + b) / l.length)}, en düşük ${Math.min(...l)} kare/sn. ${Math.round(o.ucgen / 1000)} bin üçgen.`; } } });
+  await s.yer(Y); const h = ver(); if (!TEST) s.calis(true); await h; $('.a3-perde').classList.add('git');
+}
+async function git(a, k, hepsi) { if (mesgul) return; const y = HAKEM.yuru(durum(), a.id, k, 30, hepsi || dmGoz ? { hepsi: true } : undefined); if (!y.ok) return; const n = y.yol.length; a.k = y.yol[n - 1]; mesgul = true; ver(); await bekle(n * 360 + 300); mesgul = false; ver(); }
+async function vur(a, b) { if (mesgul || !canli(a) || !canli(b)) return; mesgul = true; hedef = b.id; ver(); s.oynat({ ne: 'vur', id: a.id, hedef: b.id }); await bekle(700); s.oynat({ ne: 'hasar', id: '', hedef: b.id }); b.can = Math.max(0, b.can - 4 - Math.floor(Math.random() * 6)); ver(); await bekle(900); mesgul = false; ver(); }
+// Kendiliğinden dövüş: sırayla herkes en yakın karşı tarafa yürür ve vurur. En ağır durum: hepsi görünür, hep biri hareket eder
+async function dongu(no) {
+  while (oto === no) {
+    const l = L0.filter(canli); if (!l.some(x => x.dusman) || !l.some(x => !x.dusman)) { await bekle(1500); if (oto !== no) return; await kur(); continue; }
+    const a = bul(sira), b = canli(a) && l.filter(x => x.dusman !== a.dusman).sort((p, q) => HX.uzak(p.k, a.k) - HX.uzak(q.k, a.k))[0];
+    if (b) {
+      if (HX.uzak(a.k, b.k) > 1) { const g = HAKEM.ulas(durum(), a.id, 30, { hepsi: true }), k = [...g.keys()].filter(x => g.get(x).dur).sort((p, q) => HX.uzak(p, b.k) - HX.uzak(q, b.k) || g.get(p).bedel - g.get(q).bedel)[0]; if (k && k !== a.k) await git(a, k, true); }
+      if (HX.uzak(a.k, b.k) <= 1 || a.model === 'wizard' || a.model === 'rogue') await vur(a, b);
+    }
+    const i = L0.indexOf(a); for (let n = 1; n <= L0.length; n++) { const x = L0[(i + n) % L0.length]; if (canli(x)) { sira = x.id; break; } } hedef = ''; ver(); await bekle(250);
+  }
+}
+$('#oto').onclick = e => { oto = oto ? 0 : Date.now(); e.target.setAttribute('aria-pressed', !!oto); if (oto) { olc = []; dongu(oto); } else { sira = 's1'; ver(); } };
+$('#gor').onclick = e => { dmGoz = !dmGoz; e.target.setAttribute('aria-pressed', dmGoz); ver(); };
+$('#piyon').onclick = async e => { piyon = !piyon; e.target.setAttribute('aria-pressed', piyon); await kur(); };
+const gorBas = v => { gorn = v; s.gorunum(v); document.querySelectorAll('#gorunum button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
+document.querySelectorAll('#gorunum button').forEach(b => { b.onclick = () => gorBas(b.dataset.v); });
+$('#bas').onclick = () => kur();
+addEventListener('resize', () => s.boyut());
+await kur(); gorBas(gorn);
+if (TEST) { window.DENE = { get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
+</script></body></html>

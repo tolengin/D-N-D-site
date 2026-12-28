@@ -1,0 +1,26 @@
+/* 3D savaş alanı (R8 2. iş): sahnenin üstündeki adlar, can çubukları, hasar sayıları, yükleme perdesi.
+   Renkler sitenin değişkenlerinden (index.html :root); deneme sayfasında yoksa yanındaki değer kullanılır. */
+.a3{position:absolute;inset:0;overflow:hidden;background:#0b0910}
+.a3[hidden]{display:none}
+.a3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.a3 canvas:active{cursor:grabbing}
+.a3-etiket{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.a3-ad{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;font:500 13px/1.25 var(--font-ui,Figtree,sans-serif);color:#f1ecf6;text-shadow:0 1px 3px #000,0 0 5px #000}
+.a3-ad[hidden],.a3-ad i[hidden],.a3-sayi[hidden]{display:none}
+.a3-ad b{font-weight:700}
+.a3-ad.dost{opacity:.85}.a3-ad.dost b{font-weight:500}
+.a3-ad.ben b{display:inline-block;padding:0 9px;background:var(--k);color:#0a080d;font-size:14px;text-shadow:none}
+.a3-ad.hedef b{color:#ffb3c0}
+.a3-ad.simdi b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.a3-ad.yerde{opacity:.55}.a3-ad.yerde b{font-weight:500}
+.a3-ad.gizli{opacity:.6;font-style:italic}
+.a3-ad i{display:block;width:58px;height:5px;margin:2px auto 0;background:var(--lead,#0a080d)}
+.a3-ad i::after{content:"";display:block;height:100%;width:var(--c);background:#3fc38a}
+.a3-ad i[data-s=mid]::after{background:#f2b33d}.a3-ad i[data-s=low]::after{background:#ff5e78}
+.a3-sayi{position:absolute;left:0;top:0;white-space:nowrap;font:700 27px/1 var(--font-display,Eczar,serif);color:#fff;text-shadow:0 2px 3px #000,0 0 7px #000}
+.a3-sayi.agir{font-size:36px;color:#ffd37a}.a3-sayi.iyi{color:#c9f2b4}
+.a3-perde{position:absolute;inset:0;display:grid;place-items:center;background:#0b0910;color:#f1ecf6;font:600 21px var(--font-display,Eczar,serif);transition:opacity .5s ease}
+.a3-perde.git{opacity:0;pointer-events:none}
+.a3-olcu{position:absolute;left:12px;bottom:12px;padding:4px 10px;background:var(--surface,#17141c);border:3px solid var(--lead,#0a080d);color:var(--muted,#b4abbf);font:13px/1.4 var(--font-ui,Figtree,sans-serif);font-variant-numeric:tabular-nums;pointer-events:none}
+.a3-olcu:empty{display:none}
+@media (prefers-reduced-motion:reduce){.a3-perde{transition:none}}
