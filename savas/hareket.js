@@ -20,7 +20,9 @@
       hizli:  { geri: .24, bekle: .05, atil: .09, durak: .06, don: .45, geriKay: .10, ileriKay: .42, geriEgim: 5,  ileriEgim: 11, geriBuk: 7,  ileriBuk: 9,  geriBurul: 24, ileriBurul: 24 },
       agir:   { geri: .62, bekle: .14, atil: .16, durak: .10, don: .85, geriKay: .16, ileriKay: .34, geriEgim: 7,  ileriEgim: 12, geriBuk: 12, ileriBuk: 17, geriBurul: 24, ileriBurul: 20 },
       // menzilli ve büyüde "atılma" yerinde geri tepmedir (ileriKay ve ileriEgim eksi); mermi "atil" başlarken çıkar
-      menzil: { geri: .40, bekle: .20, atil: .06, durak: .02, don: .60, geriKay: .03, ileriKay: -.12, geriEgim: 2, ileriEgim: -5, geriBuk: 3,  ileriBuk: -5, geriBurul: 16, ileriBurul: -6, mermi: 'ok',   ucusHizi: 15 },
+      menzil: { geri: .40, bekle: .20, atil: .06, durak: .02, don: .60, geriKay: .03, ileriKay: -.12, geriEgim: 2, ileriEgim: -5, geriBuk: 3,  ileriBuk: -5, geriBurul: 16, ileriBurul: -6, mermi: 'ok',   ucusHizi: 14 },
+      // atma (mızrak, hançer, balta): geri kurulur, bütün gövdesiyle öne savurur; mermi savuruşun başında çıkar
+      firlat: { geri: .42, bekle: .10, atil: .13, durak: .04, don: .60, geriKay: .12, ileriKay: .24, geriEgim: 5, ileriEgim: 9, geriBuk: 10, ileriBuk: 12, geriBurul: 32, ileriBurul: 28, mermi: 'ok', ucusHizi: 11 },
       buyu:   { geri: .55, bekle: .18, atil: .08, durak: .03, don: .75, geriKay: .04, ileriKay: -.14, geriEgim: 2, ileriEgim: -6, geriBuk: 7,  ileriBuk: -4, geriBurul: 10, ileriBurul: -8, mermi: 'isik', ucusHizi: 10 }
     },
     kritik: { siddet: 1.2, durak: .09, darbe: 1.55, sarsinti: .045, sarsintiSure: .24 },  // darbe: hasar sarsıntısının çarpanı
@@ -38,6 +40,7 @@
       kesis:   { sal: .7,  yana: .8,  bak: 6,  ritim: 6.2, bakma: 8.0, nefes: .012 },
       ork:     { sal: 1.7, yana: 2.6, bak: 14, ritim: 2.9, bakma: 4.1, nefes: .009 },
       ogre:    { sal: 1.6, yana: 2.8, bak: 10, ritim: 5.0, bakma: 7.0, nefes: .012 },
+      hayvan:  { sal: .5,  yana: .8,  bak: 16, ritim: 2.6, bakma: 3.2, nefes: .014 },
       piyon:   { sal: .6,  yana: .9,  bak: 7,  ritim: 5.2, bakma: 6.0, nefes: 0 }        // resimli piyon: az, taş gibi
     }
   };

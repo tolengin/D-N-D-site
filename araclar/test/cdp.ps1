@@ -1,12 +1,15 @@
 ﻿# Edge'i görünmez açar, test sayfasını yükler, title 'HAZIR' olana kadar bekler; sonra adımları uygular.
 # Adım: "js:<kod>" (çalıştır, sonucu yaz) | "shot:<dosya.png>" | "wait:<ms>"
-param([string]$hash = 'n=5', [string[]]$steps = @('shot:cdp.png'), [int]$w = 1920, [int]$h = 1080, [string]$page = 'test.html', [int]$port = 9333, [string]$root = '')
+param([string]$hash = 'n=5', [string[]]$steps = @('shot:cdp.png'), [int]$w = 1920, [int]$h = 1080, [string]$page = 'test.html', [int]$port = 9333, [string]$root = '', [switch]$yazilim)
 $ErrorActionPreference = 'Stop'
 $d = Split-Path -Parent $MyInvocation.MyCommand.Path
 $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 $url = $(if ($root) { "$root/araclar/test/$page" } else { ([System.Uri](Join-Path $d $page)).AbsoluteUri }) + '#' + $hash   # -root http://127.0.0.1:8765: sunucudan aç
 $prof = Join-Path $env:TEMP 'dnd-test-edge'      # geçici tarayıcı profili (proje klasörüne yazılmasın)
-$proc = Start-Process -FilePath $edge -ArgumentList @('--headless=new', "--user-data-dir=$prof", '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', "--window-size=$w,$h", "--remote-debugging-port=$port", 'about:blank') -PassThru
+# 3D'yi ekran kartı çizer; -yazilim: işlemciye çizdirir (bütün çekirdekleri doldurur, yalnızca ekran kartı açılmazsa)
+$cizim = $(if ($yazilim) { @('--use-angle=swiftshader', '--enable-unsafe-swiftshader') } else { @('--use-angle=d3d11', '--ignore-gpu-blocklist') })
+$proc = Start-Process -FilePath $edge -ArgumentList (@('--headless=new', "--user-data-dir=$prof", '--no-first-run') + $cizim + @('--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', "--window-size=$w,$h", "--remote-debugging-port=$port", 'about:blank')) -PassThru
+try { $proc.PriorityClass = 'BelowNormal' } catch {}      # bilgisayarda çalışan öbür programlar öne geçsin
 $ws = $null
 try {
   $list = $null

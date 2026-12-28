@@ -93,3 +93,30 @@ savas/ (fighter, wizard, rogue, monk, ork, haydut: .glb ve .js)
   Degisiklik: araclar/asker_blender.py ile tek parcaya birlestirildi, en cok 14 bin ucgene ve 512 piksel dokuya
             kucultuldu; haydutun zemini ve yere sapli oklari cikarildi.
 savas/zindan.glb: bize ait (araclar/zindan_blockout_blender.py uretir).
+
+savas/ (barbarian, paladin, cleric, druid, ranger, sorcerer, warlock, bard: .glb ve .js)
+  Ne icin : 3D savas alanindaki askerler (2026-12-28)
+  Kaynak  : barbarian: Barbarian Warrior - Manoj Mihiranga (Sketchfab), https://skfb.ly/pIYIN
+            paladin  : Fallen Paladin in Corrupted Black Plate Armor - Pigcraft (Sketchfab), https://skfb.ly/pLUxs
+            cleric   : Priest - Chenchanchong (Sketchfab), https://skfb.ly/pB8LE
+            druid    : Miniature Firbolg - EriGa (Sketchfab), https://skfb.ly/pLUOq
+            ranger   : Maki (Archer) - Blue Spirit (Sketchfab), https://skfb.ly/oSH8I
+            sorcerer : Dark Fantasy Sorceress, Crystal Staff - Pigcraft (Sketchfab), https://skfb.ly/pLXNu
+            warlock  : Dark Necromancer - Corrupted Staff & Skulls - Pigcraft (Sketchfab), https://skfb.ly/pLOyO
+            bard     : GA Free_251_The Shrewd Scoundrel - Galaxy Abundant (Sketchfab), https://skfb.ly/pLwIt
+  Lisans  : hepsi CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)  Atif GEREKIR.
+  Degisiklik: araclar/asker_blender.py ile en cok 14 bin ucgene kucultuldu, rengi 768 piksel tek dokuya yeniden pisirildi;
+            cleric'in yanindaki asa ve kitap cikarildi, bard'in sirtina lavta eklendi, sorcerer'in kiyafeti kapatildi.
+
+savas/ (kurt, iskelet, goblin: .glb ve .js)
+  Kaynak  : kurt: Wolf - Quaternius, https://poly.pizza/m/P1gU3Qkr9r
+            iskelet: Skeleton - Quaternius, https://poly.pizza/m/wODZYCgX5Z
+            goblin: Goblin - CDmir, https://opengameart.org/content/goblin-1 (bizde yeniden boyandi)
+  Lisans  : CC0 (atif sart degil)
+
+savas/doku/ ve savas/doku.js
+  Ne icin : 3D savas alaninin tas, tugla, ahsap ve moloz dokulari (2026-12-28)
+  Kaynak  : Poly Haven: monastery_stone_floor, stone_brick_wall_001, stone_tiles_02, worn_rock_natural_01,
+            weathered_planks, rubble. https://polyhaven.com/license
+  Lisans  : CC0 (atif sart degil)
+  Degisiklik: araclar/savas_doku.py ile kucultuldu, renkleri kisildi. zindan-golge.webp bize ait.
