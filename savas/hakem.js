@@ -2,11 +2,13 @@
    Kurallar SRD 5.2.1'den (Wizards of the Coast, CC-BY-4.0; 2024), sözler bizim. Site uyarır, engellemez: "ok: false" gelince
    ne yapılacağına çağıran karar verir (DM izin verirse hakHarca'ya izin: true).
 
-   Durum (D) = { yer, kisi, bilgi }
+   Durum (D) = { yer, kisi, bilgi, gorus }
      yer   = { zemin: ['q,r'…], duvarlar: ['q,r'…], esyalar: [{ k, id, siper: 0 / 2 / 5 / 9, gecilmez, zor }], baslangic: { oyuncu, dusman } }
      kisi  = { id: 'q,r' }
      bilgi = { id: { taraf: 'oyuncu' / 'dusman', erisim (ft), baygin (bir şey yapamaz), yerde (sürünür), gizli } }   dost NPC'nin tarafı 'oyuncu'
-   Gizli düşman oyuncunun hesabına girmez (mavisi, siperi, uyarısı onu ele vermesin); DM için { hepsi: true } verilir. */
+     gorus = 'kendi' (yalnızca kendi gözüm) / 'takim' (ayaktaki dostların gördüğü de) / '' (görüş kapalı, herkes görünür)
+   Gizli ya da görüş dışındaki düşman oyuncunun hesabına girmez (mavisi, siperi, uyarısı onu ele vermesin); DM için
+   { hepsi: true } verilir. */
 (function (kok) {
   'use strict';
   const HX = kok.HX, FT = 5;
@@ -23,10 +25,30 @@
     }
     return { zemin, duvar, zor, siper, acik: id => zemin.has(id) && !kapali.has(id) };
   }
-  // Benden başka, görebildiğim kişiler: [{ id, k, b }]
-  const digerleri = (D, id, ek) => Object.keys(D.kisi).filter(x => x !== id && D.bilgi[x])
-    .map(x => ({ id: x, k: D.kisi[x], b: D.bilgi[x] })).filter(x => goruyor(D, id, ek) || !x.b.gizli);
+  // DM'in hesabı: düşmanı o yürütür, her şeyi bilir
   const goruyor = (D, id, ek) => !!(ek && ek.hepsi) || D.bilgi[id].taraf === 'dusman';
+
+  /* Görüş (2026-12-28). a altıgeninden b görünür mü (y: bak'ın sonucu). Duvar ve tam siper keser; sütun, fıçı ve yaratık kesmez:
+     tam siperde olan görünmez, görünen hedef alınabilir. Yön yok, herkes her yana bakar. */
+  const acikMi = (y, a, b) => [1, -1].some(yan => HX.cizgi(a, b, yan).slice(1, -1).every(k => y.zemin.has(k) && !y.duvar.has(k) && y.siper.get(k) !== 9));
+  const bakanlar = (D, id) => (D.gorus !== 'takim' ? [id] : Object.keys(D.kisi).filter(x => x === id || (D.bilgi[x] && D.bilgi[x].taraf === D.bilgi[id].taraf && !D.bilgi[x].baygin)));
+  // id, x'i görür mü. Dostlar hep bilinir; DM'in gizlediği hiç görünmez
+  function gorunur(D, id, x, ek, y = bak(D.yer)) {
+    if (goruyor(D, id, ek)) return true;
+    if (D.bilgi[x].gizli) return false;
+    return !D.gorus || D.bilgi[x].taraf === D.bilgi[id].taraf || bakanlar(D, id).some(b => acikMi(y, D.kisi[b], D.kisi[x]));
+  }
+  // id'nin gördüğü bütün altıgenler (görünen duvarlar da içinde): ekranda gerisi karanlık
+  function gorus(D, id, ek) {
+    const y = bak(D.yer), hepsi = !D.gorus || goruyor(D, id, ek), l = bakanlar(D, id).map(b => D.kisi[b]);
+    return new Set(D.yer.zemin.filter(k => hepsi || l.some(a => acikMi(y, a, k))));
+  }
+
+  // Benden başka, görebildiğim kişiler: [{ id, k, b }]
+  function digerleri(D, id, ek) {
+    const y = bak(D.yer);
+    return Object.keys(D.kisi).filter(x => x !== id && D.bilgi[x] && gorunur(D, id, x, ek, y)).map(x => ({ id: x, k: D.kisi[x], b: D.bilgi[x] }));
+  }
 
   /* Nereye gidebilir: Map id → { bedel, once, dur }. Dostun içinden bedelsiz geçilir; bir şey yapamayacak düşmanın içinden zor
      zemin gibi geçilir; öbür düşmanlardan geçilmez. Kimsenin üstünde durulmaz. Yerdeyken her adım bir fazla. */
@@ -39,32 +61,39 @@
       return 1 + (y.zor.has(k) || dusman ? 1 : 0) + (ben.yerde ? 1 : 0);
     }, k => dolu.has(k));
   }
-  /* Yürüyüş isteği: { ok, neden, yol, ft, kesen }. Oyuncunun göremediği gizli düşman yolun üstündeyse ondan önceki uygun yerde
-     durur; kesen o düşmanın kimliğidir ve yalnızca DM'e söylenir. */
+  /* Yürüyüş isteği: { ok, neden, yol, ft, kesen, gordu }. Yolda yeni bir düşman görünürse oyuncu orada durur, kalan yürümesi
+     cebinde kalır; gordu o düşmanlardır. Göremediği biri yolun üstündeyse ondan önceki uygun yerde durur; kesen onun kimliğidir ve
+     yalnızca DM'e söylenir. */
   function yuru(D, id, hedef, ft, ek) {
-    const yok = (neden, kesen = '') => ({ ok: false, neden, yol: [], ft: 0, kesen });
+    const yok = (neden, kesen = '') => ({ ok: false, neden, yol: [], ft: 0, kesen, gordu: [] });
     if (!varMi(D.kisi, id) || !varMi(D.bilgi, id) || !HX.coz(hedef)) return yok('gecersiz');
     if (hedef === D.kisi[id]) return yok('ayni');
     const g = ulas(D, id, ft, ek);
-    let y = HX.yol(g, hedef), kesen = '';
+    let y = HX.yol(g, hedef), kesen = '', gordu = [];
     if (!y.length) return yok(g.has(hedef) ? 'dolu' : 'uzak');
     if (!goruyor(D, id, ek)) {
-      const gizli = new Map(Object.keys(D.kisi).filter(x => D.bilgi[x] && D.bilgi[x].gizli).map(x => [D.kisi[x], x])), i = y.findIndex(k => gizli.has(k));
-      if (i >= 0) {
-        kesen = gizli.get(y[i]); y = y.slice(0, i);
-        while (y.length && !g.get(y[y.length - 1]).dur) y.pop();
-        if (!y.length) return yok('kesildi', kesen);
+      const h = bak(D.yer), sakli = Object.keys(D.kisi).filter(x => x !== id && D.bilgi[x] && !gorunur(D, id, x, ek, h));
+      let son = 0;                                                      // en son durulabilen yere kadar adım sayısı
+      for (let i = 0; i < y.length; i++) {
+        kesen = sakli.find(x => D.kisi[x] === y[i]) || '';
+        if (kesen) { y = y.slice(0, son); break; }
+        gordu = sakli.filter(x => gordu.includes(x) || (!D.bilgi[x].gizli && acikMi(h, y[i], D.kisi[x])));
+        if (!g.get(y[i]).dur) continue;
+        son = i + 1;
+        if (gordu.length) { y = y.slice(0, son); break; }
       }
+      if (!y.length) return yok('kesildi', kesen);
     }
-    return { ok: true, neden: '', yol: y, ft: g.get(y[y.length - 1]).bedel * FT, kesen };
+    return { ok: true, neden: '', yol: y, ft: g.get(y[y.length - 1]).bedel * FT, kesen, gordu };
   }
-  /* Bu yolda kimler fırsat saldırısı yapabilir: [{ id, once }]; once: erişiminden çıkmadan hemen önceki yer. Bir düşman bir kez.
+  /* Bu yolda kimler fırsat saldırısı yapabilir: [{ id, once }]; once: erişiminden çıkmadan hemen önceki yer. Bir düşman bir kez,
+     yalnızca gördüğüne (aradaki duvarın ardına vuramaz).
      ek.ayril: Disengage yapılmış. Saldırıyı site atmaz, DM karar verir. */
   function firsat(D, id, yol, ek = {}) {
     if (ek.ayril || D.bilgi[id].gizli) return [];
-    const iz = [D.kisi[id], ...yol], l = [];
+    const iz = [D.kisi[id], ...yol], l = [], y = bak(D.yer);
     digerleri(D, id, ek).filter(x => x.b.taraf !== D.bilgi[id].taraf && !x.b.baygin).forEach(x => {
-      const e = Math.max(1, adimla(x.b.erisim || FT)), i = iz.findIndex((k, n) => n + 1 < iz.length && HX.uzak(k, x.k) <= e && HX.uzak(iz[n + 1], x.k) > e);
+      const e = Math.max(1, adimla(x.b.erisim || FT)), i = iz.findIndex((k, n) => n + 1 < iz.length && HX.uzak(k, x.k) <= e && HX.uzak(iz[n + 1], x.k) > e && acikMi(y, x.k, k));
       if (i >= 0) l.push({ id: x.id, once: iz[i] });
     });
     return l;
@@ -143,5 +172,5 @@
     return sonuc;
   }
 
-  kok.HAKEM = { FT, ulas, yuru, firsat, siper, menzil, hakAc, hakHarca, kalanFt, dizil };
+  kok.HAKEM = { FT, gorunur, gorus, ulas, yuru, firsat, siper, menzil, hakAc, hakHarca, kalanFt, dizil };
 })(typeof window !== 'undefined' ? window : globalThis);
