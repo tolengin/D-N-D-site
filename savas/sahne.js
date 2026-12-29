@@ -31,9 +31,9 @@
     iskelet:   { kisi: 'savasci', boy: 1.75, silah: 'kilic', yakin: 'yakin', uzak: 'menzil', mermi: 'ok' },
     kurt:      { kisi: 'hayvan',  boy: 1.0, silah: 'pence',  yakin: 'hizli', uzak: 'hizli' }
   };
-  /* Sesler (site çalar: ses/v-<ad>.mp3, araclar/vurus_sesi.py). SAVUR: silah havada; sonra değdiği türün sesi; kritikte ve öldürende üstüne bir kat daha */
+  /* Sesler (site çalar: ses/v-<ad>.mp3, araclar/vurus_sesi.py). SAVUR: silah havada; sonra değdiği türün sesi; kritikte üstüne bir kat daha (öldürende ek ses yok: kullanıcının kararı) */
   const SAVUR = { hancer: 'savur-hafif', yumruk: 'savur-hafif', pence: 'savur-hafif', balta: 'savur-agir', buyukkilic: 'savur-agir' }, EZER = new Set(['topuz', 'sopa', 'yumruk', 'pence']), DELER = new Set(['ok', 'mizrak']), BUYULU = new Set(['ates', 'buz', 'simsek', 'buyu']);
-  const SESLER = ['savur-hafif', 'savur', 'savur-agir', 'yay', 'arbalet', 'buyu-cik', 'cik-ates', 'cik-simsek', ...HK.VURUS.filter(v => v !== 'arbalet'), 'kritik', 'oldur', 'dus', 'iyiles'];
+  const SESLER = ['savur-hafif', 'savur', 'savur-agir', 'yay', 'arbalet', 'buyu-cik', 'cik-ates', 'cik-buz', 'cik-simsek', ...HK.VURUS.filter(v => v !== 'arbalet'), 'kritik', 'dus', 'iyiles'];
   /* Kritik ve öldüren vuruşun efekti: [çizim, kalınlık, varsa kendi rengi]. Çizimler vgM'de: 0 savuruş · 1 kısa kesikler · 2 delme · 3 alev · 4 buz · 5 şimşek · 6 büyü · 7 yumruk.
      Ağır silahlar aynı savuruşun kalınını alır; ok, arbalet, mızrak ve atılan her şey aynı delmeyi */
   const EFEKT = { kilic: [0, 1], buyukkilic: [0, 1.45], balta: [0, 1.45], topuz: [0, 1.45], sopa: [0, 1.2], hancer: [1, 2], pence: [1, 3], ok: [2, 1], arbalet: [2, 1.25], mizrak: [2, 1.25], yumruk: [7, 1], ates: [3, 1, '#ff6a1f'], buz: [4, 1, '#58b4f2'], simsek: [5, 1, '#8d86ff'], buyu: [6, 1] };
@@ -546,7 +546,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       p.parla = { t, g: p.isk ? 0.12 : 0.2, r: [1, 0.2, 0.14] };
       if (azalt() || p.olum || (p.v.olu && !(p.guc && Math.abs(p.guc.t - t) < 0.3))) return;   // son vuruşu yiyen de önce sarsılır, sonra düşer
       const w = p.vuran && Math.abs(p.vuran.t - t) < 0.7 ? p.vuran : null, kr = !!(o.kritik || (w && w.kritik)), g = Math.max(p.guc && Math.abs(p.guc.t - t) < 0.3 ? p.guc.g : 1, kr ? 3 : 1), tut = tutma(p, g), a = w && kisi.get(w.kim), tur = w ? w.tur : 'yumruk'; if (w) w.tekrar = true;   // bir vuruş bir kez hasar verir
-      cal(tur, g); if (g === 4) cal('oldur', g); if (kr) cal('kritik', g);
+      cal(tur, g); if (kr) cal('kritik', g);
       if (a && a.saldiri && !a.saldiri.Q.mermi) { a.saldiri.ekT = t; a.saldiri.ek = tut + A.tutus.ani; }      // vuran da donar
       if (g > 1) tekme = { t, d, g: [0, 0, 0.05, 0.11, 0.15][g], yakin: [0, 0, 0.025, 0.09, 0.14][g] };
       if (g > 2) { const at = w && A.saldiri[w.Q].mermi, e = EFEKT[at && at !== 'isik' ? 'ok' : tur] || EFEKT.kilic; vurgu = { t, tut, g, d, p, e, kim: w && w.kim, r: (w && w.renk) || e[2] || (p.v.dusman ? (g === 4 ? '#ff5a2b' : '#ffb02e') : '#c2304f'), tohum: rast() * 50 }; }

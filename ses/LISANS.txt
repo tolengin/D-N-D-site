@@ -152,7 +152,7 @@ soz.mp3
   Lisans  : Creative Commons 0 (http://creativecommons.org/publicdomain/zero/1.0/) (CC0, atif gerekmez)
 
 v-*.mp3  (26 dosya)
-  Ne icin : 3D savas: silahlarin savrulmasi ve degmesi, buyuler, kritik, olduren vurus, dusme, iyilesme (2026-12-29)
+  Ne icin : 3D savas: silahlarin savrulmasi ve degmesi, buyuler, kritik, dusme, iyilesme (2026-12-29)
   Kaynak  : Asagidaki kayitlardan katmanlandi; tok govde, hava, cizirti sesleri kodla uretildi (araclar/vurus_sesi.py)
             80 CC0 RPG SFX (rubberduck)       https://opengameart.org/content/80-cc0-rpg-sfx
             Swishes Sound Pack (artisticdude) https://opengameart.org/content/swishes-sound-pack
@@ -180,6 +180,7 @@ v-*.mp3  (26 dosya)
             Clean fast Swoosh.aiff by Danjocross  https://freesound.org/s/507466/
             Electro_Hit_04.wav by doudar41  https://freesound.org/s/535952/
             Electro_Hit_01.wav by doudar41  https://freesound.org/s/535955/
+            Ice.ogg by egomassive  https://freesound.org/s/536807/
             GASP_Swing_Heavy_3.wav by Rob_Marion  https://freesound.org/s/542017/
             Hit Impact Sword 3 by CogFireStudios  https://freesound.org/s/547042/
             Nice anime sword hit by xkeril  https://freesound.org/s/706204/

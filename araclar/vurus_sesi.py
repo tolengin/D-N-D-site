@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Savaş alanının sesleri. Gerçek kayıtlardan, kullanıcı kulakla seçti (2026-12-29).
-Mızrak, sopa, pençe, düşme aynı havaya getirildi. Öldüren vuruşun eki hâlâ eski, buzun çıkış sesi yok (öbür büyülerinki çalar); adayları araclar/ses_aday.py'de.
+Mızrak, sopa, pençe, düşme aynı havaya getirildi. Öldüren vuruşa ek ses istemedi. Yeni aday denemek: araclar/ses_aday.py.
 Girdi:  gorseller/ses-ham/vurus/   (hepsi CC0; kaynakları ses/LISANS.txt'de. fs-<no>: freesound.org/s/<no>, len-: lentikula, ken-: Kenney)
 Çıktı:  ses/v-<ad>.mp3   (adlar savas/sahne.js SESLER ile aynı)
 Çalıştırma (proje klasöründe):  python araclar/vurus_sesi.py      Gerekenler: numpy, imageio-ffmpeg
@@ -87,6 +87,7 @@ SAVUR = {                                                    # silah havada, ok 
  'yay': (.16, lambda: kar(sav('fs-394179', tepe=.02, sure=.25))),
  'arbalet': (.16, lambda: kar(sav('fs-384906', tepe=.03, sure=.35))),
  'cik-ates': (.14, lambda: kar(dil('fs-260554', .1, 1., alt=80, sonus=.4))),
+ 'cik-buz': (.14, lambda: kar(dil('fs-715784', .13, .8, alt=80, sonus=.3), dil('fs-536807', .19, .9, kaz=.45, sonus=.4))),
  'cik-simsek': (.14, lambda: kar(dil('fs-535955', .15, .8, sonus=.3))),
  'buyu-cik': (.14, lambda: kar(dil('fs-715784', .13, .8, alt=80, sonus=.3))),
 }
@@ -107,9 +108,8 @@ DEGIS = {                                                    # silahın değmesi
  'sopa': lambda: kar(al('fs-464498', once=.03, sure=.4), al('wood_03', .82, .6), oda=.12),
  'pence': lambda: kar(al('hayvan', kaz=1, once=.03, sure=.4), al('fs-420674', 1.25, .55, once=.02, sure=.25), oda=.1),
 }
-USTE = {                                                     # vuruşun üstüne binen: kritik parlak ve çınlayan, öldüren kalın ve uzun; dus: gövde yere iner
+USTE = {                                                     # vuruşun üstüne binen kritik; dus: gövde yere iner
  'kritik': lambda: kar(dil('fs-706204', .09, 1., sonus=.5), al('ken-low', kaz=.5, once=.02, sure=.5)),
- 'oldur': lambda: kar(gum(62, 25, .8, 1.3), al('metal-ringing', .45, .6, sure=.6), al('stones_02', .6, .4, .05), al('sword-unsheathe5', .6, .5, sure=.5), hava(.7, 900, 150, .1, .35, .05), bas=1.7, oda=.6, tepe=.88, kalin=.6),
  'dus': lambda: kar(dil('fs-504626', .4, 1.4, sonus=.5), al('ken-punch-2', .8, .5), oda=.12, tepe=.8),
 }
 
