@@ -144,35 +144,80 @@ M_TAS   = malzeme('ZB_Tas',   (0.62, 0.62, 0.61))
 M_AHSAP = malzeme('ZB_Ahsap', (0.44, 0.39, 0.33))
 M_KOYU  = malzeme('ZB_Koyu',  (0.05, 0.05, 0.05))
 M_DEMIR = malzeme('ZB_Demir', (0.14, 0.14, 0.15), puruz=0.6)
+M_CUVAL = malzeme('ZB_Cuval', (0.55, 0.45, 0.30))
 M_ALEV  = malzeme('ZB_Alev',  (1.0, 0.55, 0.2), isik=4.0)
 M_MAVI  = malzeme('ZB_Oyuncu', (0.08, 0.22, 0.65)); M_KIRMIZI = malzeme('ZB_Dusman', (0.60, 0.07, 0.05))
 M_CIZGI = malzeme('ZB_Cizgi', (0.75, 0.75, 0.75), isik=0.3); M_CZOR = malzeme('ZB_Cizgi_Zor', (0.95, 0.60, 0.10), isik=0.6)
 M_CP = malzeme('ZB_Cizgi_Oyuncu', (0.20, 0.45, 1.0), isik=0.9); M_CD = malzeme('ZB_Cizgi_Dusman', (1.0, 0.15, 0.1), isik=0.9)
 
 # ───────── Şekil kurucular: ölçüler SİTE yönünde (x doğu, z güney, y yukarı) verilir ─────────
+TAHTA = 1.6; tahta = random.Random(11)          # TAHTA: ahşap dokusunun bir kopyası kaç birim (sahne.js DOKU ile aynı). Kendi zarı var: taşların yeri değişmesin
 class Kutle:
     """Tek nesnede toplanan parçalar."""
-    def __init__(self): self.bm = bmesh.new(); self.mat = []
+    def __init__(self): self.bm = bmesh.new(); self.mat = []; self.uv = self.bm.loops.layers.uv.new('Doku'); self.M = Matrix(); self.sabit = set()
+    def yerles(self, x=0, z=0, y=0, aci=0.0, ek=None):
+        """Bundan sonra eklenen parçaların başlangıcı (ek: ayrıca döndüren matris)."""
+        self.M = Matrix.Translation((x, -z, y)) @ Matrix.Rotation(math.radians(aci), 4, 'Z') @ (ek or Matrix()); return self
     def _boya(self, yuzler, m):
         if m not in self.mat: self.mat.append(m)
         for f in yuzler: f.material_index = self.mat.index(m)
-    def _ekle(self, verts, matris, m):
-        bmesh.ops.transform(self.bm, matrix=matris, verts=verts)
-        self._boya({f for v in verts for f in v.link_faces}, m)
+    def _ekle(self, verts, matris, m, boy=2, hucre=None):
+        """boy: tahtanın damarı parçanın hangi ekseninde (0, 1, 2) uzanır."""
+        bmesh.ops.transform(self.bm, matrix=self.M @ matris, verts=verts); yuz = list(dict.fromkeys(f for v in verts for f in v.link_faces))
+        self._boya(yuz, m)
+        if m is M_AHSAP: self._damar(yuz, (self.M @ matris).col[boy].to_3d().normalized(), hucre)
+    def _damar(self, yuzler, eksen, hucre=None):
+        """Ahşap dokusu 8 dilimli (araclar/savas_doku.py): 0-5 ayrı tonda tahtalar, 6 kesit, 7 karanlık. Her yüz kendi dilimini alır, damar boyuna gider."""
+        for f in yuzler:
+            f.normal_update(); n = f.normal; kes = abs(n.dot(eksen)) > 0.75; yan = (n.orthogonal() if kes else n.cross(eksen)).normalized(); dik = yan.cross(n)
+            u = [l.vert.co.dot(yan) for l in f.loops]; a, w = min(u), max(max(u) - min(u), 1e-6); say = 1 if kes else min(6, max(1, round(w / 0.24)))
+            c = 6 if kes else hucre if hucre is not None and say == 1 else tahta.randint(0, 6 - say); ofs = tahta.random() * TAHTA
+            for l, q in zip(f.loops, u):
+                o = (q - a) / w; o = 0.42 + 0.16 * o if w < 0.025 else o
+                l[self.uv].uv = ((c + o * say) / 8 * TAHTA + (0 if c else 1e-4), l.vert.co.dot(dik) + ofs)
+    def yuz(self, noktalar, m, disari, hucre=None, uv=None):
+        """Tek yüz (site x, y, z). disari: baktığı yön; uv: ahşapta her köşenin (dilim içi 0-1, boyuna) yeri."""
+        f = self.bm.faces.new([self.bm.verts.new(self.M @ Vector((x, -z, y))) for x, y, z in noktalar]); f.normal_update()
+        if f.normal.dot(self.M.to_3x3() @ Vector((disari[0], -disari[2], disari[1]))) < 0:
+            f.normal_flip(); uv = uv and uv[:1] + uv[:0:-1]
+        self._boya([f], m); self.sabit.add(f)
+        if uv:
+            for l, (a, b) in zip(f.loops, uv): l[self.uv].uv = ((hucre + a) / 8 * TAHTA + 1e-4, b)
+        return f
+    def kiris(self, a, b, en, kal, dis, m, pah=0.0, hucre=None, sirt=True, uc=True):
+        """a'dan b'ye tahta: en (dis yönüne dik) x kalınlık; pah: uzun kenarları kırık. sirt / uc False: görünmeyen arka yüzü / uçları çizilmez."""
+        A, B, D = [Vector((p[0], -p[2], p[1])) for p in (a, b, dis)]; z = (B - A).normalized(); y = (D - z * D.dot(z)).normalized(); x = y.cross(z); e, k, p = en / 2, kal / 2, pah
+        kes = [(-e + p, -k), (e - p, -k), (e, -k + p), (e, k - p), (e - p, k), (-e + p, k), (-e, k - p), (-e, -k + p)] if p else [(-e, -k), (e, -k), (e, k), (-e, k)]
+        h = [[self.bm.verts.new(self.M @ (q + x * i + y * j)) for i, j in kes] for q in (A, B)]; n = len(kes)
+        yuz = [self.bm.faces.new((h[0][i], h[0][(i + 1) % n], h[1][(i + 1) % n], h[1][i])) for i in range(n) if sirt or i not in ((0, 1, 7) if p else (0,))] + ([self.bm.faces.new(h[0][::-1]), self.bm.faces.new(h[1])] if uc else [])
+        self._boya(yuz, m); self.sabit |= set(yuz)
+        if m is M_AHSAP: self._damar(yuz, (self.M.to_3x3() @ z).normalized(), tahta.randint(0, 5) if hucre is None else hucre)
+        return self
+    def kenar_tasi(self, noktalar, y, alt, m, pah=0.03):
+        """Rıhtım taşı (site x, z; ilk iki köşesi su yanında): üst kenarları kırık, su yanındaki yüzü alt'a iner. Görünmeyen yüzleri yok."""
+        ust = []
+        for i in range(4):                                  # her kenar pah kadar içeri çekilir
+            (ax, az), (bx, bz), (cx, cz) = noktalar[i - 1], noktalar[i], noktalar[(i + 1) % 4]; e = Vector((ax - bx, az - bz)).normalized(); f = Vector((cx - bx, cz - bz)).normalized(); w = (e + f) * pah / max(0.3, abs(e.x * f.y - e.y * f.x))
+            ust.append((bx + w.x, bz + w.y))
+        self.yuz([(x, y, z) for x, z in ust], m, (0, 1, 0))
+        for i in range(4):
+            a, b, c, e = noktalar[i], noktalar[(i + 1) % 4], ust[(i + 1) % 4], ust[i]; self.yuz([(a[0], y - pah, a[1]), (b[0], y - pah, b[1]), (c[0], y, c[1]), (e[0], y, e[1])], m, (0, 1, 0))
+        a, b = noktalar[:2]; self.yuz([(a[0], y - pah, a[1]), (b[0], y - pah, b[1]), (b[0], alt, b[1]), (a[0], alt, a[1])], m, (a[0] - noktalar[3][0], 0, a[1] - noktalar[3][1]))
+        return self
     def kutu(self, x0, x1, z0, z1, y0, y1, m, aci=0.0, yat=0.0):
         """aci: tepeden bakınca derece; yat: devrilme (derece)."""
         v = bmesh.ops.create_cube(self.bm, size=1.0)['verts']
         self._ekle(v, Matrix.Translation(((x0 + x1) / 2, -(z0 + z1) / 2, (y0 + y1) / 2)) @ Matrix.Rotation(math.radians(aci), 4, 'Z')
-                   @ Matrix.Rotation(math.radians(yat), 4, 'X') @ Matrix.Diagonal((x1 - x0, z1 - z0, y1 - y0, 1)), m)
+                   @ Matrix.Rotation(math.radians(yat), 4, 'X') @ Matrix.Diagonal((x1 - x0, z1 - z0, y1 - y0, 1)), m, max(range(3), key=(x1 - x0, z1 - z0, y1 - y0).__getitem__))
         return self
     def silindir(self, x, z, r, y0, y1, m, r_ust=None, n=16):
         v = bmesh.ops.create_cone(self.bm, cap_ends=True, segments=n, radius1=r, radius2=r if r_ust is None else r_ust, depth=y1 - y0)['verts']
         self._ekle(v, Matrix.Translation((x, -z, (y0 + y1) / 2)), m); return self
-    def cubuk(self, a, b, r, m, n=8):
+    def cubuk(self, a, b, r, m, n=8, hucre=None):
         """a'dan b'ye (site x, y, z) yuvarlak çubuk."""
         A, B = Vector((a[0], -a[2], a[1])), Vector((b[0], -b[2], b[1])); d = B - A
         v = bmesh.ops.create_cone(self.bm, cap_ends=True, segments=n, radius1=r, radius2=r, depth=d.length)['verts']
-        self._ekle(v, Matrix.Translation((A + B) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4(), m); return self
+        self._ekle(v, Matrix.Translation((A + B) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4(), m, hucre=hucre); return self
     def yay(self, x0, x1, zo, r_ic, r_dis, y, m, basik=1.0, n=12, dolu=False):
         """Kuzey-güney yönünde açılan kemer (zo ortası, y ayağın yüksekliği). dolu: içi dolu yarım daire."""
         bm, yuz = self.bm, []
@@ -191,7 +236,7 @@ class Kutle:
     def cokgen(self, noktalar, y, m):
         self._boya([self.bm.faces.new([self.bm.verts.new((x, -z, y)) for x, z in noktalar])], m); return self
     def ag(self, ad):
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f not in self.sabit])
         me = bpy.data.meshes.new(ad); self.bm.to_mesh(me); self.bm.free()
         for m in self.mat: me.materials.append(m)
         return me
@@ -272,7 +317,11 @@ def kapi(ad, s, t, ic, parmak):
     k.kutu(x0, x1, z - g, z + g, 0, ay, M_TAS).yay(x0, x1, z, 0, g, ay, M_TAS, dolu=True)
     yuz = x1 if ic > 0 else x0                              # odaya bakan yüz
     d0, d1 = sorted((yuz, yuz + 0.015 * ic))
-    k.kutu(d0, d1, z - 1.0, z + 1.0, 0, ay, M_KOYU if parmak else M_AHSAP).yay(d0, d1, z, 0, 1.0, ay, M_KOYU if parmak else M_AHSAP, dolu=True)
+    if parmak: k.kutu(d0, d1, z - 1.0, z + 1.0, 0, ay, M_KOYU).yay(d0, d1, z, 0, 1.0, ay, M_KOYU, dolu=True)
+    else:
+        for i in range(8):                              # düşey tahtalar, üstleri kemerin eğrisinde
+            u = [-1 + 0.25 * (i + j / 2) for j in range(3)]; ust = [ay + math.sqrt(max(0, 1 - q * q)) for q in u]; c = (0, 3, 1, 4, 2, 5, 0, 3)[i]
+            k.yuz([(yuz + 0.015 * ic, 0, z + u[0]), (yuz + 0.015 * ic, 0, z + u[2])] + [(yuz + 0.015 * ic, ust[j], z + u[j]) for j in (2, 1, 0)], M_AHSAP, (ic, 0, 0), c, [(0, 0), (1, 0), (1, ust[2]), (0.5, ust[1]), (0, ust[0])])
     f = yuz + 0.03 * ic
     if parmak:
         for i in range(-3, 4):
@@ -296,7 +345,7 @@ for i, (s, a, b) in enumerate(KEMERLER, 1):
 mesale_yer = []
 for i, (s, t) in enumerate(MESALELER, 1):
     run = yatayda[(s, t)]; yon = yon_yatay(*run); d = -1 if yon == 'guney' else 1; x, z = sx(s, t), sz(t) + d * DUZ
-    k = Kutle(); k.kutu(x - 0.09, x + 0.09, z - 0.05, z + 0.05, 0.85, 1.2, M_DEMIR).cubuk((x, 1.0, z), (x, 1.32, z + d * 0.17), 0.04, M_AHSAP)
+    k = Kutle(); k.kutu(x - 0.09, x + 0.09, z - 0.05, z + 0.05, 0.85, 1.2, M_DEMIR).cubuk((x, 1.0, z), (x, 1.32, z + d * 0.17), 0.04, M_AHSAP, hucre=5)
     k.silindir(x, z + d * 0.18, 0.075, 1.3, 1.56, M_ALEV, r_ust=0.015, n=8)
     o = k.nesne('Mesale_%d' % i, K_DUVAR); mesale_yer.append((x, 1.5, z + d * 0.3))
     ana = min((n for n in duvar_nesne.values() if n['yon'] == yon), key=lambda n: min((Vector(v.co).xy - Vector((x, -sz(t)))).length for v in n.data.vertices))
@@ -311,11 +360,20 @@ for s, a, b in DIKEY:
         for y in (0.12, 0.75, 1.36): k.cubuk((x, y, z0), (x, y, z1), 0.028, M_DEMIR, 6)
         k.nesne('Hucre_Parmakligi_%d' % hucre, K_DUVAR)
 
-# ───────── Zemin: altıgenlerden; dış duvarın dış yüzünde düz kesilir. Su altıgenleri biraz çukur ─────────
-kz, ks = Kutle(), Kutle()
+# ───────── Zemin: altıgenlerden; dış duvarın dış yüzünde düz kesilir ─────────
+# Havuz: yan yana su altıgenleri tek parça, düz kenarlı bir teknedir. Kenarı komşu altıgende duran askerin tabanına (0,6) değmez.
+# Suyun dibi ve basamağı modelde yok: derinliği sahne.js'teki su malzemesi kıyıya uzaklıktan çizer
+SU_Y, SU_EN, RIHTIM, KOSE_PAH = -0.06, 0.65, 0.15, 0.2
+def tekne(s0, s1, t, pay=0.0):
+    x0, x1, z, e, p = sx(s0, t) - YARI - pay, sx(s1, t) + YARI + pay, sz(t), SU_EN + pay, KOSE_PAH + pay * (2 - math.sqrt(2))
+    return [(x0 + p, z - e), (x1 - p, z - e), (x1, z - e + p), (x1, z + e - p), (x1 - p, z + e), (x0 + p, z + e), (x0, z + e - p), (x0, z - e + p)]
+HAVUZ = []
+for s, t in sorted((h for h, e in ESYALAR.items() if e['k'] == 'su'), key=lambda h: h[::-1]):
+    if HAVUZ and HAVUZ[-1][2] == t and HAVUZ[-1][1] == s - 1: HAVUZ[-1][1] = s
+    else: HAVUZ.append([s, s, t])
+kz, ks, kr = Kutle(), Kutle(), Kutle()
 for h in ZEMIN:
     s, t = h; p = altigen(s, t)
-    if ESYALAR.get(h, {}).get('k') == 'su': ks.cokgen(p, -0.06, M_SU); continue
     fy = fd = None
     if h in yatayda:
         y = yon_yatay(*yatayda[h])
@@ -332,11 +390,31 @@ for h in ZEMIN:
 bmesh.ops.remove_doubles(kz.bm, verts=kz.bm.verts, dist=1e-4)
 for f in kz.bm.faces:
     if f.normal.z < 0: f.normal_flip()
+def yari(p, i):                                             # çokgenin i. kenarının iç yanı (saat yönünde çizili)
+    (ax, az), (bx, bz) = p[i], p[(i + 1) % len(p)]; b = math.hypot(bx - ax, bz - az); return lambda x, z: ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / b
+def alani(p): return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))) / 2 if len(p) > 2 else 0
+for s0, s1, t in HAVUZ:                                     # zemin rıhtımın dışında kesilir
+    dis = tekne(s0, s1, t, RIHTIM); ic = tekne(s0, s1, t)
+    def icinde(f, l=range(8)):
+        p = [(v.co.x, -v.co.y) for v in f.verts]
+        for i in l: p = kirp(p, yari(dis, i))
+        return alani(p)
+    for i in range(8):
+        f = [f for f in kz.bm.faces if icinde(f) > 1e-5]; a, b = dis[i], dis[(i + 1) % 8]
+        bmesh.ops.bisect_plane(kz.bm, geom=f + list({e for q in f for e in q.edges}) + list({v for q in f for v in q.verts}), dist=1e-5, plane_co=(a[0], -a[1], 0), plane_no=(b[1] - a[1], b[0] - a[0], 0))
+    bmesh.ops.delete(kz.bm, geom=[f for f in kz.bm.faces if icinde(f) > 1e-5], context='FACES')
+    ks.cokgen(tekne(s0, s1, t, 0.02), SU_Y, M_SU)
+    for i in range(8):                                      # rıhtım taşları: her kenar birkaç boy taş
+        (ax, az), (bx, bz), (cx, cz), (dx, dz) = ic[i], ic[(i + 1) % 8], dis[(i + 1) % 8], dis[i]; n = max(1, round(math.hypot(bx - ax, bz - az) / 0.62))
+        u = [0] + [(j + tahta.uniform(-0.16, 0.16)) / n for j in range(1, n)] + [1]
+        for j in range(n):
+            q = lambda p0, p1, w: (p0[0] + (p1[0] - p0[0]) * w, p0[1] + (p1[1] - p0[1]) * w)
+            kr.kenar_tasi([q((ax, az), (bx, bz), u[j]), q((ax, az), (bx, bz), u[j + 1]), q((dx, dz), (cx, cz), u[j + 1]), q((dx, dz), (cx, cz), u[j])], 0.008 + tahta.uniform(-0.004, 0.002), -0.16, M_TAS)
 kenar = [e for e in kz.bm.edges if len(e.link_faces) == 1]
 yeni = bmesh.ops.extrude_edge_only(kz.bm, edges=kenar)['geom']
 bmesh.ops.translate(kz.bm, vec=(0, 0, -0.4), verts=[g for g in yeni if isinstance(g, bmesh.types.BMVert)])
 kz.nesne('Zemin_Tas', K_ZEMIN)
-bmesh.ops.remove_doubles(ks.bm, verts=ks.bm.verts, dist=1e-4); ks.nesne('Zemin_Su', K_ZEMIN, zor=True)
+ks.nesne('Zemin_Su', K_ZEMIN, zor=True); kr.nesne('Havuz_Rihtimi', K_ZEMIN)
 
 # ───────── Eşyalar: hepsi kendi altıgeninin içinde (iç yarıçap 0,75) ─────────
 def m_sutun():
@@ -348,24 +426,92 @@ def m_kirik():
     for v in k.bm.verts:
         if v.co.z > 0.9: v.co.z += v.co.x * 0.45                # kırık, eğik üst yüz
     return k.ag('Sablon_Kirik_Sutun')
-def m_fici():
+def dilim(*yasak):                                          # yanındakinden farklı tonda tahta
+    return tahta.choice([c for c in range(6) if c not in yasak])
+def varil(k, h=0.92, R_=0.32, n=14, kapak=True, dip=False):
+    """Karnı şişkin fıçı: çıtalar, dört demir çember, içeri çökük kapak. Tabanı k.M'nin başlangıcında, boyu yukarı."""
+    r = lambda t: R_ * (0.79 + 0.21 * (1 - (2 * t - 1) ** 2)); A = [2 * math.pi * i / n for i in range(n + 1)]; T = (0, 0.22, 0.5, 0.78, 1); kal = 0.032
+    P = lambda q, y, a: (q * math.cos(a), y, q * math.sin(a)); once = ilk = None
+    for i in range(n):
+        a0, a1 = A[i], A[i + 1]; o = (a0 + a1) / 2; dis = (math.cos(o), 0, math.sin(o)); c = dilim(once, ilk if i == n - 1 else None); once = c; ilk = c if i == 0 else ilk; v = tahta.random() * TAHTA
+        for t0, t1 in zip(T, T[1:]): k.yuz([P(r(t0), h * t0, a0), P(r(t1), h * t1, a0), P(r(t1), h * t1, a1), P(r(t0), h * t0, a1)], M_AHSAP, dis, c, [(0, v + h * t0), (0, v + h * t1), (1, v + h * t1), (1, v + h * t0)])
+        for t0, t1, kk in ((0.04, 0.105, 0.013), (0.26, 0.32, 0.013), (0.68, 0.74, 0.013), (0.895, 0.96, 0.013)):
+            pr = [(r(t0), t0), (r(t0) + kk, t0 + 0.012), (r(t1) + kk, t1 - 0.012), (r(t1), t1)]
+            for (q0, s0), (q1, s1), y in list(zip(pr, pr[1:], (-1.2, 0, 1.2)))[0 if dip else 1:]: k.yuz([P(q0, h * s0, a0), P(q1, h * s1, a0), P(q1, h * s1, a1), P(q0, h * s0, a1)], M_DEMIR, (dis[0], y, dis[2]))
+        for ust in ((True, False) if dip else (True,)):
+            y0, yon, ic_ = (h, 1, h - (0.055 if kapak else 0.3)) if ust else (0, -1, 0.055); q, qi = r(1), r(1) - kal
+            k.yuz([P(q, y0, a0), P(q, y0, a1), P(qi, y0, a1), P(qi, y0, a0)], M_AHSAP, (0, yon, 0), 2, [(0.3, 0), (0.7, 0), (0.7, 0.05), (0.3, 0.05)])
+            k.yuz([P(qi, y0, a0), P(qi, y0, a1), P(qi, ic_, a1), P(qi, ic_, a0)], M_AHSAP, (-dis[0], 0, -dis[2]), 7, [(0.2, 0), (0.8, 0), (0.8, 0.1), (0.2, 0.1)])
+    halka = [(P(r(1) - kal, 0, a)[0], P(r(1) - kal, 0, a)[2]) for a in A[:n]]
+    if kapak: kapak_tahtasi(k, halka, h - 0.055, 1)
+    else: k.yuz([(x, h - 0.3, z) for x, z in halka], M_KOYU, (0, 1, 0))
+    if dip: kapak_tahtasi(k, halka, 0.055, -1)
+def kapak_tahtasi(k, halka, y, yon, n=5):                   # yuvarlak kapak: yan yana tahtalar
+    e = max(x for x, z in halka); once = None
+    for i in range(n):
+        a, b = -e + 2 * e * i / n, -e + 2 * e * (i + 1) / n; p = kirp(kirp(halka, lambda x, z: x - a), lambda x, z: b - x); once = c = dilim(once); v = tahta.random()
+        k.yuz([(x, y, z) for x, z in p], M_AHSAP, (0, yon, 0), c, [((x - a) / (b - a), z + v) for x, z in p])
+def cuval(k, r=0.21, h=0.5, n=12):
+    """Ağzı bağlı çuval: dibe yayılmış gövde, boğaza doğru büzgüler, koyu ip, açılan ağız."""
+    pr = [(0, 0.95, 0), (0.06, 1.1, 0), (0.22, 1.14, 0.02), (0.42, 1.0, 0.05), (0.58, 0.76, 0.1), (0.71, 0.42, 0.2), (0.77, 0.24, 0), (0.82, 0.24, 0), (0.9, 0.42, 0.16), (1.0, 0.5, 0.22), (0.88, 0.1, 0)]; eg, dg = tahta.uniform(-0.06, 0.06), tahta.uniform(0, 6.28)
+    q = [[0.08 * math.sin(a * 2 + dg) + 0.05 * math.sin(a * 3 + dg * 2) + bz * (1 if i % 2 else -1) for i, a in ((i, 2 * math.pi * i / n) for i in range(n))] for _, _, bz in pr]
+    N = lambda j, i: (r * pr[j][1] * (1 + q[j][i % n]) * math.cos(2 * math.pi * i / n) + eg * pr[j][0], h * (pr[j][0] + (0.02 * math.sin(i % n * 2.1 + dg) if j in (3, 4, 9) else 0)), r * 0.92 * pr[j][1] * (1 + q[j][i % n]) * math.sin(2 * math.pi * i / n))
+    for j in range(len(pr) - 1):
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5) / n; dy = (pr[j][1] - pr[j + 1][1]) * r; dr = h * (pr[j + 1][0] - pr[j][0]); k.yuz([N(j, i), N(j, i + 1), N(j + 1, i + 1), N(j + 1, i)], M_KOYU if j in (6, 9) else M_CUVAL, (math.cos(a) * dr, dy, math.sin(a) * dr))
+def kasa(k, w, d, h, kapak=0.0, capraz=True):
+    """Tahta sandık: çerçeve, içeri çökük aralıklı tahtalar, çapraz destek, demir köşe. kapak: aralık kapağın dönüklüğü (derece); None: açık."""
+    b, p = 0.075, 0.012; X, Z = w / 2, d / 2; ust = h - 0.04; yer = k.M.copy()
+    for sx_ in (-1, 1):
+        for sz_ in (-1, 1): k.kiris((sx_ * (X - b / 2), 0, sz_ * (Z - b / 2)), (sx_ * (X - b / 2), ust, sz_ * (Z - b / 2)), b, b, (0, 0, 1), M_AHSAP, p, 4, uc=False)
+    for L, D_, yon in ((X, Z, (0, 0, 1)), (X, Z, (0, 0, -1)), (Z, X, (1, 0, 0)), (Z, X, (-1, 0, 0))):
+        nx, _, nz = yon; N = lambda u, y, q: (u * abs(nz) + nx * q, y, u * abs(nx) + nz * q); g = L - b
+        for y in (b / 2, ust - b / 2): k.kiris(N(-g, y, D_ - b / 2 - 0.004), N(g, y, D_ - b / 2 - 0.004), b, b, yon, M_AHSAP, p, 2, sirt=False, uc=False)
+        y0, y1 = b, ust - b; n = max(2, round((y1 - y0) / 0.15)); en = (y1 - y0) / n; once = None
+        k.yuz([N(-g, y0, D_ - 0.05), N(g, y0, D_ - 0.05), N(g, y1, D_ - 0.05), N(-g, y1, D_ - 0.05)], M_KOYU, yon)
+        for i in range(n):                                  # aralıklı tahtalar
+            once = c = dilim(once, 4); v = tahta.random(); a0, a1 = y0 + en * i + 0.008, y0 + en * (i + 1) - 0.008
+            k.yuz([N(-g, a0, D_ - 0.022), N(g, a0, D_ - 0.022), N(g, a1, D_ - 0.022), N(-g, a1, D_ - 0.022)], M_AHSAP, yon, c, [(0, v), (0, v + 2 * g), (1, v + 2 * g), (1, v)])
+        if capraz: k.kiris(N(-g + 0.01, y0 + 0.015, D_ - 0.02), N(g - 0.01, y1 - 0.015, D_ - 0.02), 0.07, 0.024, yon, M_AHSAP, 0, 4, sirt=False, uc=False)
+        for u in (-1, 1):                                   # demir köşebentler ve çivileri
+            for y, i in ((0, 1), (ust, -1)):
+                q = D_ + 0.004; e = 0.105; a, c = u * (L + 0.004), u * (L - e); k.yuz([N(a, y, q), N(c, y, q), N(c, y + i * e * 0.45, q), N(u * (L - e * 0.45), y + i * e, q), N(a, y + i * e, q)], M_DEMIR, yon)
+    k.M = yer @ Matrix.Translation((0, 0, ust)); once = None
+    if kapak is None: k.yuz([(-X + 0.05, -0.1, -Z + 0.05), (X - 0.05, -0.1, -Z + 0.05), (X - 0.05, -0.1, Z - 0.05), (-X + 0.05, -0.1, Z - 0.05)], M_KOYU, (0, 1, 0)); k.M = yer; return
+    if kapak: k.yuz([(-X, -0.002, -Z), (X, -0.002, -Z), (X, -0.002, Z), (-X, -0.002, Z)], M_KOYU, (0, 1, 0)); k.M = k.M @ Matrix.Translation((0.05 * w, 0.04, 0)) @ Matrix.Rotation(math.radians(kapak), 4, 'Z')
+    n = max(3, round(d / 0.16)); en = (d + 0.03) / n
+    for i in range(n): once = c = dilim(once); z = -Z - 0.015 + en * (i + 0.5); k.kiris((-X - 0.015, 0.02, z), (X + 0.015, 0.02, z), en - 0.01, 0.04, (0, 1, 0), M_AHSAP, 0.008, c, sirt=False)
+    for u in (-1, 1): k.kiris((u * X * 0.62, 0.048, -Z + 0.02), (u * X * 0.62, 0.048, Z - 0.02), 0.08, 0.024, (0, 1, 0), M_AHSAP, 0.006, 1, sirt=False)
+    k.M = yer
+def m_fici(tur):
+    """tur 0: üç dik fıçı · 1: iki dik, biri yan yatmış · 2: biri açık, kapağı yanına dayalı"""
+    k = Kutle(); yatik = Matrix.Rotation(math.radians(90), 4, 'Y')
+    if tur == 1:
+        varil(k.yerles(-0.36, -0.28, aci=17), 0.94, 0.31); varil(k.yerles(0.33, -0.31, aci=50), 0.86, 0.30); k.yerles(-0.42, 0.36, 0.295, ek=yatik); varil(k, 0.84, 0.29, dip=True)
+        for u in (-0.2, 0.2): k.yerles(u, 0.36).kiris((0, 0.03, 0.13), (0, 0.03, 0.27), 0.07, 0.06, (0, 1, 0), M_AHSAP).kiris((0, 0.03, -0.27), (0, 0.03, -0.13), 0.07, 0.06, (0, 1, 0), M_AHSAP)
+    else:
+        for i, (h, r) in enumerate(((0.95, 0.325), (0.86, 0.30), (0.92, 0.32))):
+            a = math.radians(120 * i + 20); varil(k.yerles(0.375 * math.cos(a), 0.375 * math.sin(a), aci=tahta.uniform(0, 360)), h, r, kapak=not (tur == 2 and i == 0))
+        if tur == 2:                                        # yere bırakılmış kapak, açık fıçıya dayalı
+            a = math.radians(-42); k.yerles(0.53 * math.cos(a), 0.53 * math.sin(a), 0.19, aci=42 + 90, ek=Matrix.Rotation(math.radians(66), 4, 'X')); q = [(0.2 * math.cos(2 * math.pi * j / 14), 0.2 * math.sin(2 * math.pi * j / 14)) for j in range(14)]
+            kapak_tahtasi(k, q, 0.015, 1); kapak_tahtasi(k, q, -0.015, -1)
+            for (x0, z0), (x1, z1) in zip(q, q[1:] + q[:1]): k.yuz([(x0, -0.015, z0), (x1, -0.015, z1), (x1, 0.015, z1), (x0, 0.015, z0)], M_AHSAP, (x0 + x1, 0, z0 + z1), 6, [(0, 0), (1, 0), (1, 0.03), (0, 0.03)])
+    return k.ag('Sablon_Fici_%d' % tur)
+def m_sandik(tur):
+    """tur 0: yığın, üstteki aralık kapaklı · 1: iki sandık ve çuval · 2: açık sandık, çuval, küçük sandık"""
     k = Kutle()
-    for i in range(3):
-        a = math.radians(120 * i + 20); x, z = 0.38 * math.cos(a), 0.38 * math.sin(a); h = (0.95, 0.9, 0.95)[i]
-        k.silindir(x, z, 0.26, 0, h / 2, M_AHSAP, r_ust=0.32, n=12).silindir(x, z, 0.32, h / 2, h, M_AHSAP, r_ust=0.26, n=12)
-        k.silindir(x, z, 0.325, h / 2 - 0.05, h / 2 + 0.05, M_DEMIR, n=12)
-    return k.ag('Sablon_Fici')
-def m_sandik():
-    k = Kutle(); k.kutu(-0.6, 0.28, -0.42, 0.42, 0, 0.78, M_AHSAP, aci=8).kutu(0.24, 0.68, -0.28, 0.24, 0, 0.45, M_AHSAP, aci=-10)
-    return k.kutu(-0.46, 0.1, -0.26, 0.26, 0.78, 1.14, M_AHSAP, aci=-14).ag('Sablon_Sandik')
+    if tur == 0: kasa(k.yerles(-0.17, -0.04, aci=8), 0.84, 0.76, 0.7); kasa(k.yerles(0.5, 0.1, aci=-10), 0.38, 0.4, 0.4, capraz=False); kasa(k.yerles(-0.2, -0.02, 0.73, aci=-14), 0.52, 0.48, 0.36, 9)
+    elif tur == 1: kasa(k.yerles(-0.29, -0.09, aci=4), 0.66, 0.66, 0.62); kasa(k.yerles(0.37, -0.2, aci=-5), 0.48, 0.48, 0.84); cuval(k.yerles(0.27, 0.36, aci=30), 0.22, 0.54); cuval(k.yerles(-0.3, -0.1, 0.645, aci=80), 0.2, 0.42)
+    else: kasa(k.yerles(0, -0.21, aci=2), 0.94, 0.56, 0.56, -7); cuval(k.yerles(-0.3, 0.36, aci=10), 0.23, 0.56); kasa(k.yerles(0.3, 0.36, aci=12), 0.36, 0.34, 0.34, capraz=False)
+    return k.ag('Sablon_Sandik_%d' % tur)
 def m_kuyu():
     k = Kutle(); n = 12
     for i in range(n):                                              # bilezik: taş dilimleri
         a = 2 * math.pi * i / n; x, z = 0.58 * math.cos(a), 0.58 * math.sin(a)
         k.kutu(x - 0.13, x + 0.13, z - 0.16, z + 0.16, 0, 0.7, M_TAS, aci=-math.degrees(a))
     k.silindir(0, 0, 0.5, 0, 0.3, M_KOYU, n=12)
-    for z in (-0.58, 0.58): k.kutu(-0.06, 0.06, z - 0.06, z + 0.06, 0.7, 1.75, M_AHSAP)
-    return k.kutu(-0.07, 0.07, -0.7, 0.7, 1.7, 1.84, M_AHSAP).cubuk((0, 1.7, 0), (0, 0.95, 0), 0.02, M_DEMIR, 6).silindir(0, 0, 0.13, 0.7, 0.95, M_AHSAP, r_ust=0.16, n=10).ag('Sablon_Kuyu')
+    for z in (-0.58, 0.58): k.kiris((0, 0.68, z), (0, 1.72, z), 0.12, 0.12, (1, 0, 0), M_AHSAP, 0.014, uc=False)
+    return k.kiris((0, 1.77, -0.7), (0, 1.77, 0.7), 0.14, 0.14, (0, 1, 0), M_AHSAP, 0.016).cubuk((0, 1.7, 0), (0, 0.95, 0), 0.02, M_DEMIR, 6).silindir(0, 0, 0.13, 0.7, 0.95, M_AHSAP, r_ust=0.16, n=10).silindir(0, 0, 0.146, 0.76, 0.8, M_DEMIR, r_ust=0.151, n=10).silindir(0, 0, 0.162, 0.88, 0.92, M_DEMIR, r_ust=0.166, n=10).silindir(0, 0, 0.135, 0.9, 0.953, M_KOYU, n=10).ag('Sablon_Kuyu')
 def m_sedir():
     k = Kutle(); k.kutu(-0.68, 0.68, -0.42, 0.3, 0.42, 0.56, M_TAS)
     for x in (-0.5, 0.5): k.kutu(x - 0.14, x + 0.14, -0.38, 0.24, 0, 0.42, M_DUVAR)
@@ -380,9 +526,11 @@ def m_makara():
     for a in range(0, 180, 45):                                     # çevirme kolları
         c, s_ = 0.42 * math.cos(math.radians(a)), 0.42 * math.sin(math.radians(a)); k.cubuk((-c, 0.95 - s_, 0.64), (c, 0.95 + s_, 0.64), 0.03, M_AHSAP, 6)
     return k.ag('Sablon_Makara')
-SABLON = {'sutun': m_sutun(), 'kirik-sutun': m_kirik(), 'fici': m_fici(), 'sandik': m_sandik(), 'kuyu': m_kuyu(), 'sedir': m_sedir(), 'makara': m_makara()}
+SABLON = {'sutun': m_sutun(), 'kirik-sutun': m_kirik(), 'fici': [m_fici(i) for i in range(3)], 'sandik': [m_sandik(i) for i in range(3)], 'kuyu': m_kuyu(), 'sedir': m_sedir(), 'makara': m_makara()}
 AD = {'sutun': 'Sutun', 'kirik-sutun': 'Kirik_Sutun', 'devrik-sutun': 'Devrik_Sutun', 'alcak-duvar': 'Alcak_Duvar', 'fici': 'Ficilar',
       'sandik': 'Sandiklar', 'kuyu': 'Kuyu_Agzi', 'sedir': 'Tas_Sedir', 'makara': 'Zincir_Makarasi', 'moloz': 'Moloz', 'gecit': 'Tas_Gecit'}
+# Haritadaki sırayla (hangisinden, dönüklüğü; None: zardan). Yatık fıçı, açık kapak ve çuval duvarın arkasına düşmesin diye elle döndürüldü
+TUR = {'fici': [(0, None), (2, 240), (1, 0), (0, None), (2, 120), (1, 0)], 'sandik': [(1, 0), (2, 0), (0, None)]}
 sayac = {}
 def yeni_ad(k): sayac[k] = sayac.get(k, 0) + 1; return '%s_%d' % (AD[k], sayac[k])
 
@@ -390,7 +538,8 @@ for h, e in ESYALAR.items():
     s, t = h; x, z = sx(s, t), sz(t); k = e['k']; oz = {'k': k, 'altigen': e['id'], 'siper': e['siper']}
     if k in SABLON:
         # Üçlü fıçı 60 derecede, sandık 180 derecede döner: iç yarıçap içinde kaldığı için her açı sığar
-        koy(yeni_ad(k), SABLON[k], K_ESYA, (x, z), {'fici': zar.choice((0, 60, 120, 180)), 'sandik': zar.choice((0, 180))}.get(k, 0), **oz)
+        aci = {'fici': zar.choice((0, 60, 120, 180)), 'sandik': zar.choice((0, 180))}.get(k, 0); tur, don = TUR[k].pop(0) if k in TUR else (None, None)
+        koy(yeni_ad(k), SABLON[k] if tur is None else SABLON[k][tur], K_ESYA, (x, z), aci if don is None else don, **oz)
     elif k == 'alcak-duvar':
         if ESYALAR.get((s, t - 1), {}).get('k') == k: continue        # öncekiyle birlikte kuruldu
         n = 1
@@ -513,7 +662,7 @@ bpy.ops.wm.save_as_mainfile(filepath=os.path.join(CIKTI, 'zindan-blockout.blend'
 glb = os.path.join(CIKTI, 'zindan-blockout.glb')
 for o in bpy.data.objects: o.select_set(any(o.name in k.objects for k in (K_ZEMIN, K_DUVAR, K_ESYA)))
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_yup=True, export_extras=True, export_apply=True,
-                          export_animations=False, export_texcoords=False, export_cameras=False, export_lights=False)
+                          export_animations=False, export_texcoords=True, export_cameras=False, export_lights=False)
 ucgen = 0
 for o in bpy.data.objects:
     if o.select_get() and o.type == 'MESH': o.data.calc_loop_triangles(); ucgen += len(o.data.loop_triangles)

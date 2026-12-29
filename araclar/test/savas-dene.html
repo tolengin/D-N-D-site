@@ -21,7 +21,7 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 <div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
 <p>Ekip (kendiliğinden dövüşte her turda değişir)</p><div style="grid-template-columns:1fr 1fr 1fr" id="ekip"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div>
 <button id="bas">Baştan</button><p id="ozet"></p></div>
-<script src="../../savas/altigen.js"></script><script src="../../savas/hakem.js"></script><script src="../../savas/yerler.js"></script><script src="../../savas/hareket.js"></script><script src="../../savas/sahne.js"></script>
+<script src="../../savas/altigen.js"></script><script src="../../savas/hakem.js"></script><script src="../../savas/yerler.js"></script><script src="../../savas/hareket.js"></script><script src="../../savas/iskelet.js"></script><script src="../../savas/sahne.js"></script>
 <script>
 { const k = location.protocol === 'file:' ? 'https://cdn.jsdelivr.net/npm/three@0.170.0/' : '../../kutuphaneler/three/', im = document.createElement('script');
   im.type = 'importmap'; im.textContent = JSON.stringify({ imports: { three: new URL(k, location.href) + 'build/three.module.min.js', 'three/addons/': new URL(k, location.href) + 'examples/jsm/' } }); document.head.append(im); }

@@ -13,13 +13,17 @@ bpy.ops.import_scene.gltf(filepath=str(K / '3d' / yer / f'{yer}-blockout.glb'))
 sc = bpy.context.scene; L = [o for o in sc.objects if o.type == 'MESH']; KIR = .035
 for o in L:
     if o.data.users > 1: o.data = o.data.copy()
-    me = o.data; duz = o.name.startswith(('Zemin', 'Mesale', 'Zincir'))
+    me = o.data; duz = o.name.startswith(('Zemin', 'Mesale', 'Zincir', 'Ficilar', 'Sandiklar', 'Havuz'))
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    ahsap = [m and m.name.startswith('ZB_Ahsap') for m in me.materials]
     if not duz:                                  # keskin köşeler ışığı yakalasın
-        e = [x for x in bm.edges if len(x.link_faces) == 2 and x.calc_face_angle(0) > math.radians(50) and x.calc_length() > KIR * 4]
+        e = [x for x in bm.edges if len(x.link_faces) == 2 and x.calc_face_angle(0) > math.radians(50) and x.calc_length() > KIR * 4 and not any(ahsap[f.material_index] for f in x.link_faces)]      # ahşabın pahı taslakta
         bmesh.ops.bevel(bm, geom=e, offset=KIR, offset_type='OFFSET', segments=1, profile=.5, affect='EDGES', clamp_overlap=True)
-    uv = bm.loops.layers.uv.get('Doku') or bm.loops.layers.uv.new('Doku'); M = o.matrix_world; R = M.to_3x3()
+    uv = bm.loops.layers.uv.new('Doku'); hazir = bm.loops.layers.uv[0]; M = o.matrix_world; R = M.to_3x3()
     for f in bm.faces:                           # en çok baktığı eksene göre düz yansıtma, dünya ölçüsünde
+        if any(l[hazir].uv.length > 0 for l in f.loops):      # ahşabın damarı taslakta verildi: olduğu gibi kalır
+            for l in f.loops: l[uv].uv = l[hazir].uv
+            continue
         n = R @ f.normal; a = [abs(c) for c in n]; i = a.index(max(a))
         for l in f.loops:
             p = M @ l.vert.co

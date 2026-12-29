@@ -81,28 +81,25 @@ garson-erkek.glb, garson-erkek.js
             (garson-halfelf-erkek.jpg) gore yeniden boyandi (sakal kapatildi, siyah sac, yelek, krem gomlek ve onluk),
             sivri kulak ve kupali tepsi eklendi, iskelet, poz, yurume ve bekleme hareketi verildi.
 
-savas/ (fighter, wizard, rogue, monk, ork, haydut: .glb ve .js)
+savas/ (rogue, ork, haydut: .glb ve .js)
   Ne icin : 3D savas alanindaki askerler (2026-12-28)
-  Kaynak  : fighter: Medieval knight - 3dUVpro (Sketchfab), https://skfb.ly/ptqFR
-            wizard : Black magic character - 3dUVpro (Sketchfab), https://skfb.ly/p8FAs
-            rogue  : Dark_Hooded_Rogue - SagePeeker (Sketchfab), https://skfb.ly/putBw
-            monk   : Monk - creator424 (Sketchfab), https://skfb.ly/6Uty8
+  Kaynak  : rogue  : Dark_Hooded_Rogue - SagePeeker (Sketchfab), https://skfb.ly/putBw
             ork    : Red Humonoid Devil 3D Model - 3D Stocks (Sketchfab), https://skfb.ly/pvEpr
             haydut : Cult Member (Enemy Character) - DivyeSh PanchAl (Sketchfab), https://skfb.ly/6WEED
   Lisans  : hepsi CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)  Atif GEREKIR.
   Degisiklik: araclar/asker_blender.py ile tek parcaya birlestirildi, en cok 14 bin ucgene ve 512 piksel dokuya
             kucultuldu; haydutun zemini ve yere sapli oklari cikarildi.
 savas/zindan.glb: bize ait (araclar/zindan_blockout_blender.py uretir).
+savas/ (fighter, wizard, monk, monk_k, paladin, paladin_k, warlock, silahlar: .glb ve .js): bize ait, sifirdan modellendi
+  (2026-12-29; araclar/beden.py, araclar/karakterler/, araclar/silah_blender.py). Kaynak yalnizca kullanicinin karakter kagitlari.
 
-savas/ (barbarian, paladin, cleric, druid, ranger, sorcerer, warlock, bard: .glb ve .js)
+savas/ (barbarian, cleric, druid, ranger, sorcerer, bard: .glb ve .js)
   Ne icin : 3D savas alanindaki askerler (2026-12-28)
   Kaynak  : barbarian: Barbarian Warrior - Manoj Mihiranga (Sketchfab), https://skfb.ly/pIYIN
-            paladin  : Fallen Paladin in Corrupted Black Plate Armor - Pigcraft (Sketchfab), https://skfb.ly/pLUxs
             cleric   : Priest - Chenchanchong (Sketchfab), https://skfb.ly/pB8LE
             druid    : Miniature Firbolg - EriGa (Sketchfab), https://skfb.ly/pLUOq
             ranger   : Maki (Archer) - Blue Spirit (Sketchfab), https://skfb.ly/oSH8I
             sorcerer : Dark Fantasy Sorceress, Crystal Staff - Pigcraft (Sketchfab), https://skfb.ly/pLXNu
-            warlock  : Dark Necromancer - Corrupted Staff & Skulls - Pigcraft (Sketchfab), https://skfb.ly/pLOyO
             bard     : GA Free_251_The Shrewd Scoundrel - Galaxy Abundant (Sketchfab), https://skfb.ly/pLwIt
   Lisans  : hepsi CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)  Atif GEREKIR.
   Degisiklik: araclar/asker_blender.py ile en cok 14 bin ucgene kucultuldu, rengi 768 piksel tek dokuya yeniden pisirildi;

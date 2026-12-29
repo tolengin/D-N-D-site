@@ -177,9 +177,14 @@
     // yumuşak kalkış ve duruş: hız yamuk biçiminde
     const T = Y.sure, a = AYAR.yurume.kalkis, v = Y.boy / (T - a); t = Math.max(0, t);
     const s = t < a ? v * t * t / (2 * a) : t > T - a ? Y.boy - v * (T - t) * (T - t) / (2 * a) : v * (t - a / 2);
+    return yolYeri(Y, s);
+  }
+  // Yolun s birim gidilmiş yeri (iskeletli askerin adımları da bundan planlanır)
+  function yolYeri(Y, s) {
+    s = Math.max(0, Math.min(Y.boy, s));
     const d = Math.min(AYAR.yurume.kose, s, Y.boy - s), p = yolda(Y, s - d), q = yolda(Y, s + d), b = yolda(Y, s + .3), c = yolda(Y, s - .3);
-    return { x: (p[0] + q[0]) / 2, z: (p[1] + q[1]) / 2, yon: Math.atan2(b[0] - c[0], b[1] - c[1]) };
+    return { x: (p[0] + q[0]) / 2, z: (p[1] + q[1]) / 2, yon: Math.atan2(b[0] - c[0], b[1] - c[1]), s };
   }
 
-  kok.HAREKET = { AYAR, bos, yum, yavas, saldiri, vurusAni, saldiriSuresi, darbe, kacin, olum, olumSuresi, yatisAcisi, siraGeldi, beklerken, yolKur, yuru };
+  kok.HAREKET = { AYAR, bos, yum, yavas, saldiri, vurusAni, saldiriSuresi, darbe, kacin, olum, olumSuresi, yatisAcisi, siraGeldi, beklerken, gezin, yolKur, yolYeri, yuru };
 })(typeof window !== 'undefined' ? window : globalThis);
