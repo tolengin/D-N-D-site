@@ -15,6 +15,7 @@
 .a3-ad.simdi b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .a3-ad.yerde{opacity:.55}.a3-ad.yerde b{font-weight:500}
 .a3-ad.gizli{opacity:.6;font-style:italic}
+.a3-ad.karanlik b{font-size:17px;color:#b4abbf}
 .a3-ad i{display:block;width:58px;height:5px;margin:2px auto 0;background:var(--lead,#0a080d)}
 .a3-ad i::after{content:"";display:block;height:100%;width:var(--c);background:#3fc38a}
 .a3-ad i[data-s=mid]::after{background:#f2b33d}.a3-ad i[data-s=low]::after{background:#ff5e78}

@@ -33,6 +33,7 @@ try {
   }
   function Js([string]$code) { $r = Cdp 'Runtime.evaluate' @{ expression = $code; returnByValue = $true; awaitPromise = $true }; if ($r.result.exceptionDetails) { 'JS HATA: ' + $r.result.exceptionDetails.exception.description } else { $r.result.result.value } }
   Cdp 'Emulation.setDeviceMetricsOverride' @{ width = $w; height = $h; deviceScaleFactor = 1; mobile = $false } | Out-Null
+  Cdp 'Network.enable' | Out-Null; Cdp 'Network.setCacheDisabled' @{ cacheDisabled = $true } | Out-Null   # hep dosyanın son hâli denensin
   Cdp 'Page.navigate' @{ url = $url } | Out-Null
   $sw = [Diagnostics.Stopwatch]::StartNew()
   while ($sw.Elapsed.TotalSeconds -lt 150) { Start-Sleep -Milliseconds 500; if ((Js 'document.title') -eq 'HAZIR') { break } }

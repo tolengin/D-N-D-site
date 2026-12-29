@@ -27,6 +27,8 @@
     },
     kritik: { siddet: 1.2, durak: .09, darbe: 1.55, sarsinti: .045, sarsintiSure: .24 },  // darbe: hasar sarsıntısının çarpanı
     iska:   { tasma: 1.18, yana: .16, yatis: 7, don: 1.25 },                               // boşa giden vuruş hedefi geçer, yana sendeler
+    /* Vuruş hissi (2026-12-29): değdiği anda vuran ve vurulan birlikte donar (sn). ek: güce göre eklenen; güç 1 olağan, 2 ağır (canının yarısı), 3 kritik ya da öldüren */
+    tutus:  { hizli: .07, yakin: .10, agir: .16, menzil: .05, firlat: .08, buyu: .10, ek: [0, 0, .04, .10], ani: .045, guc: [1, 1, 1.3, 1.55] },
     darbe:  { sure: .85, itme: .22, egim: 13, buk: 10, burul: 12, isik: .16 },
     kacin:  { once: .12, sure: .62, yana: .27, yatis: 8, buk: 7 },                         // once: vuruştan kaç sn önce başlar
     olum:   { dusme: .62, itme: .10, tepme: .42, sek1: 6, sek1Sure: .20, sek2: 1.8, sek2Sure: .12 }, // tepme: devrilirken tabanın vurana doğru kayması
@@ -86,6 +88,9 @@
     if (o.iska && yakin) { const y = Math.sin(PI * yavas(t / don)); p.yan = AYAR.iska.yana * y; p.yatis = AYAR.iska.yatis * D * y; }
     return p;
   }
+
+  // Donma payı: t (vuruştan beri geçen süre) ani'ye varınca tut kadar bekletilir. Döner: hareketin saatinden düşülecek süre
+  const donma = (t, tut, ani = 0) => Math.min(Math.max(t - ani, 0), tut || 0);
 
   /* Hasar: geri itilir, tabanının kenarında sönerek sallanır. s: şiddet çarpanı */
   function darbe(t, s = 1) {
@@ -186,5 +191,5 @@
     return { x: (p[0] + q[0]) / 2, z: (p[1] + q[1]) / 2, yon: Math.atan2(b[0] - c[0], b[1] - c[1]), s };
   }
 
-  kok.HAREKET = { AYAR, bos, yum, yavas, saldiri, vurusAni, saldiriSuresi, darbe, kacin, olum, olumSuresi, yatisAcisi, siraGeldi, beklerken, gezin, yolKur, yolYeri, yuru };
+  kok.HAREKET = { AYAR, bos, yum, yavas, saldiri, vurusAni, saldiriSuresi, donma, darbe, kacin, olum, olumSuresi, yatisAcisi, siraGeldi, beklerken, gezin, yolKur, yolYeri, yuru };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -172,5 +172,8 @@
     return sonuc;
   }
 
-  kok.HAKEM = { FT, gorunur, gorus, ulas, yuru, firsat, siper, menzil, hakAc, hakHarca, kalanFt, dizil };
+  /* Karanlıkta tanımak: ayaktaki bir kahramanın meşalesi 20 ft (4 altıgen) aydınlatır. Dışındaki düşman görülür ama kim olduğu bilinmez */
+  const ISIK_ALTIGEN = 4, isikta = (kahramanlar, k) => kahramanlar.some(h => HX.uzak(h, k) <= ISIK_ALTIGEN);
+
+  kok.HAKEM = { FT, isikta, gorunur, gorus, ulas, yuru, firsat, siper, menzil, hakAc, hakHarca, kalanFt, dizil };
 })(typeof window !== 'undefined' ? window : globalThis);

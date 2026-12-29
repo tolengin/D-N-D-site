@@ -105,5 +105,8 @@ console.log('Zar (sitedeki die işlevi, 1\'er milyon atış)');
   for (const kim of ['oyuncu', 'düşman']) dene(`${kim}: d20'nin her yüzü %5 ± 0,15`, () => { const s = Array(21).fill(0), N = 1e6; for (let i = 0; i < N; i++) s[die(20)]++; for (let y = 1; y <= 20; y++) assert.ok(Math.abs(s[y] / N * 100 - 5) < 0.15, `${y}: %${(s[y] / N * 100).toFixed(3)}`); });
   dene('düşmanın inisiyatifi de aynı zardan', () => assert.match(kod, /npcler\(\)\.filter\(npcSavasir\)\.map\(n => \(\{ n, d: die\(20\) \}\)\)/));
 }
+dene('karanlık: meşale 20 ft; 4 altıgendeki düşman tanınır, 5 altıgendeki tanınmaz, en yakın kahraman sayılır', () => {
+  assert.equal(HAKEM.isikta(['0,0'], '4,0'), true); assert.equal(HAKEM.isikta(['0,0'], '5,0'), false); assert.equal(HAKEM.isikta(['0,0', '4,0'], '5,0'), true); assert.equal(HAKEM.isikta([], '0,0'), false);
+});
 console.log(`\n${gecen} geçti, ${kalan} kaldı`);
 process.exitCode = kalan ? 1 : 0;

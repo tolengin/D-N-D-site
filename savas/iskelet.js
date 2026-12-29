@@ -662,7 +662,7 @@
         if (yr) { if (!b.plan || b.plan.yr !== d.yuru) { b.plan = planKur(d); b.plan.yr = d.yuru; } kos(O, t, d, yr); ayaksiz = true; } else b.plan = null;
         if (d.saldiri && !az) {
           const s = d.saldiri, Q = s.Q; if (b.sonSal !== s) { b.sonSal = s; b.no++; const tur = Object.keys(HA.saldiri).find(x => HA.saldiri[x] === Q) || 'yakin', l = s.ad ? [s.ad] : hangi(K, tur); b.E = saldiriKur(K, l[b.no % l.length], tur, Q, s.iska, s.kritik); }
-          const E = b.E, u = t - s.t;
+          const E = b.E, u = t - s.t - (s.kay || 0);   // kay: vuruş anındaki donma (sahne.js verir)
           if (u >= 0 && u < E.son) {
             const on = yum(u / .16) * yum((E.son - u) / .2); egriOku(E, u + .045 * on, Tm, 0, BAS); egriOku(E, u + .02 * on, Tm, BAS, SAG); egriOku(E, u, Tm, SAG, AYL); egriOku(E, u + .03 * on, Tm, AYL, N); birimQ(Tm, SAG + 3); birimQ(Tm, SOL + 3);   // önce kalça, sonra bel, en son kol
             const w = u < E.cik ? yum(u / E.bas) : 1 - yum((u - E.cik) / (E.son - E.cik)); kat(O, O, Tm, w);
@@ -670,7 +670,7 @@
             if (s.iska && !Q.mermi) { const g = Math.sin(PI * yavas(sik((u - E.vur) / (E.son - E.vur)))); O[KAL + 2] += .035 * g; O[KAL] += .02 * g; O[BEL] += 9 * D * g; O[BEL + 2] -= 7 * D * g; }      // boşa giden vuruş sendeletir
           }
         }
-        if (d.darbe && !az) { const T_ = HA.darbe.sure, u = t - d.darbe.t, c = Math.cos(d.yaw), s = Math.sin(d.yaw), [x, z] = d.darbe.d; if (u >= 0 && u < T_) darbe(O, u, T_, x * c - z * s, z * c + x * s, d.darbe.s || 1); }
+        if (d.darbe && !az) { const T_ = HA.darbe.sure, u = t - d.darbe.t - (d.darbe.kay || 0), c = Math.cos(d.yaw), s = Math.sin(d.yaw), [x, z] = d.darbe.d; if (u >= 0 && u < T_) darbe(O, u, T_, x * c - z * s, z * c + x * s, d.darbe.s || 1); }
         if (d.kacin && !az) { const u = t - d.kacin.t; if (u >= 0 && u < HA.kacin.sure) kacin(O, u, d.kacin.yon); }
         if (d.olum) {
           const l = aci(Math.atan2(d.olum.d[0], d.olum.d[1]) - d.yaw), one = Math.cos(l) > 0, E = surecKur(K, one ? 'one' : 'arka', one ? OLUM.one : OLUM.arka), u = az ? 99 : t - d.olum.t; b.yatan = one;
