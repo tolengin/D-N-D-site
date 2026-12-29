@@ -33,7 +33,7 @@
   };
   /* Sesler (site çalar: ses/v-<ad>.mp3, araclar/vurus_sesi.py). SAVUR: silah havada; sonra değdiği türün sesi; kritikte ve öldürende üstüne bir kat daha */
   const SAVUR = { hancer: 'savur-hafif', yumruk: 'savur-hafif', pence: 'savur-hafif', balta: 'savur-agir', buyukkilic: 'savur-agir' }, EZER = new Set(['topuz', 'sopa', 'yumruk', 'pence']), DELER = new Set(['ok', 'mizrak']), BUYULU = new Set(['ates', 'buz', 'simsek', 'buyu']);
-  const SESLER = ['savur-hafif', 'savur', 'savur-agir', 'yay', 'arbalet', 'buyu-cik', ...HK.VURUS.filter(v => v !== 'arbalet'), 'kritik', 'oldur', 'dus', 'iyiles'];
+  const SESLER = ['savur-hafif', 'savur', 'savur-agir', 'yay', 'arbalet', 'buyu-cik', 'cik-ates', 'cik-simsek', ...HK.VURUS.filter(v => v !== 'arbalet'), 'kritik', 'oldur', 'dus', 'iyiles'];
   /* Kritik ve öldüren vuruşun efekti: [çizim, kalınlık, varsa kendi rengi]. Çizimler vgM'de: 0 savuruş · 1 kısa kesikler · 2 delme · 3 alev · 4 buz · 5 şimşek · 6 büyü · 7 yumruk.
      Ağır silahlar aynı savuruşun kalınını alır; ok, arbalet, mızrak ve atılan her şey aynı delmeyi */
   const EFEKT = { kilic: [0, 1], buyukkilic: [0, 1.45], balta: [0, 1.45], topuz: [0, 1.45], sopa: [0, 1.2], hancer: [1, 2], pence: [1, 3], ok: [2, 1], arbalet: [2, 1.25], mizrak: [2, 1.25], yumruk: [7, 1], ates: [3, 1, '#ff6a1f'], buz: [4, 1, '#58b4f2'], simsek: [5, 1, '#8d86ff'], buyu: [6, 1] };
@@ -537,7 +537,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
         varis = cikis + mermi.s; sonAtis = { ...mermi, t: varis }; if (Q.mermi === 'isik') sonra(varis, u => { cak = { t: u, x: q.x - d[0] * 0.4, y: y1, z: q.z - d[1] * 0.4, b: 2.1, r: br }; });
       }
       if (b) b.vuran = { d, t: varis, kim: a.id, nerede: a.k, hedefte: b.k, Q: Qa, renk: br, tur, kritik: !!o.kritik && !o.iska, silah: sl };
-      sonra(Math.max(t, cikis - (Q.mermi ? 0 : Q.atil + 0.03)), () => cal(Qa === 'menzil' ? (sl === 'arbalet' ? 'arbalet' : 'yay') : Q.mermi === 'isik' ? 'buyu-cik' : Qa === 'agir' ? 'savur-agir' : SAVUR[tur] || 'savur'));
+      sonra(Math.max(t, cikis - (Q.mermi ? 0 : Q.atil + 0.03)), () => cal(Qa === 'menzil' ? (sl === 'arbalet' ? 'arbalet' : 'yay') : Q.mermi === 'isik' ? (SESLER.includes('cik-' + tur) ? 'cik-' + tur : 'buyu-cik') : Qa === 'agir' ? 'savur-agir' : SAVUR[tur] || 'savur'));
       if (!Q.mermi) kilic = { p: a, t0: t + Q.geri + Q.bekle, t1: t + H.vurusAni(Q), l: [] };
       if (b && o.iska) sonra(varis - A.kacin.once, u => { if (ayakta(b) && !b.saldiri && !b.darbe && !b.yuru) b.kacin = { t: u, yon: n % 2 ? 1 : -1 }; });
     }
