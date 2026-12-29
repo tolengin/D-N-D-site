@@ -33,7 +33,7 @@
   };
   /* Sesler (site çalar: ses/v-<ad>.mp3, araclar/vurus_sesi.py). SAVUR: silah havada; sonra değdiği türün sesi; kritikte ve öldürende üstüne bir kat daha */
   const SAVUR = { hancer: 'savur-hafif', yumruk: 'savur-hafif', pence: 'savur-hafif', balta: 'savur-agir', buyukkilic: 'savur-agir' }, EZER = new Set(['topuz', 'sopa', 'yumruk', 'pence']), DELER = new Set(['ok', 'mizrak']), BUYULU = new Set(['ates', 'buz', 'simsek', 'buyu']);
-  const SESLER = ['savur-hafif', 'savur', 'savur-agir', 'yay', 'arbalet', 'buyu-cik', ...HK.VURUS.filter(v => v !== 'arbalet'), 'kritik', 'oldur', 'dus'];
+  const SESLER = ['savur-hafif', 'savur', 'savur-agir', 'yay', 'arbalet', 'buyu-cik', ...HK.VURUS.filter(v => v !== 'arbalet'), 'kritik', 'oldur', 'dus', 'iyiles'];
   /* Kritik ve öldüren vuruşun efekti: [çizim, kalınlık, varsa kendi rengi]. Çizimler vgM'de: 0 savuruş · 1 kısa kesikler · 2 delme · 3 alev · 4 buz · 5 şimşek · 6 büyü · 7 yumruk.
      Ağır silahlar aynı savuruşun kalınını alır; ok, arbalet, mızrak ve atılan her şey aynı delmeyi */
   const EFEKT = { kilic: [0, 1], buyukkilic: [0, 1.45], balta: [0, 1.45], topuz: [0, 1.45], sopa: [0, 1.2], hancer: [1, 2], pence: [1, 3], ok: [2, 1], arbalet: [2, 1.25], mizrak: [2, 1.25], yumruk: [7, 1], ates: [3, 1, '#ff6a1f'], buz: [4, 1, '#58b4f2'], simsek: [5, 1, '#8d86ff'], buyu: [6, 1] };
@@ -464,7 +464,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
           const f = v.max && once.max === v.max ? v.can - once.can : 0, oldu = v.olu && !once.olu;
           // Can azaldı ya da düştü: yazı, can çubuğu ve düşme, vuruşun değdiği ana bağlanır
           if (f < 0 || oldu) { const c = carpisma(p, t), g = oldu ? 4 : p.vuran && p.vuran.kritik && Math.abs(p.vuran.t - c) < 0.7 ? 3 : -f * 2 >= v.max ? 2 : 1; p.guc = { t: c, g }; if (c > t) { p.canG = once.can; sonra(c, () => { p.canG = null; if (kisi.has(p.id)) giydir(p); }); } if (oldu) sonra(c + A.tutus.ani + tutma(p, g), u => devril(p, u)); if (f) yazi(p, '−' + -f, ['', '', 'agir', 'kritik', 'oldur'][g] + (g === 4 && p.vuran && p.vuran.kritik ? ' kritik' : ''), c); }
-          else if (f > 0) yazi(p, '+' + f, 'iyi', Math.max(t, bitis(p)));
+          else if (f > 0) { const c = Math.max(t, bitis(p)); yazi(p, '+' + f, 'iyi', c); sonra(c, u => iyilesir(p, u)); }
           if (!v.olu && once.olu) kalk(p, t);
         }
         if (v.simdi && !(once && once.simdi)) { p.siraT = t; odak = ''; }
@@ -700,6 +700,30 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     const kvAg = new T.Points(kvG, new T.PointsMaterial({ size: 0.13, map: benek, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); kvAg.frustumCulled = false; S.add(kvAg); atilacak.push(kvAg.material);
     const kvY = Array.from({ length: KV }, () => [rast() * 2 - 1, rast(), rast() * 2 - 1, 0.45 + rast() * 0.55]);
     function kivilcim(p, t, d, tur, g, renk) { const x = p.g.position; kivil = { t, d, g, x: x.x - d[0] * 0.3, y: p.M.boy * 0.62, z: x.z - d[1] * 0.3, n: Math.min(KV, Math.round((EZER.has(tur) ? 12 : DELER.has(tur) ? 10 : 18) * (0.8 + 0.4 * g))), r: new T.Color(renk || (EZER.has(tur) ? '#b9a88e' : '#ffb055')), hiz: (EZER.has(tur) ? 2.1 : 3.6) * (0.85 + 0.15 * g) }; }
+    /* İyileşme: ayaktan başlayıp gövdeyi saran, yükselirken sönen sıcak yeşil ve altın ışık taneleri; yerde hafif bir ışık. Herkes için iki çizim (en çok SF kişi); boşken çizilmez. Huzme denendi: karakteri beyazlatıyordu */
+    let sifa = [], sifaSes = -9; const SF = 8, SN = 26, sfP = new Float32Array(SF * SN * 3).fill(-50), sfR = new Float32Array(SF * SN * 3), sfG = new T.BufferGeometry(); sfG.setAttribute('position', new T.BufferAttribute(sfP, 3)); sfG.setAttribute('color', new T.BufferAttribute(sfR, 3));
+    const sfAg = new T.Points(sfG, new T.PointsMaterial({ size: 0.17, map: benek, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); sfAg.frustumCulled = false; sfAg.visible = false; S.add(sfAg); atilacak.push(sfAg.material);
+    const sfYer = new T.InstancedMesh(new T.PlaneGeometry(2.5, 2.5).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: havuz.material.map, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }), SF), sfD = new T.Matrix4(), sfC = new T.Color();
+    sfYer.setColorAt(0, sfC); sfYer.frustumCulled = false; sfYer.visible = false; S.add(sfYer); atilacak.push(sfYer.material, sfYer);
+    const sfY = Array.from({ length: SN }, (_, i) => [i / SN * PI * 2 + rast() * 0.2, 0.4 + rast() * 0.14, rast() * 0.55, 0.75 + rast() * 0.45, i % 3 ? [0.2, 0.62, 0.1] : [0.8, 0.46, 0.1]]);   // açı, uzaklık, gecikme, boyun kaçı kadar yükselir, renk
+    function iyilesir(p, t) {
+      if (!kisi.has(p.id) || p.gider || p.goz === 0) return;
+      if (Math.abs(t - sifaSes) > 0.2) { sifaSes = t; cal('iyiles'); }           // bir büyü birçok kişiyi iyileştirince ses bir kez
+      p.parla = { t, g: 0.5, r: [0.2, 0.42, 0.12] }; if (azalt()) return;
+      sifa = sifa.filter(x => x.p !== p).slice(1 - SF); sifa.push({ p, t });
+    }
+    function sifaCiz(t) {
+      sifa = sifa.filter(x => t - x.t < 1.75 && kisi.has(x.p.id)); sfAg.visible = sfYer.visible = sifa.length > 0; if (!sifa.length) return false;
+      sfAg.material.size = 0.15 * K.projectionMatrix.elements[5];                 // mercek dar: çarpılmazsa taneler birkaç piksele iner
+      sfP.fill(-50); sfR.fill(0);
+      sifa.forEach((x, n) => { const g = x.p.g.position, b = x.p.M.boy, w = (t - x.t) / 1.7, q = Math.min(1, w * 6) * (1 - yum((w - 0.35) / 0.65)) * x.p.goz;
+        const e = 0.55 + 0.45 * H.yavas(Math.min(1, w * 3)); sfYer.setMatrixAt(n, sfD.makeScale(e, 1, e).setPosition(g.x, 0.06, g.z)); sfYer.setColorAt(n, sfC.setRGB(0.09 * q, 0.2 * q, 0.04 * q));
+        sfY.forEach((y, i) => {
+        const u = (t - x.t - y[2]) / 1.15; if (u <= 0 || u >= 1) return; const j = (n * SN + i) * 3, a = y[0] + u * 2.2, r = y[1] * (1 - 0.3 * u), k = Math.sin(PI * Math.sqrt(u)) * x.p.goz;
+        sfP[j] = g.x + Math.cos(a) * r; sfP[j + 1] = 0.06 + H.yavas(u) * b * y[3]; sfP[j + 2] = g.z + Math.sin(a) * r; for (let c = 0; c < 3; c++) sfR[j + c] = y[4][c] * k;
+      }); });
+      sfG.attributes.position.needsUpdate = sfG.attributes.color.needsUpdate = true; sfYer.count = sifa.length; sfYer.instanceMatrix.needsUpdate = sfYer.instanceColor.needsUpdate = true; return true;
+    }
     /* Kritik ve öldüren vuruş (çizgi film gibi): kamera yüzüne bakan tek kare, resmi yok, gölgelendiricide çizilir; yerde bir halka. Çizimi silahtan gelir (EFEKT).
        Vuruş donarken parlar, sahne o sürede kararır (beyaz patlama yok), sonra dağılır. Hiçbiri hilale, yıldıza, haça benzemesin: savuruş tek yana kalınlaşır, kesikler birbirini kesmez, kollar düzensizdir; ortası boştur ki vurulan görünsün.
        vP: x vuruşun yönü (uAy: savuruş ters yandansa aynalanır) · vH: ekranın kendisi · uG çıkış, uC dağılma, uZa saniye, uKal kalınlık ya da adet */
@@ -829,7 +853,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
         }
       }
       cakim.visible = false; if (cak) { const u = (t - cak.t) / 0.2; if (u >= 1) cak = null; else { h = true; cakim.visible = true; cakim.position.set(cak.x, cak.y, cak.z); cakim.material.color.set(cak.r || '#ffe9c8'); cakim.scale.setScalar(cak.b * (0.55 + 0.45 * H.yavas(u))); cakim.material.opacity = 0.85 * (1 - yum(u)); } }
-      if (savurusIzi(t)) h = true; if (kivilciz(t)) h = true; if (vurguCiz(t)) h = true;
+      if (savurusIzi(t)) h = true; if (kivilciz(t)) h = true; if (sifaCiz(t)) h = true; if (vurguCiz(t)) h = true;
       tozM.visible = false; if (toz) { const u = (t - toz.t) / 0.8; if (u >= 1) toz = null; else { h = true; tozM.visible = true; tozM.position.set(toz.x, 0.05, toz.z); tozM.scale.setScalar(toz.b * (0.45 + 0.55 * H.yavas(u))); tozM.material.opacity = 0.75 * (1 - u) * (1 - u); } }
       return h;
     }
@@ -933,7 +957,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     boyut();
     return { yer, kisiler, isaret, oynat, boyut, altBosluk, calis, kapat, don, kamera: id => { odak = id; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
       ekran: id => { const p = kisi.get(id); if (!p || p.goz <= 0.5) return null; const r = tuval.getBoundingClientRect(); V.set(p.g.position.x, p.M.boy * 0.9, p.g.position.z).project(K); return [r.left + (V.x + 1) / 2 * r.width, r.top + (1 - V.y) / 2 * r.height]; },
-      deneme: { kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, vurgu: () => vurgu, yon: () => yaw, cizer: G, goz: K, sahne: S } };
+      deneme: { kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, vurgu: () => vurgu, sifa: () => ({ acik: sfAg.visible, kisi: sifa.length, tane: sfP.filter((y, i) => i % 3 === 1 && y > 0).length }), yon: () => yaw, cizer: G, goz: K, sahne: S } };
   }
   savasSahne.MODEL = MODEL; savasSahne.GORUNUM = GORUNUM; savasSahne.ISIK = ISIK; savasSahne.SESLER = SESLER;
   kok.savasSahne = savasSahne;

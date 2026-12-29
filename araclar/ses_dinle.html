@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Savaş sesleri, 2. tur: dinle ve seç</title>
+<style>
+:root{--zemin:#12151c;--cam:#1b2029;--cizgi:#39414f;--yazi:#e9e4d8;--soluk:#a9adb6;--vurgu:#e0a030}
+*{box-sizing:border-box}body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding:28px 20px 150px}
+main{max-width:940px;margin:auto}h1{font-size:27px;margin:0 0 6px;line-height:1.2}p{margin:0 0 14px;color:var(--soluk);max-width:68ch}
+.ayar{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin:18px 0 26px}.ayar label{display:flex;gap:9px;align-items:center}input{accent-color:var(--vurgu)}
+section{border-top:3px solid var(--cizgi);padding:16px 0 20px}h2{font-size:19px;margin:0 0 10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.sira{display:grid;grid-template-columns:54px 1fr auto;gap:0 14px;align-items:center;padding:5px 8px;margin:0 -8px}.sira.sec{background:var(--cam)}
+button{font:inherit;color:var(--yazi);background:var(--cam);border:2px solid var(--cizgi);padding:7px 14px;cursor:pointer}button:hover{border-color:var(--vurgu)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+.cal{width:54px;height:42px;padding:0;font-weight:600}.cal.on{background:var(--vurgu);color:#14100a;border-color:var(--vurgu)}
+.sira label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:8px 4px}.simdi{color:var(--soluk)}h2 button{font-size:14px;font-weight:400;padding:5px 11px}
+footer{position:fixed;inset:auto 0 0;background:var(--cam);border-top:3px solid var(--cizgi);padding:12px 20px}footer div{max-width:940px;margin:auto;display:flex;gap:14px;align-items:center}
+textarea{flex:1;height:62px;resize:none;font:14px/1.45 Consolas,monospace;background:var(--zemin);color:var(--yazi);border:2px solid var(--cizgi);padding:7px 9px}
+@media(max-width:620px){.sira{grid-template-columns:54px 1fr}.sira label{grid-column:2}}
+</style></head><body><main>
+<h1>Savaş sesleri, 2. tur: savrulma, yay, büyünün çıkışı</h1>
+<p>Harfe basınca ses çalar. Beğendiğini "Bu olsun" ile işaretle. Hiçbiri olmadıysa "Hiçbiri"ni seç. Bitince alttaki yazıyı kopyalayıp Claude'a yapıştır. Seçimlerin sayfayı kapatsan da kalır.</p>
+<p>Her ses, geçen sefer seçtiğin vuruşla birlikte ve oyundaki zamanlamayla çalar. Sesi tek başına duymak istersen kutunun işaretini kaldır. Mümkünse kulaklıkla dinle.</p>
+<div class="ayar"><label><input type="checkbox" id="savur" checked> Vuruşuyla birlikte çal (oyundaki gibi)</label><label>Ses <input type="range" id="guc" min="5" max="100" value="60" aria-label="Ses yüksekliği"></label></div>
+<div id="liste"></div></main>
+<footer><div><textarea id="yazi" readonly aria-label="Seçimlerin"></textarea><button id="kopya">Kopyala</button></div></footer>
+<script>
+const V = /*VERI*/[], $ = s => document.querySelector(s), H = 'abcd'; let S = {}, calan = [], bekle = [];
+try { S = JSON.parse(localStorage.kervanSes2 || '{}'); } catch (e) {}
+const sus = () => { calan.forEach(a => a.pause()); bekle.forEach(clearTimeout); calan = []; bekle = []; document.querySelectorAll('.cal.on').forEach(b => b.classList.remove('on')); };
+const cal = (d, b) => { const a = new Audio(d + '.mp3'); a.volume = $('#guc').value / 100; calan.push(a); if (b) { b.classList.add('on'); a.onended = () => b.classList.remove('on'); a.onerror = () => { b.classList.remove('on'); b.title = 'Ses açılamadı'; }; } a.play().catch(() => {}); };
+const vur = (v, d, b) => { if (d) cal(d, b); if (v.es && ($('#savur').checked || !d)) bekle.push(setTimeout(() => cal('es-' + v.es), v.ara)); };
+const yaz = () => { try { localStorage.kervanSes2 = JSON.stringify(S); } catch (e) {} $('#yazi').value = V.map(v => v.ad + ': ' + (S[v.k] || '?')).join(' · '); document.querySelectorAll('.sira').forEach(r => r.classList.toggle('sec', !!r.querySelector('input:checked'))); };
+V.forEach(v => {
+  const s = document.createElement('section'), l = v.l.map((t, i) => [H[i].toUpperCase(), t, '2-' + v.k + '-' + H[i]]);
+  if (v.yok) l.push(['Yok', 'Savrulma sesi olmasın, yalnızca vuruş', '']);
+  s.innerHTML = `<h2>${v.ad}<button>Hepsini sırayla çal</button></h2>` + l.map(x => `<div class="sira"><button class="cal" data-d="${x[2]}" aria-label="${v.ad} ${x[0]} çal">${x[0]}</button><span>${x[1]}</span><label><input type="radio" name="${v.k}" value="${x[0]}"> Bu olsun</label></div>`).join('') + `<div class="sira"><span></span><span class="simdi">Hiçbiri olmadı, başka ara</span><label><input type="radio" name="${v.k}" value="Hiçbiri"> Hiçbiri</label></div>`;
+  s.querySelectorAll('.cal').forEach(b => b.onclick = () => { sus(); vur(v, b.dataset.d, b); });
+  s.querySelector('h2 button').onclick = () => { sus(); let t = 0; s.querySelectorAll('.cal').forEach(b => { bekle.push(setTimeout(() => vur(v, b.dataset.d, b), t)); t += /cik/.test(v.k) ? 2700 : 1700; }); };
+  s.querySelectorAll('input').forEach(r => { r.checked = S[v.k] === r.value; r.onchange = () => { S[v.k] = r.value; yaz(); }; });
+  $('#liste').append(s);
+});
+$('#kopya').onclick = async () => { const y = $('#yazi'); y.select(); try { await navigator.clipboard.writeText(y.value); } catch (e) { document.execCommand('copy'); } $('#kopya').textContent = 'Kopyalandı'; setTimeout(() => $('#kopya').textContent = 'Kopyala', 1600); };
+yaz();
+</script></body></html>

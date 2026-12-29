@@ -1,19 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-Savaş alanının vuruş sesleri. Tarz: "Ağır" (üç aday arasından kullanıcı seçti, 2026-12-29); her silahın kendi sesi var.
-Girdi:  gorseller/ses-ham/vurus/   (CC0 paketler: OpenGameArt "80 CC0 RPG SFX", "Swishes Sound Pack", "RPG Sound Pack";
-        opengameart.org/content/ 80-cc0-rpg-sfx · swishes-sound-pack · rpg-sound-pack; ses/LISANS.txt'de yazılı)
+Savaş alanının sesleri. Vuruşlar gerçek kayıtlardan, kullanıcı kulakla seçti (2026-12-29): kılıç, büyük kılıç, balta, hançer, ok, yumruk, dört büyü, iyileşme.
+Mızrak, sopa, pençe, düşme aynı havaya getirildi. Savrulma, yay, arbalet, büyünün çıkışı, topuz, kritik, öldüren hâlâ eski; adayları araclar/ses_aday.py'de.
+Girdi:  gorseller/ses-ham/vurus/   (hepsi CC0; kaynakları ses/LISANS.txt'de. fs-<no>: freesound.org/s/<no>, len-: lentikula, ken-: Kenney)
 Çıktı:  ses/v-<ad>.mp3   (adlar savas/sahne.js SESLER ile aynı)
 Çalıştırma (proje klasöründe):  python araclar/vurus_sesi.py      Gerekenler: numpy, imageio-ffmpeg
-
-Bir vuruş üç katmandır: tok gövde (kalın, hesapla üretilir) + malzeme (çelik, tahta, kumaş, taş) + çatırtı (kısa ve tiz).
-Silahı ayıran malzemedir: hançer kısa ve ince, balta tahta ve taş, topuz çınlayan demir, asa kuru tahta, ok saplanıp titrer.
 """
 import pathlib, subprocess
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, imageio_ffmpeg
 KOK = pathlib.Path(__file__).resolve().parent.parent
 HAM, CIK, FF, SR = KOK / 'gorseller/ses-ham/vurus', KOK / 'ses', imageio_ffmpeg.get_ffmpeg_exe(), 44100
+GUC = .2
 rast, bellek = np.random.default_rng(7), {}
 
 
@@ -35,6 +33,12 @@ def al(ad, hiz=1, kaz=1, gec=0, alt=0, ust=0, once=.004, sure=.6):      # ham se
     x = ham(ad); t = int(np.argmax(abs(x))); x = x[max(0, t - int(once * SR * hiz)):]
     x = np.interp(np.arange(0, len(x) - 1, hiz), np.arange(len(x)), x)[:int(sure * SR)]; n = min(len(x), 60); x[:n] *= np.linspace(0, 1, n)
     x = suz(x, alt, ust); return gec, x / max(1e-6, abs(x).max()) * kaz
+
+
+def dil(ad, bas, son, hiz=1, kaz=1, gec=0, alt=0, ust=0, giris=.004, sonus=.15):   # kaydın bas-son (sn) arası; al() tepeyi kendi bulur, bu elle verilen yeri alır
+    x = ham(ad)[int(bas * SR):int(son * SR)]; x = np.interp(np.arange(0, len(x) - 1, hiz), np.arange(len(x)), x)
+    a, b = min(len(x), int(giris * SR) + 1), min(len(x), int(sonus * SR)); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b) ** 1.5
+    x = suz(x, alt, ust); return gec, x / abs(x).max() * kaz
 
 
 def gum(f0, f1, sure, kaz=1, gec=0):                         # tok gövde: hızla kalınlaşan ve sönen ses
@@ -81,26 +85,27 @@ SAVUR = {                                                    # havayı yaran sil
  'arbalet': lambda: kar(al('item_misc_04', .8, .9), al('wood_05', .7, .8, .012), gum(190, 80, .08, .9, .012), al('metal-small2', .9, .4, .03), hava(.14, 900, 3200, .2, .4, .02), oda=.2, tepe=.65, kalin=.4),
  'buyu-cik': lambda: kar(al('magic1', .85, .8, once=.15, sure=.6), hava(.35, 300, 1800, .5, .5), oda=.35, tepe=.5),
 }
-DEGIS = {                                                    # silahın değmesi
- 'kilic': lambda: kar(gum(120, 42, .26, 1.1), al('blade_03', .82, .7, sure=.3), al('metal_03', .8, .3, sure=.3), al('cloth-heavy', .7, .5), cit(.018, 900, 7000, .6), bas=1.7, oda=.32, kalin=.55),
- 'hancer': lambda: kar(gum(170, 72, .10, .9), al('blade_01', 1.2, .9, sure=.13), al('blade_02', 1.3, .5, .02, sure=.12), al('cloth-heavy', 1.15, .4), cit(.007, 2200, 9000, .6), bas=1.5, oda=.2, kalin=.4),
- 'buyukkilic': lambda: kar(gum(95, 34, .38, 1.2), al('blade_03', .62, .8, sure=.45), al('metal_03', .58, .55, .015, sure=.45), al('cloth-heavy', .55, .6), cit(.028, 600, 6000, .6), bas=1.9, oda=.42, kalin=.6),
- 'balta': lambda: kar(gum(100, 38, .32, 1.2), al('wood_03', .5, .9), al('item_stone_01', .7, .6), al('blade_02', .62, .4, .008, sure=.25), cit(.022, 350, 3800, .7), bas=2, oda=.36, kalin=.58),
+DEGIS = {                                                    # silahın değmesi: gerçek kayıtlar, kullanıcının seçtikleri (2026-12-29)
+ 'kilic': lambda: kar(al('fs-420674', once=.03), al('fs-442769', kaz=.35, sure=.3), gum(120, 50, .14, .5), oda=.12),
+ 'buyukkilic': lambda: kar(dil('fs-547042', 0, 1.2, .7, sonus=.5), al('fs-270588', .55, .35, sure=.8), al('ken-low', kaz=.8, once=.02, sure=.8), oda=.35),
+ 'balta': lambda: kar(al('fs-385966', .95, 1, once=.03), al('wood_03', .6, .5), oda=.15),
+ 'hancer': lambda: kar(al('fs-179222', once=.05, sure=.4), oda=.1),
  'topuz': lambda: kar(gum(105, 40, .3, 1.2), al('metal-ringing', .72, .55, sure=.4), al('chainmail2', .7, .7), al('item_stone_01', .9, .4), cit(.016, 500, 5000, .5), bas=1.8, oda=.36, kalin=.58),
- 'sopa': lambda: kar(gum(135, 58, .18, .9), al('wood_03', .82, 1), al('wood_05', .75, .8, .006), al('cloth-heavy', .9, .4), cit(.009, 800, 4500, .4), bas=1.5, oda=.26, kalin=.45),
- 'mizrak': lambda: kar(gum(140, 55, .2, 1), al('wood_05', .85, .5), al('blade_01', .8, .6, sure=.2), al('cloth-heavy', .8, .5, .01), cit(.012, 1200, 7000, .6), bas=1.6, oda=.28, kalin=.52),
- 'ok': lambda: kar(gum(185, 82, .08, .9), al('wood_05', 1.25, .8), titre(118, .16, .6, .01), cit(.006, 1500, 8000, .7), bas=1.4, oda=.2, kalin=.42),
- 'yumruk': lambda: kar(gum(125, 50, .17, 1.2), al('cloth-heavy', .95, .9), al('chainmail2', 1.1, .15), cit(.014, 250, 1900, .7), bas=1.9, oda=.18, kalin=.6),
- 'pence': lambda: kar(gum(130, 55, .14, .9), al('bite-small', .85, .9, sure=.3), al('blade_01', 1.4, .35, .04, sure=.1), al('blade_01', 1.55, .3, .085, sure=.1), al('cloth-heavy', .9, .5), bas=1.6, oda=.22, kalin=.42),
- 'buyu': lambda: kar(gum(110, 36, .36, 1.1), al('spell_01', .75, .7, sure=.6), al('spell_fire_07', .8, .45, once=.02), cit(.07, 500, 4500, .4), bas=1.6, oda=.4, kalin=.58),
- 'ates': lambda: kar(gum(90, 34, .4, 1.1), al('spell_fire_06', .75, 1, once=.02, sure=.9), al('spell_fire_07', .7, .6, .03, once=.02), cit(.12, 200, 2600, .6), bas=1.8, oda=.35, kalin=.52),
- 'buz': lambda: kar(gum(120, 50, .18, .8), al('stones_04', 1.35, .7), al('item_gem_03', .9, .7, .01), al('item_gem_03', 1.35, .5, .06), al('metal-ringing', 1.6, .3, .02, sure=.4), cit(.03, 3500, 11000, .5), bas=1.3, oda=.45, kalin=.35),
- 'simsek': lambda: kar(gum(100, 36, .3, 1), cizir(.38, 1), al('spell_02', .8, .6), cit(.02, 1500, 10000, .9), bas=2, oda=.4, kalin=.42),
+ 'ok': lambda: kar(al('fs-205938', once=.05, sure=.5), oda=.1),
+ 'yumruk': lambda: kar(al('fs-390462', kaz=1, once=.02), al('ken-punch-0', kaz=.7), cit(.01, 400, 3000, .35), oda=.12),
+ 'ates': lambda: kar(dil('fs-186932', 1.8, 3.9, sonus=1.1), gum(80, 32, .35, .4)),
+ 'buz': lambda: kar(dil('fs-709888', .52, 2.2, sonus=.8), gum(110, 50, .15, .4)),
+ 'simsek': lambda: kar(dil('fs-535952', .3, 2.3, sonus=1), dil('heavyzap', 0, .7, kaz=.7), al('ken-low', kaz=.6, once=.02, sure=.8)),
+ 'buyu': lambda: kar(dil('len-ruzgar-4', 1.1, 2.9, sonus=.8), dil('fs-413224', .31, 1.2, kaz=.6)),
+ # seçilenlerin havasına getirilenler (kullanıcı ayrıca seçmedi)
+ 'mizrak': lambda: kar(al('fs-205938', .72, .7, once=.05, sure=.5), al('fs-179222', .8, .9, once=.05, sure=.4), oda=.12),
+ 'sopa': lambda: kar(al('fs-464498', once=.03, sure=.4), al('wood_03', .82, .6), oda=.12),
+ 'pence': lambda: kar(al('hayvan', kaz=1, once=.03, sure=.4), al('fs-420674', 1.25, .55, once=.02, sure=.25), oda=.1),
 }
 USTE = {                                                     # vuruşun üstüne binen: kritik parlak ve çınlayan, öldüren kalın ve uzun; dus: gövde yere iner
  'kritik': lambda: kar(al('sword-unsheathe5', .8, .9, sure=.5), al('metal-ringing', 1.1, .7, .01, sure=.5), al('metal-ringing', .6, .4, sure=.6), gum(75, 32, .4, 1), bas=1.4, oda=.5, tepe=.8, kalin=.38),
  'oldur': lambda: kar(gum(62, 25, .8, 1.3), al('metal-ringing', .45, .6, sure=.6), al('stones_02', .6, .4, .05), al('sword-unsheathe5', .6, .5, sure=.5), hava(.7, 900, 150, .1, .35, .05), bas=1.7, oda=.6, tepe=.88, kalin=.6),
- 'dus': lambda: kar(gum(80, 36, .3, 1.1), al('cloth-heavy', .6, .5), al('chainmail2', .75, .45, .06), al('stones_02', .8, .25, .08), oda=.35, tepe=.8, kalin=.68),
+ 'dus': lambda: kar(dil('fs-504626', .4, 1.4, sonus=.5), al('ken-punch-2', .8, .5), oda=.12, tepe=.8),
 }
 
 
@@ -108,15 +113,20 @@ def guc(y):                                                  # kulağa gelen gü
     z = suz(y, 180) ** 2; n = int(.06 * SR); k = np.cumsum(np.concatenate([[0], z, np.zeros(n)])); return np.sqrt((k[n:] - k[:-n]).max() / n)
 
 
+def sinir(y): return np.where(abs(y) > .7, np.sign(y) * (.7 + .28 * np.tanh((abs(y) - .7) / .28)), y)      # .7 üstünü yumuşakça bastırır, ses kırpılmaz
+
+
+def mp3(y, yol): subprocess.run([FF, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '96k', str(yol)], input=y.astype(np.float32).tobytes(), check=True)
+
+
 def yaz(a):
-    ad, y = a; yol = CIK / f'v-{ad}.mp3'
-    subprocess.run([FF, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '64k', str(yol)], input=y.astype(np.float32).tobytes(), check=True)
+    ad, y = a; yol = CIK / f'v-{ad}.mp3'; mp3(y, yol)
     F, f = abs(np.fft.rfft(y)) ** 2, np.fft.rfftfreq(len(y), 1 / SR); u = f > 180
     return f"{ad:11s} {len(y) / SR:.2f} sn · tepe {abs(y).max():.2f} · güç {guc(y):.3f} · renk {(F * f)[u].sum() / F[u].sum():5.0f} Hz · kalın %{100 * F[f < 200].sum() / F.sum():3.0f} · {yol.stat().st_size // 1024} KB"
 
 
 if __name__ == '__main__':
-    kilic = DEGIS['kilic'](); hedef = guc(kilic)             # bütün silahlar kılıç kadar duyulsun
-    def esit(y): return np.tanh(y * hedef / guc(y) * 1.02) * .98 if hedef > guc(y) else y * hedef / guc(y)
-    l = [(a, f()) for a, f in SAVUR.items()] + [(a, kilic if a == 'kilic' else esit(f())) for a, f in DEGIS.items()] + [(a, f()) for a, f in USTE.items()]
+    # her vuruş aynı güçte (GUC), iyileşme daha sakin
+    l = [(a, f()) for a, f in SAVUR.items()] + [(a, sinir((y := f()) * GUC / guc(y))) for a, f in DEGIS.items()] + [(a, f()) for a, f in USTE.items()]
+    y = kar(dil('len-iyi-1', .3, 2.4, giris=.08, sonus=.9)); l.append(('iyiles', sinir(y * .13 / guc(y))))
     with ThreadPoolExecutor(3) as ex: print(*ex.map(yaz, l), sep='\n')

@@ -151,12 +151,29 @@ soz.mp3
   Link    : https://freesound.org/s/573157/
   Lisans  : Creative Commons 0 (http://creativecommons.org/publicdomain/zero/1.0/) (CC0, atif gerekmez)
 
-v-*.mp3  (23 dosya)
-  Ne icin : 3D savas: silahlarin savrulmasi ve degmesi, buyuler, kritik, olduren vurus, dusme (2026-12-29)
-  Kaynak  : Asagidaki uc paketten katmanlandi; tok govde, hava, cizirti sesleri kodla uretildi (araclar/vurus_sesi.py)
-            80 CC0 RPG SFX (rubberduck)      https://opengameart.org/content/80-cc0-rpg-sfx
+v-*.mp3  (24 dosya)
+  Ne icin : 3D savas: silahlarin savrulmasi ve degmesi, buyuler, kritik, olduren vurus, dusme, iyilesme (2026-12-29)
+  Kaynak  : Asagidaki kayitlardan katmanlandi; tok govde, hava, cizirti sesleri kodla uretildi (araclar/vurus_sesi.py)
+            80 CC0 RPG SFX (rubberduck)       https://opengameart.org/content/80-cc0-rpg-sfx
             Swishes Sound Pack (artisticdude) https://opengameart.org/content/swishes-sound-pack
             RPG Sound Pack (artisticdude)     https://opengameart.org/content/rpg-sound-pack
+            3 Melee sounds                    https://opengameart.org/content/3-melee-sounds
+            150 Combat Sound Effects          https://opengameart.org/content/150-combat-sound-effects
+              (icinden: lentikula Healing / Druid Spell Impacts, Kenney Impact ve Sci-fi Sounds, CoMiGo Bleeps and Bloops)
+            Knife Stab.wav by Mixedupmoviestuff  https://freesound.org/s/179222/
+            fire_explosion.wav by ReadeOnly  https://freesound.org/s/186932/
+            Arrow Impact by Twisted_Euphoria  https://freesound.org/s/205938/
+            Anvil Hit 2 by michorvath  https://freesound.org/s/270588/
+            Large Swede Stab with Whoosh.wav by minituffy  https://freesound.org/s/385966/
+            Punch in the face by Huminaatio  https://freesound.org/s/390462/
+            Energy impact 4 by ihitokage  https://freesound.org/s/413224/
+            Deep Cut / Slash / Gash by SypherZent  https://freesound.org/s/420674/
+            Sword Hit by qubodup  https://freesound.org/s/442769/
+            Punch/Kick Being Blocked by elynch0901  https://freesound.org/s/464498/
+            BODY FALL - V HVY - DIRT by leonelmail  https://freesound.org/s/504626/
+            Electro_Hit_04.wav by doudar41  https://freesound.org/s/535952/
+            Hit Impact Sword 3 by CogFireStudios  https://freesound.org/s/547042/
+            Ice Magic Arrow_type 01 by lotteria001  https://freesound.org/s/709888/
   Lisans  : Creative Commons 0 (http://creativecommons.org/publicdomain/zero/1.0/) (CC0, atif gerekmez)
 
 muzik.mp3  (ham adi: Mead and Moonlight.mp3)
