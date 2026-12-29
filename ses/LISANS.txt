@@ -151,6 +151,14 @@ soz.mp3
   Link    : https://freesound.org/s/573157/
   Lisans  : Creative Commons 0 (http://creativecommons.org/publicdomain/zero/1.0/) (CC0, atif gerekmez)
 
+v-*.mp3  (23 dosya)
+  Ne icin : 3D savas: silahlarin savrulmasi ve degmesi, buyuler, kritik, olduren vurus, dusme (2026-12-29)
+  Kaynak  : Asagidaki uc paketten katmanlandi; tok govde, hava, cizirti sesleri kodla uretildi (araclar/vurus_sesi.py)
+            80 CC0 RPG SFX (rubberduck)      https://opengameart.org/content/80-cc0-rpg-sfx
+            Swishes Sound Pack (artisticdude) https://opengameart.org/content/swishes-sound-pack
+            RPG Sound Pack (artisticdude)     https://opengameart.org/content/rpg-sound-pack
+  Lisans  : Creative Commons 0 (http://creativecommons.org/publicdomain/zero/1.0/) (CC0, atif gerekmez)
+
 muzik.mp3  (ham adi: Mead and Moonlight.mp3)
   Ne icin : Taverna muzigi
   Kaynak  : Kullanicinin Suno ile yaptigi sarki (2026-10-19)

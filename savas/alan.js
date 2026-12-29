@@ -32,6 +32,12 @@
     const goz = varMi(D.kisi, id) ? [id] : hep.filter(x => bilgi[x].taraf === 'oyuncu' && x.startsWith('s') && !bilgi[x].baygin);
     return new Set(hep.filter(x => goz.some(g => g === x || H.gorunur(D, g, x))));
   }
+  /* Bu oyuncunun tanımadığı düşmanlar: Set. Karanlık yerde (yerler.js karanlik) gördüğü ayaktaki kahramanlardan 20 ft uzaktakiler (HAKEM.isikta) ve hiç görmedikleri.
+     Adı, resmi ve canı ona yollanmaz; haritada silüeti durur, adı "?" yazar. */
+  function taninmaz(A, bilgi, id) {
+    const g = gorduk(A, bilgi, id), yer = yerBul(A.yer), kr = [...g].filter(x => bilgi[x].taraf === 'oyuncu' && !bilgi[x].baygin).map(x => A.kisi[x]);
+    return new Set(Object.keys(A.kisi).filter(x => varMi(bilgi, x) && bilgi[x].taraf === 'dusman' && (!g.has(x) || (!!yer && !!yer.karanlik && !H.isikta(kr, A.kisi[x])))));
+  }
   /* Oyuncuya giden hâl. Görmediği ve gizli düşman hiç yazılmaz; sıra onlardan birindeyse tur da yazılmaz. geri ve n yalnızca kendisininki. */
   function paket(A, bilgi, id) {
     const g = gorduk(A, bilgi, id);
@@ -53,13 +59,14 @@
     if (!h.ok) return yok(h.neden, B);
     return { ...y, alan: { ...B, tur: h.tur, geri: { id, yer: A.kisi[id], bedel: y.ft }, kisi: { ...A.kisi, [id]: y.yol[y.yol.length - 1] } } };
   }
-  /* Olay kime nasıl gider: { ne, id, hedef } ya da null. Oyuncunun görmediği taraf boş yazılır ("bir yerden vuruldun"). */
+  /* Olay kime nasıl gider: { ne, id, hedef } ya da null; vuruşta { kritik, iska, silah } da olabilir (silah yalnızca vuran görünüyorsa). Oyuncunun görmediği taraf boş yazılır ("bir yerden vuruldun"). */
   const NE = ['vur', 'hasar', 'dus', 'kalk'];
   function olay(A, bilgi, seat, o) {
     const g = gorduk(A, bilgi, seat), id = g.has(o.id) ? o.id : '', hedef = g.has(o.hedef) ? o.hedef : '';
-    return id || hedef ? { ne: o.ne, id, hedef } : null;
+    return id || hedef ? { ne: o.ne, id, hedef, ...ek(o, !!id) } : null;
   }
-  const olayOku = o => (o && typeof o === 'object' && NE.includes(o.ne) && (kimlik(o.id) || kimlik(o.hedef)) ? { ne: o.ne, id: kimlik(o.id) ? o.id : '', hedef: kimlik(o.hedef) ? o.hedef : '' } : null);
+  const ek = (o, silah) => (o.ne !== 'vur' ? {} : { ...(o.kritik === true && { kritik: true }), ...(o.iska === true && { iska: true }), ...(silah && H.VURUS.includes(o.silah) && { silah: o.silah }) });
+  const olayOku = o => (o && typeof o === 'object' && NE.includes(o.ne) && (kimlik(o.id) || kimlik(o.hedef)) ? { ne: o.ne, id: kimlik(o.id) ? o.id : '', hedef: kimlik(o.hedef) ? o.hedef : '', ...ek(o, true) } : null);
 
   // Oyuncuda: ağdan geleni süzer. Tanınmayan yer ya da bozuk biçim null (kartlı ekran kalır)
   function oku(v) {
@@ -80,5 +87,5 @@
     return { yer: a.yer, gorus: a.gorus, kisi: a.kisi, tur: a.tur, tk: typeof v.tk === 'string' ? v.tk.slice(0, 20) : '', geri, n };
   }
 
-  kok.ALAN = { kur, esitle, gorduk, paket, yuru, olay, olayOku, oku, kayitOku };
+  kok.ALAN = { kur, esitle, gorduk, taninmaz, paket, yuru, olay, olayOku, oku, kayitOku };
 })(typeof window !== 'undefined' ? window : globalThis);

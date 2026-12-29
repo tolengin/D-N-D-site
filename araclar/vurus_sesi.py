@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-Savaş alanının vuruş sesleri: üç aday takım. Kullanıcı savas-dene.html'de dinleyip birini seçer.
-Girdi:  gorseller/ses-ham/vurus/   (CC0 paketlerden: OpenGameArt "80 CC0 RPG SFX", "Swishes Sound Pack", "RPG Sound Pack";
-        opengameart.org/content/ 80-cc0-rpg-sfx · swishes-sound-pack · rpg-sound-pack). Seçilen takım ses/ klasörüne geçince ses/LISANS.txt'ye de yazılır
-Çıktı:  gorseller/ses-aday/{a,b,c}/<ad>.mp3
+Savaş alanının vuruş sesleri. Tarz: "Ağır" (üç aday arasından kullanıcı seçti, 2026-12-29); her silahın kendi sesi var.
+Girdi:  gorseller/ses-ham/vurus/   (CC0 paketler: OpenGameArt "80 CC0 RPG SFX", "Swishes Sound Pack", "RPG Sound Pack";
+        opengameart.org/content/ 80-cc0-rpg-sfx · swishes-sound-pack · rpg-sound-pack; ses/LISANS.txt'de yazılı)
+Çıktı:  ses/v-<ad>.mp3   (adlar savas/sahne.js SESLER ile aynı)
 Çalıştırma (proje klasöründe):  python araclar/vurus_sesi.py      Gerekenler: numpy, imageio-ffmpeg
 
-Bir vuruş üç katmandır: tok gövde (kalın, hesapla üretilir) + malzeme (kılıç, tahta, kumaş) + çatırtı (kısa ve tiz).
-A kuru: kısa, odasız. B ağır: gövde kalın ve uzun, taş oda yankısı. C yumuşak: tizi kısık, uzun oturumda yormaz.
+Bir vuruş üç katmandır: tok gövde (kalın, hesapla üretilir) + malzeme (çelik, tahta, kumaş, taş) + çatırtı (kısa ve tiz).
+Silahı ayıran malzemedir: hançer kısa ve ince, balta tahta ve taş, topuz çınlayan demir, asa kuru tahta, ok saplanıp titrer.
 """
 import pathlib, subprocess
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, imageio_ffmpeg
 KOK = pathlib.Path(__file__).resolve().parent.parent
-HAM, CIK, FF, SR = KOK / 'gorseller/ses-ham/vurus', KOK / 'gorseller/ses-aday', imageio_ffmpeg.get_ffmpeg_exe(), 44100
+HAM, CIK, FF, SR = KOK / 'gorseller/ses-ham/vurus', KOK / 'ses', imageio_ffmpeg.get_ffmpeg_exe(), 44100
 rast, bellek = np.random.default_rng(7), {}
 
 
@@ -65,37 +65,58 @@ def kar(*k, bas=0, oda=0, tepe=.89, kalin=0):                # katmanları üst 
     s = np.nonzero(abs(y) > .004 * abs(y).max())[0][-1] + 1; y = y[:s]; q = min(len(y), 900); y[-q:] *= np.linspace(1, 0, q); return y / abs(y).max() * tepe
 
 
-TAKIM = {
- 'a': lambda: {
-  'savur': kar(hava(.17, 500, 2600), al('swish-9', kaz=.35, gec=.05), tepe=.4), 'savur-agir': kar(hava(.28, 260, 1500), al('swish-7', .8, .5, .11), tepe=.5),
-  'yay': kar(gum(210, 120, .05, .8), al('wood_03', 1.1, .5), hava(.16, 900, 3000, .25, .45), tepe=.5), 'buyu-cik': kar(al('magic1', 1.15, .8, once=.12, sure=.5), hava(.25, 700, 2400, .4, .4), tepe=.45),
-  'kes': kar(gum(150, 72, .10, .9), al('blade_02', kaz=.75, ust=9000, sure=.25), al('cloth-heavy', kaz=.45), cit(.012, 1500, 8000, .5), kalin=0.45),
-  'ez': kar(gum(130, 62, .13, 1), al('wood_03', .8, .6), al('cloth-heavy', .9, .55), cit(.010, 700, 4000, .4), kalin=0.55),
-  'del': kar(gum(170, 90, .07, .8), al('wood_05', 1.2, .55), al('blade_01', 1.1, .4, sure=.15), cit(.008, 1500, 7000, .5), kalin=0.45),
-  'buyu': kar(gum(140, 60, .16, .8), al('spell_01', kaz=.8, sure=.5), cit(.05, 900, 5000, .3), kalin=0.5),
-  'kritik': kar(al('metal-ringing', .8, .7, sure=.5), gum(90, 48, .22, 1), tepe=.7, kalin=0.4), 'dus': kar(gum(95, 50, .16, 1), al('cloth-heavy', .75, .6), al('chainmail2', .9, .4, .05), tepe=.7, kalin=0.6) },
- 'b': lambda: {
-  'savur': kar(hava(.22, 300, 1900), al('swish-7', .85, .5, .07), oda=.15, tepe=.45), 'savur-agir': kar(hava(.38, 140, 1100), gum(70, 45, .16, .3, .14), al('swish-3', .7, .5, .16), oda=.2, tepe=.6),
-  'yay': kar(gum(170, 85, .09, 1), al('wood_03', .85, .5), hava(.2, 700, 2600, .25, .45), oda=.2, tepe=.6), 'buyu-cik': kar(al('magic1', .85, .8, once=.15, sure=.6), hava(.35, 300, 1800, .5, .5), oda=.35, tepe=.5),
-  'kes': kar(gum(120, 42, .26, 1.1), al('blade_03', .82, .7, sure=.3), al('metal_03', .8, .3, sure=.3), al('cloth-heavy', .7, .5), cit(.018, 900, 7000, .6), bas=1.7, oda=.32, kalin=0.55),
-  'ez': kar(gum(105, 38, .32, 1.2), al('item_stone_01', .8, .6), al('wood_03', .65, .5), cit(.02, 400, 3500, .5), bas=1.9, oda=.36, kalin=0.65),
-  'del': kar(gum(140, 55, .18, 1), al('wood_05', .9, .5), al('blade_01', .85, .5, sure=.2), cit(.012, 1200, 7000, .6), bas=1.6, oda=.28, kalin=0.52),
-  'buyu': kar(gum(110, 36, .36, 1.1), al('spell_01', .75, .7, sure=.6), al('spell_fire_07', .8, .45, once=.02), cit(.07, 500, 4500, .4), bas=1.6, oda=.4, kalin=0.58),
-  'kritik': kar(gum(70, 30, .5, 1.2), al('metal-ringing', .6, .5, sure=.6), al('stones_02', .7, .35, .04), bas=1.5, oda=.45, tepe=.8, kalin=0.55), 'dus': kar(gum(80, 36, .3, 1.1), al('cloth-heavy', .6, .5), al('chainmail2', .75, .45, .06), al('stones_02', .8, .25, .08), oda=.35, tepe=.8, kalin=0.68) },
- 'c': lambda: {
-  'savur': kar(hava(.18, 250, 1200), tepe=.32), 'savur-agir': kar(hava(.3, 150, 800), tepe=.42), 'yay': kar(gum(180, 110, .06, 1), hava(.16, 500, 1600, .3, .35), tepe=.42), 'buyu-cik': kar(al('magic1', .9, .9, once=.14, ust=2500, sure=.5), oda=.2, tepe=.38),
-  'kes': kar(gum(125, 62, .15, 1), al('cloth-heavy', .85, .6, ust=2500), al('blade_02', .8, .3, ust=4500, sure=.22), oda=.1, tepe=.8, kalin=0.6), 'ez': kar(gum(110, 55, .18, 1), al('cloth-heavy', .7, .7, ust=1800), al('wood_03', .7, .3, ust=2200), oda=.1, tepe=.8, kalin=0.66),
-  'del': kar(gum(145, 78, .10, 1), al('wood_05', .85, .4, ust=2800), al('cloth-heavy', 1.1, .35, ust=2500), oda=.08, tepe=.75, kalin=0.58), 'buyu': kar(gum(115, 52, .22, 1), al('spell_01', .8, .6, ust=2400, sure=.5), oda=.25, tepe=.75, kalin=0.62),
-  'kritik': kar(gum(85, 42, .34, 1), al('metal-ringing', .55, .22, ust=3000, sure=.5), oda=.25, tepe=.7, kalin=0.62), 'dus': kar(gum(85, 45, .2, 1), al('cloth-heavy', .6, .7, ust=1600), oda=.12, tepe=.65, kalin=0.7) },
+def titre(f, sure, kaz=1, gec=0):                             # saplanan okun sapı: hızla sönen titreşim
+    t = np.arange(int(sure * 3 * SR)) / SR; return gec, np.sin(2 * np.pi * f * t) * (.5 + .5 * np.sin(2 * np.pi * 27 * t)) * np.exp(-t / sure * 2) * kaz
+
+
+def cizir(sure, kaz=1, gec=0):                               # şimşek: rastgele kesilen tiz çıtırtı
+    t = np.arange(int(sure * SR)) / SR; k = np.repeat(rast.random(len(t) // 180 + 1) > .45, 180)[:len(t)]; x = suz(rast.standard_normal(len(t)) * k, 1800, 9000) * np.exp(-t / sure * 2.5); return gec, x / abs(x).max() * kaz
+
+
+SAVUR = {                                                    # havayı yaran silah, gerilen yay, elden çıkan büyü
+ 'savur-hafif': lambda: kar(hava(.13, 800, 3600), al('swish-9', 1.25, .5, .03), oda=.1, tepe=.38),
+ 'savur': lambda: kar(hava(.22, 300, 1900), al('swish-7', .85, .5, .07), oda=.15, tepe=.45),
+ 'savur-agir': lambda: kar(hava(.38, 140, 1100), gum(70, 45, .16, .3, .14), al('swish-3', .7, .5, .16), oda=.2, tepe=.6),
+ 'yay': lambda: kar(gum(170, 85, .09, 1), al('wood_03', .85, .5), hava(.2, 700, 2600, .25, .45), oda=.2, tepe=.6, kalin=.5),
+ 'arbalet': lambda: kar(al('item_misc_04', .8, .9), al('wood_05', .7, .8, .012), gum(190, 80, .08, .9, .012), al('metal-small2', .9, .4, .03), hava(.14, 900, 3200, .2, .4, .02), oda=.2, tepe=.65, kalin=.4),
+ 'buyu-cik': lambda: kar(al('magic1', .85, .8, once=.15, sure=.6), hava(.35, 300, 1800, .5, .5), oda=.35, tepe=.5),
+}
+DEGIS = {                                                    # silahın değmesi
+ 'kilic': lambda: kar(gum(120, 42, .26, 1.1), al('blade_03', .82, .7, sure=.3), al('metal_03', .8, .3, sure=.3), al('cloth-heavy', .7, .5), cit(.018, 900, 7000, .6), bas=1.7, oda=.32, kalin=.55),
+ 'hancer': lambda: kar(gum(170, 72, .10, .9), al('blade_01', 1.2, .9, sure=.13), al('blade_02', 1.3, .5, .02, sure=.12), al('cloth-heavy', 1.15, .4), cit(.007, 2200, 9000, .6), bas=1.5, oda=.2, kalin=.4),
+ 'buyukkilic': lambda: kar(gum(95, 34, .38, 1.2), al('blade_03', .62, .8, sure=.45), al('metal_03', .58, .55, .015, sure=.45), al('cloth-heavy', .55, .6), cit(.028, 600, 6000, .6), bas=1.9, oda=.42, kalin=.6),
+ 'balta': lambda: kar(gum(100, 38, .32, 1.2), al('wood_03', .5, .9), al('item_stone_01', .7, .6), al('blade_02', .62, .4, .008, sure=.25), cit(.022, 350, 3800, .7), bas=2, oda=.36, kalin=.58),
+ 'topuz': lambda: kar(gum(105, 40, .3, 1.2), al('metal-ringing', .72, .55, sure=.4), al('chainmail2', .7, .7), al('item_stone_01', .9, .4), cit(.016, 500, 5000, .5), bas=1.8, oda=.36, kalin=.58),
+ 'sopa': lambda: kar(gum(135, 58, .18, .9), al('wood_03', .82, 1), al('wood_05', .75, .8, .006), al('cloth-heavy', .9, .4), cit(.009, 800, 4500, .4), bas=1.5, oda=.26, kalin=.45),
+ 'mizrak': lambda: kar(gum(140, 55, .2, 1), al('wood_05', .85, .5), al('blade_01', .8, .6, sure=.2), al('cloth-heavy', .8, .5, .01), cit(.012, 1200, 7000, .6), bas=1.6, oda=.28, kalin=.52),
+ 'ok': lambda: kar(gum(185, 82, .08, .9), al('wood_05', 1.25, .8), titre(118, .16, .6, .01), cit(.006, 1500, 8000, .7), bas=1.4, oda=.2, kalin=.42),
+ 'yumruk': lambda: kar(gum(125, 50, .17, 1.2), al('cloth-heavy', .95, .9), al('chainmail2', 1.1, .15), cit(.014, 250, 1900, .7), bas=1.9, oda=.18, kalin=.6),
+ 'pence': lambda: kar(gum(130, 55, .14, .9), al('bite-small', .85, .9, sure=.3), al('blade_01', 1.4, .35, .04, sure=.1), al('blade_01', 1.55, .3, .085, sure=.1), al('cloth-heavy', .9, .5), bas=1.6, oda=.22, kalin=.42),
+ 'buyu': lambda: kar(gum(110, 36, .36, 1.1), al('spell_01', .75, .7, sure=.6), al('spell_fire_07', .8, .45, once=.02), cit(.07, 500, 4500, .4), bas=1.6, oda=.4, kalin=.58),
+ 'ates': lambda: kar(gum(90, 34, .4, 1.1), al('spell_fire_06', .75, 1, once=.02, sure=.9), al('spell_fire_07', .7, .6, .03, once=.02), cit(.12, 200, 2600, .6), bas=1.8, oda=.35, kalin=.52),
+ 'buz': lambda: kar(gum(120, 50, .18, .8), al('stones_04', 1.35, .7), al('item_gem_03', .9, .7, .01), al('item_gem_03', 1.35, .5, .06), al('metal-ringing', 1.6, .3, .02, sure=.4), cit(.03, 3500, 11000, .5), bas=1.3, oda=.45, kalin=.35),
+ 'simsek': lambda: kar(gum(100, 36, .3, 1), cizir(.38, 1), al('spell_02', .8, .6), cit(.02, 1500, 10000, .9), bas=2, oda=.4, kalin=.42),
+}
+USTE = {                                                     # vuruşun üstüne binen: kritik parlak ve çınlayan, öldüren kalın ve uzun; dus: gövde yere iner
+ 'kritik': lambda: kar(al('sword-unsheathe5', .8, .9, sure=.5), al('metal-ringing', 1.1, .7, .01, sure=.5), al('metal-ringing', .6, .4, sure=.6), gum(75, 32, .4, 1), bas=1.4, oda=.5, tepe=.8, kalin=.38),
+ 'oldur': lambda: kar(gum(62, 25, .8, 1.3), al('metal-ringing', .45, .6, sure=.6), al('stones_02', .6, .4, .05), al('sword-unsheathe5', .6, .5, sure=.5), hava(.7, 900, 150, .1, .35, .05), bas=1.7, oda=.6, tepe=.88, kalin=.6),
+ 'dus': lambda: kar(gum(80, 36, .3, 1.1), al('cloth-heavy', .6, .5), al('chainmail2', .75, .45, .06), al('stones_02', .8, .25, .08), oda=.35, tepe=.8, kalin=.68),
 }
 
 
+def guc(y):                                                  # kulağa gelen güç: 180 Hz üstünün en yüksek 60 ms'lik ortalaması
+    z = suz(y, 180) ** 2; n = int(.06 * SR); k = np.cumsum(np.concatenate([[0], z, np.zeros(n)])); return np.sqrt((k[n:] - k[:-n]).max() / n)
+
+
 def yaz(a):
-    t, ad, y = a; (CIK / t).mkdir(parents=True, exist_ok=True)
-    subprocess.run([FF, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '64k', str(CIK / t / f'{ad}.mp3')], input=y.astype(np.float32).tobytes(), check=True)
-    F, f = abs(np.fft.rfft(y)) ** 2, np.fft.rfftfreq(len(y), 1 / SR); ilk = np.argmax(abs(y) > .5 * abs(y).max()) / SR * 1000
-    return f"{t} {ad:11s} {len(y) / SR:.2f} sn · tepe {abs(y).max():.2f} · ilk yarı güç {ilk:4.0f} ms · kalın (<200) %{100 * F[f < 200].sum() / F.sum():3.0f} · tiz (>2k) %{100 * F[f > 2000].sum() / F.sum():3.0f} · {(CIK / t / f'{ad}.mp3').stat().st_size // 1024} KB"
+    ad, y = a; yol = CIK / f'v-{ad}.mp3'
+    subprocess.run([FF, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '64k', str(yol)], input=y.astype(np.float32).tobytes(), check=True)
+    F, f = abs(np.fft.rfft(y)) ** 2, np.fft.rfftfreq(len(y), 1 / SR); u = f > 180
+    return f"{ad:11s} {len(y) / SR:.2f} sn · tepe {abs(y).max():.2f} · güç {guc(y):.3f} · renk {(F * f)[u].sum() / F[u].sum():5.0f} Hz · kalın %{100 * F[f < 200].sum() / F.sum():3.0f} · {yol.stat().st_size // 1024} KB"
 
 
 if __name__ == '__main__':
-    with ThreadPoolExecutor(3) as ex: print(*ex.map(yaz, [(t, ad, y) for t, f in TAKIM.items() for ad, y in f().items()]), sep='\n')
+    kilic = DEGIS['kilic'](); hedef = guc(kilic)             # bütün silahlar kılıç kadar duyulsun
+    def esit(y): return np.tanh(y * hedef / guc(y) * 1.02) * .98 if hedef > guc(y) else y * hedef / guc(y)
+    l = [(a, f()) for a, f in SAVUR.items()] + [(a, kilic if a == 'kilic' else esit(f())) for a, f in DEGIS.items()] + [(a, f()) for a, f in USTE.items()]
+    with ThreadPoolExecutor(3) as ex: print(*ex.map(yaz, l), sep='\n')

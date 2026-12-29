@@ -175,5 +175,20 @@
   /* Karanlıkta tanımak: ayaktaki bir kahramanın meşalesi 20 ft (4 altıgen) aydınlatır. Dışındaki düşman görülür ama kim olduğu bilinmez */
   const ISIK_ALTIGEN = 4, isikta = (kahramanlar, k) => kahramanlar.some(h => HX.uzak(h, k) <= ISIK_ALTIGEN);
 
-  kok.HAKEM = { FT, isikta, gorunur, gorus, ulas, yuru, firsat, siper, menzil, hakAc, hakHarca, kalanFt, dizil };
+  /* Silahın türü: sesi ve kıvılcımı ondan gelir. ad: kâğıttaki silah ya da büyü adı (İngilizce / Türkçe); tanınmazsa hasar türüne bakılır ("1d6+3 slashing"); o da yoksa '' */
+  const TURLER = [
+    ['ates', /fire|flame|scorch|burning|ateş|alev/], ['buz', /frost|\bice\b|\bbuz/], ['simsek', /shocking|lightning|thunder|witch bolt|şimşek|yildirim/],
+    ['arbalet', /crossbow|arbalet/], ['ok', /bow\b|\byay\b|\bok\b|blowgun|üfleç|\bdart|sling\b|sapan|musket|pistol|tüfek|tabanca/], ['hancer', /dagger|hançer|sickle|orak|whip|kamçi|knife|biçak/],
+    ['buyukkilic', /greatsword|büyük kiliç|glaive/], ['balta', /axe\b|balta|halberd|teber|war pick|kazma/], ['topuz', /mace|topuz|hammer|çeki[çc]|\bmaul|gürz|flail|döven|morningstar/], ['sopa', /club|sopa|staff|\basa\b|değnek/],
+    ['mizrak', /spear|mizrak|javelin|cirit|\bpike|lance|kargi|trident/], ['kilic', /sword|kiliç|scimitar|\bpala\b|rapier|\bmeç/], ['pence', /bite|isirik|claw|pençe|fang|\bdiş/], ['yumruk', /unarmed|yumruk|tekme|fist|slam/],
+    ['buyu', /büyü|spell|eldritch|bolt|magic|touch/]
+  ];
+  const HASARDAN = [['kilic', /slash|kesici/], ['mizrak', /pierc|delici/], ['topuz', /bludg|ezici/], ['ates', /fire|ateş/], ['buz', /cold|soğuk/], ['simsek', /lightning|thunder|yildirim/], ['buyu', /force|radiant|necrotic|psychic|acid|poison/]];
+  const vurusTuru = (ad, hasar = '') => {
+    const k = s => String(s || '').replace(/[İI]/g, 'i').toLowerCase().replace(/ı/g, 'i').slice(0, 80), bak = (l, s) => (l.find(x => x[1].test(s)) || [''])[0];
+    return bak(TURLER, k(ad)) || bak(HASARDAN, k(hasar));
+  };
+  const VURUS = TURLER.map(x => x[0]);
+
+  kok.HAKEM = { FT, isikta, vurusTuru, VURUS, gorunur, gorus, ulas, yuru, firsat, siper, menzil, hakAc, hakHarca, kalanFt, dizil };
 })(typeof window !== 'undefined' ? window : globalThis);

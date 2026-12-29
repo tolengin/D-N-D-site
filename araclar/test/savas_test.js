@@ -105,6 +105,16 @@ console.log('Zar (sitedeki die işlevi, 1\'er milyon atış)');
   for (const kim of ['oyuncu', 'düşman']) dene(`${kim}: d20'nin her yüzü %5 ± 0,15`, () => { const s = Array(21).fill(0), N = 1e6; for (let i = 0; i < N; i++) s[die(20)]++; for (let y = 1; y <= 20; y++) assert.ok(Math.abs(s[y] / N * 100 - 5) < 0.15, `${y}: %${(s[y] / N * 100).toFixed(3)}`); });
   dene('düşmanın inisiyatifi de aynı zardan', () => assert.match(kod, /npcler\(\)\.filter\(npcSavasir\)\.map\(n => \(\{ n, d: die\(20\) \}\)\)/));
 }
+dene('silahın türü: SRD silahlarının hepsi tanınır, İngilizcesi ve Türkçesi aynı türü verir', () => {
+  const kod = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8'), b = kod.indexOf('const SILAHLAR = ['), l = [...kod.slice(b, kod.indexOf('\n];', b)).matchAll(/\['([^']+)', '([^']+)', '\w+'\]/g)];
+  assert.equal(l.length, 38); l.forEach(([, en, tr]) => { const e = HAKEM.vurusTuru(en + ': vuruş zarı'); assert.ok(HAKEM.VURUS.includes(e), en); assert.equal(HAKEM.vurusTuru(tr + ': vuruş zarı'), e, `${en} / ${tr}`); });
+  for (const [ad, t] of [['Dagger', 'hancer'], ['Shortsword', 'kilic'], ['Greatsword', 'buyukkilic'], ['Greataxe', 'balta'], ['Warhammer', 'topuz'], ['Quarterstaff', 'sopa'], ['Longbow', 'ok'], ['Hand Crossbow', 'arbalet'], ['Isırık: vuruş zarı', 'pence'], ['Yumruk / tekme: vuruş zarı', 'yumruk'], ['Fire Bolt: büyü saldırısı', 'ates'], ['Ray of Frost: büyü saldırısı', 'buz'], ['Ice Knife: büyü saldırısı', 'buz'], ['Shocking Grasp', 'simsek'], ['Eldritch Blast: büyü saldırısı', 'buyu']]) assert.equal(HAKEM.vurusTuru(ad), t, ad);
+  assert.equal(HAKEM.vurusTuru('Kemik çubuk', '1d6+2 bludgeoning'), 'topuz'); assert.equal(HAKEM.vurusTuru('Bilinmeyen', ''), ''); assert.equal(HAKEM.vurusTuru(undefined, null), '');
+});
+dene('vuruş sesleri: sahnenin çaldığı her ses dosyası ses/ klasöründe', () => {
+  const kod = fs.readFileSync(path.join(__dirname, '../../savas/sahne.js'), 'utf8'), l = kod.match(/const SESLER = \[([^\]]+)\]/)[1].match(/'[\w-]+'/g).map(x => x.slice(1, -1)).filter(x => x !== 'arbalet').concat('arbalet', HAKEM.VURUS);
+  l.forEach(ad => assert.ok(fs.existsSync(path.join(__dirname, `../../ses/v-${ad}.mp3`)), ad));
+});
 dene('karanlık: meşale 20 ft; 4 altıgendeki düşman tanınır, 5 altıgendeki tanınmaz, en yakın kahraman sayılır', () => {
   assert.equal(HAKEM.isikta(['0,0'], '4,0'), true); assert.equal(HAKEM.isikta(['0,0'], '5,0'), false); assert.equal(HAKEM.isikta(['0,0', '4,0'], '5,0'), true); assert.equal(HAKEM.isikta([], '0,0'), false);
 });

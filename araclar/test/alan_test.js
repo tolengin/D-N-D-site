@@ -27,6 +27,21 @@ dene('yalnız ben: arkadaşımın gördüğü bana gelmez; takımda gelir', () =
 dene('izleyen, oyunculardan birinin gördüğünü görür', () => { const A = ac(); A.kisi.sbbbb = '2,2'; A.kisi.n1111 = '1,2'; const p = ALAN.paket(A, B(), 'sizle'); assert.ok('n1111' in p.kisi && 'saaaa' in p.kisi); assert.equal('n3333' in p.kisi, false); });
 dene('paket ağdan geçip süzülünce aynı kalır', () => { const p = ALAN.paket(ac(), B(), 'saaaa'); assert.deepEqual(ALAN.oku(agdan(p)), p); });
 dene('oyuncuda bozuk paket zarar vermez', () => { for (const v of [null, 'x', { yer: 'yok' }, { yer: '__proto__' }]) assert.equal(ALAN.oku(v), null); const o = ALAN.oku({ yer: 'zindan', gorus: 'x', kisi: { saaaa: '99,99', '<b>': '0,0', sbbbb: '-7,-1' }, tur: { id: 'sbbbb', hiz: 1e99, yur: 'a' }, n: -4 }); assert.deepEqual(o.kisi, { sbbbb: '-7,-1' }); assert.equal(o.gorus, 'kendi'); assert.equal(o.tur.hiz, 500); assert.equal(o.tur.yur, 0); assert.equal(o.n, 0); });
+dene('tanınmaz: karanlık yerde 20 ft dışındaki ve hiç görülmeyen düşman; yakındaki ve dost tanınır; aydınlık yerde görülen hep tanınır', () => {
+  const A = ac(), b = B(), Y = globalThis.YERLER || window.YERLER, eski = Y.zindan.karanlik, g = ALAN.gorduk(A, b, 'saaaa'), t = ALAN.taninmaz(A, b, 'saaaa'), dus = Object.keys(A.kisi).filter(x => b[x].taraf === 'dusman');
+  dus.filter(x => !g.has(x)).forEach(x => assert.ok(t.has(x), x)); Object.keys(A.kisi).filter(x => b[x].taraf === 'oyuncu').forEach(x => assert.ok(!t.has(x), x));
+  const oy = [...g].filter(x => b[x].taraf === 'oyuncu' && !b[x].baygin); dus.filter(x => g.has(x)).forEach(x => assert.equal(t.has(x), Math.min(...oy.map(o => HX.uzak(A.kisi[o], A.kisi[x]))) > 4, x));
+  Y.zindan.karanlik = false; try { const t2 = ALAN.taninmaz(A, b, 'saaaa'); dus.filter(x => g.has(x)).forEach(x => assert.ok(!t2.has(x), x)); } finally { Y.zindan.karanlik = eski; }
+  assert.equal(eski, true);
+});
+dene('olay: kritik, ıska ve silah vuruşla gider; silah yalnızca vuran görünüyorsa; tanınmayan atılır', () => {
+  const A = ac(), f = (id, hedef, ek, ne = 'vur') => ALAN.olay(A, B(), 'saaaa', { ne, id, hedef, ...ek });
+  assert.deepEqual(f('saaaa', 'saaaa', { kritik: true, silah: 'hancer' }), { ne: 'vur', id: 'saaaa', hedef: 'saaaa', kritik: true, silah: 'hancer' });
+  assert.deepEqual(f('n1111', 'saaaa', { kritik: true, silah: 'balta' }), { ne: 'vur', id: '', hedef: 'saaaa', kritik: true });
+  assert.deepEqual(f('saaaa', 'saaaa', { kritik: 1, iska: false, silah: '<b>', x: 5 }), { ne: 'vur', id: 'saaaa', hedef: 'saaaa' });
+  assert.deepEqual(f('saaaa', 'saaaa', { kritik: true }, 'hasar'), { ne: 'hasar', id: 'saaaa', hedef: 'saaaa' });
+  assert.deepEqual(ALAN.olayOku({ ne: 'vur', id: 'saaaa', hedef: '', iska: true, silah: 'ok', kotu: 1 }), { ne: 'vur', id: 'saaaa', hedef: '', iska: true, silah: 'ok' });
+});
 dene('olay: görülmeyen taraf boş gider, ikisi de görülmüyorsa hiç gitmez', () => { const A = ac(), f = (id, hedef) => ALAN.olay(A, B(), 'saaaa', { ne: 'hasar', id, hedef }); assert.deepEqual(f('n1111', 'saaaa'), { ne: 'hasar', id: '', hedef: 'saaaa' }); assert.equal(f('n1111', 'n2222'), null); assert.equal(ALAN.olayOku({ ne: 'patla', id: 'saaaa' }), null); assert.deepEqual(ALAN.olayOku({ ne: 'vur', id: 'saaaa', hedef: '<i>' }), { ne: 'vur', id: 'saaaa', hedef: '' }); });
 
 console.log('Yürüme isteği');

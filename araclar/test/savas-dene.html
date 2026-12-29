@@ -12,20 +12,17 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 .pn h1{font:700 21px/1.2 Eczar,serif;margin:0}.pn p{margin:0;color:#b4abbf;font-size:14px}
 .pn button{font:600 15px Figtree,sans-serif;color:#f1ecf6;background:#26212e;border:2px solid #0a080d;padding:5px;cursor:pointer}
 .pn button:hover{background:#332c3d}.pn button[aria-pressed=true]{background:#4b7bec;color:#0a080d}
-.pn div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pn select{font:600 15px Figtree,sans-serif;color:#f1ecf6;background:#26212e;border:2px solid #0a080d;padding:5px}.pn div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .a3-olcu{font-size:16px}
 </style><link rel="stylesheet" href="../../savas/savas.css"></head><body>
 <div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Zindan hazırlanıyor</div><div class="a3-olcu"></div></div>
-<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Boş yeri sürükle: kamera.</p>
+<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Yana sürükle ya da soldaki oklar: kamera.</p>
 <button id="oto" aria-pressed="false">Kendiliğinden dövüşsünler</button>
 <div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
 <p>Ekip</p><div style="grid-template-columns:1fr 1fr 1fr" id="ekip"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div>
-<p>Karanlık (ışığı kahramanlar taşır)</p><div id="isik" style="grid-template-columns:1fr 1fr 1fr 1fr"><button data-v="eski">Eski</button><button data-v="az">Az</button><button data-v="orta">Orta</button><button data-v="cok">Çok</button></div>
-<p>Kamera</p><div id="kip"><button data-v="serbest">Serbest</button><button data-v="sabit">4 sabit açı</button></div>
-<div id="don" hidden><button data-v="-1">◀ Çevir</button><button data-v="1">Çevir ▶</button></div>
-<p>Vuruş sesi</p><div id="ses" style="grid-template-columns:1fr 1fr 1fr 1fr"><button data-v="">Yok</button><button data-v="a">Kuru</button><button data-v="b">Ağır</button><button data-v="c">Yumuşak</button></div>
-<p>Vuruşu dene</p><div id="guc" style="grid-template-columns:1fr 1fr 1fr"><button data-v="1">Olağan</button><button data-v="2">Ağır</button><button data-v="3">Öldüren</button></div>
-<button id="tas" aria-pressed="true">Taşlar altıgenin içinde</button>
+<p>Kritik ve öldüren efekti</p><div id="stil" style="grid-template-columns:1fr 1fr 1fr"><button data-v="0">Savuruş</button><button data-v="1">Kesik</button><button data-v="2">Boya</button></div>
+<p>Silah (sesi ve kıvılcımı)</p><select id="silah"><option value="kilic">Kılıç (kısa / uzun)</option><option value="hancer">Hançer</option><option value="buyukkilic">Büyük kılıç</option><option value="balta">Balta</option><option value="topuz">Topuz, çekiç</option><option value="sopa">Asa, sopa</option><option value="mizrak">Mızrak</option><option value="yumruk">Yumruk</option><option value="pence">Pençe, ısırık</option><option value="ok">Yay</option><option value="arbalet">Arbalet</option><option value="ates">Ateş büyüsü</option><option value="buz">Buz büyüsü</option><option value="simsek">Şimşek büyüsü</option><option value="buyu">Öbür büyüler</option></select>
+<p>Vuruşu dene</p><div id="guc"><button data-v="1">Olağan</button><button data-v="2">Ağır</button><button data-v="3">Kritik</button><button data-v="4">Öldüren</button></div>
 <button id="bas">Baştan</button><p id="ozet"></p></div>
 <script src="../../savas/altigen.js"></script><script src="../../savas/hakem.js"></script><script src="../../savas/yerler.js"></script><script src="../../savas/hareket.js"></script><script src="../../savas/iskelet.js"></script><script src="../../savas/sahne.js"></script>
 <script>
@@ -48,7 +45,7 @@ const resim = s => (YEREL && PIYON_RESIM[s] ? PIYON_RESIM[s] : KOK + `npc/${s}.w
 const EKIP = [[['Dorin', 'fighter'], ['Elvan', 'wizard'], ['Kuzgun', 'rogue'], ['Sena', 'monk'], ['Barış', 'ranger']], [['Alp', 'paladin'], ['Rüya', 'sorcerer'], ['Tunç', 'barbarian'], ['Defne', 'druid'], ['Ozan', 'bard']], [['Cem', 'cleric'], ['Mira', 'warlock'], ['Kuzgun', 'rogue'], ['Defne', 'druid'], ['Barış', 'ranger']]];
 const RENK = ['#4b7bec', '#f2b33d', '#9a6ae3', '#25b4c6', '#e0709a'], YERI = [1, 4, 3, 2, 0], CAN = [28, 18, 21, 22, 24];
 const DUS = [['Ork', 'ork', 0, 15], ['Ork 2', 'ork', 2, 15], ['Goblin', 'goblin', 7, 10], ['Haydut', 'haydut', 4, 11], ['Haydut 2', 'haydut', 5, 11], ['Goblin 2', 'goblin', 1, 10], ['İskelet', 'iskelet', 3, 13], ['Kurt', 'kurt', 6, 11]];
-let ekip = 0, isik = 'cok', tas = true, kip = 'serbest', takim = 'b';
+let ekip = 0, stil = 2;
 const ilkHal = () => [...EKIP[ekip].map(([ad, m], i) => ['s' + (i + 1), ad, m, '', RENK[i], O[YERI[i]], CAN[i]]), ...DUS.map(([ad, m, y, can], i) => ['n' + (i + 1), ad, m, m, '', U[y], can])];
 const UZAK = new Set(['wizard', 'sorcerer', 'warlock', 'cleric', 'druid', 'bard', 'ranger', 'haydut', 'goblin', 'iskelet', 'rogue', 'monk']);   // uzaktan vuranlar
 let L0, sira, hedef, s = null, dmGoz = false, piyon = false, oto = 0, gezi = null, mesgul = false, olc = [];
@@ -61,12 +58,10 @@ function ver() {
   gezi = canli(bul(sira)) && !mesgul && !bul(sira).dusman ? HAKEM.ulas(D, sira, 30) : null; s.isaret({ gezi, benim: sira === ben });
   return h;
 }
-function gorunus() { s.deneme.isik(isik); s.deneme.altigenTas(tas); document.querySelectorAll('#isik button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === isik)); $('#tas').setAttribute('aria-pressed', tas);
-  s.kameraKip(kip); $('#don').hidden = kip !== 'sabit'; [['#kip', kip], ['#ses', takim]].forEach(([q, v]) => document.querySelectorAll(q + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v))); }
-// Vuruş sesi: üç aday takım (araclar/vurus_sesi.py). Her çalışta ses biraz incelir ya da kalınlaşır ki tekrar gibi durmasın
-const SESLER = {}; window.SESGUNLUK = [];
-function sesHazirla() { if (takim) for (const ad of ['savur', 'savur-agir', 'yay', 'kes', 'ez', 'del', 'buyu', 'buyu-cik', 'kritik', 'dus']) { const k = takim + '/' + ad; if (!SESLER[k]) { SESLER[k] = new Audio(`../../gorseller/ses-aday/${k}.mp3`); SESLER[k].preload = 'auto'; } } }
-function sesCal(ad, g) { SESGUNLUK.push([+performance.now().toFixed(0), ad, g]); const a = takim && SESLER[takim + '/' + ad]; if (!a) return; const b = a.cloneNode(); b.volume = Math.min(1, 0.55 + 0.15 * g); b.preservesPitch = false; b.playbackRate = (g > 1 ? 0.94 : 1) * (0.95 + Math.random() * 0.1); b.play().catch(() => {}); }
+function gorunus() { s.deneme.stil(stil); document.querySelectorAll('#stil button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === stil)); }
+// Sesler sitedekinin aynısı (ses/v-<ad>.mp3). Her çalışta ses biraz incelir ya da kalınlaşır ki tekrar gibi durmasın
+const SESLER = Object.fromEntries(savasSahne.SESLER.map(ad => { const a = new Audio(`../../ses/v-${ad}.mp3`); a.preload = 'auto'; return [ad, a]; })); window.SESGUNLUK = [];
+function sesCal(ad, g) { SESGUNLUK.push([+performance.now().toFixed(0), ad, g]); const b = SESLER[ad].cloneNode(); b.volume = 0.75; b.preservesPitch = false; b.playbackRate = 0.95 + Math.random() * 0.1; b.play().catch(() => {}); }
 async function kur() {
   mesgul = false; L0 = ilkHal().map(([id, ad, model, img, renk, k, can]) => ({ id, ad, model, img: img ? resim(img) : '', renk: renk || '#c8465f', k, can, max: can, dusman: id[0] === 'n' })); sira = 's1'; hedef = '';
   if (s) { s.kapat(); $('.a3 canvas').replaceWith(document.createElement('canvas')); }
@@ -77,14 +72,19 @@ async function kur() {
   await s.yer(Y); gorunus(); const h = ver(); if (!TEST) s.calis(true); await h; $('.a3-perde').classList.add('git');
 }
 async function git(a, k, hepsi) { if (mesgul) return; const y = HAKEM.yuru(durum(), a.id, k, 30, hepsi || dmGoz ? { hepsi: true } : undefined); if (!y.ok) return; const n = y.yol.length; a.k = y.yol[n - 1]; mesgul = true; ver(); await bekle(n * 360 + 300); mesgul = false; ver(); }
-// guc: 0 zar atılır · 1 olağan · 2 ağır (canının yarısı) · 3 öldüren. Hasar vuruşla aynı anda verilir; sahne onu silahın değdiği ana bağlar
-async function vur(a, b, guc = 0) {
-  if (mesgul || !canli(a) || !canli(b)) return; mesgul = true; hedef = b.id; ver(); const u = HX.uzak(a.k, b.k);
-  s.oynat({ ne: 'vur', id: a.id, hedef: b.id }); s.oynat({ ne: 'hasar', id: '', hedef: b.id });
-  b.can = Math.max(0, b.can - (guc === 3 ? b.can : guc === 2 ? Math.ceil(b.max / 2) : guc ? 3 : 4 + Math.floor(Math.random() * 6))); ver(); await bekle((u > 1 ? 1150 + u * 130 : 1250) + (canli(b) ? 0 : 900)); mesgul = false; ver();
+// guc: 0 zar atılır (20'de bir kritik) · 1 olağan · 2 ağır (canının yarısı) · 3 kritik · 4 öldüren. Hasar vuruşla aynı anda verilir; sahne onu silahın değdiği ana bağlar
+async function vur(a, b, guc = 0, silah = '') {
+  if (mesgul || !canli(a) || !canli(b)) return; mesgul = true; hedef = b.id; ver(); const u = HX.uzak(a.k, b.k), kritik = guc === 3 || (!guc && Math.random() < 0.05);
+  s.oynat({ ne: 'vur', id: a.id, hedef: b.id, kritik, silah }); s.oynat({ ne: 'hasar', id: '', hedef: b.id });
+  b.can = Math.max(0, b.can - (guc === 4 ? b.can : guc === 2 ? Math.ceil(b.max / 2) : guc === 3 ? 9 : guc ? 3 : (4 + Math.floor(Math.random() * 6)) * (kritik ? 2 : 1))); ver(); await bekle((u > 1 ? 1150 + u * 130 : 1250) + (canli(b) ? 0 : 1100)); mesgul = false; ver();
 }
-// "Vuruşu dene": 1. oyuncu ork'un yanına konur, ork ayağa kalkar, istenen güçte vurulur
-async function dene(guc) { if (mesgul || oto) return; const a = bul('s1'), b = bul('n1'), D = durum(); sira = 's1'; b.can = b.max; if (HX.uzak(a.k, b.k) > 1) { const k = [...HAKEM.ulas({ ...D, kisi: { n1: b.k } }, 'n1', 5, { hepsi: true }).keys()].find(x => HX.uzak(x, b.k) === 1 && !L0.some(z => z.k === x)); if (k) a.k = k; } ver(); mesgul = true; const q = s.deneme.kisi; do await bekle(120); while (['s1', 'n1'].some(i => q.get(i) && (q.get(i).yuru || q.get(i).kalk))); mesgul = false; await vur(a, b, guc); }
+// "Vuruşu dene": silaha uyan kahraman ork'un yanına (yay ve büyüde birkaç altıgen öteye) konur, ork ayağa kalkar, istenen güçte vurulur
+async function dene(guc, silah = $('#silah').value) {
+  if (mesgul || oto) return; if (ekip) await ekipSec(0); const uzaktan = !['ok', 'arbalet'].includes(silah) ? (['ates', 'buz', 'simsek', 'buyu'].includes(silah) ? 's2' : '') : 's5', a = bul(uzaktan || 's1'), b = bul('n1'); sira = a.id; b.can = b.max; mesgul = true;
+  const uygun = () => (uzaktan ? HX.uzak(a.k, b.k) >= 2 && HX.uzak(a.k, b.k) <= 4 && HAKEM.gorunur(durum(), a.id, 'n1') : HX.uzak(a.k, b.k) === 1);
+  if (!uygun()) { const e = a.k, yan = [...HAKEM.ulas({ ...durum(), kisi: { n1: b.k } }, 'n1', uzaktan ? 20 : 5, { hepsi: true }).keys()].filter(x => !L0.some(z => z.k === x)); if (!yan.some(x => { a.k = x; return uygun(); })) a.k = e; }
+  ver(); const q = s.deneme.kisi; do await bekle(120); while ([a.id, 'n1'].some(i => q.get(i) && (q.get(i).yuru || q.get(i).kalk))); mesgul = false; await vur(a, b, guc, silah);
+}
 // Kendiliğinden dövüş: sırayla herkes en yakın karşı tarafa yürür ve vurur. En ağır durum: hepsi görünür, hep biri hareket eder
 async function dongu(no) {
   while (oto === no) {
@@ -103,15 +103,10 @@ $('#gor').onclick = e => { dmGoz = !dmGoz; e.target.setAttribute('aria-pressed',
 $('#piyon').onclick = async e => { piyon = !piyon; e.target.setAttribute('aria-pressed', piyon); await kur(); };
 const ekipSec = async v => { ekip = +v; document.querySelectorAll('#ekip button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); await kur(); };
 document.querySelectorAll('#ekip button').forEach(b => { b.onclick = () => ekipSec(b.dataset.v); });
-document.querySelectorAll('#kip button').forEach(b => { b.onclick = () => { kip = b.dataset.v; gorunus(); }; });
-document.querySelectorAll('#don button').forEach(b => { b.onclick = () => s.don(+b.dataset.v); });
-document.querySelectorAll('#ses button').forEach(b => { b.onclick = () => { takim = b.dataset.v; sesHazirla(); gorunus(); sesCal('kes', 1); }; });
+document.querySelectorAll('#stil button').forEach(b => { b.onclick = () => { stil = +b.dataset.v; gorunus(); dene(3); }; });
 document.querySelectorAll('#guc button').forEach(b => { b.onclick = () => dene(+b.dataset.v); });
-sesHazirla();
-document.querySelectorAll('#isik button').forEach(b => { b.onclick = () => { isik = b.dataset.v; gorunus(); }; });
-$('#tas').onclick = () => { tas = !tas; gorunus(); };
 $('#bas').onclick = () => kur();
 addEventListener('resize', () => s.boyut());
 await ekipSec(0);
-if (TEST) { window.DENE = { dene, kip: v => { kip = v; gorunus(); }, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
+if (TEST) { window.DENE = { dene, stil: v => { stil = v; gorunus(); }, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
 </script></body></html>
