@@ -5763,7 +5763,7 @@ function rollD20(label, parts, opt = {}) {
   }
   if (opt.gizliIstek) showRoll({ label: label + tag, total: '?', detail: '', flag: '', note: '', dice: dice.map(d => ({ s: d.s })), d20: true }, { gizliIstek: true });   // DM'in gizli isteği (BÖLÜM 10j): sayı bu ekranda bile görünmez
   else showRoll({ label: label + tag, total, detail, flag, note, dice, d20: true, ini: !!opt.ini, vur: !!opt.saldiri || (!!opt.kural && opt.kural.tur === 'saldiri'),
-    ...(opt.saldiri && { krit, iska: flag === 'crit-miss', silah: window.HAKEM ? HAKEM.vurusTuru(label, ((opt.kural || {}).a || {}).dmg || opt.hasarTuru) : '' }) });   // d20: hasar sayılmaz; ini: savaş sırasına yazılır (BÖLÜM 10b); krit / iska / silah: 3D savaşta vuruşun sesi ve görünüşü
+    ...(opt.saldiri && { krit, iska: flag === 'crit-miss', silah: vurusSilahi(label, (opt.kural || {}).a, opt.hasarTuru) }) });   // d20: hasar sayılmaz; ini: savaş sırasına yazılır (BÖLÜM 10b); krit / iska / silah: 3D savaşta vuruşun sesi ve görünüşü
   if (sec !== 'normal') { setDiceMode('normal'); save(); }   // elle seçilen avantaj / dezavantaj tek atışlıktır
   return { kept, total, krit };
 }
@@ -7272,6 +7272,8 @@ const esyaOzet = e => e.silah ? silahOzet(e, true) : e.zirh ? zirhOzet(e) : e.d;
 const EL_AD = { '': 'Ele al', sag: 'Sağ elde', sol: 'Sol elde', iki: 'İki elle', ikisi: 'İki elde' };
 const EL_KISA = { '': 'el', sag: 'Sağ', sol: 'Sol', iki: '2 el', ikisi: 'Çift' };   // kutudaki küçük etiket
 const atkSilah = a => { const e = esyaBul({ k: a.k, name: a.name }); return e && e.silah ? e : e && e.taban && ESYA[e.taban] && ESYA[e.taban].silah ? ESYA[e.taban] : null; };   // büyülü silahta tabanı
+// Vuruşun türü (ses ve efekt; savas/hakem.js) görünen addan değil katalogdaki silahtan gelir: Greatsword'un adı Excalibur olsa da büyük kılıçtır. Katalogda yoksa ada, o da olmazsa hasar türüne bakılır
+const vurusSilahi = (ad, a, hasar) => { const e = a && atkSilah(a); return window.HAKEM ? HAKEM.vurusTuru(e ? e.k : ad, (a && a.dmg) || hasar) : ''; };
 const silahOzSet = e => new Set(e ? e.silah.oz.map(o => o[0]) : []);
 const secimVar = (c, v) => Object.values(c.secim || {}).some(l => Array.isArray(l) && l.includes(v));
 function elSecenek(a) {
@@ -7400,7 +7402,7 @@ function meKutular(c) {                                                 // kendi
   return dolu.join('') + '<div class="mc-kt kt-yer" aria-hidden="true"></div>'.repeat(bos);   // boş yuvalar: ızgara hep tam
 }
 function atkOz(a) {
-  const e = esyaBul({ name: a.name });
+  const e = esyaBul({ k: a.k, name: a.name });
   if (!e || !e.silah) return { kisa: String(a.note || '').trim(), ipucu: '' };
   const oz = e.silah.oz;
   return { kisa: oz.map(([o, x]) => SILAH_OZ[o][1] + (o === 'cift' ? ' ' + x : '')).join(' · '),          // menzil açıklamada (satır kısa kalsın)
@@ -7673,11 +7675,20 @@ function meAdBasla(li) {                                               // masada
   inp.addEventListener('blur', () => bit(true));
   sp.replaceWith(inp); inp.focus(); inp.select();
 }
-const ESYA_AD = { i: -1, ad: '' };
+const ESYA_AD = { i: -1, ad: '', a: null, ak: '' };
+/* Saldırı satırının adı elle değişti. eskiK: değişmeden önceki silahı. Yeni ad başka bir silahın kendi adıysa satır artık odur; değilse (Excalibur) içeride eski silah kalır */
+function atkAdDegisti(a, eskiK) {
+  if (!a) return; const y = esyaBul({ name: a.name });
+  if (silahMi(y)) a.k = y.k; else if (!a.k && eskiK) a.k = eskiK; else return;
+  save();
+}
+document.addEventListener('focusin', e => { const el = e.target, r = el.dataset && el.dataset.f === 'name' && rowOf(el), a = r && r.list === 'attacks' && C.attacks[r.i]; if (a) { const x = esyaBul({ k: a.k, name: a.name }); ESYA_AD.a = a; ESYA_AD.ak = silahMi(x) ? x.k : ''; } });
 document.addEventListener('focusin', e => { const el = e.target, r = el.dataset && el.dataset.f === 'name' && rowOf(el); if (r && r.list === 'items' && C.items[r.i]) { ESYA_AD.i = r.i; ESYA_AD.ad = C.items[r.i].name; const x = esyaBul(C.items[r.i]); if (x && !C.items[r.i].k) C.items[r.i].k = x.k; } });
 document.addEventListener('change', e => {                             // kağıtta eşyanın adı değişince bağlı saldırı satırı da değişir
   const el = e.target; if (mode === 'peek' || el.dataset.f !== 'name') return;
-  const r = rowOf(el); if (!r || r.list !== 'items') return;
+  const r = rowOf(el); if (!r) return;
+  if (r.list === 'attacks') { atkAdDegisti(C.attacks[r.i], ESYA_AD.a === C.attacks[r.i] ? ESYA_AD.ak : ''); return; }
+  if (r.list !== 'items') return;
   const it = C.items[r.i]; if (!it) return;
   esyaBagla(C);
   let deg = false;

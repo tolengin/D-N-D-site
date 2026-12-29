@@ -16,12 +16,11 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 .a3-olcu{font-size:16px}
 </style><link rel="stylesheet" href="../../savas/savas.css"></head><body>
 <div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Zindan hazırlanıyor</div><div class="a3-olcu"></div></div>
-<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Yana sürükle ya da soldaki oklar: kamera.</p>
+<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Soldaki oklar: kamera.</p>
 <button id="oto" aria-pressed="false">Kendiliğinden dövüşsünler</button>
 <div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
 <p>Ekip</p><div style="grid-template-columns:1fr 1fr 1fr" id="ekip"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div>
-<p>Kritik ve öldüren efekti</p><div id="stil" style="grid-template-columns:1fr 1fr 1fr"><button data-v="0">Savuruş</button><button data-v="1">Kesik</button><button data-v="2">Boya</button></div>
-<p>Silah (sesi ve kıvılcımı)</p><select id="silah"><option value="kilic">Kılıç (kısa / uzun)</option><option value="hancer">Hançer</option><option value="buyukkilic">Büyük kılıç</option><option value="balta">Balta</option><option value="topuz">Topuz, çekiç</option><option value="sopa">Asa, sopa</option><option value="mizrak">Mızrak</option><option value="yumruk">Yumruk</option><option value="pence">Pençe, ısırık</option><option value="ok">Yay</option><option value="arbalet">Arbalet</option><option value="ates">Ateş büyüsü</option><option value="buz">Buz büyüsü</option><option value="simsek">Şimşek büyüsü</option><option value="buyu">Öbür büyüler</option></select>
+<p>Silah (sesi ve kritik efekti)</p><select id="silah"><option value="kilic">Kılıç (kısa / uzun)</option><option value="hancer">Hançer</option><option value="buyukkilic">Büyük kılıç</option><option value="balta">Balta</option><option value="topuz">Topuz, çekiç</option><option value="sopa">Asa, sopa</option><option value="mizrak">Mızrak</option><option value="yumruk">Yumruk</option><option value="pence">Pençe, ısırık</option><option value="ok">Yay</option><option value="arbalet">Arbalet</option><option value="ates">Ateş büyüsü</option><option value="buz">Buz büyüsü</option><option value="simsek">Şimşek büyüsü</option><option value="buyu">Öbür büyüler</option></select>
 <p>Vuruşu dene</p><div id="guc"><button data-v="1">Olağan</button><button data-v="2">Ağır</button><button data-v="3">Kritik</button><button data-v="4">Öldüren</button></div>
 <button id="bas">Baştan</button><p id="ozet"></p></div>
 <script src="../../savas/altigen.js"></script><script src="../../savas/hakem.js"></script><script src="../../savas/yerler.js"></script><script src="../../savas/hareket.js"></script><script src="../../savas/iskelet.js"></script><script src="../../savas/sahne.js"></script>
@@ -45,7 +44,7 @@ const resim = s => (YEREL && PIYON_RESIM[s] ? PIYON_RESIM[s] : KOK + `npc/${s}.w
 const EKIP = [[['Dorin', 'fighter'], ['Elvan', 'wizard'], ['Kuzgun', 'rogue'], ['Sena', 'monk'], ['Barış', 'ranger']], [['Alp', 'paladin'], ['Rüya', 'sorcerer'], ['Tunç', 'barbarian'], ['Defne', 'druid'], ['Ozan', 'bard']], [['Cem', 'cleric'], ['Mira', 'warlock'], ['Kuzgun', 'rogue'], ['Defne', 'druid'], ['Barış', 'ranger']]];
 const RENK = ['#4b7bec', '#f2b33d', '#9a6ae3', '#25b4c6', '#e0709a'], YERI = [1, 4, 3, 2, 0], CAN = [28, 18, 21, 22, 24];
 const DUS = [['Ork', 'ork', 0, 15], ['Ork 2', 'ork', 2, 15], ['Goblin', 'goblin', 7, 10], ['Haydut', 'haydut', 4, 11], ['Haydut 2', 'haydut', 5, 11], ['Goblin 2', 'goblin', 1, 10], ['İskelet', 'iskelet', 3, 13], ['Kurt', 'kurt', 6, 11]];
-let ekip = 0, stil = 2;
+let ekip = 0;
 const ilkHal = () => [...EKIP[ekip].map(([ad, m], i) => ['s' + (i + 1), ad, m, '', RENK[i], O[YERI[i]], CAN[i]]), ...DUS.map(([ad, m, y, can], i) => ['n' + (i + 1), ad, m, m, '', U[y], can])];
 const UZAK = new Set(['wizard', 'sorcerer', 'warlock', 'cleric', 'druid', 'bard', 'ranger', 'haydut', 'goblin', 'iskelet', 'rogue', 'monk']);   // uzaktan vuranlar
 let L0, sira, hedef, s = null, dmGoz = false, piyon = false, oto = 0, gezi = null, mesgul = false, olc = [];
@@ -58,7 +57,6 @@ function ver() {
   gezi = canli(bul(sira)) && !mesgul && !bul(sira).dusman ? HAKEM.ulas(D, sira, 30) : null; s.isaret({ gezi, benim: sira === ben });
   return h;
 }
-function gorunus() { s.deneme.stil(stil); document.querySelectorAll('#stil button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === stil)); }
 // Sesler sitedekinin aynısı (ses/v-<ad>.mp3). Her çalışta ses biraz incelir ya da kalınlaşır ki tekrar gibi durmasın
 const SESLER = Object.fromEntries(savasSahne.SESLER.map(ad => { const a = new Audio(`../../ses/v-${ad}.mp3`); a.preload = 'auto'; return [ad, a]; })); window.SESGUNLUK = [];
 function sesCal(ad, g) { SESGUNLUK.push([+performance.now().toFixed(0), ad, g]); const b = SESLER[ad].cloneNode(); b.volume = 0.75; b.preservesPitch = false; b.playbackRate = 0.95 + Math.random() * 0.1; b.play().catch(() => {}); }
@@ -69,7 +67,7 @@ async function kur() {
   s = savasSahne(THREE, $('.a3 canvas'), { etiket: $('.a3-etiket'), ac, asker3d: !piyon, doku, azalt: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
     olay: { ses: sesCal, altigen: k => { if (!oto && gezi && gezi.has(k) && gezi.get(k).dur) git(bul(sira), k); }, kisi: id => { const b = bul(id); if (!oto && b.dusman && canli(b)) vur(bul(sira), b); }, koptu: () => { $('#bilgi').textContent = 'Ekran kartı bağlantısı koptu.'; },
       olcu: o => { if (o.hareketli) olc.push(o.kare); $('.a3-olcu').textContent = `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms`; const l = olc.slice(-30); if (l.length > 2) $('#ozet').textContent = `Hareket varken: ortalama ${Math.round(l.reduce((a, b) => a + b) / l.length)}, en düşük ${Math.min(...l)} kare/sn. ${Math.round(o.ucgen / 1000)} bin üçgen.`; } } });
-  await s.yer(Y); gorunus(); const h = ver(); if (!TEST) s.calis(true); await h; $('.a3-perde').classList.add('git');
+  await s.yer(Y); const h = ver(); if (!TEST) s.calis(true); await h; $('.a3-perde').classList.add('git');
 }
 async function git(a, k, hepsi) { if (mesgul) return; const y = HAKEM.yuru(durum(), a.id, k, 30, hepsi || dmGoz ? { hepsi: true } : undefined); if (!y.ok) return; const n = y.yol.length; a.k = y.yol[n - 1]; mesgul = true; ver(); await bekle(n * 360 + 300); mesgul = false; ver(); }
 // guc: 0 zar atılır (20'de bir kritik) · 1 olağan · 2 ağır (canının yarısı) · 3 kritik · 4 öldüren. Hasar vuruşla aynı anda verilir; sahne onu silahın değdiği ana bağlar
@@ -103,10 +101,9 @@ $('#gor').onclick = e => { dmGoz = !dmGoz; e.target.setAttribute('aria-pressed',
 $('#piyon').onclick = async e => { piyon = !piyon; e.target.setAttribute('aria-pressed', piyon); await kur(); };
 const ekipSec = async v => { ekip = +v; document.querySelectorAll('#ekip button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); await kur(); };
 document.querySelectorAll('#ekip button').forEach(b => { b.onclick = () => ekipSec(b.dataset.v); });
-document.querySelectorAll('#stil button').forEach(b => { b.onclick = () => { stil = +b.dataset.v; gorunus(); dene(3); }; });
 document.querySelectorAll('#guc button').forEach(b => { b.onclick = () => dene(+b.dataset.v); });
 $('#bas').onclick = () => kur();
 addEventListener('resize', () => s.boyut());
 await ekipSec(0);
-if (TEST) { window.DENE = { dene, stil: v => { stil = v; gorunus(); }, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
+if (TEST) { window.DENE = { dene, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
 </script></body></html>

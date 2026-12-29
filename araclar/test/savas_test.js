@@ -109,6 +109,7 @@ dene('silahın türü: SRD silahlarının hepsi tanınır, İngilizcesi ve Türk
   const kod = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8'), b = kod.indexOf('const SILAHLAR = ['), l = [...kod.slice(b, kod.indexOf('\n];', b)).matchAll(/\['([^']+)', '([^']+)', '\w+'\]/g)];
   assert.equal(l.length, 38); l.forEach(([, en, tr]) => { const e = HAKEM.vurusTuru(en + ': vuruş zarı'); assert.ok(HAKEM.VURUS.includes(e), en); assert.equal(HAKEM.vurusTuru(tr + ': vuruş zarı'), e, `${en} / ${tr}`); });
   for (const [ad, t] of [['Dagger', 'hancer'], ['Shortsword', 'kilic'], ['Greatsword', 'buyukkilic'], ['Greataxe', 'balta'], ['Warhammer', 'topuz'], ['Quarterstaff', 'sopa'], ['Longbow', 'ok'], ['Hand Crossbow', 'arbalet'], ['Isırık: vuruş zarı', 'pence'], ['Yumruk / tekme: vuruş zarı', 'yumruk'], ['Fire Bolt: büyü saldırısı', 'ates'], ['Ray of Frost: büyü saldırısı', 'buz'], ['Ice Knife: büyü saldırısı', 'buz'], ['Shocking Grasp', 'simsek'], ['Eldritch Blast: büyü saldırısı', 'buyu']]) assert.equal(HAKEM.vurusTuru(ad), t, ad);
+  for (const [ad, t] of [['Thorn Whip: büyü saldırısı', 'buyu'], ['Büyü saldırısı', 'buyu'], ['Witch Bolt: büyü saldırısı', 'simsek']]) assert.equal(HAKEM.vurusTuru(ad), t, ad);
   assert.equal(HAKEM.vurusTuru('Kemik çubuk', '1d6+2 bludgeoning'), 'topuz'); assert.equal(HAKEM.vurusTuru('Bilinmeyen', ''), ''); assert.equal(HAKEM.vurusTuru(undefined, null), '');
 });
 dene('vuruş sesleri: sahnenin çaldığı her ses dosyası ses/ klasöründe', () => {

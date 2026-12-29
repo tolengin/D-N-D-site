@@ -34,6 +34,9 @@
   /* Sesler (site çalar: ses/v-<ad>.mp3, araclar/vurus_sesi.py). SAVUR: silah havada; sonra değdiği türün sesi; kritikte ve öldürende üstüne bir kat daha */
   const SAVUR = { hancer: 'savur-hafif', yumruk: 'savur-hafif', pence: 'savur-hafif', balta: 'savur-agir', buyukkilic: 'savur-agir' }, EZER = new Set(['topuz', 'sopa', 'yumruk', 'pence']), DELER = new Set(['ok', 'mizrak']), BUYULU = new Set(['ates', 'buz', 'simsek', 'buyu']);
   const SESLER = ['savur-hafif', 'savur', 'savur-agir', 'yay', 'arbalet', 'buyu-cik', ...HK.VURUS.filter(v => v !== 'arbalet'), 'kritik', 'oldur', 'dus'];
+  /* Kritik ve öldüren vuruşun efekti: [çizim, kalınlık, varsa kendi rengi]. Çizimler vgM'de: 0 savuruş · 1 kısa kesikler · 2 delme · 3 alev · 4 buz · 5 şimşek · 6 büyü · 7 yumruk.
+     Ağır silahlar aynı savuruşun kalınını alır; ok, arbalet, mızrak ve atılan her şey aynı delmeyi */
+  const EFEKT = { kilic: [0, 1], buyukkilic: [0, 1.45], balta: [0, 1.45], topuz: [0, 1.45], sopa: [0, 1.2], hancer: [1, 2], pence: [1, 3], ok: [2, 1], arbalet: [2, 1.25], mizrak: [2, 1.25], yumruk: [7, 1], ates: [3, 1, '#ff6a1f'], buz: [4, 1, '#58b4f2'], simsek: [5, 1, '#8d86ff'], buyu: [6, 1] };
   const PIYON = { kisi: 'piyon', boy: 1.75, silah: 'kilic', yakin: 'yakin', uzak: 'menzil', mermi: 'ok' };
   /* Yerin görünümü. Malzeme adları Blender'daki taslaktan gelir; renk sırası: zemin, su, moloz, duvar, duvarın üstü, taş, ahşap, koyu, demir, alev, çuval.
      gok: yukarıdan, alt: yerden gelen ışık · ay: gölge düşüren ışık · mesale: rengi, gücü · isik: ISIK'taki karanlık · tas: her altıgen kendi taşı. Zindanın "gece" ışığını kullanıcı seçti (2026-12-28) */
@@ -519,6 +522,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     function vur(a, b, t, o = {}) {
       const n = b ? HX.uzak(a.k, b.k) : 1, sl = o.silah || '', Qa = bicim(a, n, sl), Q = A.saldiri[Qa], y = yaw0(a, t), d = b ? yonu(a, b) : [Math.sin(y), Math.cos(y)];
       const tur = Q.mermi === 'isik' ? (BUYULU.has(sl) ? sl : 'buyu') : Q.mermi ? { mizrak: 'mizrak', balta: 'balta', hancer: 'hancer' }[a.M.mermi] || 'ok' : sl && sl !== 'ok' && sl !== 'arbalet' ? sl : a.M.silah;
+      const br = Q.mermi === 'isik' ? (EFEKT[tur] || [])[2] || a.M.isik : '';                         // büyünün rengi: ateş, buz, şimşek kendi renginde; öbürleri sınıfınkinde
       if (b) { cevir(a, Math.atan2(d[0], d[1]), t); if (ayakta(b) && !b.yuru) cevir(b, Math.atan2(-d[0], -d[1]), t + 0.1); }
       if (azalt()) { if (b) b.vuran = { d, t, kim: a.id, nerede: a.k, hedefte: b.k, Q: Qa, tur, kritik: !!o.kritik, silah: sl }; a.parla = { t, g: 0.12, r: [0.7, 0.7, 0.9] }; return; }
       if (a.saldiri || a.darbe || a.siraT !== null) devret(a, t);
@@ -528,11 +532,11 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
         const p = a.g.position, q = b.g.position, m = Math.max(0.2, Math.hypot(q.x - p.x, q.z - p.z) - 0.8), y0 = a.M.boy * 0.66, y1 = b.M.boy * 0.56;
         // yolun üstünde biri duruyorsa mermi onun başının üstünden aşar
         const engel = [...kisi.values()].some(x => { if (x === a || x === b || !ayakta(x)) return false; const e = x.g.position.x - p.x, f = x.g.position.z - p.z, s = e * d[0] + f * d[1]; return s > 0.3 && s < m + 0.5 && Math.abs(e * d[1] - f * d[0]) < 0.65; });
-        mermi = { t: cikis, basla: t, s: m / Q.ucusHizi, tur: Q.mermi === 'isik' ? 'isik' : a.M.mermi || 'ok', renk: a.M.isik || '#9fbcff', kime: b.id, d, a: [p.x + d[0] * 0.5, y0, p.z + d[1] * 0.5], b: [p.x + d[0] * (0.5 + m), y1, p.z + d[1] * (0.5 + m)], kavis: engel ? 1.5 : Q.mermi === 'isik' ? 0.1 : 0.28 };
+        mermi = { t: cikis, basla: t, s: m / Q.ucusHizi, tur: Q.mermi === 'isik' ? 'isik' : a.M.mermi || 'ok', renk: br || a.M.isik || '#9fbcff', kime: b.id, d, a: [p.x + d[0] * 0.5, y0, p.z + d[1] * 0.5], b: [p.x + d[0] * (0.5 + m), y1, p.z + d[1] * (0.5 + m)], kavis: engel ? 1.5 : Q.mermi === 'isik' ? 0.1 : 0.28 };
         if (a.isk) { mermi.kim = a; mermi.el = Q.mermi === 'isik' ? CIKIS[a.isk.sonraki('buyu')] || 'sag' : 'sag'; }   // iskeletli: elinden çıkar
-        varis = cikis + mermi.s; sonAtis = { ...mermi, t: varis }; if (Q.mermi === 'isik') sonra(varis, u => { cak = { t: u, x: q.x - d[0] * 0.4, y: y1, z: q.z - d[1] * 0.4, b: 2.1, r: a.M.isik }; });
+        varis = cikis + mermi.s; sonAtis = { ...mermi, t: varis }; if (Q.mermi === 'isik') sonra(varis, u => { cak = { t: u, x: q.x - d[0] * 0.4, y: y1, z: q.z - d[1] * 0.4, b: 2.1, r: br }; });
       }
-      if (b) b.vuran = { d, t: varis, kim: a.id, nerede: a.k, hedefte: b.k, Q: Qa, renk: Q.mermi === 'isik' ? a.M.isik : '', tur, kritik: !!o.kritik && !o.iska, silah: sl };
+      if (b) b.vuran = { d, t: varis, kim: a.id, nerede: a.k, hedefte: b.k, Q: Qa, renk: br, tur, kritik: !!o.kritik && !o.iska, silah: sl };
       sonra(Math.max(t, cikis - (Q.mermi ? 0 : Q.atil + 0.03)), () => cal(Qa === 'menzil' ? (sl === 'arbalet' ? 'arbalet' : 'yay') : Q.mermi === 'isik' ? 'buyu-cik' : Qa === 'agir' ? 'savur-agir' : SAVUR[tur] || 'savur'));
       if (!Q.mermi) kilic = { p: a, t0: t + Q.geri + Q.bekle, t1: t + H.vurusAni(Q), l: [] };
       if (b && o.iska) sonra(varis - A.kacin.once, u => { if (ayakta(b) && !b.saldiri && !b.darbe && !b.yuru) b.kacin = { t: u, yon: n % 2 ? 1 : -1 }; });
@@ -545,7 +549,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       cal(tur, g); if (g === 4) cal('oldur', g); if (kr) cal('kritik', g);
       if (a && a.saldiri && !a.saldiri.Q.mermi) { a.saldiri.ekT = t; a.saldiri.ek = tut + A.tutus.ani; }      // vuran da donar
       if (g > 1) tekme = { t, d, g: [0, 0, 0.05, 0.11, 0.15][g], yakin: [0, 0, 0.025, 0.09, 0.14][g] };
-      if (g > 2) vurgu = { t, tut, g, d, p, r: p.v.dusman ? (w && w.renk) || (g === 4 ? '#ff5a2b' : '#ffb02e') : '#c2304f', tohum: rast() * 50 };
+      if (g > 2) { const at = w && A.saldiri[w.Q].mermi, e = EFEKT[at && at !== 'isik' ? 'ok' : tur] || EFEKT.kilic; vurgu = { t, tut, g, d, p, e, kim: w && w.kim, r: (w && w.renk) || e[2] || (p.v.dusman ? (g === 4 ? '#ff5a2b' : '#ffb02e') : '#c2304f'), tohum: rast() * 50 }; }
       kivilcim(p, t, d, tur, g, w && w.renk);
       const x = p.g.position; cak = { t, x: x.x - d[0] * 0.42, y: p.M.boy * 0.6, z: x.z - d[1] * 0.42, b: 0.45 + 0.15 * g, r: w && w.renk || undefined }; if (sonAtis && sonAtis.kime === p.id && t - sonAtis.t < 60 && sonAtis.tur !== 'isik') sapla(p, sonAtis);
       if (!p.isk || p.saldiri || p.darbe || p.kacin) devret(p, t, p.isk ? 0.1 : 0.18);       // iskeletlinin sarsılması beklerkenki duruşun üstüne biner: gecikmesin
@@ -696,43 +700,71 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     const kvAg = new T.Points(kvG, new T.PointsMaterial({ size: 0.13, map: benek, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); kvAg.frustumCulled = false; S.add(kvAg); atilacak.push(kvAg.material);
     const kvY = Array.from({ length: KV }, () => [rast() * 2 - 1, rast(), rast() * 2 - 1, 0.45 + rast() * 0.55]);
     function kivilcim(p, t, d, tur, g, renk) { const x = p.g.position; kivil = { t, d, g, x: x.x - d[0] * 0.3, y: p.M.boy * 0.62, z: x.z - d[1] * 0.3, n: Math.min(KV, Math.round((EZER.has(tur) ? 12 : DELER.has(tur) ? 10 : 18) * (0.8 + 0.4 * g))), r: new T.Color(renk || (EZER.has(tur) ? '#b9a88e' : '#ffb055')), hiz: (EZER.has(tur) ? 2.1 : 3.6) * (0.85 + 0.15 * g) }; }
-    /* Kritik ve öldüren vuruş (çizgi film gibi): kamera yüzüne bakan tek kare, resmi yok, gölgelendiricide çizilir; yerde bir halka.
-       Vuruş donarken parlar, sahne o sürede kararır (beyaz patlama yok), sonra dağılır. Hilale, yıldıza ve haça benzemesin diye savuruş tek yana kalınlaşır, parıltının kolları düzensizdir. stil: 0 savuruş · 1 kesik · 2 boya */
-    let vurgu = null, stil = 2;
-    const vgM = tur => { const m = new T.ShaderMaterial({ transparent: true, depthTest: !!tur, depthWrite: false, side: T.DoubleSide, uniforms: { uG: { value: 0 }, uC: { value: 1 }, uY: { value: 0 }, uCiz: { value: 0 }, uTo: { value: 0 }, uAci: { value: 0 }, uStil: { value: 0 }, uTur: { value: tur }, uB: { value: new T.Color() } },
-      vertexShader: 'varying vec2 vP; varying vec2 vH; uniform float uAci; void main(){ vec2 p=position.xy*2.; vH=p; float c=cos(uAci),s=sin(uAci); vP=vec2(c*p.x+s*p.y,-s*p.x+c*p.y); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `varying vec2 vP; varying vec2 vH; uniform float uG,uC,uY,uCiz,uTo,uStil,uTur; uniform vec3 uB;
+    /* Kritik ve öldüren vuruş (çizgi film gibi): kamera yüzüne bakan tek kare, resmi yok, gölgelendiricide çizilir; yerde bir halka. Çizimi silahtan gelir (EFEKT).
+       Vuruş donarken parlar, sahne o sürede kararır (beyaz patlama yok), sonra dağılır. Hiçbiri hilale, yıldıza, haça benzemesin: savuruş tek yana kalınlaşır, kesikler birbirini kesmez, kollar düzensizdir; ortası boştur ki vurulan görünsün.
+       vP: x vuruşun yönü (uAy: savuruş ters yandansa aynalanır) · vH: ekranın kendisi · uG çıkış, uC dağılma, uZa saniye, uKal kalınlık ya da adet */
+    let vurgu = null;
+    const vgM = tur => { const m = new T.ShaderMaterial({ transparent: true, depthTest: !!tur, depthWrite: false, side: T.DoubleSide, uniforms: { uG: { value: 0 }, uC: { value: 1 }, uY: { value: 0 }, uCiz: { value: 0 }, uTo: { value: 0 }, uAci: { value: 0 }, uAy: { value: 1 }, uZa: { value: 0 }, uKal: { value: 1 }, uStil: { value: 0 }, uTur: { value: tur }, uB: { value: new T.Color() } },
+      vertexShader: 'varying vec2 vP; varying vec2 vH; uniform float uAci,uAy; void main(){ vec2 p=position.xy*2.; vH=p; float c=cos(uAci),s=sin(uAci); vP=vec2(c*p.x+s*p.y,(-s*p.x+c*p.y)*uAy); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `varying vec2 vP; varying vec2 vH; uniform float uG,uC,uY,uCiz,uTo,uZa,uKal,uStil,uTur; uniform vec3 uB;
         const vec3 K=vec3(.018,.010,.022), A=vec3(1.,.90,.70);
         float h1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
         float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+        float zz(float x,float s){float i=floor(x);return mix(h1(vec2(i,s)),h1(vec2(i+1.,s)),x-i)-.5;}
+        float kb(float d){return 1.-smoothstep(-.005,.005,d);}
         float ke(float d){float w=fwidth(d)*.75+1e-4;return 1.-smoothstep(-w,w,d);}
         vec4 S;
         void ust(vec3 c,float a){float o=a+S.a*(1.-a);S=vec4((c*a+S.rgb*S.a*(1.-a))/max(o,1e-4),o);}
+        void savurus(vec2 p,float r,float th){ float s=clamp((1.55-th)/2.9,0.,1.),w=.125*uKal*pow(s,1.6)*smoothstep(1.,.90,s)*(1.-uC),R=.84-.20*s,d=abs(r-R)-w+uC*(n2(p*8.+uTo)-.2)*.16; float a=ke(mix(1.6,-1.6,uG)-th)*ke(th-1.55)*ke(-1.35-th);
+          ust(K,ke(d-.024*s)*a*.9); ust(uB,ke(d)*a); ust(A,ke(max(d,R+w*.15-r))*a); float R2=R-.17*uKal,d2=abs(r-R2)-w*.22; ust(uB,ke(d2)*a); }
+        void kesikler(vec2 p){ bool pen=uKal>2.5; for(int i=0;i<3;i++){ float f=float(i); if(f>uKal-.5) break; float yon=pen||i==0?1.:-1.,g=clamp((uZa-(pen?.012:.085)*f)/.05,0.,1.); if(g<=0.) continue;
+            vec2 q=p-vec2((f-(uKal-1.)*.5)*(pen?.25:.36)+(pen?0.:.06),(h1(vec2(f,uTo))-.5)*.12); q.y*=yon; float L=(pen?.60:.74)-.07*f; q.x-=.16*(1.-q.y*q.y/(L*L))*(pen?1.:.8)+q.y*.10*yon; float s=clamp((L-q.y)/(2.*L),0.,1.),w=(pen?.052:.060)*pow(s,.9)*smoothstep(1.,.80,s)*1.5*(1.-uC); if(pen) w*=.8+.4*n2(vec2(q.y*14.,f+uTo));
+            float d=abs(q.x)-w,a=ke(mix(L,-L,g)-q.y)*ke(abs(q.y)-L); ust(K,ke(d-.024*s)*a*.9); ust(uB,ke(d)*a); ust(A,ke(max(d,w*.05-q.x))*a); } }
+        void delme(vec2 p){ float u=uG*2.05-1.02,w=.066*uKal*pow(clamp((p.x+1.)/1.35,0.,1.),1.6)*smoothstep(.98,.30,p.x)*(1.-uC),d=abs(p.y)-w,a=ke(p.x-u)*ke(-1.-p.x),ds=9.;
+          for(int i=0;i<7;i++){ float f=float(i),x=h1(vec2(f,uTo)),y=h1(vec2(uTo,f+5.)),an=(f<3.5?1.:-1.)*(.16+.15*mod(f,4.)+.10*x)*uKal,b0=.14+.16*y+uC*.35,L=(.34+.42*x)*min(1.,uG*1.2); vec2 k=vec2(cos(an),sin(an)),q=vec2(dot(p,k),p.y*k.x-p.x*k.y); float s=(q.x-b0)/L,v=.030*(s<.7?s/.7:(1.-s)/.3)*(1.-uC); if(s>0.&&s<1.) ds=min(ds,abs(q.y)-v); }
+          for(int i=0;i<4;i++){ float f=float(i),x=h1(vec2(uTo,f+20.)),yy=(f<1.5?1.:-1.)*(.13+.15*mod(f,2.)+.04*x),s=(p.x+.95-.25*x)/(.55+.25*x); if(s>0.&&s<1.&&p.x<u) ds=min(ds,abs(p.y-yy)-.013*s*(1.-uC)); }
+          ust(K,kb(ds-.018)*.85); ust(uB,kb(ds)); ust(K,ke(d-.022)*a*.9); ust(uB,ke(d)*a); ust(A,ke(max(d,p.y-w*.10))*a); }
+        void alev(){ vec2 q=vH+vec2(0.,.16); float yk=smoothstep(-.45,.85,q.y),f=n2(vec2(q.x*4.2+uTo,q.y*1.9-uZa*5.))*.60+n2(vec2(q.x*9.-uTo,q.y*4.-uZa*9.))*.40,e=length(vec2(q.x*1.10,q.y>0.?q.y*.80:q.y*1.25)),
+            dis=.22+.32*uG+(f-.44)*mix(.30,1.45,yk),ic=.30*uG+.16*uC+(n2(vec2(q.x*6.-uTo,q.y*3.-uZa*6.))-.5)*.22,d=max(e-dis,ic-e)+uC*(.02+.55*n2(q*5.-vec2(uTo,uZa*3.)));
+          ust(K,ke(d-.030)*.9); ust(uB*vec3(.72,.30,.4),ke(d)); ust(uB,ke(d+.045)); ust(vec3(1.,.60,.12),ke(d+.105)); ust(A,ke(d+.195)); }
+        void buz(vec2 p){ for(int i=0;i<8;i++){ float f=float(i),x=h1(vec2(f,uTo)),y=h1(vec2(uTo,f+3.)),an=(mod(f*3.,8.)-3.5)*.46+(x-.5)*.26,L=(.42+.40*y)*(1.-.30*abs(mod(f*3.,8.)-3.5)/3.5); vec2 u=vec2(cos(an),sin(an)),q=vec2(dot(p,u),p.y*u.x-p.x*u.y); q.x-=.17+uC*.26; L*=max(.02,min(1.,uG*1.2-.2*x)); float s=q.x/L,w=(.060+.050*x)*(s<.30?s/.30:(1.-s)/.70)*(1.-uC),d=abs(q.y)-w,a=step(0.,s)*step(s,1.);
+            ust(K,ke(d-.020)*a*.9); ust(q.y>.12*w?vec3(.86,.96,1.):uB,ke(d)*a); ust(uB*.42,ke(max(d,q.y+w*.42))*a); } }
+        void simsek(){ float z=floor(uZa*20.),d=9.; vec2 q=vH; { float o=zz(q.y*6.5,uTo+z)*.34*smoothstep(0.,.35,q.y)+zz(q.y*17.,uTo-z)*.08; d=min(d,q.y>0.&&q.y<.99?abs(q.x-o)-(.026+.050*q.y)*(1.-uC):9.); }
+          for(int i=0;i<5;i++){ float f=float(i),x=h1(vec2(f,uTo)),an=3.35+f*.98+x*.8,L=(.34+.50*h1(vec2(uTo,f)))*min(1.,uG*1.3); vec2 u=vec2(cos(an),sin(an)),k=vec2(dot(q,u),q.y*u.x-q.x*u.y); float s=k.x/L,o=zz(k.x*9.,f*7.+uTo+z)*.24*smoothstep(0.,.3,s),v=.038*(1.-s)*(1.-uC); if(h1(vec2(z,f+uTo))<uC*.9) continue; d=min(d,s>0.&&s<1.?abs(k.y-o)-v:9.);
+            float o2=o+(s-.45)*.55; d=min(d,s>.45&&s<.85&&x>.35?abs(k.y-o2-zz(k.x*15.,f+z)*.07)-v*.6:9.); }
+          float c=length(q)-.055*(1.-uC)*(1.+.5*h1(vec2(z,uTo))); d=min(d,c); ust(uB,(1.-smoothstep(0.,.16,d))*.38*(1.-uC)); ust(K,kb(d-.018)*.8); ust(uB,kb(d)); ust(vec3(.95,.95,1.),kb(d+.013)); }
+        void buyu(float r,float th){ for(int i=0;i<6;i++){ float f=float(i),x=h1(vec2(f,uTo)),y=h1(vec2(uTo,f+9.)),R=(.28+.115*f)*mix(1.35,1.,uG)+uC*(.10+.12*x),a0=x*6.283+f*2.4+uZa*(9.-f*.9)*(1.-.5*uC),L=1.15+1.5*y,t=fract((a0-th)/6.28319)*6.28319/L,w=.052*pow(max(0.,1.-t),1.4)*smoothstep(0.,.05,t)*uG*(1.-uC),d=abs(r-R+.06*t)-w,a=step(t,1.); ust(K,ke(d-.018*(1.-t))*a*step(.0005,w)*.85); ust(uB,ke(d)*a*step(.0005,w)); ust(A,ke(d+w*.62)*a*step(.004,w)); }
+          vec2 g=vH*9.+uTo+vec2(0.,-uZa*1.5),c=floor(g); float x=h1(c),e=length(fract(g)-.5-.52*(vec2(h1(c+7.),h1(c+13.))-.5))-(.07+.13*fract(x*7.3))*(1.-uC)*uG; if(x>.78&&r>.30&&r<.90) ust(x>.86?A:uB,ke(e)); }
+        void yumruk(vec2 p){ vec2 q=p-vec2(.10,.04); q.x*=.90; float r=length(q),th=atan(q.y,q.x)+uTo+.22*sin(atan(q.y,q.x)*2.+uTo),a=th/6.28319*11.,i=mod(floor(a+.5),11.),f=abs(fract(a+.5)-.5)*2.,x=h1(vec2(i,uTo)),R=mix(.50+.50*x*x,.34,pow(f,.62))*uG,ic=mix(.34+.16*x,.22,pow(f,.62))*uG+uC*.75,d=max(r-R,ic-r); ust(K,ke(d-.026)*.9); ust(uB,ke(d)); ust(A,ke(max(r-R+.055+.05*x,ic+.03-r))); }
         void main(){ S=vec4(0.); vec2 p=vP; float r=length(p),th=atan(p.y,p.x);
           if(uTur>.5){ float R=mix(.12,.92,uG),d=abs(r-R)-.085*(1.-uC)*(.35+1.1*n2(vec2(cos(th),sin(th))*3.+uTo)); ust(uB,ke(d)*.75); ust(A,ke(d+.035)*.7); }
           else {
             if(uCiz>0.){ float a=atan(vH.y,vH.x)*9.; vec2 c=vec2(floor(a),uTo); float x=h1(c); if(x>.6){ float d=abs(fract(a)-.5)-.30*smoothstep(.45,1.,length(vH))*x; float rr=length(vH); ust(A,ke(d)*uCiz*smoothstep(.45+.25*x,.75,rr)*(1.-smoothstep(.82,1.,rr))); } }
-            if(uStil<.5){ float s=clamp((1.55-th)/2.9,0.,1.),w=.125*pow(s,1.6)*smoothstep(1.,.90,s)*(1.-uC),R=.84-.20*s,d=abs(r-R)-w+uC*(n2(p*8.+uTo)-.2)*.16; float a=ke(mix(1.6,-1.6,uG)-th)*ke(th-1.55)*ke(-1.35-th); ust(K,ke(d-.024*s)*a*.9); ust(uB,ke(d)*a); ust(A,ke(max(d,R+w*.15-r))*a); float R2=R-.17,d2=abs(r-R2)-w*.22; ust(uB,ke(d2)*a); }
-            else if(uStil<1.5){ float x=clamp(1.-abs(p.x)/.98,0.,1.),y=abs(abs(p.y)-uC*.17*x),w=.085*pow(x,.75)*(1.-uC); float a=ke(p.x-mix(-1.,1.02,uG))*ke(-x+.001); ust(K,ke(y-w-.022*x)*a*.9); ust(uB,ke(y-w)*a); ust(A,ke(y-w*.5)*a);
-              vec2 q=p+vec2(.12,.20); float x2=clamp(1.-abs(q.x)/.6,0.,1.),w2=.028*x2*(1.-uC); ust(uB,ke(abs(q.y)-w2)*ke(q.x-mix(-1.,1.02,uG))); }
-            else { for(int i=0;i<2;i++){ vec2 q=p+(i==0?vec2(.035,.045):vec2(0.)); float rr=length(q+vec2(.12,0.)),t=atan(q.y,q.x+.12),kn=smoothstep(2.15,.9,abs(t)),br=n2(vec2(rr*46.+uTo,t*1.7)),d=abs(rr-.66)-.155*kn+(n2(vec2(t*8.,uTo))-.5)*.07; float a=ke(d)*ke(mix(2.2,-2.2,uG)-t)*smoothstep(-.06,.06,br-(.16+.42*smoothstep(-1.4,1.9,t)*.7+uC*.8));
-                if(i==0) ust(K,a*.92); else { ust(mix(uB,uB*.55,smoothstep(.45,.7,n2(vec2(rr*30.,t*1.2+uTo)))),a); ust(A,a*smoothstep(.66,.78,br)*.85); } }
-              vec2 g=p*6.5+uTo,c=floor(g); float x=h1(c),e=length(fract(g)-.5)-.42*fract(x*7.3)*(1.-uC)*uG; float rr=length((c+.5-uTo)/6.5); if(x>.70&&rr>.55&&rr<.93&&p.y<.25){ ust(K,ke(e-.05)*.9); ust(uB,ke(e)); } }
+            int i=int(uStil+.5); if(i==0) savurus(p,r,th); else if(i==1) kesikler(p); else if(i==2) delme(p); else if(i==3) alev(); else if(i==4) buz(p); else if(i==5) simsek(); else if(i==6) buyu(r,atan(vH.y,vH.x)); else yumruk(p);
             if(uY>0.){ float a=atan(vH.y,vH.x)/6.28318*7.,i=floor(a+.5),x=h1(vec2(mod(i,7.),uTo)),yl=pow(max(0.,1.-abs(a-i)*2.),5.)*(.16+.46*x)+.055,d=length(vH)-yl*uY; ust(uB,ke(d)); ust(A,ke(length(vH)-yl*uY*.72)); }
           }
           if(S.a<.004) discard; gl_FragColor=S; #include <colorspace_fragment>
         }`.replace(' #include', '\n#include').replace('<colorspace_fragment>', '<colorspace_fragment>\n') }); atilacak.push(m); return m; };
     const vgG = new T.PlaneGeometry(1, 1), vgK = new T.Mesh(vgG, vgM(0)), vgH = new T.Mesh(vgG, vgM(1)); [vgK, vgH].forEach(m => { m.frustumCulled = false; m.renderOrder = 9; m.scale.setScalar(1e-5); S.add(m); }); vgH.rotation.x = -PI / 2;
-    const VG = new T.Vector3(), VH = new T.Vector3();
+    const VG = new T.Vector3(), VH = new T.Vector3(), PARILTI = [1, 0.8, 0, 0, 0.6, 0, 0, 0];   // ortadaki parıltı yalnızca bunlarda
+    const ekrana = (x, y, z, v) => { v.set(x, y, z).project(K); v.x *= W; v.y *= Y; return v; };
+    /* Yay, silahın gittiği yana akar. Yandan gelen vuruşta vuranın sağı ve solu, tepeden inende ucun ekranda gerçekten çizdiği iz sayılır. Döner: [vuruş yönüne eklenecek açı, ayna] */
+    function savurusYonu(v, yon, x, y, z) {
+      const a = kisi.get(v.kim), yan = a && a.isk ? a.isk.savruk : 0, ay = q => (Math.cos(yon) * q[1] - Math.sin(yon) * q[0] > 0 ? -1 : 1);
+      if (yan) { ekrana(x, y, z, VG); ekrana(x + v.d[1] * yan, y, z - v.d[0] * yan, VH); const m = ay([VH.x - VG.x, VH.y - VG.y]); return [-0.2 * m, m]; }
+      const l = kilic && a && kilic.p === a ? kilic.l : []; if (l.length < 3) return [-0.25, 1];
+      const p = l[Math.floor(l.length * 0.35)], q = l[l.length - 1]; ekrana(p[1], p[2], p[3], VG); ekrana(q[1], q[2], q[3], VH); const g = [VH.x - VG.x, VH.y - VG.y]; if (Math.hypot(g[0], g[1]) < 4) return [-0.25, 1];
+      const m = ay(g), f = Math.atan2(g[1], g[0]) + m * PI / 2 - yon; return [Math.max(-0.6, Math.min(0.6, Math.atan2(Math.sin(f), Math.cos(f)))), m];
+    }
     function vurguCiz(t) {
       if (!vurgu) return false; const v = vurgu, u = t - v.t, o4 = v.g === 4, son = v.tut + (o4 ? 0.62 : 0.45);
       if (u > son || u < 0) { if (u > son) { vurgu = null; [vgK, vgH].forEach(m => m.scale.setScalar(1e-5)); G.toneMappingExposure = poz; } return u < 0; }
       const cz = yum((u - v.tut - 0.02) / (son - v.tut - 0.02)), x = v.p.g.position, h = v.p.M.boy * 0.58, U = vgK.material.uniforms, V2 = vgH.material.uniforms;
       G.toneMappingExposure = poz * (1 - (o4 ? 0.62 : 0.45) * Math.min(1, u / 0.03) * (1 - yum((u - v.tut) / 0.3)));
       vgK.position.set(x.x, h, x.z); vgK.quaternion.copy(K.quaternion); vgK.scale.setScalar((o4 ? 5.4 : 4.1) * (1 + 0.10 * cz));
-      VG.set(x.x, h, x.z).project(K); VH.set(x.x + v.d[0], h, x.z + v.d[1]).project(K);
-      U.uAci.value = Math.atan2((VH.y - VG.y) * Y, (VH.x - VG.x) * W) + (stil === 1 ? 0.55 : -0.25);
-      U.uG.value = Math.min(1, u / 0.055); U.uC.value = cz; U.uY.value = u < 0.05 ? u / 0.05 : Math.max(0, 1 - (u - 0.05) / (o4 ? 0.26 : 0.18)); U.uCiz.value = o4 ? 0.5 * (1 - yum((u - v.tut * 0.7) / 0.2)) : 0; U.uStil.value = stil; U.uTo.value = v.tohum; U.uB.value.set(v.r);
+      ekrana(x.x, h, x.z, VG); ekrana(x.x + v.d[0], h, x.z + v.d[1], VH); const yon = Math.atan2(VH.y - VG.y, VH.x - VG.x), [cizim, kalin] = v.e;
+      if (!v.sy) v.sy = cizim < 2 ? savurusYonu(v, yon, x.x, h, x.z) : [0, 1]; U.uAci.value = yon + v.sy[0]; U.uAy.value = v.sy[1]; U.uZa.value = u; U.uKal.value = kalin;
+      U.uG.value = Math.min(1, u / (cizim > 2 ? 0.09 : 0.055)); U.uC.value = cz; U.uY.value = PARILTI[cizim] * (u < 0.05 ? u / 0.05 : Math.max(0, 1 - (u - 0.05) / (o4 ? 0.26 : 0.18))); U.uCiz.value = o4 ? 0.5 * (1 - yum((u - v.tut * 0.7) / 0.2)) : 0; U.uStil.value = cizim; U.uTo.value = v.tohum; U.uB.value.set(v.r);
       const hu = yum((u - 0.03) / (son * 0.8)); vgH.position.set(x.x, 0.06, x.z); vgH.scale.setScalar(o4 ? 6 : 4.2); V2.uG.value = Math.sqrt(hu); V2.uC.value = hu; V2.uTo.value = v.tohum; V2.uB.value.set(v.r);
       return true;
     }
@@ -874,7 +906,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       if (bas) {
         if (e.pointerId !== bas.id) return;
         const dx = e.clientX - bas.x, dy = e.clientY - bas.y; if (Math.hypot(dx, dy) > 6) bas.s = true;
-        if (bas.s && Math.abs(dx) > 70) { don(-dx); bas.x = e.clientX; } return;   // yana sürüklemek bir açı çevirir
+        return;                                                        // sürüklemek tıklama sayılmaz; kamerayı yalnızca oklar çevirir
       }
       if (!gezi) return; isinla(e); const k = yerde(); if (k === ustunde) return; ustunde = k; koyGeo(kYol, dolgu(k && gezi.has(k) ? HX.yol(gezi, k) : [], 0.04, 0.36)); kirli = true;
     });
@@ -896,12 +928,12 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     }
     K.fov = SABIT.mercek; K.far = 100 * oran; S.fog.near = 40 * oran; S.fog.far = 80 * oran;
     Object.assign(ay.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17 }); ay.shadow.camera.updateProjectionMatrix();
-    // Kamerayı çeviren iki düğme (yana sürüklemek de çevirir)
+    // Kamerayı çeviren iki düğme (tek yolu bu)
     { const k = document.createElement('div'); k.className = 'a3-kam'; [[-1, 'sola', 'M15 5l-7 7 7 7'], [1, 'sağa', 'M9 5l7 7-7 7']].forEach(([y, ad, c]) => { const b = document.createElement('button'); b.type = 'button'; b.title = `Kamerayı ${ad} çevir`; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c}" fill="none" stroke="currentColor" stroke-width="3"/></svg>`; b.onclick = () => don(y); k.append(b); }); et.append(k); kamDug = k; }
     boyut();
     return { yer, kisiler, isaret, oynat, boyut, altBosluk, calis, kapat, don, kamera: id => { odak = id; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
       ekran: id => { const p = kisi.get(id); if (!p || p.goz <= 0.5) return null; const r = tuval.getBoundingClientRect(); V.set(p.g.position.x, p.M.boy * 0.9, p.g.position.z).project(K); return [r.left + (V.x + 1) / 2 * r.width, r.top + (1 - V.y) / 2 * r.height]; },
-      deneme: { kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, stil: v => { stil = v; }, yon: () => yaw, cizer: G, goz: K, sahne: S } };
+      deneme: { kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, vurgu: () => vurgu, yon: () => yaw, cizer: G, goz: K, sahne: S } };
   }
   savasSahne.MODEL = MODEL; savasSahne.GORUNUM = GORUNUM; savasSahne.ISIK = ISIK; savasSahne.SESLER = SESLER;
   kok.savasSahne = savasSahne;

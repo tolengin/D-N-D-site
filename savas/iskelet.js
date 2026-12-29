@@ -106,11 +106,20 @@
     capraz: V_(DUR.tekelH, [
       [1, { kal: [-.030, -.048, -.050], kalD: [-3, -38, 3], bel: [-7, -26, 5], bas: [5, 6, 0], sag: { g: [-.190, .950, -.110], d: [.10, .30, -.95], dirsek: [-1, .15, 0] }, sol: { g: [.120, .690, .205], d: [-.1, 1, 0], dis: [.30, .05, 1], dirsek: [.8, -.7, 0] } }],
       [2, { kal: [-.032, -.052, -.058], kalD: [-4, -42, 3], bel: [-8, -30, 6], L: [.090, .130, 6, .018], sag: { g: [-.180, .955, -.135], d: [.12, .18, -.98], dirsek: [-1, .15, 0] } }],
-      [2.55, { kal: [-.004, -.054, .040], kalD: [4, -8, 0], bel: [4, 0, 0], L: [.082, .200, 4, .030], sag: { g: [-.150, .960, .185], d: [-.16, .93, .33], dirsek: [-1, .2, 0] } }],
+      [2.55, { kal: [-.004, -.054, .040], kalD: [4, -8, 0], bel: [4, 0, 0], L: [.082, .200, 4, .030], sag: { g: [-.200, .900, .195], d: [-.52, .72, .46], dirsek: [-1, .1, 0] } }],
       [3, { kal: [.014, -.074, .090], kalD: [9, 12, -2], bel: [15, 24, -4], bas: [8, 0, 0], L: [.076, .240, 2], sag: { g: [-.010, .660, .440], d: [.06, -.02, 1], dirsek: [-.8, -.6, -.2] }, sol: { g: [.235, .610, .110], d: [0, 1, .1], dis: [.85, .05, .5], dirsek: [.8, -.6, -.4] } }],
       [4, { kal: [.015, -.076, .092], bel: [15, 26, -4], sag: { g: [-.005, .650, .440], d: [.09, -.06, 1], dirsek: [-.8, -.6, -.2] } }],
       [4.22, { kal: [.016, -.078, .086], kalD: [9, 18, -2], bel: [15, 32, -4], sag: { g: [.150, .500, .330], d: [.66, -.44, .60], dirsek: [-.4, -.6, .5] } }],
       [4.45, { kal: [.006, -.066, .066], kalD: [8, 6, 0], bel: [12, 22, -2], sag: { g: [.080, .490, .300], d: [.62, -.42, .66], dirsek: [-.6, -.6, .3] } }]]),
+    // Çaprazın tersi: sol omuzdan sağa, elin tersiyle. Çaprazla sırayla gelir (bir sağdan sola, bir soldan sağa)
+    ters: V_(DUR.tekelH, [
+      [1, { kal: [-.010, -.056, -.034], kalD: [5, -2, -2], bel: [4, 30, -3], bas: [5, -6, 0], sag: { g: [.060, .800, .235], d: [.72, .50, -.48], dirsek: [-.8, -.2, .6] }, sol: { g: [.215, .640, .075], d: [0, 1, .1], dis: [.95, .05, .2], dirsek: [.8, -.6, -.4] } }],
+      [2, { kal: [-.012, -.060, -.042], bel: [4, 35, -3], L: [.090, .130, 6, .018], sag: { g: [.075, .805, .215], d: [.72, .42, -.55], dirsek: [-.8, -.2, .6] } }],
+      [2.55, { kal: [.0, -.062, .040], kalD: [7, -10, 0], bel: [8, 12, 0], L: [.082, .200, 4, .030], sag: { g: [.060, .800, .375], d: [.80, .30, .52], dirsek: [-1, 0, .3] } }],
+      [3, { kal: [.008, -.074, .088], kalD: [9, -22, 2], bel: [13, -8, 3], bas: [8, 4, 0], L: [.076, .240, 2], sag: { g: [-.030, .690, .450], d: [.02, .02, 1], dirsek: [-1, -.4, -.1] } }],
+      [4, { kal: [.008, -.076, .090], bel: [13, -10, 3], sag: { g: [-.036, .684, .450], d: [-.02, -.01, 1], dirsek: [-1, -.4, -.1] } }],
+      [4.22, { kal: [.004, -.078, .082], kalD: [9, -30, 2], bel: [13, -20, 3], sag: { g: [-.180, .600, .340], d: [-.68, -.22, .66], dirsek: [-1, -.5, -.4] }, sol: { g: [.200, .655, .110], d: [0, 1, .05], dis: [.80, .05, .55], dirsek: [.8, -.6, -.4] } }],
+      [4.45, { kal: [.002, -.066, .060], kalD: [8, -28, 0], bel: [11, -14, 2], sag: { g: [-.190, .580, .290], d: [-.50, -.05, .80], dirsek: [-1, -.5, -.3] } }]]),
     // Ağır, tepeden inen vuruş: arka ayak öne geçer
     tepeden: V_(DUR.tekelH, [
       [1, { kal: [-.020, -.036, -.066], kalD: [-10, -26, 2], bel: [-15, -14, 4], bas: [2, 4, 0], sag: { g: [-.115, 1.010, -.090], d: [.10, -.12, -.99], dirsek: [-.8, 1, .3] }, sol: { g: [.130, .760, .215], d: [-.1, 1, .05], dis: [.25, .2, 1], dirsek: [.9, -.6, 0] } }],
@@ -232,7 +241,7 @@
   };
   // Duruş takımı + saldırı türü → hareket (birden çoksa sırayla). gizle: elindeki o sırada görünmez
   const HANGI = {
-    tekel: { yakin: ['capraz'], hizli: ['capraz'], agir: ['tepeden'], firlat: ['firlat'], menzil: ['firlat'], buyu: ['kutsal'] },
+    tekel: { yakin: ['capraz', 'ters'], hizli: ['capraz', 'ters'], agir: ['tepeden'], firlat: ['firlat'], menzil: ['firlat'], buyu: ['kutsal'] },
     iki: { yakin: ['savur'], hizli: ['savur'], agir: ['savur'], firlat: ['firlat'], menzil: ['firlat'], buyu: ['solItme'] },
     asa: { yakin: ['asaVur'], hizli: ['asaVur'], agir: ['asaVur'], firlat: ['firlat'], menzil: ['firlat'], buyu: ['asaBuyu'] },
     hancer: { yakin: ['ciftSapla'], hizli: ['ciftSapla'], agir: ['ciftSapla'], firlat: ['firlat'], menzil: ['firlat'], buyu: ['tekItme'] },
@@ -243,6 +252,8 @@
     lavta: { yakin: ['ciftSapla'], hizli: ['ciftSapla'], agir: ['ciftSapla'], firlat: ['firlat'], menzil: ['firlat'], buyu: ['tel'] }
   };
   HANGI.silahsiz = HANGI.yumruk;
+  // Savuruşun yanı: 1 vuranın sağından soluna, -1 solundan sağına; yazılmayan yukarıdan iner. Kritik efektinin yayı buna göre akar
+  const SAVRUK = { capraz: 1, savur: 1, sopaVur: 1, ters: -1 };
   // Sağ el iş yaparken sol eldeki eşya yana alınır
   const YAN = { yay: { g: [.245, .560, .060], d: [-.05, .35, .93], dirsek: [.8, -.5, -.6] }, lavta: { g: [.255, .630, .120], d: [-.15, .85, -.50], dirsek: [.8, -.6, -.3] } };
 
@@ -661,7 +672,7 @@
         let ayaksiz = false; const yr = d.yuru && !az ? H.yuru(t - d.yuru.t, d.yuru.Y) : null;
         if (yr) { if (!b.plan || b.plan.yr !== d.yuru) { b.plan = planKur(d); b.plan.yr = d.yuru; } kos(O, t, d, yr); ayaksiz = true; } else b.plan = null;
         if (d.saldiri && !az) {
-          const s = d.saldiri, Q = s.Q; if (b.sonSal !== s) { b.sonSal = s; b.no++; const tur = Object.keys(HA.saldiri).find(x => HA.saldiri[x] === Q) || 'yakin', l = s.ad ? [s.ad] : hangi(K, tur); b.E = saldiriKur(K, l[b.no % l.length], tur, Q, s.iska, s.kritik); }
+          const s = d.saldiri, Q = s.Q; if (b.sonSal !== s) { b.sonSal = s; b.no++; const tur = Object.keys(HA.saldiri).find(x => HA.saldiri[x] === Q) || 'yakin', l = s.ad ? [s.ad] : hangi(K, tur); b.savruk = SAVRUK[l[b.no % l.length]] || 0; b.E = saldiriKur(K, l[b.no % l.length], tur, Q, s.iska, s.kritik); }
           const E = b.E, u = t - s.t - (s.kay || 0);   // kay: vuruş anındaki donma (sahne.js verir)
           if (u >= 0 && u < E.son) {
             const on = yum(u / .16) * yum((E.son - u) / .2); egriOku(E, u + .045 * on, Tm, 0, BAS); egriOku(E, u + .02 * on, Tm, BAS, SAG); egriOku(E, u, Tm, SAG, AYL); egriOku(E, u + .03 * on, Tm, AYL, N); birimQ(Tm, SAG + 3); birimQ(Tm, SOL + 3);   // önce kalça, sonra bel, en son kol

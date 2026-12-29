@@ -186,6 +186,7 @@
   const HASARDAN = [['kilic', /slash|kesici/], ['mizrak', /pierc|delici/], ['topuz', /bludg|ezici/], ['ates', /fire|ateş/], ['buz', /cold|soğuk/], ['simsek', /lightning|thunder|yildirim/], ['buyu', /force|radiant|necrotic|psychic|acid|poison/]];
   const vurusTuru = (ad, hasar = '') => {
     const k = s => String(s || '').replace(/[İI]/g, 'i').toLowerCase().replace(/ı/g, 'i').slice(0, 80), bak = (l, s) => (l.find(x => x[1].test(s)) || [''])[0];
+    if (/büyü saldirisi/.test(k(ad))) return bak(TURLER.slice(0, 3), k(ad)) || bak(HASARDAN.slice(3), k(hasar)) || 'buyu';   // büyünün adında silah geçse de (Thorn Whip) büyüdür
     return bak(TURLER, k(ad)) || bak(HASARDAN, k(hasar));
   };
   const VURUS = TURLER.map(x => x[0]);
