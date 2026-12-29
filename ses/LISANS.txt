@@ -2,7 +2,7 @@ Sesler Freesound.org'dan indirildi (onizleme dosyasi, 128 kbps mp3).
 Ham halleri gorseller/ses-ham/ icinde; buradakiler araclar/ses_hazirla.py ile kirpilip kucultuldu.
 Not: ambiyans, ambiyans-2, ates, gece dongu olarak kisaltildi.
 Freesound'dan gelenlerin hepsi Creative Commons 0 (CC0): serbestce kullanilabilir, ad yazmak gerekmez.
-muzik.mp3 ise kullanicinin Suno sarkisi (en altta).
+Muzikler (m-*.mp3) CC BY 4.0: ad yazmak ZORUNLU (en altta).
 
 zar-salla.mp3
   Ne icin : Zari elde sallama
@@ -188,9 +188,24 @@ v-*.mp3  (26 dosya)
             Magic Whoosh by DustyWind  https://freesound.org/s/715784/
   Lisans  : Creative Commons 0 (http://creativecommons.org/publicdomain/zero/1.0/) (CC0, atif gerekmez)
 
-muzik.mp3  (ham adi: Mead and Moonlight.mp3)
-  Ne icin : Taverna muzigi
-  Kaynak  : Kullanicinin Suno ile yaptigi sarki (2026-10-19)
-  Lisans  : Suno UCRETSIZ plan -> yalnizca ticari olmayan kullanim.
-            Siteden para kazanilmaya baslanirsa: sarki ucretli planla yeniden yapilmali
-            ya da kaldirilmali (ucretsiz planda yapilan sarki sonradan ticari olmaz).
+Muzikler (menude ve handa sirayla calar, 2026-12-30)
+  m-snowfall.mp3 : Snowfall by Scott Buckley, 2018
+            https://www.scottbuckley.com.au/library/snowfall/
+  m-what-we-dont-say.mp3 : What We Don't Say by Scott Buckley, 2021
+            https://www.scottbuckley.com.au/library/what-we-dont-say/
+  m-hiraeth.mp3 : Hiraeth by Scott Buckley, 2020
+            https://www.scottbuckley.com.au/library/hiraeth/
+  m-golden-hour.mp3 : Golden Hour by Scott Buckley, 2023
+            https://www.scottbuckley.com.au/library/golden-hour/
+  m-night-vigil.mp3 : Night Vigil by Kevin MacLeod, 2020
+            https://incompetech.com/music/royalty-free/
+  m-the-long-dark.mp3 : The Long Dark by Scott Buckley, 2023
+            https://www.scottbuckley.com.au/library/the-long-dark/
+  m-annas-theme.mp3 : Anna's Theme by Scott Buckley, 2013
+            https://www.scottbuckley.com.au/library/annas/
+  m-echoes.mp3 : Echoes by Scott Buckley, 2024
+            https://www.scottbuckley.com.au/library/echoes/
+  m-this-too-shall-pass.mp3 : This Too Shall Pass by Scott Buckley, 2021
+            https://www.scottbuckley.com.au/library/this-too-shall-pass/
+  Lisans  : Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)  Atif GEREKIR.
+  Degisiklik: ses yuksekligi esitlendi, 112 kbps'e kucultuldu (araclar/ses_hazirla.py). Sarkilarin kendisi degismedi.

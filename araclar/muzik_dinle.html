@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menü müziği: dinle ve seç</title>
+<style>
+:root{--zemin:#102818;--derin:#0b1c11;--cizgi:#5a7580;--yazi:#cdd6e0;--soluk:#b2aa9c;--sec:#2d4a3a}
+*{box-sizing:border-box}body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.55 "Segoe UI",system-ui,sans-serif;padding:28px 20px 210px}
+main{max-width:900px;margin:auto}h1{font-size:27px;margin:0 0 8px;line-height:1.2}h2{font-size:20px;margin:30px 0 2px}p{margin:0 0 12px;color:var(--soluk);max-width:68ch}
+.p{border-top:1px solid var(--cizgi);padding:14px 10px;margin:0 -10px;display:grid;grid-template-columns:54px 1fr;gap:2px 16px}.p.sec{background:var(--sec)}.p.sec p{color:var(--yazi)}
+.p h3{margin:0;font-size:17px}.p p{margin:0 0 4px}.p small{font-size:13px;color:var(--soluk)}.p.sec small{color:var(--yazi)}
+button{font:inherit;color:var(--yazi);background:var(--derin);border:1px solid var(--cizgi);padding:8px 14px;cursor:pointer}button:hover{border-color:var(--yazi)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--yazi);outline-offset:2px}input{accent-color:var(--yazi)}
+.cal{width:54px;height:54px;padding:0;font-weight:600;font-size:18px}.cal.on{background:var(--yazi);color:#0b1c11}
+.yol{display:flex;gap:10px;align-items:center}.yol input{flex:1;min-width:0}.yol span{font-size:13px;color:var(--soluk);min-width:92px;text-align:right}.p.sec .yol span{color:var(--yazi)}
+.puan{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}.puan label,.ayar label{display:flex;gap:7px;align-items:center;cursor:pointer;min-height:32px}
+.ayar{display:flex;gap:8px 24px;flex-wrap:wrap;margin:14px 0 0}
+footer{position:fixed;inset:auto 0 0;background:var(--derin);border-top:1px solid var(--cizgi);padding:12px 20px}footer>div{max-width:900px;margin:auto;display:flex;gap:14px;align-items:center}
+textarea{flex:1;min-width:0;height:96px;resize:none;font:14px/1.45 Consolas,monospace;background:var(--zemin);color:var(--yazi);border:1px solid var(--cizgi);padding:7px 9px}
+</style></head><body><main>
+<h1>Menü müziği: dinle ve seç</h1>
+<p>Karlı ormana bakan bir pencerenin önünde, loş bir handa olduğunu düşün. Harfe basınca parça çalar, çubuktan ileri sarabilirsin. Mümkünse kulaklıkla dinle ve acele etme. Beğendiklerini işaretle, sonra alttaki yazıyı kopyalayıp Claude'a yapıştır.</p>
+<div class="ayar"><label>Müzik <input type="range" id="guc" min="0" max="100" value="85"></label></div>
+<div id="liste"></div></main>
+<footer><div><textarea id="yazi" readonly aria-label="Seçimlerin"></textarea><button id="kopya">Kopyala</button></div></footer>
+<script>
+const TUR = /*TUR*/1, KAYIT = 'kervanMuzik' + (TUR > 1 ? TUR : ''), V = /*VERI*/[], $ = s => document.querySelector(s), P = ['Çok beğendim', 'Olabilir', 'Olmaz'];
+let S = {}, acik = null; try { S = JSON.parse(localStorage[KAYIT] || '{}'); } catch (e) {}
+if (TUR > 1) document.querySelector('h1').textContent += ' (' + TUR + '. tur)';
+const sure = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const yaz = () => {
+  try { localStorage[KAYIT] = JSON.stringify(S); } catch (e) {}
+  $('#yazi').value = V.map(v => v.h + ' (' + v.ad + '): ' + (S[v.h] || '?')).join('\n');
+  document.querySelectorAll('.p').forEach(p => p.classList.toggle('sec', S[p.dataset.h] === P[0]));
+};
+let grup = '';
+V.forEach(v => {
+  if (v.g !== grup) { grup = v.g; const h = document.createElement('h2'); h.textContent = grup; $('#liste').append(h); }
+  const p = document.createElement('div'), a = new Audio(v.d); a.preload = 'metadata'; p.className = 'p'; p.dataset.h = v.h;
+  p.innerHTML = `<button class="cal" aria-label="${v.h} çal ya da durdur">${v.h}</button><div><h3>${v.ad}</h3><p>${v.not}</p>
+    <div class="yol"><input type="range" min="0" max="1000" value="0" aria-label="${v.ad} içinde ilerle"><span>0:00 / ${sure(v.sn)}</span></div>
+    <div class="puan">${P.map(x => `<label><input type="radio" name="${v.h}" value="${x}"> ${x}</label>`).join('')}</div><small>${v.kim} · ${v.lis}</small></div>`;
+  const b = p.querySelector('.cal'), y = p.querySelector('.yol input'), z = p.querySelector('.yol span'), o = { a, b };
+  b.onclick = () => {
+    if (!a.paused) { a.pause(); return; }
+    if (acik && acik !== o) acik.a.pause();
+    acik = o; a.volume = $('#guc').value / 100; a.play().catch(() => { z.textContent = 'açılamadı'; });
+  };
+  a.onplay = () => { b.classList.add('on'); }; a.onpause = () => { b.classList.remove('on'); };
+  a.ontimeupdate = () => { y.value = 1000 * a.currentTime / v.sn; z.textContent = sure(a.currentTime) + ' / ' + sure(v.sn); };
+  y.oninput = () => { a.currentTime = v.sn * y.value / 1000; };
+  p.querySelectorAll('.puan input').forEach(r => { r.checked = S[v.h] === r.value; r.onchange = () => { S[v.h] = r.value; yaz(); }; });
+  $('#liste').append(p);
+});
+$('#guc').oninput = () => { if (acik) acik.a.volume = $('#guc').value / 100; };
+$('#kopya').onclick = async () => { const y = $('#yazi'); y.select(); try { await navigator.clipboard.writeText(y.value); } catch (e) { document.execCommand('copy'); } $('#kopya').textContent = 'Kopyalandı'; setTimeout(() => { $('#kopya').textContent = 'Kopyala'; }, 1500); };
+yaz();
+</script></body></html>

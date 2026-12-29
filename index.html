@@ -3710,7 +3710,7 @@ body.tv-full #tableView{height:100dvh}
       Öbür 3D karakterler (DM, hancı, garsonlar, sınıflar) aşağıdaki Sketchfab modellerinden yararlanılarak yapıldı: yeniden boyandı, parçalar alındı, eklendi ve çıkarıldı, iskelet ve poz verildi. Savaş alanındaki askerlerden fighter, wizard, monk, paladin, warlock ve bütün silahlar sitenin kendi modelleri; öbürleri aynı modellerin küçültülmüş hâli.
       Savaş alanı: dokular <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, kurt ve iskelet <a href="https://poly.pizza/u/Quaternius" target="_blank" rel="noopener">Quaternius</a>, goblin <a href="https://opengameart.org/content/goblin-1" target="_blank" rel="noopener">CDmir</a> (hepsi CC0).
       Ses efektleri: <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> kullanıcıları, CC0.
-      Müzik: “Mead and Moonlight”, sitenin yapımcısı (Suno ile).
+      Müzik: <a href="https://www.scottbuckley.com.au/library/snowfall/" target="_blank" rel="noopener">“Snowfall”</a>, <a href="https://www.scottbuckley.com.au/library/what-we-dont-say/" target="_blank" rel="noopener">“What We Don’t Say”</a>, <a href="https://www.scottbuckley.com.au/library/hiraeth/" target="_blank" rel="noopener">“Hiraeth”</a>, <a href="https://www.scottbuckley.com.au/library/golden-hour/" target="_blank" rel="noopener">“Golden Hour”</a>, <a href="https://www.scottbuckley.com.au/library/the-long-dark/" target="_blank" rel="noopener">“The Long Dark”</a>, <a href="https://www.scottbuckley.com.au/library/annas/" target="_blank" rel="noopener">“Anna’s Theme”</a>, <a href="https://www.scottbuckley.com.au/library/echoes/" target="_blank" rel="noopener">“Echoes”</a>, <a href="https://www.scottbuckley.com.au/library/this-too-shall-pass/" target="_blank" rel="noopener">“This Too Shall Pass”</a>, Scott Buckley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">“Night Vigil”</a>, Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Ses yüksekliği eşitlendi, dosyalar küçültüldü.
       Yazı tipleri: Eczar (Rosetta Type), Figtree (Erik Kennedy), SIL Open Font License 1.1. Kütüphaneler: three.js, PeerJS, cannon-es (MIT; lisansları kutuphaneler/ içinde).
       Sohbetteki GIF'ler: Powered by <a href="https://klipy.com" target="_blank" rel="noopener">KLIPY</a>. GIF panelini açınca arama KLIPY'ye gider, GIF'ler KLIPY'nin sunucusundan yüklenir.</p>
     <!-- Kaynak: "3D karakter referans modelleri/referanslar.txt" (kullanıcı Sketchfab'den topladı, 2026-10-28). Yeni model gelince oraya ve buraya -->
@@ -15723,13 +15723,17 @@ function zarKutu(box) {
    ═══════════════════════════════════════════════════════════════════ */
 const SES = {
   yol: 'ses/',
-  varsayilan: { on: true, ana: 0.5, muzik: 0.35, ortam: 0.5, efekt: 0.8 },   // ana: hepsinin çarpanı
+  varsayilan: { on: true, ana: 0.5, muzik: 0.35, ortam: 0.5, efekt: 0.8, parca: -1 },   // ana: hepsinin çarpanı; parca: sıradaki müzik (listedeki yeri)
   // Efektlerin kendi aralarındaki dengesi (dosyalar aynı güçte hazırlandı; burada kulağa göre ayarlanır)
   vol: { 'zar-salla': 0.55, 'zar-yuvarlan': 0.9, 'kagit-ac': 0.7, 'kagit-kapa': 0.6, kupa: 0.6, tik: 0.3, 'dogal-20': 0.7, 'dogal-1': 0.8,
          ilham: 0.6, katildi: 0.5, gecis: 0.6, 'kapi-ac': 0.8, adim: 0.7, soz: 0.5 },
   secenek: { 'zar-yuvarlan': ['zar-yuvarlan-1', 'zar-yuvarlan-2', 'zar-yuvarlan-3'] },   // her seferinde biri, tekrar gibi durmasın
   degis: new Set(['zar-salla', 'zar-yuvarlan', 'tik', 'kupa']),        // bunların perdesi her çalışta biraz oynar (yine tekrar duyulmasın)
-  dongu: { ortam: ['ambiyans', 'ates'], muzik: ['muzik'], gece: ['gece'] },   // kanal → birlikte çalan döngüler
+  dongu: { ortam: ['ambiyans', 'ates'], muzik: ['muzik'], gece: ['gece'] },   // kanal → birlikte çalan döngüler ('muzik': aşağıdaki liste)
+  // Müzik (2026-12-30, kullanıcının seçimi): parçalar sırayla çalar, bitince öbürüne geçer; her girişte kaldığı yerden bir sonraki.
+  // Dosyalar ses/m-<ad>.mp3 (araclar/ses_hazirla.py). Atıf zorunlu (CC BY 4.0): ses/LISANS.txt ve sayfanın altı.
+  parcalar: ['snowfall', 'what-we-dont-say', 'hiraeth', 'golden-hour', 'night-vigil', 'the-long-dark', 'annas-theme', 'echoes', 'this-too-shall-pass'],
+  muzikKat: 1.78,                                                    // parçalar -23 LUFS; eski şarkının yüksekliğine (-18) getirir
   dongVol: { ambiyans: 0.55, ates: 0.7, muzik: 1, gece: 0.8 },
   // Kapının neresindesin? (açılışta, BÖLÜM 11d) hz: içerinin sesi bu frekansın üstünü kaybeder (boğuk duyulur),
   // kat: içerinin sesinin çarpanı, gece: dışarının (gece) sesi. İçerideyken 20000 / 1 / 0.
@@ -15778,11 +15782,23 @@ function sesBaslat() {
   }
   sesDongu();
 }
+const muzikYol = () => SES.yol + 'm-' + SES.parcalar[sesAyar().parca % SES.parcalar.length] + '.mp3';
+function muzikSonraki() {                                            // sıradaki parçaya geçer (parça bitince; menüden hana girince)
+  const a = sesAyar(), c = SES.calan.get('muzik');
+  a.parca = (a.parca + 1) % SES.parcalar.length; save();
+  if (c) { c.el.src = muzikYol(); sesSeviye(); }                     // sesSeviye duyulacaksa çalmaya başlatır
+}
 function sesDongu() {                                                // ortam ve müzik döngülerini başlatır (zaten çalıyorsa dokunmaz)
   for (const [kanal, adlar] of Object.entries(SES.dongu)) for (const ad of adlar) {
     if (SES.calan.has(ad) || (kanal === 'gece' && !SES.dis.gece)) continue;   // gece yalnızca kapının dışındayken gerekir
     if (!SES.web || ad === 'muzik') {                                // müzik uzun: belleğe açılmaz, <audio> ile akar
-      const el = new Audio(SES.yol + ad + '.mp3'); el.loop = true; el.preload = 'auto';
+      const el = new Audio(ad === 'muzik' ? muzikYol() : SES.yol + ad + '.mp3'); el.loop = ad !== 'muzik'; el.preload = 'auto';
+      if (ad === 'muzik') {
+        let hata = 0;                                                // dosya açılmazsa sıradakini dener; hepsi açılmazsa durur
+        el.addEventListener('ended', () => muzikSonraki());
+        el.addEventListener('playing', () => { hata = 0; });
+        el.addEventListener('error', () => { if (++hata < SES.parcalar.length) muzikSonraki(); });
+      }
       if (SES.web) sesBaglam().createMediaElementSource(el).connect(SES.kanal[kanal]);
       SES.calan.set(ad, { el, kanal });
       continue;
@@ -15802,7 +15818,7 @@ function sesDongu() {                                                // ortam ve
 function sesSeviye(sure = 0.75) {
   const a = sesAyar(), duy = a.on && !document.hidden, d = SES.dis;
   // Kanalların duyulan seviyesi: ayar × kapının neresindesin (gece sesi ortam ayarına bağlı)
-  const sev = { muzik: a.ana * a.muzik * d.kat * (SES.yt ? 0 : 1), ortam: a.ana * a.ortam * d.kat, gece: a.ana * a.ortam * d.gece, efekt: a.ana * a.efekt };
+  const sev = { muzik: Math.min(1, a.ana * a.muzik * SES.muzikKat) * d.kat * (SES.yt ? 0 : 1), ortam: a.ana * a.ortam * d.kat, gece: a.ana * a.ortam * d.gece, efekt: a.ana * a.efekt };
   if (SES.ctx) {
     const t = SES.ctx.currentTime, tc = Math.max(0.01, sure / 3);
     ['muzik', 'ortam', 'gece'].forEach(k => SES.kanal[k].gain.setTargetAtTime(duy ? sev[k] : 0, t, tc));
@@ -16225,6 +16241,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#acilis
    BÖLÜM 12 — BAŞLANGIÇ
    ═══════════════════════════════════════════════════════════════════ */
 load();
+sesAyar().parca = (sesAyar().parca + 1) % SES.parcalar.length;         // her girişte başka parçayla başlar
 sesAyar().ana = 0.5;                    // ana ses her girişte %50'den başlar (kullanıcının isteği, 2026-10-27); diğer kanallar hatırlanır
 renderStatic();
 setGuide(store.guide);
