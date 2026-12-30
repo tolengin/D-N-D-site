@@ -6868,9 +6868,10 @@ function karVeri() {
       const e = esyaBul(it), z = zirhCoz(it), sl = silahMi(e), a = sl ? karSilah(c, it) : -1, y = karYuva(e);
       if (it.eq && z && !z.kalkan && !yer.gogus) yer.gogus = { i, ad: it.name, ic: karIkon(it, e), b: z.e ? String(z.e.zirh.ac + z.arti) : '', a: 'AC' };
       if (it.eq && y && !yer[y]) yer[y] = { i, ad: it.name, ic: karIkon(it, e) };
-      return { i, ad: it.name, tr: e ? e.tr : '', ic: karIkon(it, e), n: int(it.qty), tur: sl ? 'silah' : z ? 'zirh' : 'diger', deg: a >= 0 ? karZar(c.attacks[a]) : z && z.e ? `AC ${z.e.zirh.ac + z.arti}` : z && z.kalkan ? `AC +${2 + z.arti}` : '',
+      return { i, yer: a >= 0 ? ['sag', 'sol'] : z ? [z.kalkan ? 'sol' : 'gogus'] : y ? [y] : [], iki: a >= 0 && !elSecenek(c.attacks[a]).includes('sol'), kol: !!(z && z.kalkan), ad: it.name, tr: e ? e.tr : '', ic: karIkon(it, e), n: int(it.qty), tur: sl ? 'silah' : z ? 'zirh' : 'diger', deg: a >= 0 ? karZar(c.attacks[a]) : z && z.e ? `AC ${z.e.zirh.ac + z.arti}` : z && z.kalkan ? `AC +${2 + z.arti}` : '',
         ust: a >= 0 ? (c.attacks[a].el ? EL_AD[c.attacks[a].el] : '') : it.eq && (z || y) ? 'Üstünde' : '' };
     }).filter(Boolean);
+    if (!yer.gogus && c.acOto) yer.gogus = { bos: zirhsizYaz(c), b: String(acHesap(c) - (c.shield ? 2 + zirhDurum(c).kArti : 0) - korumaEk(c).ac), a: 'AC' };   // zırhsız: AC yine de bir yerden gelir
     const kg = c.items.reduce((t, it) => t + Math.max(0, num(it.qty)) * Math.max(0, num(it.wt)), 0), cap = int(c.abilities.str) * 15 * (c.size === 'Large' ? 2 : 1) * (turKey() === 'Goliath' ? 2 : 1);
     return {
       ad: c.name.trim() || 'İsimsiz karakter', alt: `${int(c.level)}. seviye ${[deger(c.species), deger(c.cls)].filter(Boolean).join(' ')}`.trim(), sinif: !!cl,
@@ -6884,6 +6885,15 @@ function karVeri() {
     };
   });
 }
+// Aynı silahtan ikincisi: "İki elinde birer" onu öbür ele verir. İkisi de zaten eldeyse -1
+function karIkiz(c, n) { const a = c.attacks[n], j = a.k ? c.attacks.findIndex((x, i) => i !== n && x.k === a.k && x.iid && silahOzSet(atkSilah(x)).has('hafif')) : -1; return j >= 0 && a.el && c.attacks[j].el ? -1 : j; }
+function karElNot(c, a, s) {                                          // seçili silahın altındaki tek cümle: iki elle ne değişir
+  const ek = ekSaldiri(c), sol = c.attacks.find(x => x.el === 'sol'), kalkan = c.items.some(it => it.eq && (zirhCoz(it) || {}).kalkan), iki = elSecenek(a).includes('iki') && a.el !== 'iki', zar = iki ? karZar(Object.assign({}, a, { el: 'iki' })) : '', buyur = iki && zar !== karZar(a);
+  if (ek && a.el && (a === ek.a || a === ek.ana)) return `İki silahın da hafif: sol elinle bir kez daha vurursun, hasar ${ek.dmg.split(' ')[0]}. ${ek.ne}.`;
+  if (sol && ['sag', 'sol'].includes(a.el) && c.attacks.some(x => x.el === 'sag')) return 'Bir turda ikisiyle birden vurmak için iki silahın da hafif olması gerekir (Dagger gibi).';
+  if (iki && kalkan) { const o = Object.assign({}, c, { items: c.items.map(x => ((zirhCoz(x) || {}).kalkan ? Object.assign({}, x, { eq: false }) : x)) }); zirhUygula(o); return `İki elinle tutarsan kalkanın iner${c.acOto ? `: toplam AC ${o.ac}` : ''}${buyur ? `${c.acOto ? ',' : ':'} hasar ${zar}` : ''}.`; }
+  return buyur && a.el === 'sag' && !sol ? `İki elinle tutarsan hasar ${zar} olur.` : '';
+}
 function karDetay(i) {                                                // Çanta'da seçili eşya: ne işe yarar, nereye takılır
   const c = ownChar(), it = c.items[i]; if (!it) return null;
   return calc(c, () => {
@@ -6892,13 +6902,15 @@ function karDetay(i) {                                                // Çanta'
       const s = atkSilah(a || { k: it.k, name: it.name }), u = s && USTALIK[s.silah.u];
       if (a) {
         d.kr = `Vuruş ${sign(attackBonus(a))}, hasar ${karZar(a)}${s ? ' ' + HASAR_TR[s.silah.h][1] : ''}.`;
-        d.el = elSecenek(a).filter(Boolean).map(k => ({ k, ad: { sag: 'Sağ elinde', sol: 'Sol elinde', iki: 'İki elinle', ikisi: 'İki elinde birer' }[k], on: a.el === k })); if (a.el) d.el.push({ k: '', ad: 'Bırak' });
+        d.el = elSecenek(a).filter(k => k && (k !== 'ikisi' || a.el === k || int(it.qty) > 1 || karIkiz(c, n) >= 0)).map(k => ({ k, ad: { sag: 'Sağ elinde', sol: 'Sol elinde', iki: 'İki elinle', ikisi: 'İki elinde birer' }[k], on: a.el === k })); if (a.el) d.el.push({ k: '', ad: 'Bırak' });
+        d.ek = karElNot(c, a, s);
       } else d.kr = 'Aynı silahtan en çok ikisini kullanabilirsin. Bu yedek.';
       d.not = u && secimVar(c, s.k) ? `${u[0]}: ${u[1]}` : s ? s.silah.oz.slice(0, 2).map(([o]) => `${SILAH_OZ[o][1]}: ${SILAH_OZ[o][2]}`).join('\n') : '';
     } else if (z) {
       const o = Object.assign({}, c, { items: c.items.map((x, j) => { const y = zirhCoz(x); return Object.assign({}, x, { eq: j === i ? !it.eq : it.eq || !y || y.kalkan !== z.kalkan ? x.eq : false }); }) }); zirhUygula(o);
       d.kr = `${it.eq ? 'Üstünde. Çıkarırsan' : z.kalkan ? 'Takarsan' : 'Giyersen'} toplam AC ${o.ac} olur.`; d.giy = { on: !!it.eq, ad: it.eq ? 'Çıkar' : z.kalkan ? 'Koluna tak' : 'Giy' };
-      const zz = z.e && z.e.zirh; d.not = [z.adsiz ? 'Hangi zırh olduğunu adının yanına yaz (ör. Armor, +1 Plate Armor).' : '', zz && zz.giz ? 'Gizlenirken dezavantaj verir.' : '', zz && zz.str && int(c.abilities.str) < zz.str ? `STR ${zz.str} ister: sende hızın 10 ft düşer.` : ''].filter(Boolean).join(' ');
+      if (z.kalkan && !it.eq) { const x = c.attacks.find(q => SOL_DOLU.includes(q.el)); if (x) d.ek = x.el === 'sol' ? `Takınca sol elindeki ${x.name} çantana döner.` : elSecenek(x).includes('sag') ? `Takınca ${x.name} yalnızca sağ elinde kalır.` : `Takınca ${x.name} çantana döner: iki elini de ister.`; }
+      const zz = z.e && z.e.zirh, sure = ZIRH_SURE[z.kalkan ? 'kalkan' : z.e && z.e.alt] || ''; d.not = [sure && !z.kalkan ? sure + ' Savaşın ortasında olmaz.' : sure, z.adsiz ? 'Hangi zırh olduğunu adının yanına yaz (ör. Armor, +1 Plate Armor).' : '', zz && zz.giz ? 'Gizlenirken dezavantaj verir.' : '', zz && zz.str && int(c.abilities.str) < zz.str ? `STR ${zz.str} ister: sende hızın 10 ft düşer.` : ''].filter(Boolean).join(' ');
     } else {
       d.not = e ? esyaOzet(e) : esyaAciklama(it, null); if (karYuva(e)) d.giy = { on: !!it.eq, ad: it.eq ? 'Çıkar' : 'Üstüne tak' };
     }
@@ -6914,12 +6926,16 @@ function karAc(sek) {                                                 // aynı s
   if (store.net.role === 'dm') { notify('Karakter ekranı oyuncunundur', 'Oyuncuların sana açtığı defter satırları DM ekranındaki kartlarında "Defteri" düğmesinde.'); return; }
   if (tv.busy) { tvFlush(); if (mode === 'table') drawThrow(tv.recent[0], false); }   // havadaki zar arkada kalmasın
   esyaBagla(ownChar()); ses('kagit-ac'); document.body.classList.add('karakter-acik'); if (A3.s) A3.s.calis(false);
+  if (kalkanda(ownChar()) && solDolu(ownChar())) notify('Kalkanın kolunda ama sol elin de dolu', 'İkisi birden olmaz. Çanta\'dan birini bırak.');   // eski kayıtlarda olabilir
   KARAKTER.ac($('#karakterKat'), { veri: karVeri, detay: karDetay, defter: defterAyar, uc: karUc, kalite, azalt: () => reduceMotion.matches,
     dar: () => matchMedia('(max-width:1199px),(max-aspect-ratio:1/1),(max-height:520px)').matches,
     is: (ne, i, x) => {
       if (ne === 'kagit') { if (mode !== 'sheet') ACTIONS['mode-sheet'](); return; }
       const it = C.items[i]; if (!it) return;
-      if (ne === 'el') { const n = karSilah(C, it); if (n >= 0) elKoy(n, x); }
+      const n = karSilah(C, it), sl = silahMi(esyaBul(it)); if (sl && n < 0) return;   // yedek silah
+      if (ne === 'cikar') { if (sl) { elKoy(n, C.attacks[n].el === 'ikisi' ? (x === 'sag' ? 'sol' : 'sag') : ''); return; } ne = 'giy'; x = false; }
+      else if (ne === 'tak') { if (sl) { elTak(n, x); return; } if (it.eq) return; ne = 'giy'; x = true; }
+      if (ne === 'el') { const j = x === 'ikisi' && int(it.qty) < 2 ? karIkiz(C, n) : -1; if (j >= 0) { const g = elResim(C); elKoy(n, 'sag', g); elKoy(j, 'sol', g); } else elKoy(n, x); }
       else if (ne === 'giy') { it.eq = !!x; if (zirhCoz(it)) zirhKusan(i, it.eq); else if (C.acOto) zirhUygula(C); ownYenile(C); }
     },
     kapandi: () => { ses('kagit-kapa'); document.body.classList.remove('karakter-acik'); if (A3.s) A3.s.calis(true); tavKick(); } }, sek);
@@ -7484,6 +7500,22 @@ function elSecenek(a) {
   if (oz.has('binek')) return ['', 'iki', 'sag'];
   return ['', 'sag', 'sol'].concat(oz.has('cift') ? ['iki'] : [], oz.has('hafif') ? ['ikisi'] : []);
 }
+/* Kalkan da bir el ister (SRD 5.2.1; 2026-12-30): sol eli dolduran silah alınınca kalkan iner, kalkan takılınca sol el boşalır. Olan biten
+   "Geri al"lı bildirimle söylenir. AC elle yazılmışsa (acOto kapalı) sayıya dokunulmaz, oyuncuya hatırlatılır. */
+const SOL_DOLU = ['sol', 'iki', 'ikisi'], solDolu = c => c.attacks.some(a => SOL_DOLU.includes(a.el)), kalkanda = c => c.items.some(it => it.eq && (zirhCoz(it) || {}).kalkan);
+function elResim(c) {                                                 // ellerin ve zırhın şimdiki hâli; dönen işlev ona geri döner
+  const el = c.attacks.map(a => [a, a.el]), eq = c.items.map(it => [it, it.eq]), z = { ac: c.ac, shield: c.shield, armorType: c.armorType, acOto: c.acOto };
+  return () => { if (C !== c) return; el.forEach(([a, v]) => { a.el = v; }); eq.forEach(([it, v]) => { it.eq = v; }); Object.assign(c, z); ownYenile(c); };
+}
+function kalkanBirak(c) {
+  let ad = ''; c.items.forEach(it => { if (it.eq && (zirhCoz(it) || {}).kalkan) { it.eq = false; ad = it.name; } });
+  if (ad) { if (c.acOto) zirhUygula(c); else c.shield = false; } return ad;
+}
+function elTak(i, yer) {                                              // sürükleyip o ele bırakmak: iki elli silah iki eli alır, iki el arasında yer değiştirilir
+  const a = C.attacks[i]; if (!a) return; const yeni = elSecenek(a).includes('sol') ? yer : 'iki', eski = a.el; if (yeni === eski) return;
+  const o = C.attacks.find(x => x !== a && x.el === yeni);
+  if (o && ['sag', 'sol'].includes(eski) && elSecenek(o).includes(eski)) { a.el = yeni; o.el = eski; changed(); if (mode === 'table') renderMe(); } else elKoy(i, yeni);
+}
 const EL_DOLU = { sag: ['sag', 'iki', 'ikisi'], sol: ['sol', 'iki', 'ikisi'], iki: ['sag', 'sol', 'iki', 'ikisi'], ikisi: ['sag', 'sol', 'iki', 'ikisi'] };   // bu ele alınca hangileri bırakılır
 function elDegis(i) {
   const a = C.attacks[i]; if (!a) return;
@@ -7491,16 +7523,18 @@ function elDegis(i) {
   const j0 = l.indexOf(a.el || '');
   // 2026-12-22: boş ele geç (ikinci hançere basınca sağdakini düşürmesin); hepsi doluysa sıradakine
   let yeni = l[(j0 + 1) % l.length];
-  for (let t = 1; t < l.length; t++) { const k = l[(j0 + t) % l.length]; if (!k || !C.attacks.some((x, j) => j !== i && (DOLU[k] || []).includes(x.el))) { yeni = k; break; } }
+  for (let t = 1; t < l.length; t++) { const k = l[(j0 + t) % l.length]; if (!k || !(SOL_DOLU.includes(k) && kalkanda(C)) && !C.attacks.some((x, j) => j !== i && (DOLU[k] || []).includes(x.el))) { yeni = k; break; } }
   elKoy(i, yeni);
 }
-function elKoy(i, yeni) {                                             // silahı o ele alır (karakter ekranındaki düğmeler de buraya gelir)
+function elKoy(i, yeni, geri = elResim(C)) {                                             // silahı o ele alır (karakter ekranındaki düğmeler de buraya gelir)
   const a = C.attacks[i]; if (!a || !elSecenek(a).includes(yeni)) return;
   const dolu = EL_DOLU[yeni] || [];
   C.attacks.forEach((x, j) => { if (j !== i && dolu.includes(x.el)) x.el = ''; });   // aynı ele ikinci silah girmez
   const once = !!ekSaldiri();
-  a.el = yeni; changed(); if (mode === 'table') renderMe();
-  if (!once && ekSaldiri()) notify('İki elinde hafif silah var', '"İkisiyle vur" kutusu çıktı: tek tuşla iki vuruş zarı.');
+  const kalkan = SOL_DOLU.includes(yeni) ? kalkanBirak(C) : '';
+  a.el = yeni; if (kalkan) ownYenile(C); else { changed(); if (mode === 'table') renderMe(); }
+  if (kalkan) notify(C.acOto ? `Kalkanın indi: AC ${C.ac}` : 'Kalkanın indi', `${a.name} ${yeni === 'sol' ? 'sol eline geçti' : 'iki elini de ister'}.${C.acOto ? '' : ' AC\'ni elle yazmışsın: kalkansız hâlini kâğıda yaz.'}`, geri);
+  else if (!once && ekSaldiri()) notify('İki elinde hafif silah var', '"İkisiyle vur" kutusu çıktı: tek tuşla iki vuruş zarı.');
   else if (!ekSaldiri() && (yeni === 'sag' || yeni === 'sol') && silahOzSet(atkSilah(a)).has('hafif') && C.attacks.some((x, j) => x !== a && !x.el && silahOzSet(atkSilah(x)).has('hafif')))
     notify(`${a.name} ${EL_AD[yeni].toLowerCase()}`, `Öbür hafif silahını da ${yeni === 'sag' ? 'Sol' : 'Sağ'} ele al: "İkisiyle vur" çıkar.`);
 }
@@ -7658,7 +7692,7 @@ function esyaKoy(c, k, adet = 1, not = '') {                         // not: "Bo
   let yeni = null;
   if (eski) eski.qty = int(eski.qty) + n;                              // aynı eşya (ok, meşale…) tek satırda toplanır
   else {
-    const giy = (silahMi(e) && c.attacks.filter(a => a.k === k).length < 2) || (e.zirh && !zirhDurum(c)[e.alt === 'kalkan' ? 'kalkan' : 'govde']);
+    const giy = (silahMi(e) && c.attacks.filter(a => a.k === k).length < 2) || (e.zirh && !zirhDurum(c)[e.alt === 'kalkan' ? 'kalkan' : 'govde'] && !(e.alt === 'kalkan' && solDolu(c)));
     yeni = { qty: n, name: not ? `${k} (${not})` : k, wt: Math.round(e.lb / esyaAdet(e) * 1000) / 1000, eq: !!giy, k };
     if (silahMi(e)) yeni.id = esyaId();
     c.items.push(yeni);
@@ -7723,18 +7757,23 @@ function zirhUygula(c) {                                               // kuşan
 }
 function zirhKusan(i, v) {                                             // C.items[i] kuşanıldı ya da çıkarıldı: aynı anda tek zırh, tek kalkan; AC kendiliğinden
   const z = zirhCoz(C.items[i]); if (!z) return;
+  C.items[i].eq = !v; const geri = elResim(C), inen = v && z.kalkan ? C.attacks.find(a => SOL_DOLU.includes(a.el)) : null; C.items[i].eq = !!v;
+  if (inen) inen.el = inen.el !== 'sol' && elSecenek(inen).includes('sag') ? 'sag' : '';   // kalkan sol eli alır
   if (v) C.items.forEach((x, j) => { const y = zirhCoz(x); if (j !== i && x.eq && y && y.kalkan === z.kalkan) x.eq = false; });
   zirhUygula(C); renderLists(); ['ac', 'armorType', 'shield'].forEach(setInput);
+  if (inen) notify(`Kalkan kolunda: AC ${C.ac}`, inen.el ? `${inen.name} artık yalnızca sağ elinde.` : `${inen.name} elinden indi.`, geri);
 }
+const zirhsizYaz = c => '10 + DEX' + ({ barbarian: ' + CON', monk: c.shield ? '' : ' + WIS', sorcerer: ejderAc(c) ? ' + CHA' : '' }[String(c.cls || '').trim().toLowerCase()] || '');
 function acNotu() {                                                    // AC'nin altındaki not (refresh)
   if (!C.acOto) return '';
   const { govde, arti, kArti, egitim, adsiz } = zirhDurum(C), z = govde && govde.zirh, uy = [], kor = korumaEk(C);
   if (adsiz) uy.push('büyülü zırhının hangi zırh olduğunu adının yanına yaz (ör. Armor, +1 Plate Armor)');
   kor.uyumsuz.forEach(k => uy.push(`${k} işlemiyor: önce uyum listene yaz`));
-  const sat = govde ? `${govde.k}: ${z.ac}${arti ? ` + ${arti} büyü` : ''}${z.dex >= 99 ? ' + DEX' : z.dex ? ' + DEX (en çok 2)' : ''}` : 'Zırhsız: 10 + DEX' + ({ barbarian: ' + CON', monk: C.shield ? '' : ' + WIS', sorcerer: ejderAc(C) ? ' + CHA' : '' }[String(C.cls).trim().toLowerCase()] || '');
+  const sat = govde ? `${govde.k}: ${z.ac}${arti ? ` + ${arti} büyü` : ''}${z.dex >= 99 ? ' + DEX' : z.dex ? ' + DEX (en çok 2)' : ''}` : 'Zırhsız: ' + zirhsizYaz(C);
   if (govde && z.str && int(C.abilities.str) < z.str) uy.push(`STR ${z.str} gerekir: hızın 10 ft düşer`);
   if (govde && !egitim && !C.profs[{ hafif: 'light', orta: 'medium', agir: 'heavy' }[govde.alt]] && (C.profs.light || C.profs.medium || C.profs.heavy || C.profs.shields))
     uy.push('bu zırhta eğitimin yok: STR / DEX zarlarında dezavantaj, büyü yapamazsın');
+  if (kalkanda(C) && solDolu(C)) uy.push('kalkanın kolundayken sol elin de dolu: birini bırak');
   if (C.shield && !C.profs.shields && (C.profs.light || C.profs.medium || C.profs.heavy)) uy.push('kalkan eğitimin yok: kurala göre +2 almazsın');
   return `${sat}${C.shield ? ` + ${2 + kArti} kalkan` : ''}${kor.adlar.map(x => ' + ' + x).join('')}${govde && secimVar(C, 'Defense') ? ' + 1 Defense stili' : ''} = ${acHesap(C)}. Kuşandığın zırhtan kendiliğinden.${uy.length ? ' Dikkat: ' + uy.join('; ') + '.' : ''}`;
 }

@@ -1,8 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════════
    KERVANSARAY — KARAKTER EKRANI (2026-12-30): solda 3D karakter ve üstündekiler, sağda Çanta, Haklar, Defter
    Oyunu tanımaz: sayıları index.html'deki köprü (BÖLÜM 8f, karVeri) hazır verir; defter defter.js'ten, 3D karakter govde.js'ten.
-     KARAKTER.ac(kök, a, sekme): a = { veri(), detay(i), is(ad, ...), defter() → DEFTER.ac'ın ayarı, uc() → { T, ac(ad) } sözü, kalite(), azalt(), kapandi() }
+     KARAKTER.ac(kök, a, sekme): a = { veri(), detay(i), is(ad, ...): el, giy, tak(i, yer), cikar(i, yer), kagit; defter() → DEFTER.ac'ın ayarı, uc() → { T, ac(ad) } sözü, kalite(), azalt(), kapandi() }
    Geniş ekranda karakter ve sekme yan yana; dar ekranda (dar()) karakterin kendisi de bir sekmedir.
+   Eşya çantadan ya da yuvadan sürüklenip karakterin eline, yuvaya ya da çantaya bırakılır (dokunmatikte yana çekerek; yukarı aşağı çekmek listeyi kaydırır); düğmelerle de olur.
    data-act taşıyan düğmeleri sitenin kendi tıklama dağıtıcısı çalıştırır (hak kullanmak, zar atmak); data-ke olanlar buradadır.
    ═══════════════════════════════════════════════════════════════════ */
 (kok => {
@@ -29,7 +30,7 @@ function tutus(sinif, { sag = '', sol = '', iki = false, kalkan = false } = {}) 
 }
 
 /* ───────── Ekran ───────── */
-const S = { kok: null, a: null, sek: '', sec: -1, ara: '', tur: '', g3: null, model: '', durum: '', sondu: '', donus: null, no: 0, dar: null };
+const S = { kok: null, a: null, sek: '', sec: -1, ara: '', tur: '', g3: null, model: '', durum: '', sondu: '', donus: null, no: 0, dar: null, v: null, sur: null, tikYok: false };
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), ic = k => `<svg class="ic" aria-hidden="true"><use href="#${k}"/></svg>`, $ = q => S.kok.querySelector(q);
 const SEK = { ben: 'Karakter', canta: 'Çanta', hak: 'Haklar', defter: 'Defter' };
 const YUVA = { sol: [['kask', 'Kask'], ['kolye', 'Kolye'], ['gogus', 'Zırh'], ['sag', 'Sağ el'], ['eldiven', 'Eldiven']], sag: [['pelerin', 'Pelerin'], ['sol', 'Sol el'], ['yuzuk', 'Yüzük'], ['cizme', 'Çizme']] };
@@ -55,8 +56,8 @@ function kimCiz(v) {
 }
 const yuva = (v, [k, ad]) => {
   const y = v.yuva[k];
-  if (!y) return `<div class="ke-yv bos"><span>${ad}<small>boş</small></span></div>`;
-  if (y.bos) return `<div class="ke-yv bos el"><span>${ad}<small>${h(y.bos)}</small></span></div>`;
+  if (!y) return `<div class="ke-yv bos" data-yer="${k}"><span>${ad}<small>boş</small></span></div>`;
+  if (y.bos) return `<div class="ke-yv bos ${y.b ? 'zs' : 'el'}" data-yer="${k}"><span>${ad}<small>${h(y.bos)}</small></span>${y.b ? `<span class="deg">${h(y.b)}<small>${h(y.a)}</small></span>` : ''}</div>`;
   return `<button class="ke-yv dolu${y.i >= 0 && S.sec === y.i && S.sek === 'canta' ? ' sec' : ''}" data-ke="esya" data-i="${y.i}" data-yer="${k}">${ic(y.ic)}<span><small>${ad}</small><strong>${h(y.ad)}</strong></span>${y.b ? `<span class="deg">${h(y.b)}<small>${h(y.a)}</small></span>` : ''}</button>`;
 };
 function solCiz(v) {
@@ -73,7 +74,7 @@ function cantaCiz(v) {
   koy('.ke-suz', `${TUR.map(([k, y]) => `<button data-ke="tur" data-k="${k}" aria-pressed="${S.tur === k}">${y}</button>`).join('')}<span${v.agir ? ' class="cok"' : ''}>Yük ${h(v.yuk)}</span>`);
   koy('.ke-ls', gor.map(e => `<li><button data-ke="esya" data-i="${e.i}" aria-pressed="${S.sec === e.i}">${ic(e.ic)}<span>${h(e.ad)}<small>${h(e.deg || (e.tr !== e.ad ? e.tr : ''))}</small></span><em>${h(e.ust)}</em><span class="n">${e.n !== 1 ? '×' + e.n : ''}</span></button></li>`).join('') || `<li class="yok">${l.length ? 'Bu adla bir eşyan yok.' : 'Çantan boş. Bulduklarını masadaki Envanter\'den ekleyebilirsin.'}</li>`);
   const d = S.sec >= 0 ? S.a.detay(S.sec) : null;
-  koy('.ke-dt', !d ? '' : `<h2>${h(d.ad)} ${d.tr ? `<small>${h(d.tr)}</small>` : ''}</h2>${d.kr ? `<p class="kr">${h(d.kr)}</p>` : ''}${d.not ? `<p>${h(d.not)}</p>` : ''}
+  koy('.ke-dt', !d ? '' : `<h2>${h(d.ad)} ${d.tr ? `<small>${h(d.tr)}</small>` : ''}</h2>${d.kr ? `<p class="kr">${h(d.kr)}</p>` : ''}${d.ek ? `<p class="ek">${h(d.ek)}</p>` : ''}${d.not ? `<p>${h(d.not)}</p>` : ''}
     <div class="ke-dg">${d.el ? d.el.map(x => `<button data-ke="el" data-k="${x.k}"${x.k ? ` aria-pressed="${x.on}"` : ''}>${h(x.ad)}</button>`).join('') : ''}${d.giy ? `<button data-ke="giy" data-k="${d.giy.on ? 0 : 1}">${h(d.giy.ad)}</button>` : ''}
       <span class="ke-adet" data-row data-i="${S.sec}"><button data-act="me-adet" data-d="-1" title="Bir azalt (kullandın, harcadın)" aria-label="${h(d.ad)}: bir azalt"${d.n > 0 ? '' : ' disabled'}>${ic('i-minus')}</button><b>${d.n}</b><button data-act="me-adet" data-d="1" title="Bir artır" aria-label="${h(d.ad)}: bir artır">${ic('i-plus')}</button></span></div>`);
 }
@@ -97,13 +98,13 @@ function sekmeler() {
 }
 function ciz() {
   if (!S.a) return;
-  const v = S.a.veri(), dar = S.a.dar();
+  const v = S.v = S.a.veri(), dar = S.a.dar();
   if (dar !== S.dar) { S.dar = dar; if (!dar && S.sek === 'ben') return sekmeAc('canta'); }
-  const k = S.kok.firstElementChild; k.className = `ke${dar ? ' dar' : ''} s-${S.sek}${S.ilk ? ' ilk' : ''}`;
+  const k = S.kok.firstElementChild; k.className = `ke${dar ? ' dar' : ''} s-${S.sek}${S.ilk ? ' ilk' : ''}${S.sur && S.sur.ac ? ' surk' : ''}`;
   sekmeler(); solCiz(v);
   if (S.sek === 'canta') cantaCiz(v); else if (S.sek === 'hak') hakCiz(v);
-  koy('.ke-alt', S.sek === 'defter' || S.sek === 'ben' ? '' : `<span>${h(v.kese)}</span>`);
-  S.sondu = ''; modelVer(v.model); if (S.g3) S.g3.kirlet();
+  koy('.ke-alt', S.sek === 'defter' || S.sek === 'ben' ? '' : `<span>${h(v.kese)}</span>${S.sek === 'canta' && !dar && v.canta.some(e => e.yer.length) ? '<span class="ip">Eşyayı karakterine sürükleyebilirsin</span>' : ''}`);
+  S.sondu = ''; modelVer(v.model); if (S.g3) S.g3.kirlet(); surIsaret();
 }
 function sekmeAc(k) {
   if (!S.a || !SEK[k]) return;
@@ -116,6 +117,7 @@ function sekmeAc(k) {
 function yaziKoy(y) { const e = $('.ke-yok'); if (e) { e.textContent = y; e.hidden = !y; } }
 function cizgiler() {                                                  // yuvadan karakterin eline inen ince çizgi
   if (!S.a || !S.g3) return;
+  haleler();
   const o = S.kok.firstElementChild.getBoundingClientRect(), svg = $('.ke-cizgi');
   for (const y of ['gogus', 'sag', 'sol']) {
     const g = svg.querySelector(`[data-c=${y}]`), b = $(`.ke-yv.dolu[data-yer=${y}]`), p = b && b.offsetParent && S.durum === 'canli' && !S.dar ? S.g3.el(y) : null;
@@ -143,6 +145,61 @@ async function modelVer(m) {
     yaziKoy(''); const n = $('.ke-not3'); n.hidden = canli; S.g3.kirlet();
   } catch (e) { if (eski()) return; console.warn('Karakter 3D açılamadı:', e); S.durum = 'bozuk'; yaziKoy('3D karakter açılamadı. Çantan, hakların ve defterin çalışıyor.'); }
 }
+/* ───────── Sürükleyip takma ─────────
+   Fare biraz oynayınca başlar. Parmakta listeden yana çekince: css'teki touch-action:pan-y yukarı aşağıyı tarayıcıya (kaydırma), yanı bize
+   bırakır; basılı tutmak denendi, Chrome hareketi kaydırma sayıp iptal ediyordu. Bırakılan yer: yuva, karakterin kendisi (yakın el) ya da çanta. */
+const YERE = { sag: 'Sağ eline', sol: 'Sol eline', gogus: 'Üstüne', canta: 'Çantana' }, ELDE = ['sag', 'sol'];
+const yereYaz = (e, y) => (!y ? '' : e.iki && ELDE.includes(y) ? 'İki eline' : e.kol && y === 'sol' ? 'Koluna' : YERE[y] || 'Üstüne');
+function haleler() {
+  for (const q of S.kok.querySelectorAll('.ke-hale')) {
+    const y = q.dataset.hal, p = S.sur && S.sur.ac && S.sur.e.yer.includes(y) && S.durum === 'canli' ? S.g3.el(y) : null;
+    q.hidden = !p; if (p) q.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
+  }
+}
+function surIsaret() {
+  const s = S.sur && S.sur.ac ? S.sur : null, ust = y => !!s && !!s.h && (s.h === y || (s.e.iki && ELDE.includes(s.h) && ELDE.includes(y)));
+  for (const q of S.kok.querySelectorAll('.ke-yv')) { q.classList.toggle('hedef', !!s && s.e.yer.includes(q.dataset.yer)); q.classList.toggle('ust', ust(q.dataset.yer)); }
+  for (const q of S.kok.querySelectorAll('.ke-hale')) q.classList.toggle('ust', ust(q.dataset.hal));
+  $('.ke-pn').classList.toggle('ust', !!s && s.h === 'canta');
+}
+function surYer(x, y) {
+  const s = S.sur, q = document.elementFromPoint(x, y); if (!q || !S.kok.contains(q)) return '';
+  const l = q.closest('.ke-yv'); if (l) return s.e.yer.includes(l.dataset.yer) ? l.dataset.yer : '';
+  if (q.closest('.ke-pn')) return s.yer ? 'canta' : '';
+  const o = $('.ke-orta').getBoundingClientRect(); if (x < o.left || x > o.right || y < o.top || y > o.bottom) return '';
+  if (s.e.yer.length === 1) return s.e.yer[0];
+  const t = $('.ke-tuval').getBoundingClientRect(), uz = k => { const p = S.durum === 'canli' && S.g3 ? S.g3.el(k) : null; return p ? Math.hypot(p[0] + t.left - x, p[1] + t.top - y) : k === 'sag' ? x - o.left : o.right - x; };   // yüzü bize dönük: sağ eli solda
+  return uz('sag') <= uz('sol') ? 'sag' : 'sol';
+}
+function surGit(x, y) {
+  const s = S.sur, g = $('.ke-sur'); s.x = x; s.y = y; s.h = surYer(x, y);
+  g.style.transform = `translate(${Math.max(4, Math.min(innerWidth - g.offsetWidth - 4, x + 14))}px,${Math.max(4, Math.min(innerHeight - g.offsetHeight - 4, y - (s.fare ? 18 : 64)))}px)`;
+  const y2 = s.h === s.yer ? '' : yereYaz(s.e, s.h), m = g.querySelector('small'); if (m.textContent !== y2) m.textContent = y2;
+  surIsaret();
+}
+function surAc() {
+  const s = S.sur, g = $('.ke-sur'); s.ac = true;
+  g.innerHTML = `${ic(s.e.ic)}<span>${h(s.e.ad)}<small></small></span>`; g.hidden = false; S.kok.firstElementChild.classList.add('surk');
+  if (S.g3) { haleler(); S.g3.kirlet(); } surGit(s.x, s.y);
+}
+function surBasla(x) {
+  if (!S.a || S.sur || x.button || !x.isPrimary) return;
+  const b = x.target.closest('.ke-ls button[data-i],.ke-yv.dolu[data-i]'), e = b && S.v.canta.find(q => q.i === +b.dataset.i); if (!e || !e.yer.length || getComputedStyle($('.ke-tuval')).visibility === 'hidden') return;   // telefonda dik: karakter başka sekmede, düğmeler var
+  S.sur = { e, yer: b.dataset.yer || '', x: x.clientX, y: x.clientY, x0: x.clientX, y0: x.clientY, id: x.pointerId, fare: x.pointerType !== 'touch', ac: false, h: '' };
+}
+function surOyna(x) {
+  const s = S.sur; if (!s || x.pointerId !== s.id) return;
+  if (s.ac) return surGit(x.clientX, x.clientY);
+  const dx = Math.abs(x.clientX - s.x0), dy = Math.abs(x.clientY - s.y0); if (Math.hypot(dx, dy) < 7) return;
+  if (s.fare || s.yer || dx > dy) { s.x = x.clientX; s.y = x.clientY; surAc(); } else surBit();
+}
+function surBit(birak) {
+  const s = S.sur; if (!s) return; S.sur = null; if (!s.ac || !S.a) return;
+  $('.ke-sur').hidden = true; S.kok.firstElementChild.classList.remove('surk'); surIsaret(); if (S.g3) haleler();
+  S.tikYok = true; setTimeout(() => { S.tikYok = false; }, 60);        // bırakınca gelen tıklama bir düğmeye basmasın
+  if (birak && s.h && s.h !== s.yer) { S.sec = s.e.i; S.a.is(s.h === 'canta' ? 'cikar' : 'tak', s.e.i, s.h === 'canta' ? s.yer : s.h); }
+  ciz();
+}
 /* ───────── Olaylar ───────── */
 const IS = {
   kapa: () => kapat(),
@@ -154,10 +211,12 @@ const IS = {
   giy: b => S.a.is('giy', S.sec, b.dataset.k === '1'),
 };
 function tikla(e) {
+  if (S.tikYok) { e.preventDefault(); e.stopPropagation(); return; }
   const b = e.target.closest('[data-ke]'); if (b) { if (IS[b.dataset.ke]) IS[b.dataset.ke](b); return; }
   const m = e.target.closest('.ke-hk [data-act=hak-kullan], .ke-mum button:not(.bit)'); if (m) { const l = m.closest('.ke-mum') || m.closest('li').querySelector('.ke-mum'); S.sondu = l ? l.getAttribute('aria-label').split(':')[0] : ''; }
 }
 function tus(e) {
+  if (e.key === 'Escape' && S.sur && S.sur.ac) { e.preventDefault(); e.stopPropagation(); surBit(); return; }
   if (e.key === 'Escape') { if (e.defaultPrevented) return; e.preventDefault(); e.stopPropagation(); if (e.target.matches('.ke-ara') && S.ara) { S.ara = e.target.value = ''; ciz(); } else kapat(); return; }
   const sekme = e.target.closest('[role=tab]');
   if (sekme && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { const l = [...S.kok.querySelectorAll('[role=tab]')], i = l.indexOf(sekme), n = e.key === 'Home' ? 0 : e.key === 'End' ? l.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : l.length - 1)) % l.length; e.preventDefault(); IS.sek(l[n]); return; }
@@ -171,11 +230,12 @@ let tutulan = null;
 function kur(k) {
   k.innerHTML = `<div class="ke"><div class="ke-arka"></div><i class="ke-orta"></i>
     <svg class="ke-cizgi" aria-hidden="true">${['gogus', 'sag', 'sol'].map(y => `<g data-c="${y}" style="display:none"><path/><circle r="3.4"/></g>`).join('')}</svg>
+    ${[['gogus', 'Üstüne'], ['sag', 'Sağ el'], ['sol', 'Sol el']].map(([y, ad]) => `<i class="ke-hale" data-hal="${y}" aria-hidden="true" hidden><span>${ad}</span></i>`).join('')}
     <p class="ke-yok" role="status"></p><p class="ke-not3" hidden>Bu sınıfın kendi modeli henüz yapılmadı. Eline aldıkların figürde değişmez.</p>
     <div class="ke-kim"></div><div class="ke-yuva sol"></div><div class="ke-yuva sag"></div><div class="ke-alti" role="group" aria-label="Yetenek zarları"></div><div class="ke-son" aria-live="polite"></div>
     <section class="ke-pn"><div class="ke-sk"></div><div id="keGov" class="ke-gov" role="tabpanel">
       <div class="ke-canta"><input class="ke-ara" type="search" placeholder="Çantada ara" aria-label="Çantada ara" autocomplete="off"><div class="ke-suz" role="group" aria-label="Eşya türü"></div><ul class="ke-ls"></ul><div class="ke-dt"></div></div>
-      <ul class="ke-hk"></ul><div class="ke-df"></div></div><div class="ke-alt"></div></section></div>`;
+      <ul class="ke-hk"></ul><div class="ke-df"></div></div><div class="ke-alt"></div></section><div class="ke-sur" aria-hidden="true" hidden></div></div>`;
   const e = k.firstElementChild; let t = S.tuval;
   if (!t) {                                                            // tuval bir kez kurulur, ekran kapanınca saklanır
     t = S.tuval = Object.assign(document.createElement('canvas'), { className: 'ke-tuval', tabIndex: 0 });
@@ -187,6 +247,9 @@ function kur(k) {
   e.querySelector('.ke-ara').addEventListener('input', x => { S.ara = x.target.value; ciz(); });
   if (S.hazir) return; S.hazir = true;
   k.addEventListener('click', tikla, true); k.addEventListener('keydown', tus);
+  k.addEventListener('pointerdown', surBasla); document.addEventListener('pointermove', surOyna);
+  document.addEventListener('pointerup', x => { if (S.sur && x.pointerId === S.sur.id) surBit(true); }); document.addEventListener('pointercancel', x => { if (S.sur && x.pointerId === S.sur.id) surBit(); });
+  k.addEventListener('dragstart', x => x.preventDefault());
   kok.addEventListener('resize', () => { if (S.a) ciz(); });
 }
 function ac(k, a, sek) {
@@ -196,7 +259,7 @@ function ac(k, a, sek) {
   $('[role=tab][aria-selected=true]').focus({ preventScroll: true });
 }
 function kapat() {
-  if (!S.a) return; const a = S.a, o = S.donus;
+  if (!S.a) return; surBit(); const a = S.a, o = S.donus;
   if (S.sek === 'defter' && kok.DEFTER) kok.DEFTER.kapat();
   S.a = null; S.no++; if (S.g3) S.g3.calis(false);                     // 3D karakter bellekte kalır: yeniden açınca beklemesin
   S.kok.hidden = true; S.kok.innerHTML = ''; if (a.kapandi) a.kapandi(); if (o && o.isConnected) o.focus({ preventScroll: true });
