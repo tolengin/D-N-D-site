@@ -3077,6 +3077,15 @@ body.tv-full #tableView{height:100dvh}
           </div>
           <small>Camlar, şerit, isimlikler, kendi camın ve "Zar at" birlikte küçülür ya da büyür. Bu tarayıcıda kalır.</small>
         </div>
+        <div class="hud-ayar">
+          <label><span>Grafik kalitesi</span></label>
+          <div class="hud-dug" role="group" aria-label="Grafik kalitesi">
+            <button class="btn sm" type="button" data-kalite="0" aria-pressed="false">Düşük</button>
+            <button class="btn sm" type="button" data-kalite="1" aria-pressed="false">Orta</button>
+            <button class="btn sm" type="button" data-kalite="2" aria-pressed="true">Yüksek</button>
+          </div>
+          <small>Bilgisayarın kasıyorsa düşür: 3D görüntü yumuşar, savaşta gölgeler azalır. Yazılar keskin kalır.</small>
+        </div>
         <h4>Düzen</h4>
         <p>Sağdaki camları başlığından sürükleyip istediğin yere taşı, köşesinden büyüt. Yerleri bu tarayıcıda kalır.</p>
         <!-- Yapışma (2026-11-10, kullanıcının isteği): taşırken kenara, köşeye ya da başka bir cama yaklaşınca yerine oturur (camYapistir) -->
@@ -10742,7 +10751,7 @@ async function a3Ac(yer) {
     if (no !== A3.no) return;
     const L = new GLTFLoader(), olc = $('.a3-olcu', kutu);
     const s = savasSahne(THREE, $('canvas', kutu), {
-      etiket: $('.a3-etiket', kutu), asker3d: ASKER_3D, azalt: () => reduceMotion.matches,
+      etiket: $('.a3-etiket', kutu), asker3d: ASKER_3D, azalt: () => reduceMotion.matches, kalite,
       ac: ad => tavVeri('savas/' + ad, ad.toUpperCase() + (YERLER[ad] ? '_YER_GLB' : '_ASKER_GLB')).then(b => new Promise((ok, fail) => L.parse(b, '', ok, fail))),
       doku: async ad => (location.protocol !== 'file:' ? `${ART}savas/doku/${ad}.webp` : (await a3DokuDosya(), SAVAS_DOKU[ad])),
       olay: { ses: ad => ses('v-' + ad), altigen: a3Bas, kisi: id => { if (hedefler().some(x => x.id === id)) ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
@@ -13823,6 +13832,24 @@ Object.assign(ACTIONS, {
 $('#duzenSolma').addEventListener('change', e => { store.solma = e.target.checked; save(); solmaBasla(); });
 $('#duzenYapis').addEventListener('change', e => { store.camYapis = e.target.checked; save(); });
 $('#duzenSozSeffaf').addEventListener('change', e => { store.sozSeffaf = e.target.checked; save(); sozBosDur(); });
+/* Grafik kalitesi (2026-12-30, kullanıcının isteği: kasan bilgisayarlar için). Yalnızca 3D görüntüyü etkiler; yazılar ve düğmeler hep keskin.
+   carp: çizim çözünürlüğü, ust: yüksek yoğunluklu ekranda üst sınır (han / savaş), ornek: kenar yumuşatma, golge: savaşta gölge haritası
+   (0: gölge yok), fps: hareket yokken saniyede en çok kare. Ana menüde ve masadaki Ayarlar'da; store.kalite, bu tarayıcıda. */
+const KALITE = [
+  { carp: 0.6, han: 1, savas: 1, ornek: 0, golge: 0, fps: 20 },
+  { carp: 0.85, han: 1, savas: 1, ornek: 2, golge: 1024, fps: 30 },
+  { carp: 1, han: 1.25, savas: 1.5, ornek: 4, golge: 2048, fps: 30 },
+];
+const kaliteNo = () => ([0, 1, 2].includes(store.kalite) ? store.kalite : 2);
+const kalite = () => KALITE[kaliteNo()];
+function kaliteUygula() {
+  $$('.hud-dug [data-kalite]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.kalite === kaliteNo())));
+  if (tav.state === 'on') tavKick();
+  if (A3.s) A3.s.kalite();
+}
+function kaliteKoy(v) { store.kalite = v; save(); kaliteUygula(); }
+$$('.hud-dug [data-kalite]').forEach(b => b.addEventListener('click', () => kaliteKoy(+b.dataset.kalite)));
+
 /* Arayüz boyutu (2026-11-26, kullanıcı: "bütün HUD bana büyük geliyor; direkt küçültmeyelim, isteyen küçültsün"): Ayarlar'daki
    sürgü ve hazır boyutlar (Küçük %80, Varsayılan %100, Büyük %115). --hud: CSS'te masanın arayüz parçaları zoom'la; kendi camı
    --mek'e katılır (tvLayout); camları sürükleyip büyütürken görünen birim (camTut, camGen). store.hud, bu tarayıcıda. */
@@ -13840,6 +13867,7 @@ $('#hudSur').addEventListener('input', e => { store.hud = +e.target.value / 100;
 $('#hudSur').addEventListener('change', () => save());
 $$('.hud-dug [data-hud]').forEach(b => b.addEventListener('click', () => { store.hud = +b.dataset.hud / 100; hudUygula(); save(); }));
 hudUygula();
+$$('.hud-dug [data-kalite]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.kalite === kaliteNo())));   // kayıtlı kalite düğmelerde görünsün
 document.addEventListener('pointerdown', e => { if (!$('#duzenPop').hidden && !e.target.closest('#duzenPop, #tvDuzen')) duzenAc(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#duzenPop').hidden) duzenAc(false); });
 
@@ -14451,6 +14479,7 @@ function tavBoru(THREE, R, seffaf) {
   let W = 0, H = 0;
   return {
     render(scene, cam, katmanRenk, katmanCizgi, w, h, seyrek = 0, vp = null) {
+      if (rtC.samples !== kalite().ornek) { rtC.samples = kalite().ornek; rtC.dispose(); }   // kalite değişti: ara tuval yeniden kurulur
       if (w !== W || h !== H) { rtC.setSize(w, h); rtN.setSize(w, h); mat.uniforms.px.value.set(1 / w, 1 / h); W = w; H = h; }
       const u = mat.uniforms; u.yakin.value = cam.near; u.uzak.value = cam.far; u.persp.value = cam.isPerspectiveCamera ? 1 : 0; u.seyrek.value = seyrek;
       cam.layers.mask = katmanCizgi; scene.overrideMaterial = normal;
@@ -14752,7 +14781,7 @@ function tavDraw(now) {
   if (!cr.width || !sc.width) return;
   saPanoYer(sc);                                                       // sahne panosu sahneyle birlikte kayar (yumuşak geçişte de)
   const sMin = tavBounds(1).sMin, seyrek = clamp((1 - tav.view.s) / (1 - sMin), 0, 1);   // 0 yakın … 1 bütün taverna
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.25) * (1 + 0.25 * seyrek), u = sc.width / 100, m = TAV.m, cam = tav.cam;
+  const dpr = Math.min(window.devicePixelRatio || 1, kalite().han) * kalite().carp * (1 + 0.25 * seyrek), u = sc.width / 100, m = TAV.m, cam = tav.cam;
   const w = Math.round(cr.width * dpr), h = Math.round(cr.height * dpr);
   if (w !== tav.w || h !== tav.h) { tav.R.setPixelRatio(dpr); tav.R.setSize(cr.width, cr.height, false); tav.w = w; tav.h = h; }
   cam.left = ((cr.left - sc.left) / u - TV.cx) * m; cam.right = ((cr.right - sc.left) / u - TV.cx) * m;
@@ -15023,7 +15052,7 @@ function tavFrame(now) {
   // 7a: kamera inerken (son kare göz hizasında çizilene kadar) ve yükselirken (eğik görünüme dönene kadar) her karede çiz
   const st = $('#tvStage'), inis = !!tav.inis && (tav.inis.yon < 0 || now - tav.inis.t0 < tav.inis.sure + 120);
   const moving = st.classList.contains('ease') || st.classList.contains('drag') || inis || tavKolVar() || zarOynuyor(), canli = tavCanli() && !reduceMotion.matches;
-  if (tav.dirty || moving || (canli && now - tav.last >= 1000 / TAV.fps - 2)) { tav.dirty = false; tav.last = now; tavDraw(now); }
+  if (tav.dirty || moving || (canli && now - tav.last >= 1000 / Math.min(TAV.fps, kalite().fps) - 2)) { tav.dirty = false; tav.last = now; tavDraw(now); }
   if (moving || canli) tav.raf = requestAnimationFrame(tavFrame);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tavKick(); });
@@ -15982,6 +16011,7 @@ const MENU = {
   ad: () => store.net.name || '', kod: () => prettyCode(cleanCode(store.net.code)),
   sesAl: k => (sesAyar().on ? sesAyar()[k] : 0),
   sesKoy(k, v) { const a = sesAyar(); a[k] = clamp(v, 0, 1); if (!a.on) { a.on = true; sesBaslat(); } sesSeviye(0.2); save(); sesUI(); },
+  kalite: kaliteNo, kaliteKoy, hud: hudOlcek, hudKoy(v) { store.hud = v; hudUygula(); save(); },
   aktarVar: () => !!aktarAl(), aktarSil: () => aktarKaydet(null),
   yapimcilar: () => $$('#foot .emek').map(e => (e.tagName === 'DETAILS' ? `<details>${e.innerHTML}</details>` : `<div>${e.innerHTML}</div>`)).join(''),
   satirlar() {

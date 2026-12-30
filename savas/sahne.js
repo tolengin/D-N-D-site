@@ -98,6 +98,10 @@ mat3 bukM(float y){ float h=clamp(y,0.,1.),a=uBuk.x*h,b=-uBuk.y*h,c=uBuk.z*smoot
     /* ───────── Işık ───────── */
     const gok = new T.HemisphereLight(), mesaleler = [], mz = {}; S.add(gok);
     const ay = new T.DirectionalLight(); ay.position.set(8, 18, 9); ay.castShadow = true; ay.shadow.mapSize.set(2048, 2048);
+    // Grafik kalitesi (sec.kalite, index.html KALITE): çözünürlük boyut()'ta, gölge burada; oyun sırasında da değişebilir
+    const kal = () => (sec.kalite ? sec.kalite() : { carp: 1, savas: 1.5, golge: 2048, fps: 30 });
+    function golgeKur() { const g = kal().golge; ay.castShadow = g > 0; if (g && ay.shadow.mapSize.x !== g) { ay.shadow.mapSize.set(g, g); if (ay.shadow.map) { ay.shadow.map.dispose(); ay.shadow.map = null; } } }
+    golgeKur();
     Object.assign(ay.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15 }); ay.shadow.bias = -0.0006; ay.shadow.normalBias = 0.03; S.add(ay);
     function gorunum(gor) {
       S.background.set(gor.fon); S.fog.color.set(gor.fon); G.toneMappingExposure = poz = gor.poz;
@@ -894,13 +898,13 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       if (n - olcT >= 1000) { if (olay.olcu && olcT) olay.olcu({ kare: Math.round(say * 1000 / (n - olcT)), ms: say ? ms / say : 0, ucgen: G.info.render.triangles, cizim: G.info.render.calls, hareketli: oynuyor }); say = ms = 0; olcT = n; }
       if (dur !== null || document.hidden || !tuval.offsetParent) return;
       const bekler = !azalt() && [...kisi.values()].some(p => !p.v.simdi && ayakta(p) && p.goz > 0);
-      if (!(kirli || oynuyor || (bekler && n - sonCiz >= 1000 / A.kareBeklerken - 3))) return;
+      if (!(kirli || oynuyor || (bekler && n - sonCiz >= 1000 / Math.min(A.kareBeklerken, kal().fps) - 3))) return;
       sonCiz = n; kare();
     }
     function calis(ac) { calisiyor = !!ac && !kapandi; kirli = true; olcT = say = ms = 0; if (calisiyor && !raf) raf = requestAnimationFrame(dongu); }
     function boyut() {
       const r = tuval.parentNode && tuval.parentNode.getBoundingClientRect(); if (!r || !r.width || !r.height) return;
-      const o = Math.min(window.devicePixelRatio || 1, 1.5); if (r.width === W && r.height === Y && G.getPixelRatio() === o) return;
+      const o = Math.min(window.devicePixelRatio || 1, kal().savas) * kal().carp; if (r.width === W && r.height === Y && G.getPixelRatio() === o) return;
       W = r.width; Y = r.height; G.setPixelRatio(o); G.setSize(W, Y, false); K.aspect = W / Y; gorus();
     }
     // Altta arayüzün örttüğü yükseklik (piksel): sahnenin ortası, kalan alanın ortasına kayar
@@ -955,7 +959,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     // Kamerayı çeviren iki düğme (tek yolu bu)
     { const k = document.createElement('div'); k.className = 'a3-kam'; [[-1, 'sola', 'M15 5l-7 7 7 7'], [1, 'sağa', 'M9 5l7 7-7 7']].forEach(([y, ad, c]) => { const b = document.createElement('button'); b.type = 'button'; b.title = `Kamerayı ${ad} çevir`; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c}" fill="none" stroke="currentColor" stroke-width="3"/></svg>`; b.onclick = () => don(y); k.append(b); }); et.append(k); kamDug = k; }
     boyut();
-    return { yer, kisiler, isaret, oynat, boyut, altBosluk, calis, kapat, don, kamera: id => { odak = id; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
+    return { yer, kisiler, isaret, oynat, boyut, kalite() { golgeKur(); boyut(); kirli = true; }, altBosluk, calis, kapat, don, kamera: id => { odak = id; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
       ekran: id => { const p = kisi.get(id); if (!p || p.goz <= 0.5) return null; const r = tuval.getBoundingClientRect(); V.set(p.g.position.x, p.M.boy * 0.9, p.g.position.z).project(K); return [r.left + (V.x + 1) / 2 * r.width, r.top + (1 - V.y) / 2 * r.height]; },
       deneme: { kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, vurgu: () => vurgu, sifa: () => ({ acik: sfAg.visible, kisi: sifa.length, tane: sfP.filter((y, i) => i % 3 === 1 && y > 0).length }), yon: () => yaw, cizer: G, goz: K, sahne: S } };
   }

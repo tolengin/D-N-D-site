@@ -13,6 +13,8 @@
           <p class="mn-aktarNe"></p>
           <label class="mn-kutucuk">Aktarıcı kullanıcı adı<input name="au" autocomplete="off" spellcheck="false"></label>
           <label class="mn-kutucuk">Aktarıcı şifresi<input name="ap" type="password" autocomplete="new-password" spellcheck="false"></label></details>`;
+  const SEC = (ad, k, l) => `<div class="mn-satir"><span>${ad}</span><div class="mn-sec3" data-ay="${k}" role="group" aria-label="${ad}">${l.map(([v, y]) => `<button data-v="${v}">${y}</button>`).join('')}</div></div>`;
+  const KALITE_NOT = ['Kasan bilgisayarlar için: 3D görüntü bulanıklaşır, savaşta gölge olmaz. Yazılar keskin kalır.', 'Görüntü biraz yumuşar, ekran kartı daha az yorulur.', 'En keskin görüntü ve gölgeler.'];
   const KALIP = `
     <div class="mn-sahne">
       <div class="mn-ayna"></div><div class="mn-ayna mn-yanik"></div><img alt="" class="mn-soguk"><img alt="" class="mn-yanik">
@@ -35,9 +37,16 @@
         ${AKTAR}<p class="mn-hata" role="alert"></p>
         <div class="mn-alt"><button class="mn-yap">Masayı kur</button><button type="button" class="mn-geri">Geri</button></div></form>
       <section class="mn-yuz mn-ayar" aria-label="Ayarlar"><h2>Ayarlar</h2>
-        ${[['ana', 'Ana ses'], ['muzik', 'Müzik'], ['ortam', 'Hanın sesi'], ['efekt', 'Efektler']].map(([k, ad]) => `<label class="mn-satir">${ad}<input type="range" min="0" max="100" data-ses="${k}"></label>`).join('')}
-        <div class="mn-satir"><span>Menü yazısı</span><div class="mn-sec3" data-ay="boy"><button data-v=".9">Küçük</button><button data-v="1">Orta</button><button data-v="1.12">Büyük</button></div></div>
-        <div class="mn-satir"><span>Kar</span><div class="mn-sec3" data-ay="kar"><button data-v="1">Yağsın</button><button data-v="0">Dursun</button></div></div>
+        <div class="mn-sekme" role="group" aria-label="Ayar türü"><button data-s="ses">Ses</button><button data-s="goruntu">Görüntü</button></div>
+        <div class="mn-grup" data-s="ses">
+          ${[['ana', 'Ana ses'], ['muzik', 'Müzik'], ['ortam', 'Hanın sesi'], ['efekt', 'Efektler']].map(([k, ad]) => `<label class="mn-satir"><span>${ad}</span><input type="range" min="0" max="100" data-ses="${k}"><output></output></label>`).join('')}
+        </div>
+        <div class="mn-grup" data-s="goruntu">
+          ${SEC('Grafik kalitesi', 'kalite', [[0, 'Düşük'], [1, 'Orta'], [2, 'Yüksek']])}<p class="mn-not" aria-live="polite"></p>
+          <label class="mn-satir"><span>Arayüz boyutu</span><input type="range" min="60" max="130" step="5" data-hud><output></output></label>
+          ${SEC('Menü yazısı', 'boy', [[.9, 'Küçük'], [1, 'Orta'], [1.12, 'Büyük']])}
+          ${SEC('Kar', 'kar', [[1, 'Yağsın'], [0, 'Dursun']])}
+        </div>
         <button class="mn-geri">Geri</button></section>
       <section class="mn-yuz mn-yapim" aria-label="Yapımcılar"><h2>Yapımcılar</h2><div class="mn-kayan" tabindex="0"></div><button class="mn-geri">Geri</button></section>
     </div>
@@ -154,19 +163,28 @@
       hx.restore();
     }
     let onceki = 0;
-    function dongu(z) { if (!calis) return; const dt = kis((z - onceki) / 1000, 0, .1); onceki = z; if (!document.hidden) { if (!azalt()) karCiz(z, dt); hayvanCiz(dt); } requestAnimationFrame(dongu); }
+    function dongu(z) { if (!calis) return; if (a.kalite() === 0 && z - onceki < 38) { requestAnimationFrame(dongu); return; }   /* düşük kalitede saniyede en çok ~25 kare */ const dt = kis((z - onceki) / 1000, 0, .1); onceki = z; if (!document.hidden) { if (!azalt()) karCiz(z, dt); hayvanCiz(dt); } requestAnimationFrame(dongu); }
 
     /* yüzler */
     const acik = () => !s.hidden && !s.classList.contains('bitti');
     function yuz(k) {
       s.dataset.yuz = k;
       if (k === 'menu') satirlar();
-      if (k === 'ayar') { $$('[data-ses]').forEach(i => { i.value = Math.round(a.sesAl(i.dataset.ses) * 100); }); $$('.mn-sec3').forEach(g => basili(g, a.tercih(g.dataset.ay, 1))); }
+      if (k === 'ayar') { sekme(s.dataset.sekme || 'ses'); surgu(); $$('.mn-sec3').forEach(g => basili(g, ayarAl(g.dataset.ay))); }
       if (k === 'yapim' && !$('.mn-kayan').childElementCount) $('.mn-kayan').innerHTML = a.yapimcilar();
       if (k === 'katil' || k === 'kur') { const f = $('.mn-' + k); f.ad.value = a.ad(); if (f.kod) f.kod.value = a.kod(); f.querySelector('.mn-hata').textContent = ''; aktarYaz(f); }
       const b = $({ menu: '.mn-menu .sec', katil: '.mn-katil input', kur: '.mn-kur input', ayar: '.mn-ayar input', yapim: '.mn-kayan' }[k]);
       setTimeout(() => b && b.focus({ preventScroll: true, focusVisible: false }), 60);
     }
+    const ayarAl = k => (k === 'kalite' ? a.kalite() : a.tercih(k, 1));
+    function surgu() {                                                 // sürgülerin yeri, dolu kısmı ve yüzdesi
+      $$('.mn-ayar input[type=range]').forEach(i => {
+        i.value = Math.round((i.dataset.ses ? a.sesAl(i.dataset.ses) : a.hud()) * 100);
+        i.style.setProperty('--v', (i.value - i.min) / (i.max - i.min)); i.nextElementSibling.textContent = '%' + i.value; i.setAttribute('aria-valuetext', 'yüzde ' + i.value);
+      });
+      $('.mn-not').textContent = KALITE_NOT[a.kalite()];
+    }
+    function sekme(k) { s.dataset.sekme = k; $$('.mn-sekme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === k))); $$('.mn-grup').forEach(g => { g.hidden = g.dataset.s !== k; }); }
     const basili = (g, v) => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === +v)));
     const isaret = b => $$('.mn-menu button').forEach(q => q.classList.toggle('sec', q === b));
     function satirlar() {
@@ -190,8 +208,9 @@
       };
       f.querySelector('.mn-aktarSil').onclick = () => { a.aktarSil(); aktarYaz(f); };
     }
-    $$('[data-ses]').forEach(i => { i.oninput = () => { a.sesKoy(i.dataset.ses, +i.value / 100); $$('[data-ses]').forEach(q => { if (q !== i) q.value = Math.round(a.sesAl(q.dataset.ses) * 100); }); }; });
-    $$('.mn-sec3').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; basili(g, b.dataset.v); a.tercihKoy(g.dataset.ay, +b.dataset.v); if (g.dataset.ay === 'kar') yagsin = +b.dataset.v; else s.style.setProperty('--boy', b.dataset.v); }; });
+    $$('.mn-ayar input[type=range]').forEach(i => { i.oninput = () => { if (i.dataset.ses) a.sesKoy(i.dataset.ses, +i.value / 100); else a.hudKoy(+i.value / 100); surgu(); }; });
+    $$('.mn-sekme button').forEach(b => { b.onclick = () => sekme(b.dataset.s); });
+    $$('.mn-sec3').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = g.dataset.ay, v = +b.dataset.v; basili(g, v); if (k === 'kalite') { a.kaliteKoy(v); surgu(); return; } a.tercihKoy(k, v); if (k === 'kar') yagsin = v; else s.style.setProperty('--boy', v); }; });
     s.addEventListener('click', e => { if (!basladi && !basla.contains(e.target) && basla.onclick) basla.onclick(); });   // sahnenin dışında kalan karanlığa basınca da başlar
     document.addEventListener('keydown', e => {                        // belgede dinlenir: boş bir yere basılınca odak menüden çıksa da klavye çalışsın
       if (!acik() || !s.classList.contains('acik') || s.classList.contains('yukle')) return;

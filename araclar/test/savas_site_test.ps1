@@ -3,6 +3,7 @@
 param([int]$w = 1600, [int]$h = 900)
 $env:TEMP = Join-Path $env:TEMP 'dnd-savas'; New-Item -ItemType Directory -Force $env:TEMP | Out-Null
 $kok = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+python (Join-Path $PSScriptRoot 'test_kur.py') | Out-Null   # test.html her seferinde index.html'den yeniden kurulsun (eski kopya denenmesin)
 $sun = Start-Process python -ArgumentList 'araclar\test\sunucu.py','8772' -WorkingDirectory $kok -WindowStyle Hidden -PassThru
 try {
 $dm = @'
@@ -18,7 +19,7 @@ T.olayYay("vur","sabcd0","n11aa",{kritik:true,silah:"hancer",kotu:"x"});git(.4,.
 T.hasarUygula("n11aa",99,"Deneme",true);await new Promise(q=>setTimeout(q,200));git(.3,.05);ok("DM hasari islendi",T.npcler()[0].can===0);await new Promise(q=>setTimeout(q,300));T.svRender();git(2);ok("ork devrildi",!!d.kisi.get("n11aa").olum);
 const k=T.svKaynak({seat:"sabcd1"});ok("zar askerden cikar",Array.isArray(k)&&k.every(Number.isFinite));
 const cv=document.querySelector("#a3 canvas"),b=cv.getBoundingClientRect();ok("tuvale basilabiliyor",document.elementFromPoint(b.left+b.width*.5,b.top+b.height*.6)===cv);
-r.push("tuval "+cv.clientWidth+"x"+cv.clientHeight);return r.join("\n")})()
+r.push("tuval "+cv.clientWidth+"x"+cv.clientHeight);const kal=k=>{document.querySelector(".hud-dug [data-kalite='"+k+"']").click();return new Promise(z=>setTimeout(()=>z(cv.width/cv.clientWidth),400))};const k0=await kal(0),k1=await kal(1),k2=await kal(2);ok("kalite savasta da degisir "+[k0,k1,k2].map(x=>x.toFixed(2)),k0<.65&&k1>k0&&k2>k1&&document.querySelector("#a3 canvas")===cv);return r.join("\n")})()
 '@ -replace "`r?`n",''
 $oy = @'
 (async()=>{const r=[],ok=(a,b)=>r.push((b?"ok ":"KALDI ")+a),T=TT,bekle=ms=>new Promise(q=>setTimeout(q,ms)),bek=async f=>{for(let i=0;i<350&&!f();i++)await bekle(100);return !!f()};
