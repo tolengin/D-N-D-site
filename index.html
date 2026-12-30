@@ -2582,20 +2582,12 @@ button.hr-isaret:is(:hover,.sec) span{background:var(--accent);color:var(--on-ac
 .hr-bos p{margin:0}
 .hr-boyut{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,var(--accent) 52%)}
 .hr-pano.buyuk .hr-boyut{display:none}
-/* Beceriler ve envanter camı (2026-10-29, kullanıcı: "masada kağıda dönmeden beceri zarı atalım, envanter de orada olsun"):
+/* Envanter, Haklar, Dinlen, Büyüler camı; Yetenekler penceresi karakter/karakter.css'te (2026-10-29, kullanıcı: "masada kağıda dönmeden beceri zarı atalım, envanter de orada olsun"):
    üst sıradaki düğmelerle açılır, biri açılınca öbürü kapanır. Ana sıra kadar geniş. */
 .mc-ust>.btn.on{background:color-mix(in srgb,var(--accent) 30%,var(--surface))}
 .mc-sek{align-self:stretch;display:grid;gap:10px;padding:12px 14px;background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow)}
 .mc-sek h3{margin:0;font-family:var(--font-display);font-size:16px;font-weight:700;line-height:1.1}
 .mc-sek h3 em{font-family:var(--font-ui);font-style:normal;font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
-.mc-bc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.mc-b.roll{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:5px 9px;font-size:14px;text-align:left}
-.mc-b span{display:flex;align-items:center;gap:7px;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mc-b span::before{content:"";flex:none;width:8px;height:8px;transform:rotate(45deg);border:1.5px solid currentColor}
-.mc-b.p span::before{background:currentColor}                          /* dolu: yetkinsin */
-.mc-b.u span::before{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px currentColor}   /* çift çerçeve: uzmansın */
-.mc-b small{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
-.mc-b.roll:hover small{color:inherit}
 .mc-esya{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:0;padding:0;list-style:none;max-height:216px;overflow:auto}
 .mc-esya li{display:grid;grid-template-columns:18px minmax(0,1fr) auto 2.2em auto;   /* 2026-11-12: ikonun kendi sütunu (yoksa "+" alt satırın ikonuna kayıyordu) */
 align-items:center;gap:4px;min-height:36px;border-bottom:1px solid var(--line)}
@@ -2699,7 +2691,6 @@ body.tv-full #tableView{height:100dvh}
   .mc-y b{font-size:22px}
   .kt-ip{display:none!important}
   .mc-detay{grid-template-columns:minmax(0,1fr)}
-  .mc-bc{grid-template-columns:repeat(2,minmax(0,1fr))}                  /* telefonda beceriler iki sütun, eşyalar tek */
   .mc-esya,.mc-by{grid-template-columns:minmax(0,1fr)}
   .tv-ust{display:contents}
   .tv-fs{position:absolute;z-index:9;top:8px;left:8px}
@@ -3907,7 +3898,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
-<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
+<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ara.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -3933,7 +3924,7 @@ const SKILLS = [
   { k:'acrobatics',     en:'Acrobatics',      tr:'Akrobasi',       ab:'dex', hint:'Dengede kalmak, takla atmak, dar yerden sıyrılmak.' },
   { k:'animalHandling', en:'Animal Handling', tr:'Hayvan idaresi', ab:'wis', hint:'Bir hayvanı sakinleştirmek ya da yönlendirmek.' },
   { k:'arcana',         en:'Arcana',          tr:'Büyü bilgisi',   ab:'int', hint:'Büyüler, büyülü eşyalar ve öteki düzlemler hakkında bilgi.' },
-  { k:'athletics',      en:'Athletics',       tr:'Atletizm',       ab:'str', hint:'Tırmanmak, yüzmek, atlamak, güreşmek.' },
+  { k:'athletics',      en:'Athletics',       tr:'Atletizm',       ab:'str', hint:'Tırmanmak, yüzmek, atlamak, güreşmek, bir şeyi kırmak.' },
   { k:'deception',      en:'Deception',       tr:'Aldatma',        ab:'cha', hint:'Yalan söylemek, blöf yapmak, kılık değiştirmek.' },
   { k:'history',        en:'History',         tr:'Tarih',          ab:'int', hint:'Eski krallıklar, savaşlar ve efsaneler hakkında bilgi.' },
   { k:'insight',        en:'Insight',         tr:'Sezgi',          ab:'wis', hint:'Karşındakinin niyetini ve yalanını sezmek.' },
@@ -3945,7 +3936,7 @@ const SKILLS = [
   { k:'performance',    en:'Performance',     tr:'Performans',     ab:'cha', hint:'Müzik, dans, hikâye anlatma, rol kesme.' },
   { k:'persuasion',     en:'Persuasion',      tr:'İkna',           ab:'cha', hint:'Nezaketle ve mantıkla birini razı etmek.' },
   { k:'religion',       en:'Religion',        tr:'Din bilgisi',    ab:'int', hint:'İnançlar, ayinler, tarikatlar ve kutsal semboller.' },
-  { k:'sleightHand',    en:'Sleight of Hand', tr:'El çabukluğu',   ab:'dex', hint:'Yankesicilik, bir şeyi gizlice saklamak ya da yerleştirmek.' },
+  { k:'sleightHand',    en:'Sleight of Hand', tr:'El çabukluğu',   ab:'dex', hint:'Yankesicilik, kilit açmak, bir şeyi gizlice saklamak ya da yerleştirmek.' },
   { k:'stealth',        en:'Stealth',         tr:'Gizlilik',       ab:'dex', hint:'Saklanmak, fark edilmeden sessizce ilerlemek.' },
   { k:'survival',       en:'Survival',        tr:'Hayatta kalma',  ab:'wis', hint:'İz sürmek, avlanmak, vahşi doğada yol bulmak.' },
 ];
@@ -7131,10 +7122,11 @@ Object.assign(ACTIONS, {
     DEF.pid = p.pid; document.body.classList.add('defter-acik');
   },
 });
-document.addEventListener('keydown', e => {                           // J: defter, C: karakter, K: Kâğıdım (yazı yazarken ve başka pencere açıkken değil)
-  const sek = { j: 'defter', c: 'canta', k: 'kagit' }[e.key.toLowerCase()];
+document.addEventListener('keydown', e => {                           // Y: Yetenekler, J: defter, C: karakter, K: Kâğıdım (yazı yazarken ve başka pencere açıkken değil)
+  const sek = { j: 'defter', c: 'canta', k: 'kagit', y: 'yet' }[e.key.toLowerCase()];
   if (!sek || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, textarea, select, [contenteditable]')) return;
   if (!$('#menu').hidden || $('.modal:not([hidden])') || (mode !== 'table' && !karAcik()) || store.net.role === 'dm') return;
+  if (sek === 'yet') { if (karAcik() || $('#tray').classList.contains('open')) return; e.preventDefault(); yetAc(store.meSek !== 'beceri'); return; }
   e.preventDefault(); karAc(sek);
 });
 
@@ -9584,70 +9576,10 @@ function ziAt(id) {                                                    // bir ke
 }
 ACTIONS['zi-at'] = b => ziAt(b.dataset.id);
 // ── Zar arama ("Hangisi?"): adı (İngilizce, Türkçe, STR / DEX…) ya da ne yapmak istediğini yazınca en çok dört zar ──
-// Durum sözcükleri kökler hâlinde: "tırmanmak" da "tırman" da tutar. Kullanıcı gözden geçirecek (2026-12-26).
-const ZAR_SOZ = {
-  'skill:acrobatics':     ['denge', 'takla', 'sıyrıl', 'yuvarlan', 'kaygan', 'cambaz'],
-  'skill:animalHandling': ['hayvan', 'köpek', 'binek', 'eyer', 'evcil', 'ehli'],
-  'skill:arcana':         ['büyü', 'sihir', 'rün', 'tılsım', 'portal', 'düzlem'],
-  'skill:athletics':      ['tırman', 'yüzmek', 'atla', 'güreş', 'itmek', 'tutun'],
-  'skill:deception':      ['yalan', 'blöf', 'kandır', 'kılık', 'numara', 'sahte'],
-  'skill:history':        ['geçmiş', 'eski', 'krallık', 'efsane', 'hanedan', 'savaş'],
-  'skill:insight':        ['niyet', 'yalan', 'güven', 'samimi', 'şüphe', 'dürüst'],
-  'skill:intimidation':   ['tehdit', 'korkut', 'sindir', 'gözdağı', 'bağır', 'sert'],
-  'skill:investigation':  ['ipucu', 'ara', 'incele', 'tuzak', 'geçit', 'çöz'],
-  'skill:medicine':       ['yara', 'kanama', 'dengele', 'hastalık', 'teşhis', 'bayıl'],
-  'skill:nature':         ['bitki', 'mantar', 'hava', 'arazi', 'iklim', 'orman'],
-  'skill:perception':     ['fark', 'duy', 'gör', 'dinle', 'nöbet', 'ara'],
-  'skill:performance':    ['şarkı', 'dans', 'müzik', 'sahne', 'hikaye', 'eğlendir'],
-  'skill:persuasion':     ['razı', 'pazarlık', 'rica', 'yalvar', 'anlaş', 'indirim'],
-  'skill:religion':       ['tanrı', 'tapınak', 'ayin', 'tarikat', 'kutsal', 'rahip'],
-  'skill:sleightHand':    ['çal', 'yankesici', 'cep', 'sakla', 'avuç', 'yerleştir'],
-  'skill:stealth':        ['saklan', 'gizlen', 'sessiz', 'sızmak', 'pusu', 'sinsi'],
-  'skill:survival':       ['iz', 'avlan', 'kaybol', 'kamp', 'yön', 'yiyecek'],
-  'ability:str':          ['kır', 'zorla', 'kaldır', 'bük', 'taşı'],
-  'ability:dex':          ['kilit', 'maymuncuk'],
-  'ability:con':          ['nefes', 'dayan', 'uykusuz'],
-};
-const KARIS = [                                                        // sık karışan çiftler ve tek satırlık ayrımı
-  ['skill:athletics', 'skill:acrobatics', 'Gücünle yapıyorsan (tırmanmak, yüzmek, itmek) <b>Athletics</b>; dengeyle, çeviklikle yapıyorsan <b>Acrobatics</b>.'],
-  ['skill:perception', 'skill:investigation', 'Gözünle, kulağınla fark ediyorsan <b>Perception</b>; ipuçlarını kafanda birleştirip arıyorsan <b>Investigation</b>.'],
-  ['skill:insight', 'skill:perception', 'Bir kişinin niyetini okuyorsan <b>Insight</b>; çevrende bir şeyi görüp duyuyorsan <b>Perception</b>.'],
-  ['skill:deception', 'skill:insight', 'Yalanı sen söylüyorsan <b>Deception</b>; karşındakinin yalanını yakalamaya çalışıyorsan <b>Insight</b>.'],
-  ['skill:persuasion', 'skill:deception', 'Doğruyu söyleyip razı ediyorsan <b>Persuasion</b>; yalanla kandırıyorsan <b>Deception</b>.'],
-  ['skill:stealth', 'skill:sleightHand', 'Kendini saklıyorsan <b>Stealth</b>; elindeki bir şeyi gizlice alıp koyuyorsan <b>Sleight of Hand</b>.'],
-];
-const KURT_SOZ = ['kurtarma', 'kurtarmasi', 'kurtaris', 'save', 'saving', 'throw'];
-const katla = t => String(t || '').toLocaleLowerCase('tr').replace(/[ıîİ]/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c')
-  .replace(/ğ/g, 'g').replace(/[öô]/g, 'o').replace(/[üû]/g, 'u').replace(/â/g, 'a');   // "Tırman" → "tirman"
-function zarAra(q) {                                                   // → { satirlar: [z…] (en çok 4), karis, notlar: [html…] }
-  const bos = { satirlar: [], karis: false, notlar: [] };
-  let ks = katla(q).split(/[^a-z0-9]+/).filter(Boolean); if (!ks.length) return bos;
-  const abBul = k => ABIL.find(a => k === a.k || katla(a.en).startsWith(k) && k.length >= 3 || katla(a.tr).startsWith(k) && k.length >= 3);
-  if (ks.some(k => KURT_SOZ.includes(k))) {                            // "dex kurtarma", "wisdom save"
-    const ab = [...new Set(ks.filter(k => !KURT_SOZ.includes(k)).map(abBul).filter(Boolean))];
-    return { satirlar: ab.slice(0, 4).map(a => 'save:' + a.k), karis: false, notlar: [] };
-  }
-  const puan = [];
-  for (const z of ZAR_HEPSI) {
-    if (z.startsWith('save:')) continue;
-    const t = zrTanim(z), adlar = [t.en, t.tr, t.tur === 'ability' ? t.k : ''].map(katla).join(' ').split(/\s+/).filter(Boolean);
-    const soz = (ZAR_SOZ[z] || []).map(katla);
-    let p = 0, adla = false;
-    for (const k of ks) {
-      if (adlar.includes(k)) { p += 12; adla = true; }
-      else if (adlar.some(a => a.startsWith(k))) { p += 10; adla = true; }
-      else if (k.length >= 3 && adlar.some(a => a.includes(k))) { p += 8; adla = true; }
-      else if (k.length >= 2 && soz.some(w => w.startsWith(k) || w.length >= 3 && k.startsWith(w))) p += 5;
-    }
-    if (p) puan.push({ z, p, adla });
-  }
-  puan.sort((a, b) => b.p - a.p);
-  const satirlar = puan.slice(0, 4).map(x => x.z), sozle = puan.filter(x => !x.adla).slice(0, 4);
-  if (sozle.length === 1 && satirlar.length < 4) {                     // tek durum eşleşmesi: karışan eşini de göster
-    const es = KARIS.find(c => c.includes(sozle[0].z)); const o = es && es.slice(0, 2).find(z => z !== sozle[0].z);
-    if (o && !satirlar.includes(o)) satirlar.splice(satirlar.indexOf(sozle[0].z) + 1, 0, o);
-  }
-  const notlar = sozle.length ? KARIS.filter(c => satirlar.includes(c[0]) && satirlar.includes(c[1])).slice(0, 2).map(c => c[2]) : [];
+// Sözlük ve arama karakter/ara.js'te (YETENEK); masadaki Yetenekler penceresi de aynısını kullanır.
+const ZAR_LISTE = ZAR_HEPSI.map(zrTanim);
+function zarAra(q) {                                                   // → { satirlar: [z…] (en çok 3), karis, notlar: [html…] }
+  const satirlar = YETENEK.ara(q, ZAR_LISTE), notlar = YETENEK.notlar(satirlar);
   return { satirlar, karis: notlar.length > 0, notlar };
 }
 function zarAraCiz() {
@@ -9661,6 +9593,34 @@ function zarAraCiz() {
 }
 $('#zarAraIn').addEventListener('input', zarAraCiz);
 ACTIONS['zar-ara-at'] = b => { const c = C || ownChar(); if (c) zrAt(c, b.dataset.z); };
+/* ── Yetenekler penceresi (2026-12-30): masada kendi camının üstünde açılır (Y ya da düğmesi). Zar hemen atılır ve pencere kapanır;
+   yazılan cümle yalnızca bu ekranda kalır, zar kaydına ve ağa girmez (kullanıcının kararı: herkes zaten konuşarak oynuyor). ── */
+const YET = { soz: '', ilk: false };
+const yetVeri = c => ({ q: YET.soz, ilk: YET.ilk, hepsi: calc(c, () => ZAR_LISTE.map(t => Object.assign({}, t, { b: sign(zrBonus(c, t.z)), p: t.tur === 'skill' ? int(c.skills[t.k]) : t.tur === 'save' && saveYetkin(t.k) ? 1 : 0 }))) });
+const yetAcik = () => store.meSek === 'beceri' && !!$('#yetPen');
+function yetAc(ac) {
+  if (ac === (store.meSek === 'beceri')) return;
+  store.meSek = ac ? 'beceri' : ''; YET.soz = ''; YET.ilk = ac; save(); renderMe(); YET.ilk = false; renderTable();
+  const el = ac && matchMedia('(hover:hover)').matches ? $('#yetSoz') : $('#tvMe [data-act="yet-ac"]');   // dokunmatikte klavye kendiliğinden açılmasın
+  if (el) el.focus({ preventScroll: true });
+  if (ac) $('#tvMe').scrollTop = 0;                                    // telefonda kutu kendi içinde kayar: pencerenin başı görünsün
+}
+const yetGovde = () => { const g = $('#yetGov'); if (g) g.innerHTML = YETENEK.govde(yetVeri(ownChar())); };
+Object.assign(ACTIONS, {
+  'yet-ac': () => yetAc(store.meSek !== 'beceri'),
+  'yet-kapat': () => yetAc(false),
+  'yet-at': b => { const z = b.dataset.z; yetAc(false); zrAt(ownChar(), z); },
+  'yet-orn': b => { YET.soz = b.dataset.o; const el = $('#yetSoz'); el.value = YET.soz; el.focus({ preventScroll: true }); yetGovde(); },
+});
+$('#tvMe').addEventListener('input', e => { if (e.target.id === 'yetSoz') { YET.soz = e.target.value; yetGovde(); } });
+for (const n of ['mouseover', 'focusin']) $('#tvMe').addEventListener(n, e => {   // üstüne gelinen yeteneğin ne işe yaradığı en altta yazar
+  const b = e.target.closest('[data-act="yet-at"]'), a = b && $('#yetAck'); if (a) a.innerHTML = YETENEK.anlat(zrTanim(b.dataset.z));
+});
+$('#tvMe').addEventListener('keydown', e => {
+  if (e.key === 'Escape' && yetAcik() && e.target.closest('#yetPen, [data-act="yet-ac"]')) { e.preventDefault(); e.stopPropagation(); yetAc(false); return; }
+  if (e.key !== 'Enter' || e.target.id !== 'yetSoz') return;
+  e.preventDefault(); const l = $$('.yt-son button'); if (l.length === 1) l[0].click(); else if (l.length) l[0].focus();   // tek sonuç: Enter atar; birden çoksa seçtirir
+});
 $('#katModal').addEventListener('input', e => { const f = e.target.dataset.zi; if (KAT.mod === 'zar-iste' && (f === 'zd' || f === 'neden')) ZI.sec[f] = e.target.value; });
 Object.assign(ACTIONS, {
   'zi-ac': b => ziAc(b.dataset.id),
@@ -13591,14 +13551,11 @@ function renderMe() {
   const av = c.portrait ? `<img src="${esc(c.portrait)}" alt="">` : esc((c.name.trim()[0] || '?').toUpperCase());
   const kalkan = '<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M50 5 91 19v34c0 25-17 41-41 51C26 94 9 78 9 53V19z"/></svg>';
   const rehber = rehberMetni(c);
-  // Beceriler / envanter camı (store.meSek: '' | 'beceri' | 'envanter')
+  // Yetenekler penceresi / envanter camı (store.meSek: '' | 'beceri' | 'envanter')
   const sek = store.meSek || '';
   let sekCam = '';
   if (sek === 'beceri') {
-    const sira = SKILLS.slice().sort((a, b) => a.tr.localeCompare(b.tr, 'tr'));
-    sekCam = `<section class="mc-sek" aria-label="Beceriler"><h3>Beceriler<em>birine bas: zar masaya yuvarlanır · dolu elmas: yetkinsin</em></h3>
-      <div class="mc-bc">${sira.map(sk => { const p = int(c.skills[sk.k]);
-        return `<button class="mc-b roll${p ? ' p' : ''}${p === 2 ? ' u' : ''}" data-act="roll" data-roll="skill" data-k="${sk.k}" title="${esc(sk.en)}: ${esc(sk.hint)}${p === 2 ? ' (uzmansın)' : p ? ' (yetkinsin)' : ''}"><span>${esc(sk.tr)}<small>${sk.ab.toUpperCase()}</small></span>${sign(skillBonus(sk.k))}</button>`; }).join('')}</div></section>`;
+    sekCam = YETENEK.html(yetVeri(c));
   } else if (sek === 'hak') {
     sekCam = `<section class="mc-sek" aria-label="Haklar"><h3>Haklar<em>harcadıkça dokun · dinlenince dolar</em></h3>${calc(c, hakHtml) || '<p class="mc-bos">Sınıfının sayılan bir hakkı yok.</p>'}
       <div class="mc-dinlen"><button class="btn sm" data-act="kisa-dinlen"><svg class="ic"><use href="#i-flame"/></svg>Kısa dinlenme</button><button class="btn sm" data-act="longrest"><svg class="ic"><use href="#i-moon"/></svg>Uzun dinlenme</button></div></section>`;
@@ -13651,11 +13608,12 @@ function renderMe() {
         <div class="me-foot"><button class="btn sm" data-act="me-look" title="Masadaki figürünü değiştir (kadın ya da erkek)">Figür: ${c.look === 'f' ? 'kadın' : c.look === 'm' ? 'erkek' : 'seçilmedi'}</button></div></section>
     </div>`;
   }
-  const kay = ['.mc-esya', '.mc-by', '.mc-bc'].map(s => { const el = $(s, box); return el ? el.scrollTop : 0; });   // yeniden çizince kaydırma yeri kalsın (+/− basınca yukarı atmasın)
+  const kay = ['.mc-esya', '.mc-by', '.yt'].map(s => { const el = $(s, box); return el ? el.scrollTop : 0; });   // yeniden çizince kaydırma yeri kalsın (+/− basınca yukarı atmasın)
+  const od = document.activeElement, odak = od && od.id && box.contains(od) && od.tagName === 'INPUT' ? { id: od.id, a: od.type === 'number' ? null : od.selectionStart, b: od.type === 'number' ? null : od.selectionEnd } : null;   // yazarken başkası zar atınca imleç kaybolmasın
   const kutular = meKutular(c), ikiSira = (kutular.match(/class="mc-kt[ "]/g) || []).length > 6;
   box.innerHTML = `${ZI.gelen.length ? `<div class="zi-oylar">${ZI.gelen.map(g => ziOyHTML(c, g)).join('')}</div>` : rehber && min && !sek ? `<p class="mc-rehber" role="status">${rehber}</p>` : ''}${sekCam}${detay}
     <div class="mc-izgara mc-ust">
-      <button class="btn${sek === 'beceri' ? ' on' : ''}" data-act="me-sek" data-k="beceri" aria-expanded="${sek === 'beceri'}" title="Beceri zarları: kağıda dönmeden at"><svg class="ic"><use href="#i-d20"/></svg>Beceriler</button>
+      <button class="btn${sek === 'beceri' ? ' on' : ''}" data-act="yet-ac" aria-expanded="${sek === 'beceri'}" title="Yeteneklerin ve kurtarma zarların: ne yapmak istediğini yaz, zarını bulsun (Y)"><svg class="ic"><use href="#i-d20"/></svg>Yetenekler</button>
       ${calc(c, () => hakListe().length) ? `<button class="btn${sek === 'hak' ? ' on' : ''}" data-act="me-sek" data-k="hak" aria-expanded="${sek === 'hak'}" title="Sınıf hakların: Öfke, İkinci soluk… harcadıkça dokun"><svg class="ic"><use href="#i-flame"/></svg>Haklar</button>` : ''}
       ${byKullan(c).length ? `<button class="btn${sek === 'buyu' ? ' on' : ''}" data-act="me-sek" data-k="buyu" aria-expanded="${sek === 'buyu'}" title="Büyülerin: yuvalar, büyü yap, hasar ve iyileştirme zarları"><svg class="ic"><use href="#i-book"/></svg>Büyüler</button>` : ''}
       <button class="btn${sek === 'envanter' ? ' on' : ''}" data-act="me-sek" data-k="envanter" aria-expanded="${sek === 'envanter'}" title="Envanterin: eşyalar ve paralar"><svg class="ic"><use href="#i-canta"/></svg>Envanter</button>
@@ -13686,7 +13644,8 @@ function renderMe() {
     const [el, w] = pct < cbOnce ? [iz, cbOnce] : [dol, cbOnce];
     el.style.transition = 'none'; el.style.width = (w * 100) + '%'; void el.offsetWidth; el.style.transition = ''; el.style.width = (pct * 100) + '%';
   }
-  ['.mc-esya', '.mc-by', '.mc-bc'].forEach((s, i) => { const el = $(s, box); if (el && kay[i]) el.scrollTop = kay[i]; });
+  ['.mc-esya', '.mc-by', '.yt'].forEach((s, i) => { const el = $(s, box); if (el && kay[i]) el.scrollTop = kay[i]; });
+  const yo = odak && document.getElementById(odak.id); if (yo) { yo.focus({ preventScroll: true }); if (odak.a !== null) yo.setSelectionRange(odak.a, odak.b); }
 }
 
 /* Rehber satırı (2026-10-21): yeni başlayana o an ne yapacağını tek cümleyle söyler. Üstteki "Açıklamalar" kapalıysa görünmez.
@@ -13986,7 +13945,7 @@ function tvEnter() {
   buyutUI();                                                         // POV panelinin büyüklüğü (madde 11)
   camYerlestir(); solmaBasla(); saPanoYer();                         // camların yeri ve boyu, solma (yüzen camlar), sahne panosu
   if (tav.inis && tav.inis.yon > 0) { tav.inis = { yon: -1, t0: performance.now(), sure: KAGIT.cikis }; }   // 7a: kağıt kapandı, kamera yükselir
-  store.meMin = true;                                                         // oyuncu kutusu her girişte küçük başlar: masayı kapatmasın
+  store.meMin = true; if (store.meSek === 'beceri') store.meSek = '';                                                         // oyuncu kutusu her girişte küçük başlar: masayı kapatmasın
   tvArtCheck(); povInit(); tavStart(); tavKick();                             // NPR taverna (BÖLÜM 11b)
   measureTablebar(); tvLayout();
   renderTable(); renderTableLog(); renderMe(); if (!tv.busy) drawThrow(tv.recent[0], false);
