@@ -32,7 +32,7 @@ snip = r'''
   store.tavCanli = q.get('canli') === '1';                 // görünmez Edge'de ekran kartı yok: sürekli çizim çok yavaş (canli=1 ile açılır)
   if (q.get('goz') === '0') store.tavGoz = false;
   store.welcomed = true;
-  if (!q.get('acilis')) { $('#acilis').hidden = true; sesDisari(20000, 1, 0, 0); }
+  if (!q.get('acilis')) { $('#acilis').hidden = true; sesDisari(20000, 1, 0, 0); if (MENU.p && MENU.p.acik()) { MENU.p.kapat(); $('#menu').hidden = true; } Object.assign(MENU, { girdi: true }); SES.menu = false; SES.kis = 1; }   // ana menü de kapanır
   else store.acilisGordu = false;                       // acilis=1: açılış ilk gelişteki gibi (3D uçuş, BÖLÜM 11d)   // açılış perdesi fotoğrafları kapatmasın (acilis=1 ile görünür)
   const solo = !!q.get('solo');                            // solo=1: masaya bağlı değil, tek başına (ana ekran)
   if (solo) stopNet(true);                                 // önceki denemeden kalan masa kaydını sil (test profili localStorage'ı hatırlar)

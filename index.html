@@ -15,6 +15,7 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
+<link rel="stylesheet" href="menu/menu.css"><!-- ana menü (BÖLÜM 11d) -->
 <link rel="stylesheet" href="savas/savas.css"><!-- 3D savaş alanı (BÖLÜM 10k) -->
 <!-- Kütüphaneler (2026-11-10'dan beri sitenin kendi klasöründe: kutuphaneler/, MIT lisansları yanında; dışarıdan çekilmez):
      three.js 0.170.0 (NPR taverna, BÖLÜM 11b; yalnızca masa görünümü açılınca indirilir), PeerJS 1.5.5 (masa, BÖLÜM 10), cannon-es 0.20.0 (zar fiziği).
@@ -2745,7 +2746,10 @@ body.tv-full #tableView{height:100dvh}
 </head>
 <body class="guide">
 
-<!-- ═════════ AÇILIŞ: hanın kapısı (BÖLÜM 11d). Arkada canlı 3D (önce afiş); "Tavernaya gir" ile kamera içeri uçar. ═════════ -->
+<!-- ═════════ ANA MENÜ (menu/menu.js doldurur; BÖLÜM 11d) ═════════ -->
+<div id="menu" role="dialog" aria-label="Ana menü" hidden></div>
+
+<!-- ═════════ ESKİ AÇILIŞ: hanın kapısı ve uçuş. Yalnızca ?acilis=1 ile (Behance fragmanı çekilene kadar duruyor) ═════════ -->
 <div class="acilis" id="acilis" role="dialog" aria-label="Hanın kapısı" hidden>
   <canvas class="acilis-v" id="acilisTuval" aria-hidden="true"></canvas>
   <div class="acilis-on">
@@ -2979,6 +2983,7 @@ body.tv-full #tableView{height:100dvh}
 
     <button class="btn icon ust-menu-btn" id="ustMenuBtn" data-act="ust-menu" aria-expanded="false" aria-controls="ustMenu" aria-label="Menü" title="Menü"><svg class="ic"><use href="#i-menu"/></svg></button>
     <div class="top-actions" id="ustMenu">
+      <button class="btn" data-act="ana-menu" title="Ana menüye dön; masan arkada açık kalır"><svg class="ic"><use href="#i-kapi"/></svg><span class="btn-label">Ana menü</span></button>
       <button class="btn save-state" data-act="kaydet" title="Her değişiklik kendiliğinden kaydedilir. Basınca hemen kaydeder."><svg class="ic"><use href="#i-kaydet"/></svg><span id="saveState" role="status">Otomatik kayıt açık</span></button>
       <button class="btn" id="guideBtn" data-act="guide" aria-pressed="true" title="Kutuların altındaki açıklama yazılarını aç ya da kapat"><svg class="ic"><use href="#i-book"/></svg><span class="btn-label">Açıklamalar</span></button>
       <button class="btn" data-act="chars-open" title="Karakter değiştir, yeni karakter aç, dışa aktar"><svg class="ic"><use href="#i-users"/></svg><span class="btn-label">Karakterler</span></button>
@@ -3709,6 +3714,7 @@ body.tv-full #tableView{height:100dvh}
       <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (oturur poza getirildi, asası çıkarıldı).
       Öbür 3D karakterler (DM, hancı, garsonlar, sınıflar) aşağıdaki Sketchfab modellerinden yararlanılarak yapıldı: yeniden boyandı, parçalar alındı, eklendi ve çıkarıldı, iskelet ve poz verildi. Savaş alanındaki askerlerden fighter, wizard, monk, paladin, warlock ve bütün silahlar sitenin kendi modelleri; öbürleri aynı modellerin küçültülmüş hâli.
       Savaş alanı: dokular <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, kurt ve iskelet <a href="https://poly.pizza/u/Quaternius" target="_blank" rel="noopener">Quaternius</a>, goblin <a href="https://opengameart.org/content/goblin-1" target="_blank" rel="noopener">CDmir</a> (hepsi CC0).
+      Ana menünün sahnesi: dokular ve fener <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, geyik <a href="https://poly.pizza/m/tQdzbZ1Cmw" target="_blank" rel="noopener">Quaternius</a> (CC0).
       Ses efektleri: <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> kullanıcıları, CC0.
       Müzik: <a href="https://www.scottbuckley.com.au/library/snowfall/" target="_blank" rel="noopener">“Snowfall”</a>, <a href="https://www.scottbuckley.com.au/library/what-we-dont-say/" target="_blank" rel="noopener">“What We Don’t Say”</a>, <a href="https://www.scottbuckley.com.au/library/hiraeth/" target="_blank" rel="noopener">“Hiraeth”</a>, <a href="https://www.scottbuckley.com.au/library/golden-hour/" target="_blank" rel="noopener">“Golden Hour”</a>, <a href="https://www.scottbuckley.com.au/library/the-long-dark/" target="_blank" rel="noopener">“The Long Dark”</a>, <a href="https://www.scottbuckley.com.au/library/annas/" target="_blank" rel="noopener">“Anna’s Theme”</a>, <a href="https://www.scottbuckley.com.au/library/echoes/" target="_blank" rel="noopener">“Echoes”</a>, <a href="https://www.scottbuckley.com.au/library/this-too-shall-pass/" target="_blank" rel="noopener">“This Too Shall Pass”</a>, Scott Buckley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">“Night Vigil”</a>, Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Ses yüksekliği eşitlendi, dosyalar küçültüldü.
       Yazı tipleri: Eczar (Rosetta Type), Figtree (Erik Kennedy), SIL Open Font License 1.1. Kütüphaneler: three.js, PeerJS, cannon-es (MIT; lisansları kutuphaneler/ içinde).
@@ -3885,6 +3891,7 @@ body.tv-full #tableView{height:100dvh}
 
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
+<script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -6677,7 +6684,7 @@ const ACTIONS = {
 };
 
 // DM bir oyuncunun kağıdını izlerken yalnızca bu düğmeler çalışır (kağıt değiştirilemez)
-const PEEK_OK = new Set(['el', 'guide', 'tab', 'roll', 'zar-ara-at', 'sp-acik', 'dice-toggle', 'dice-mode', 'dice-quick', 'history-clear', 'chars-open', 'drawers-close', 'mode-dm', 'mode-sheet', 'table-open', 'table-close', 'copy-code']);
+const PEEK_OK = new Set(['ana-menu', 'el', 'guide', 'tab', 'roll', 'zar-ara-at', 'sp-acik', 'dice-toggle', 'dice-mode', 'dice-quick', 'history-clear', 'chars-open', 'drawers-close', 'mode-dm', 'mode-sheet', 'table-open', 'table-close', 'copy-code']);
 Object.assign(ACTIONS, {                                              // silah ustalığı seçici (ssCiz)
   'ss-ac': b => {
     const l = b.nextElementSibling, ac = l.hidden;
@@ -14749,6 +14756,7 @@ function tavTitre(now) {
 /* Çizer. Tepeden: kamera tablonun ekrandaki yerine göre ayarlanır; tablo noktası (u, v) birim → kamera düzleminde sağa
    (u − TV.cx) · m, yukarı −(v − TV.cy) · m metre. Göz hizası: panelin altındaki bölgeye, koltuğumdan perspektif. */
 function tavDraw(now) {
+  if (MENU.p && MENU.p.acik() && !MENU.ciz) return;                    // ana menü örtüyor: ekran kartı boşuna çalışmasın (BÖLÜM 11d)
   if (ACILIS.durum === 'hazir' || ACILIS.durum === 'ucuyor') return;  // açılış perdesi kendi tuvaline çiziyor (BÖLÜM 11d)
   const cv = $('#tvNpr'), cr = cv.getBoundingClientRect(), sc = $('#tvScene').getBoundingClientRect();
   if (!cr.width || !sc.width) return;
@@ -15740,6 +15748,7 @@ const SES = {
   dis: { hz: 20000, kat: 1, gece: 0 },
   web: /^https?:$/.test(location.protocol) && !!(window.AudioContext || window.webkitAudioContext),
   ctx: null, kanal: {}, buf: new Map(), calan: new Map(), basladi: false,
+  menu: false, kis: 1,                                               // ana menüdeyken yalnızca müzik duyulur; kis: müziğin geçişlerdeki kısılması (0–1)
   yt: false,                                                         // YouTube müziği duyuluyor (BÖLÜM 10f): tavernanın müziği kısılır
 };
 function sesAyar() {                                                 // eski kayıtlarda yoksa ya da eksikse varsayılanla tamamlar
@@ -15818,7 +15827,7 @@ function sesDongu() {                                                // ortam ve
 function sesSeviye(sure = 0.75) {
   const a = sesAyar(), duy = a.on && !document.hidden, d = SES.dis;
   // Kanalların duyulan seviyesi: ayar × kapının neresindesin (gece sesi ortam ayarına bağlı)
-  const sev = { muzik: Math.min(1, a.ana * a.muzik * SES.muzikKat) * d.kat * (SES.yt ? 0 : 1), ortam: a.ana * a.ortam * d.kat, gece: a.ana * a.ortam * d.gece, efekt: a.ana * a.efekt };
+  const sev = { muzik: Math.min(1, a.ana * a.muzik * SES.muzikKat) * SES.kis * d.kat * (SES.yt ? 0 : 1), ortam: SES.menu ? 0 : a.ana * a.ortam * d.kat, gece: a.ana * a.ortam * d.gece, efekt: a.ana * a.efekt };
   if (SES.ctx) {
     const t = SES.ctx.currentTime, tc = Math.max(0.01, sure / 3);
     ['muzik', 'ortam', 'gece'].forEach(k => SES.kanal[k].gain.setTargetAtTime(duy ? sev[k] : 0, t, tc));
@@ -15938,7 +15947,15 @@ document.addEventListener('click', e => {
 });
 
 /* ═══════════════════════════════════════════════════════════════════
-   BÖLÜM 11d — AÇILIŞ: hanın kapısı (2026-11-26'dan beri canlı 3D; önce video)
+   BÖLÜM 11d — ANA MENÜ (2026-12-30) ve eski açılış uçuşu
+   Site açılınca ana menü gelir: karlı ormana bakan pencere (menu/menu.js, menu/menu.css, görseller masa/menu/). Buradaki MENU nesnesi
+   menüye ne yazacağını ve satırların ne yapacağını söyler. Han menüdeyken arkada iner; menü örttüğü sürece çizilmez.
+   • Davet linki (#masa=…): buğulu cam → tık → yükleme → masa; menüye uğramaz.
+   • İçerideyken sayfa yenilenirse menü çıkmaz, doğrudan masaya dönülür (sessionStorage 'kervan-iceride').
+   • Üst çubuktaki "Ana menü" geri getirir; masa bağlantısı arkada açık kalır.
+
+   ESKİ AÇILIŞ: hanın kapısı (2026-11-26 … 12-30). Artık yalnızca ?acilis=1 ile açılır; Behance fragmanı uçuşun ekran kaydından
+   çekilince silinecek. (Dış cephenin zemini masa görünümünde de kullanılıyor: acilisHazirla kalmalı.)
    Site açılınca ekranı açılış perdesi kaplar: arkada canlı 3D (kameranın ilk karesi: yol ağzındaki tabela, alacakaranlıkta han),
    ortada ad ve "Tavernaya gir". 3D gelene kadar aynı karenin Blender'dan çekilmiş afişi (masa/acilis-poster.webp) durur.
    • "Tavernaya gir" (ilk gelişte): kamera 10 sn uçar: patikadan kapıya (kapı kanadı açılır), giriş bölümünden geçitle salona,
@@ -15950,6 +15967,89 @@ document.addEventListener('click', e => {
    • Sesler uçuşun anlarına bağlı (ACILIS.an, kare): dışarıdayken taverna boğuk (sesDisari), kapı açılınca sızar, içeride tam.
    • Sonraki gelişlerde ve hareket azaltmada kısa geçiş (kapı sesi); "Geç" (ya da Esc) uçuşu bitirir. 3D açılamazsa yine kısa geçiş.
    ═══════════════════════════════════════════════════════════════════ */
+const IPUCU = [                                                         // yükleme ekranında; SRD 5.2.1, kendi sözlerimizle
+  'Tırmanmak ve yüzmek Atletizm, dengede kalmak ise Akrobasi ister.',
+  'Avantajda iki d20 atılır, yükseği sayılır. Dezavantajda düşüğü.',
+  'Avantaj ile dezavantaj birbirini götürür. Kaç tane oldukları fark etmez.',
+  'Saldırıda doğal 20 kritik vuruştur: hasar zarları iki kez atılır.',
+  'Saldırıda doğal 1 her zaman ıskalar.',
+  'Kısa dinlenme bir saat sürer. Can zarlarını harcayıp iyileşebilirsin.',
+  'Aynı anda yalnızca bir büyüye konsantre olabilirsin.',
+  'Konsantreyken hasar alırsan Constitution kurtarması atarsın. Zorluk 10 ya da hasarın yarısıdır, hangisi büyükse.',
+  'Yarım siper AC\'ni 2, dörtte üç siper 5 artırır.',
+  'Dodge yaparsan, sıran gelene kadar gördüğün düşmanlar sana dezavantajla saldırır.',
+  'Disengage yaparsan o turda uzaklaşırken fırsat saldırısı yemezsin.',
+  'Yere düşmüş birine yakından avantajla, uzaktan dezavantajla saldırılır.',
+  'Heroic Inspiration ile attığın bir zarı hemen yeniden atabilirsin. Yeni sonuç geçerlidir.',
+];
+const ICERIDE = 'kervan-iceride';
+const iceride = v => { try { if (v === undefined) return sessionStorage.getItem(ICERIDE) === '1'; if (v) sessionStorage.setItem(ICERIDE, '1'); else sessionStorage.removeItem(ICERIDE); } catch (e) { /* gizli pencere */ } return false; };
+const MENU = {
+  p: null, ciz: false, girdi: false, acildi: 0,                         // girdi: bu açılışta masaya girildi (menüden dönüşte yükleme ekranı gerekmez)
+  azalt: () => reduceMotion.matches,
+  tercih: (k, v) => (store.menu && typeof store.menu[k] === 'number' ? store.menu[k] : v),
+  tercihKoy(k, v) { (store.menu = store.menu || {})[k] = v; flush(); },
+  ad: () => store.net.name || '', kod: () => prettyCode(cleanCode(store.net.code)),
+  sesAl: k => (sesAyar().on ? sesAyar()[k] : 0),
+  sesKoy(k, v) { const a = sesAyar(); a[k] = clamp(v, 0, 1); if (!a.on) { a.on = true; sesBaslat(); } sesSeviye(0.2); save(); sesUI(); },
+  yapimcilar: () => $$('#foot .emek').map(e => (e.tagName === 'DETAILS' ? `<details>${e.innerHTML}</details>` : `<div>${e.innerHTML}</div>`)).join(''),
+  satirlar() {
+    const c = ownChar(), rol = store.net.role, ad = c.name.trim(), sub = [deger(c.species), deger(c.cls)].filter(Boolean).join(' ');
+    const alt = rol === 'dm' ? `Masan açık: ${prettyCode(store.net.code)}` : `${ad || 'Adsız karakter'}, ${c.level}. seviye${sub ? ' ' + sub : ''}${rol ? `. Masa ${prettyCode(store.net.code)}` : ''}`;
+    return [
+      ...(ad || rol || MENU.girdi ? [{ k: 'devam', ad: 'Devam et', alt }] : []),
+      { k: 'yeni', ad: 'Yeni karakter' },
+      ...(rol ? [] : [{ k: 'katil', ad: 'Masaya katıl' }, { k: 'kur', ad: 'Masa kur' }]),
+      { k: 'ayar', ad: 'Ayarlar', sinif: 'kucuk ara' }, { k: 'yapim', ad: 'Yapımcılar', sinif: 'kucuk' },
+    ];
+  },
+  basladi() { SES.kis = 1; sesBaslat(); sesSeviye(3); },                 // ilk tıklama: müzik yavaşça girer
+  sec(k, v = {}) {                                                      // bir satır seçildi; dönen yazı hata olarak gösterilir
+    const ad = short(v.ad || '', 30).trim();
+    if (k === 'devam') { MENU.gir(store.net.role === 'dm' ? 'Masana dönüyorsun' : ownChar().name.trim() || 'Kervansaray', () => {}); }
+    else if (k === 'yeni') MENU.gir('Yeni karakter', () => ACTIONS['char-yeni']());
+    else if (k === 'katil') {
+      const kod = cleanCode(v.kod);
+      if (kod.length !== 6) return 'Masa kodu altı karakter olmalı. Örnek: ABC-123.';
+      store.net.name = ad || store.net.name || 'Oyuncu'; store.net.code = kod; save(); startPlayer();
+      MENU.gir(ownChar().name.trim() || store.net.name, () => {});
+    } else if (k === 'kur') { if (ad) store.net.name = ad; startDM(); MENU.gir('Masan kuruluyor', () => setMode('dm')); }
+    return '';
+  },
+  gir(kim, is) {
+    iceride(true);
+    if (MENU.girdi) { SES.menu = false; sesSeviye(1.5); is(); MENU.p.kapat(); tavKick(); return; }
+    MENU.girdi = true; MENU.acildi = performance.now();
+    SES.kis = 0; sesSeviye(1.2);                                         // menünün müziği kısılır, handa başka parça girer
+    setTimeout(() => { muzikSonraki(); SES.kis = 1; SES.menu = false; sesSeviye(2.5); }, 1300);
+    MENU.p.yukle(kim, IPUCU[Math.floor(Math.random() * IPUCU.length)], is);
+  },
+  ilerleme() {                                                          // yükleme çizgisi: han → karakterler → avlu. Karakter ya da avlu inmezse en çok 12 sn beklenir
+    const gec = performance.now() - MENU.acildi > 12000;
+    if (tav.state !== 'on' && tav.state !== 'fail') return { pay: 0.1, sonraki: 0.6, ad: 'Han hazırlanıyor' };
+    if (tav.state === 'on' && !tav.buyucu && !gec) return { pay: 0.6, sonraki: 0.85, ad: 'Karakterler masaya geliyor' };
+    if (tav.state === 'on' && SAHNE.ozan && (ACILIS.durum === 'yok' || ACILIS.durum === 'yukleniyor') && !gec) return { pay: 0.85, sonraki: 1, ad: 'Avlu yerleşiyor' };
+    return { pay: 1, sonraki: 1, ad: 'Hazır' };
+  },
+  async ciz() {                                                         // perde kalkmadan han bir kez çizilsin (ilk çizim takılır, görünmesin)
+    MENU.ciz = true; tavKick();
+    await new Promise(r => { const t = setTimeout(r, 1500); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); }))); });
+  },
+};
+function menuGoster() {
+  MENU.p = window.KMENU ? KMENU.kur($('#menu'), MENU) : null;
+  if (ACILIS.hep || !MENU.p) { MENU.p = null; acilisGoster(); return; }  // eski açılış (fragman için) ya da menu/ klasörü eksik
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (iceride() && nav && nav.type === 'reload') { MENU.girdi = true; return; }   // oyun sırasında yenilendi: menü çıkmaz
+  iceride(false); SES.menu = true; SES.kis = 0;
+  if (/[#&]masa=/.test(location.hash)) MENU.p.ac({ yazi: ['Katılmak', 'için tıkla'], tikla: () => MENU.gir(ownChar().name.trim() || store.net.name || 'Masaya hoş geldin', () => {}) });
+  else MENU.p.ac();
+}
+ACTIONS['ana-menu'] = () => {
+  if (!MENU.p || MENU.p.acik()) return;
+  openTable(false); openDrawer(false); iceride(false); MENU.ciz = false; MENU.girdi = true;
+  SES.menu = true; sesSeviye(1.5); MENU.p.ac({ bugu: false });
+};
 const ACILIS = {
   an: { adim: 6, kapiAc: [108, 152], kapi: 106, iceri: 187, adimIc: 178, vinc: 236 },   // uçuşun anları (kare, 30 kare/sn)
   kavus: { sure: 1.6, uzak: 250 },                                      // uçuş bitince masa görünümüne kavuşma: süre (sn), son kameranın uzaklığı (m; ortografiğe yakın)
@@ -16252,7 +16352,7 @@ $('#welcome').hidden = !!store.welcomed;
 measureTopbar();
 resumeTable();
 setMode('table');                       // ana ekran masadır (masada değilsen tek başına oturursun)
-acilisGoster();                         // önce tavernanın kapısı; masa ve 3D arkada yüklenir (BÖLÜM 11d)
+menuGoster();                           // önce ana menü; masa ve 3D arkada yüklenir (BÖLÜM 11d)
 if (migrated) { flush(); notify('Eski sitendeki karakter buraya aktarıldı', 'Sayıları bir kontrol et; saldırı bonusları artık kendiliğinden hesaplanıyor.'); }
 })();
 
