@@ -83,7 +83,8 @@ function panoya(notlar, silinen, kim, d, tut) {
 }
 
 /* ───────── Ekran ─────────
-   ac(kök, a): a = { defter() veri, gun() bugün, ad kimin defteri, oku (DM: yalnızca okur), masada() DM var mı, degisti(kilit) kaydet, kapandi() } */
+   ac(kök, a): a = { defter() veri, gun() bugün, ad kimin defteri, oku (DM: yalnızca okur), masada() DM var mı, degisti(kilit) kaydet, kapandi(),
+                  gomulu: karakter ekranının (ekran.js) sekmesi olarak açıldı: perde, başlık, kapatma ve odak ekranındır } */
 const S = { kok: null, a: null, n: 0, sec: '', duz: '', cev: false, yeni: '', donus: null };
 const h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), ic = k => `<svg class="ic" aria-hidden="true"><use href="#${k}"/></svg>`;
 const KIL = { '': ['i-kilit', 'Yalnızca ben'], dm: ['i-eye', 'DM görür'], masa: ['i-users', 'Masa görür'] };
@@ -113,8 +114,8 @@ function ciz() {
   if (!bul(d, S.sec)) S.sec = ''; if (!bul(d, S.duz)) S.duz = '';
   const ol0 = k.querySelector('ol'), kay = ol0 ? ol0.scrollTop : 0, o = document.activeElement, od = o && k.contains(o) ? (o.name === 'yaz' || o.name === 'yer' ? { ad: o.name, v: o.value, b: o.selectionStart, s: o.selectionEnd } : { q: ['df', 'id', 'g', 'n'].filter(x => o.dataset[x] !== undefined).map(x => `[data-${x}="${o.dataset[x]}"]`).join('') }) : null;
   const yarim = k.querySelector('[name=yaz]') ? k.querySelector('[name=yaz]').value : '';
-  k.innerHTML = `<div class="df-perde${S.ilk ? ' ilk' : ''}" data-df="kapa"></div><section class="df${S.ilk ? ' ilk' : ''}" role="dialog" aria-modal="true" aria-label="${h(S.a.ad)}">
-    <header><h1>${h(S.a.ad)}</h1><button class="df-kapa" data-df="kapa" aria-label="Defteri kapat" title="Kapat (Esc)">${ic('i-x')}</button></header>
+  k.innerHTML = `${S.a.gomulu ? `<section class="df gomulu" aria-label="${h(S.a.ad)}">` : `<div class="df-perde${S.ilk ? ' ilk' : ''}" data-df="kapa"></div><section class="df${S.ilk ? ' ilk' : ''}" role="dialog" aria-modal="true" aria-label="${h(S.a.ad)}">
+    <header><h1>${h(S.a.ad)}</h1><button class="df-kapa" data-df="kapa" aria-label="Defteri kapat" title="Kapat (Esc)">${ic('i-x')}</button></header>`}
     <div class="df-kitap"><i class="df-kagit"></i><div class="df-yazi">${S.n ? `<h2>${S.n}. gün ${oku ? '' : `<input name="yer" maxlength="${YER}" value="${h(g.y)}" placeholder="neredesin?" aria-label="Bugün neredesin" autocomplete="off">`}</h2>
       ${oku ? '' : `<button class="df-res${g.c ? '' : ' yok'}" data-df="resim" title="Resmi değiştir" aria-label="Sayfanın resmi: ${g.c ? RESIM[g.c] : 'yok'}. Değiştir">${g.c ? `<img src="masa/defter/e-${g.c}.webp" alt="" width="560" height="250">` : 'Resim ekle'}</button>`}
       <ol tabindex="0" aria-label="${S.n}. günün satırları">${g.l.map(satir).join('') || `<li class="bos">Bu sayfa boş. ${S.n === S.a.gun() ? 'Yolda olanlar kendiliğinden yazılır, sen de aşağıya yazabilirsin.' : ''}</li>`}</ol>
@@ -127,7 +128,7 @@ function ciz() {
   const y = k.querySelector('[name=yaz]'); if (y) y.value = yarim;
   if (S.duz) { const t = k.querySelector('.duz textarea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
   else if (od && od.ad) { const e = k.querySelector(`[name=${od.ad}]`); if (e) { e.value = od.v; e.focus(); e.setSelectionRange(od.b, od.s); } }
-  else if (od) (od.q && k.querySelector(od.q) || k.querySelector('.df-kapa')).focus({ preventScroll: true });
+  else if (od) (od.q && k.querySelector(od.q) || k.querySelector('.df-kapa') || k.querySelector('ol') || k.querySelector('button')).focus({ preventScroll: true });
 }
 function kaydet(kilit) { S.a.degisti(!!kilit); ciz(); }              // kilit: bir satır görünmez oldu, DM'e hemen bildirilsin
 const sona = () => { const o = S.kok.querySelector('ol'); if (o) o.scrollTop = o.scrollHeight; };
@@ -150,10 +151,10 @@ function gonder(e) {
   t.value = ''; S.yeni = s.id; kaydet(); sona(); S.kok.querySelector('[name=yaz]').focus();
 }
 function tus(e) {
-  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (S.duz || S.sec) { const id = S.duz || S.sec; S.duz = S.sec = ''; ciz(); const b = S.kok.querySelector(`[data-df=sec][data-id="${id}"]`); if (b) b.focus(); } else kapat(); }
+  if (e.key === 'Escape') { if (S.a.gomulu && !S.duz && !S.sec) return; e.preventDefault(); e.stopPropagation(); if (S.duz || S.sec) { const id = S.duz || S.sec; S.duz = S.sec = ''; ciz(); const b = S.kok.querySelector(`[data-df=sec][data-id="${id}"]`); if (b) b.focus(); } else kapat(); }
   else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.tagName === 'TEXTAREA') { e.preventDefault(); e.target.form.requestSubmit(); }
   else if (e.key === 'Enter' && e.target.name === 'yer') { e.preventDefault(); e.target.blur(); }
-  else if (e.key === 'Tab') {                                        // odak defterde kalsın
+  else if (e.key === 'Tab' && !S.a.gomulu) {                                        // odak defterde kalsın
     const l = [...S.kok.querySelectorAll('button,input,textarea,[tabindex]')].filter(x => x.offsetParent), i = l.indexOf(document.activeElement);
     if (e.shiftKey ? i <= 0 : i === l.length - 1) { e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); }
   }
@@ -165,11 +166,11 @@ function ac(kok, a) {
   const l = gunler(); S.n = l[l.length - 1] || 0;
   if (!kok.dataset.hazir) { kok.dataset.hazir = '1'; kok.addEventListener('click', tikla); kok.addEventListener('submit', gonder); kok.addEventListener('keydown', tus); kok.addEventListener('input', degis);
     kok.addEventListener('animationend', e => { if (e.target.classList.contains('df-cev')) e.target.remove(); }); }
-  kok.hidden = false; ciz(); sona(); kok.querySelector('.df-kapa').focus({ preventScroll: true });
+  kok.hidden = false; ciz(); sona(); if (!a.gomulu) kok.querySelector('.df-kapa').focus({ preventScroll: true });
 }
 function kapat() {
   if (!S.a) return; const a = S.a, o = S.donus;
-  S.a = null; S.kok.hidden = true; S.kok.innerHTML = ''; if (a.kapandi) a.kapandi(); if (o && o.isConnected) o.focus({ preventScroll: true });
+  S.a = null; S.kok.hidden = true; S.kok.innerHTML = ''; if (a.kapandi) a.kapandi(); if (!a.gomulu && o && o.isConnected) o.focus({ preventScroll: true });
 }
 window.DEFTER = { bos, temiz, paylas, sayim, bul, gun, yaz, oto, gorunur, hepsi, sil, duzelt, panoya, kes, ac, kapat, ciz, acik: () => !!S.a, SIMGE, RESIM: Object.keys(RESIM) };
 })();

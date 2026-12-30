@@ -16,7 +16,7 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
 <link rel="stylesheet" href="menu/menu.css"><!-- ana menü (BÖLÜM 11d) -->
-<link rel="stylesheet" href="karakter/karakter.css"><!-- defter (BÖLÜM 8f) -->
+<link rel="stylesheet" href="karakter/karakter.css"><!-- karakter ekranı ve defter (BÖLÜM 8f) -->
 <style>
 /* Açılış perdesi (2026-12-30): sayfa inerken alttaki kâğıt ve masa bir an görünüyordu. Menü çizilene kadar ekran menünün koyu renginde durur;
    html'deki "perde" sınıfını perdeKalk() (BÖLÜM 11d) kaldırır. Betik hiç çalışmazsa 12 sn sonra kendiliğinden kalkar. */
@@ -2759,7 +2759,8 @@ body.tv-full #tableView{height:100dvh}
 
 <!-- ═════════ ANA MENÜ (menu/menu.js doldurur; BÖLÜM 11d) ═════════ -->
 <div id="menu" role="dialog" aria-label="Ana menü" hidden></div>
-<div id="defterKat" class="df-kat" hidden></div><!-- defter (karakter/defter.js) -->
+<div id="karakterKat" class="ke-kat" role="dialog" aria-modal="true" aria-label="Karakterin" hidden></div><!-- karakter ekranı (karakter/ekran.js) -->
+<div id="defterKat" class="df-kat" hidden></div><!-- DM'in okuduğu defter (karakter/defter.js) -->
 
 <!-- ═════════ ESKİ AÇILIŞ: hanın kapısı ve uçuş. Yalnızca ?acilis=1 ile (Behance fragmanı çekilene kadar duruyor) ═════════ -->
 <div class="acilis" id="acilis" role="dialog" aria-label="Hanın kapısı" hidden>
@@ -3906,7 +3907,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
-<script src="karakter/defter.js"></script><!-- oyuncunun şahsi defteri (window.DEFTER; BÖLÜM 8f) -->
+<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -5710,7 +5711,7 @@ let critRow = -1;          // doğal 20 atılan saldırı satırı: bir sonraki 
    Bu liste yalnızca masa görünümündeki zar çizimi içindir; sonucu etkilemez. */
 function showRoll(r, opt = {}) {
   if (!opt.remote && !opt.gizliIstek) { zarHedefle(r); defterZar(r); }   // masadaysan: kimin adına, kime, hasar mı (BÖLÜM 10b); defterdeki zar sayısı (8f)
-  if (mode !== 'table') {                // masa görünümünde sonucu zar yere inince masa söyler; bildirim kutusu erken söylemesin
+  if (mode !== 'table' || karAcik()) {   // masa görünümünde sonucu zar yere inince masa söyler; bildirim kutusu erken söylemesin
     const t = $('#toast');
     t.className = 'toast show' + (r.flag ? ' ' + r.flag : '');
     t.innerHTML = `<div class="toast-total">${esc(r.total)}</div><div class="toast-body"><strong>${esc(r.kim ? r.kim + ': ' : '')}${esc(r.label)}</strong><span>${esc(r.detail)}</span>${r.note ? `<em>${esc(r.note)}</em>` : ''}</div>`;
@@ -6184,7 +6185,7 @@ function refresh() {
 
   document.title = (C.name.trim() ? C.name.trim() + ' — ' : '') + 'Kervansaray';
   if (mode === 'table') { renderMe(); document.title = 'Masa — Kervansaray'; }   // masadaki kendi kutum da güncellensin
-  gorunumUI();
+  gorunumUI(); karCiz();
 }
 
 /* ───── Sade / Tam görünüm (yol haritası 32, 2026-10-20) ─────
@@ -6660,11 +6661,7 @@ const ACTIONS = {
     C[r.list][r.i][f] = v;
     b.setAttribute('aria-pressed', String(v));
     if (f === 'eq') b.textContent = v ? 'Kuşanıldı' : 'Çantada';
-    const ez = r.list === 'items' && f === 'eq' && esyaBul(C.items[r.i]);
-    if (ez && zirhCoz(C.items[r.i])) {                                                   // aynı anda tek zırh, tek kalkan; AC kendiliğinden (BÖLÜM 8c)
-      if (v) C.items.forEach((x, j) => { const y = zirhCoz(x); if (j !== r.i && x.eq && y && y.kalkan === zirhCoz(C.items[r.i]).kalkan) x.eq = false; });
-      zirhUygula(C); renderLists(); ['ac', 'armorType', 'shield'].forEach(setInput);
-    }
+    if (r.list === 'items' && f === 'eq') zirhKusan(r.i, v);
     changed();
   },
   align: b => { C.alignment = C.alignment === b.dataset.k ? '' : b.dataset.k; changed(); },
@@ -6820,14 +6817,116 @@ function defterDegisti(kilit) {                                       // kilitle
   else notify('Kilitlendi, ama DM\'e henüz ulaşmadı', 'Masayla bağlantın yok. DM daha önce açtığın hâli görebilir; yeniden bağlanınca onda da kalkar.');
 }
 const defterKapandi = () => { DEF.pid = ''; document.body.classList.remove('defter-acik'); };
+/* ── Karakter ekranı (karakter/ekran.js, 2026-12-30): solda 3D karakter ve üstündekiler, sağda Çanta, Haklar, Defter ──
+   karVeri ekranın gösterdiği her şeyi hazır verir (hesap burada, çizim orada). Eldekiler saldırı satırlarından (a.el), zırh ve ötekiler
+   kuşanılan eşyalardan (it.eq) okunur; ekrandaki düğmeler de aynı yere yazar (elKoy, zirhKusan). Ekran açıkken han ve savaş çizilmez. */
+const karAcik = () => !!window.KARAKTER && KARAKTER.acik();
+const karCiz = () => { if (karAcik() && !KAR.raf) KAR.raf = requestAnimationFrame(() => { KAR.raf = 0; KARAKTER.ciz(); }); };
+const KAR = { raf: 0 };
+// Zırh dışında giyilenler: büyülü eşyanın katalogdaki adından hangi yuvaya girdiği (dizilim önemli: ilk uyan)
+const KAR_YUVA = [['kask', /\b(helm|hat|headband|circlet|cap|crown|goggles|eyes)\b/i], ['kolye', /\b(amulet|necklace|periapt|medallion|brooch|scarab|talisman)\b/i], ['eldiven', /\b(gloves|gauntlets|bracers)\b/i],
+  ['pelerin', /\b(cloak|cape|mantle|wings)\b/i], ['cizme', /\b(boots|slippers)\b/i], ['yuzuk', /\bring\b/i]];
+const karYuva = e => { if (!e || e.kat !== 'buyu' || silahMi(e)) return ''; const y = KAR_YUVA.find(([, r]) => r.test(e.k)); return y ? y[0] : ''; };
+// Hakkın tek cümlelik özeti (SRD 5.2.1, kendi sözümüzle); uzunu kâğıdın Özellikler sekmesinde. Olmayanlarda Türkçe adı görünür
+const HAK_KISA = {
+  'Second Wind': () => `Bonus eylemle 1d10 + ${int(C.level)} can kazanırsın.`, 'Action Surge': 'Bu turda bir eylem daha yaparsın.', Indomitable: 'Başaramadığın kurtarma zarını yeniden atarsın.',
+  Rage: 'Daha sert vurursun, silah hasarının yarısını alırsın.', 'Intimidating Presence': 'Çevrendeki düşmanları korkutursun.', 'Bardic Inspiration': 'Bir dostuna, zarına ekleyeceği bir zar verirsin.',
+  'Channel Divinity': 'Kutsal gücünü kullanırsın. Hangi etkisini seçtiğini DM\'e söyle.', 'Divine Intervention': 'Bir Cleric büyüsünü yuva harcamadan yaparsın.',
+  'Wild Shape': 'Bir hayvanın biçimine girersin.', 'Wild Resurgence': 'Bir Wild Shape hakkını 1. seviye büyü yuvasına çevirirsin.', 'Natural Recovery': 'Kısa dinlenmede büyü yuvalarının bir kısmı geri gelir.',
+  'Focus Points': 'Keşiş hareketlerini bu puanlarla yaparsın.', 'Uncanny Metabolism': 'İnisiyatif atarken odak puanların dolar, biraz da can kazanırsın.', 'Wholeness of Body': 'Bonus eylemle kendi yaranı iyileştirirsin.',
+  'Lay On Hands': 'Dokunduğun kişiye bu havuzdan can verirsin.', 'Paladin’s Smite': 'Vurduğun hedefe 2d8 ışıyan hasar eklersin.', 'Faithful Steed': 'Bineğini yuva harcamadan çağırırsın.', 'Holy Nimbus': 'Çevrene kutsal bir ışık yayarsın.',
+  'Favored Enemy': 'Hunter\'s Mark büyüsünü yuva harcamadan yaparsın.', Tireless: 'Eylemle geçici can kazanırsın.', 'Nature’s Veil': 'Bonus eylemle kısa süre görünmez olursun.', 'Stroke of Luck': 'Başaramadığın bir d20 zarı 20 sayılır.',
+  'Innate Sorcery': 'Bir dakika boyunca büyülerin daha güçlü olur.', 'Sorcery Points': 'Büyülerini bu puanlarla değiştirirsin.', 'Sorcerous Restoration': 'Kısa dinlenmede büyü puanlarının bir kısmı geri gelir.', 'Dragon Wings': 'Ejder kanatların çıkar, uçarsın.', 'Dragon Companion': 'Summon Dragon büyüsünü yuva harcamadan yaparsın.',
+  'Magical Cunning': 'Harcadığın büyü yuvalarının yarısı geri gelir.', 'Contact Patron': 'Contact Other Plane büyüsünü yuva harcamadan yaparsın.', 'Mystic Arcanum': 'Bu seviyeden seçtiğin büyüyü yuva harcamadan yaparsın.', 'Dark One’s Own Luck': 'Bir yetenek ya da kurtarma zarına 1d10 eklersin.',
+  'Arcane Recovery': 'Kısa dinlenmede büyü yuvalarının bir kısmı geri gelir.', 'Signature Spells': 'İmza büyülerini yuva harcamadan yaparsın.',
+  'Breath Weapon': 'Bir saldırının yerine ejder nefesi üflersin.', 'Draconic Flight': 'Bonus eylemle kısa süre uçarsın.', Stonecunning: 'Bonus eylemle taşın üstündeki titreşimleri sezersin.', 'Large Form': 'Bonus eylemle bir süre irileşirsin.', 'Adrenaline Rush': 'Bonus eylemle koşar, geçici can kazanırsın.', 'Relentless Endurance': 'Canın 0\'a inince 1 canla ayakta kalırsın.',
+};
+const karSilah = (c, it) => (it.id ? c.attacks.findIndex(a => a.iid === it.id) : -1);   // eşyanın saldırı satırı (yoksa -1)
+const karZar = a => atkHasar(a).split(' ')[0];
+const karIkon = (it, e) => (e ? 'e-' + e.ic : it && it.buyu ? 'i-star' : 'e-kese');
+const karVur = i => ({ b: sign(attackBonus(C.attacks[i])), a: karZar(C.attacks[i]) });
+function karEller(c) {                                                // { sag, sol: saldırı satırının sırası ya da -1, iki, kalkan: eşyanın sırası ya da -1 }
+  const bul = (...l) => c.attacks.findIndex(a => l.includes(a.el)), iki = bul('iki'), ikisi = bul('ikisi');
+  return { sag: iki >= 0 ? iki : ikisi >= 0 ? ikisi : bul('sag'), sol: ikisi >= 0 ? ikisi : iki >= 0 ? -1 : bul('sol'), iki: iki >= 0, kalkan: c.items.findIndex(it => it.eq && (zirhCoz(it) || {}).kalkan) };
+}
+function karModel(c, el) {
+  const cl = findClass(), ad = cl ? cl.name.toLowerCase() : ''; if (!window.savasSahne || !savasSahne.MODEL[ad]) return null;
+  const k = i => { const e = i >= 0 && atkSilah(c.attacks[i]); return e ? e.k : ''; }, dosya = c.look === 'f' && ['monk', 'paladin'].includes(ad) ? ad + '_k' : ad;   // kadın hâli yalnızca bu ikisinde var
+  return { ad: dosya, sinif: ad, boy: ad === 'wizard' ? 1.18 : 1, tut: KARAKTER.tutus(ad, { sag: k(el.sag), sol: k(el.sol), iki: el.iki, kalkan: el.kalkan >= 0 }) };   // büyücünün şapkası uzun
+}
+function karVeri() {
+  const c = ownChar();
+  return calc(c, () => {
+    const el = karEller(c), cl = findClass(), yer = {}, esyaI = a => c.items.findIndex(it => it.id && it.id === a.iid);
+    const elde = i => { const a = c.attacks[i], n = esyaI(a), e = atkSilah(a); return Object.assign({ i: n, ad: a.name || 'Silah', ic: e ? 'e-' + e.ic : 'i-hancer' }, karVur(i)); };
+    if (el.sag >= 0) yer.sag = elde(el.sag);
+    if (el.sol >= 0) yer.sol = elde(el.sol);
+    else if (el.kalkan >= 0) { const it = c.items[el.kalkan]; yer.sol = { i: el.kalkan, ad: it.name, ic: karIkon(it, esyaBul(it)), b: '+' + (2 + zirhDurum(c).kArti), a: 'AC' }; }
+    else if (el.iki) yer.sol = { bos: `${c.attacks[el.sag].name}, iki elle` };
+    const canta = c.items.map((it, i) => {
+      if (!String(it.name || '').trim()) return null;
+      const e = esyaBul(it), z = zirhCoz(it), sl = silahMi(e), a = sl ? karSilah(c, it) : -1, y = karYuva(e);
+      if (it.eq && z && !z.kalkan && !yer.gogus) yer.gogus = { i, ad: it.name, ic: karIkon(it, e), b: z.e ? String(z.e.zirh.ac + z.arti) : '', a: 'AC' };
+      if (it.eq && y && !yer[y]) yer[y] = { i, ad: it.name, ic: karIkon(it, e) };
+      return { i, ad: it.name, tr: e ? e.tr : '', ic: karIkon(it, e), n: int(it.qty), tur: sl ? 'silah' : z ? 'zirh' : 'diger', deg: a >= 0 ? karZar(c.attacks[a]) : z && z.e ? `AC ${z.e.zirh.ac + z.arti}` : z && z.kalkan ? `AC +${2 + z.arti}` : '',
+        ust: a >= 0 ? (c.attacks[a].el ? EL_AD[c.attacks[a].el] : '') : it.eq && (z || y) ? 'Üstünde' : '' };
+    }).filter(Boolean);
+    const kg = c.items.reduce((t, it) => t + Math.max(0, num(it.qty)) * Math.max(0, num(it.wt)), 0), cap = int(c.abilities.str) * 15 * (c.size === 'Large' ? 2 : 1) * (turKey() === 'Goliath' ? 2 : 1);
+    return {
+      ad: c.name.trim() || 'İsimsiz karakter', alt: `${int(c.level)}. seviye ${[deger(c.species), deger(c.cls)].filter(Boolean).join(' ')}`.trim(), sinif: !!cl,
+      can: Math.max(0, int(c.hp.cur)), max: Math.max(0, int(c.hp.max)), gecici: int(c.hp.temp), ac: int(c.ac), acNot: acNotu() || 'Sana vurmak için tutturulması gereken sayı.',
+      ab: ABIL.map(a => ({ k: a.k, ad: a.k.toUpperCase(), en: a.en, tr: a.tr, m: sign(mod(a.k)), s: int(c.abilities[a.k]) })), yuva: yer, model: karModel(c, el), canta,
+      yuk: `${tr(kg)} / ${tr(cap)} lb`, agir: kg > cap, kese: `Kesende ${PARA_AD.filter(([k]) => int(c.coins[k])).map(([k, ad]) => `${int(c.coins[k])} ${ad}`).join(', ') || 'para yok'}`,
+      hak: hakListe().map(x => { const d = HAK_KISA[x.en]; return { k: x.k, en: x.en, tr: x.tr, max: x.max, kalan: hakKalan(x), kisa: x.kisa, havuz: x.havuz, surer: x.k === 'ofke' && !!c.ofke, d: typeof d === 'function' ? d() : d || '' }; }),
+      yuvalar: c.slots.map((y, i) => ({ sv: i + 1, max: int(y.t), kalan: int(y.t) - int(y.u) })).filter(y => y.max > 0),
+      usta: [...new Set(Object.values(c.secim || {}).flat())].map(k => ESYA[k]).filter(e => e && e.silah && USTALIK[e.silah.u]).map(e => ({ ad: e.k, ic: 'e-' + e.ic, d: `${USTALIK[e.silah.u][0]}: ${USTALIK[e.silah.u][1]}` })),
+      son: tv.recent.slice(0, 3).reverse().map(r => ({ kim: r.mine ? 'Sen' : r.who, ne: r.label, top: r.total })),
+    };
+  });
+}
+function karDetay(i) {                                                // Çanta'da seçili eşya: ne işe yarar, nereye takılır
+  const c = ownChar(), it = c.items[i]; if (!it) return null;
+  return calc(c, () => {
+    const e = esyaBul(it), z = zirhCoz(it), sl = silahMi(e), n = sl ? karSilah(c, it) : -1, a = c.attacks[n], d = { ad: it.name, tr: e ? (it.name === e.k ? e.tr : `${e.k}, ${e.tr}`) : '', n: int(it.qty), kr: '', not: '' };
+    if (sl) {
+      const s = atkSilah(a || { k: it.k, name: it.name }), u = s && USTALIK[s.silah.u];
+      if (a) {
+        d.kr = `Vuruş ${sign(attackBonus(a))}, hasar ${karZar(a)}${s ? ' ' + HASAR_TR[s.silah.h][1] : ''}.`;
+        d.el = elSecenek(a).filter(Boolean).map(k => ({ k, ad: { sag: 'Sağ elinde', sol: 'Sol elinde', iki: 'İki elinle', ikisi: 'İki elinde birer' }[k], on: a.el === k })); if (a.el) d.el.push({ k: '', ad: 'Bırak' });
+      } else d.kr = 'Aynı silahtan en çok ikisini kullanabilirsin. Bu yedek.';
+      d.not = u && secimVar(c, s.k) ? `${u[0]}: ${u[1]}` : s ? s.silah.oz.slice(0, 2).map(([o]) => `${SILAH_OZ[o][1]}: ${SILAH_OZ[o][2]}`).join('\n') : '';
+    } else if (z) {
+      const o = Object.assign({}, c, { items: c.items.map((x, j) => { const y = zirhCoz(x); return Object.assign({}, x, { eq: j === i ? !it.eq : it.eq || !y || y.kalkan !== z.kalkan ? x.eq : false }); }) }); zirhUygula(o);
+      d.kr = `${it.eq ? 'Üstünde. Çıkarırsan' : z.kalkan ? 'Takarsan' : 'Giyersen'} toplam AC ${o.ac} olur.`; d.giy = { on: !!it.eq, ad: it.eq ? 'Çıkar' : z.kalkan ? 'Koluna tak' : 'Giy' };
+      const zz = z.e && z.e.zirh; d.not = [z.adsiz ? 'Hangi zırh olduğunu adının yanına yaz (ör. Armor, +1 Plate Armor).' : '', zz && zz.giz ? 'Gizlenirken dezavantaj verir.' : '', zz && zz.str && int(c.abilities.str) < zz.str ? `STR ${zz.str} ister: sende hızın 10 ft düşer.` : ''].filter(Boolean).join(' ');
+    } else {
+      d.not = e ? esyaOzet(e) : esyaAciklama(it, null); if (karYuva(e)) d.giy = { on: !!it.eq, ad: it.eq ? 'Çıkar' : 'Üstüne tak' };
+    }
+    return d;
+  });
+}
+const defterAyar = () => ({ ad: 'Defterim', oku: false, defter: () => ownChar().defter, gun: () => defterGun(ownChar()), masada: () => store.net.role === 'player', degisti: defterDegisti, uyar: (a, b, geri) => notify(a, b, geri) });
+let karUcP = null;                                                     // three.js ve model okuyucu: ilk açılışta iner
+const karUc = () => (karUcP = karUcP || Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js')]).then(([T, { GLTFLoader }]) => { const L = new GLTFLoader(); return { T, ac: ad => tavVeri('savas/' + ad, ad.toUpperCase() + '_ASKER_GLB').then(b => new Promise((ok, no) => L.parse(b, '', ok, no))) }; }).catch(e => { karUcP = null; throw e; }));
+function karAc(sek) {                                                 // aynı sekme açıksa kapatır, başka sekmedeyse oraya geçer
+  if (!window.KARAKTER || !window.DEFTER || mode === 'peek') return;
+  if (KARAKTER.acik()) { if (KARAKTER.sekme() === sek) KARAKTER.kapat(); else KARAKTER.sekmeAc(sek); return; }
+  if (store.net.role === 'dm') { notify('Karakter ekranı oyuncunundur', 'Oyuncuların sana açtığı defter satırları DM ekranındaki kartlarında "Defteri" düğmesinde.'); return; }
+  if (tv.busy) { tvFlush(); if (mode === 'table') drawThrow(tv.recent[0], false); }   // havadaki zar arkada kalmasın
+  esyaBagla(ownChar()); ses('kagit-ac'); document.body.classList.add('karakter-acik'); if (A3.s) A3.s.calis(false);
+  KARAKTER.ac($('#karakterKat'), { veri: karVeri, detay: karDetay, defter: defterAyar, uc: karUc, kalite, azalt: () => reduceMotion.matches,
+    dar: () => matchMedia('(max-width:1199px),(max-aspect-ratio:1/1),(max-height:520px)').matches,
+    is: (ne, i, x) => {
+      if (ne === 'kagit') { if (mode !== 'sheet') ACTIONS['mode-sheet'](); return; }
+      const it = C.items[i]; if (!it) return;
+      if (ne === 'el') { const n = karSilah(C, it); if (n >= 0) elKoy(n, x); }
+      else if (ne === 'giy') { it.eq = !!x; if (zirhCoz(it)) zirhKusan(i, it.eq); else if (C.acOto) zirhUygula(C); ownYenile(C); }
+    },
+    kapandi: () => { ses('kagit-kapa'); document.body.classList.remove('karakter-acik'); if (A3.s) A3.s.calis(true); tavKick(); } }, sek);
+}
 Object.assign(ACTIONS, {
-  defter: () => {
-    if (!window.DEFTER || mode === 'peek') return;
-    if (DEFTER.acik()) { DEFTER.kapat(); return; }
-    if (store.net.role === 'dm') { notify('Defter oyuncunundur', 'Oyuncuların sana açtığı satırlar DM ekranındaki kartlarında "Defteri" düğmesinde.'); return; }
-    ses('kagit-ac'); DEFTER.ac($('#defterKat'), { ad: 'Defterim', oku: false, defter: () => ownChar().defter, gun: () => defterGun(ownChar()), masada: () => store.net.role === 'player', degisti: defterDegisti, uyar: (a, b, geri) => notify(a, b, geri), kapandi: () => { ses('kagit-kapa'); defterKapandi(); } });
-    document.body.classList.add('defter-acik');
-  },
+  defter: () => karAc('defter'),
+  karakter: () => karAc('canta'),
   'defter-dm': b => {
     const p = net.players.get(b.dataset.pid); if (!window.DEFTER || store.net.role !== 'dm' || !p || !p.char) return;
     const bak = () => { const o = net.players.get(p.pid); return o && o.char ? DEFTER.paylas(o.char.defter) : DEFTER.bos(); };
@@ -6835,10 +6934,11 @@ Object.assign(ACTIONS, {
     DEF.pid = p.pid; document.body.classList.add('defter-acik');
   },
 });
-document.addEventListener('keydown', e => {                           // J: defter (yazı yazarken ve başka pencere açıkken değil)
-  if (e.key.toLowerCase() !== 'j' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, textarea, select, [contenteditable]')) return;
-  if (!$('#menu').hidden || $('.modal:not([hidden])') || (mode !== 'table' && !DEFTER.acik()) || store.net.role === 'dm') return;
-  e.preventDefault(); ACTIONS.defter();
+document.addEventListener('keydown', e => {                           // J: defter, C: karakter (yazı yazarken ve başka pencere açıkken değil)
+  const sek = { j: 'defter', c: 'canta' }[e.key.toLowerCase()];
+  if (!sek || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (!$('#menu').hidden || $('.modal:not([hidden])') || (mode !== 'table' && !karAcik()) || store.net.role === 'dm') return;
+  e.preventDefault(); karAc(sek);
 });
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -7384,14 +7484,19 @@ function elSecenek(a) {
   if (oz.has('binek')) return ['', 'iki', 'sag'];
   return ['', 'sag', 'sol'].concat(oz.has('cift') ? ['iki'] : [], oz.has('hafif') ? ['ikisi'] : []);
 }
+const EL_DOLU = { sag: ['sag', 'iki', 'ikisi'], sol: ['sol', 'iki', 'ikisi'], iki: ['sag', 'sol', 'iki', 'ikisi'], ikisi: ['sag', 'sol', 'iki', 'ikisi'] };   // bu ele alınca hangileri bırakılır
 function elDegis(i) {
   const a = C.attacks[i]; if (!a) return;
-  const l = elSecenek(a), DOLU = { sag: ['sag', 'iki', 'ikisi'], sol: ['sol', 'iki', 'ikisi'], iki: ['sag', 'sol', 'iki', 'ikisi'], ikisi: ['sag', 'sol', 'iki', 'ikisi'] };
+  const l = elSecenek(a), DOLU = EL_DOLU;
   const j0 = l.indexOf(a.el || '');
   // 2026-12-22: boş ele geç (ikinci hançere basınca sağdakini düşürmesin); hepsi doluysa sıradakine
   let yeni = l[(j0 + 1) % l.length];
   for (let t = 1; t < l.length; t++) { const k = l[(j0 + t) % l.length]; if (!k || !C.attacks.some((x, j) => j !== i && (DOLU[k] || []).includes(x.el))) { yeni = k; break; } }
-  const dolu = DOLU[yeni] || [];
+  elKoy(i, yeni);
+}
+function elKoy(i, yeni) {                                             // silahı o ele alır (karakter ekranındaki düğmeler de buraya gelir)
+  const a = C.attacks[i]; if (!a || !elSecenek(a).includes(yeni)) return;
+  const dolu = EL_DOLU[yeni] || [];
   C.attacks.forEach((x, j) => { if (j !== i && dolu.includes(x.el)) x.el = ''; });   // aynı ele ikinci silah girmez
   const once = !!ekSaldiri();
   a.el = yeni; changed(); if (mode === 'table') renderMe();
@@ -7615,6 +7720,11 @@ function zirhUygula(c) {                                               // kuşan
   const { govde, kalkan } = zirhDurum(c);
   c.armorType = govde ? { hafif: 'light', orta: 'medium', agir: 'heavy' }[govde.alt] : '';
   c.shield = kalkan; c.acOto = true; c.ac = acHesap(c);
+}
+function zirhKusan(i, v) {                                             // C.items[i] kuşanıldı ya da çıkarıldı: aynı anda tek zırh, tek kalkan; AC kendiliğinden
+  const z = zirhCoz(C.items[i]); if (!z) return;
+  if (v) C.items.forEach((x, j) => { const y = zirhCoz(x); if (j !== i && x.eq && y && y.kalkan === z.kalkan) x.eq = false; });
+  zirhUygula(C); renderLists(); ['ac', 'armorType', 'shield'].forEach(setInput);
 }
 function acNotu() {                                                    // AC'nin altındaki not (refresh)
   if (!C.acOto) return '';
@@ -10246,7 +10356,7 @@ function zarHedefle(r) {
     if (a) { r.kim = a.ad || 'Düşman'; r.npc = a.id; }
     r.hasar = false;                                                 // kendi: yalnızca kendine (Second Wind), seçili hedefe bakılmaz
     if (h && !r.kendi) { r.hedef = h; r.label += ` → ${r.hedefler ? hedefAdlar(r.hedefler) : hedefAd(h)}`; if (store.net.role === 'dm') (r.hedefler || [h]).forEach(x => iyiUygula(x, r.total, r.kim || myName())); }
-    else if (store.net.role !== 'dm') { r.label += ' → kendin'; const m = int(r.total); setTimeout(() => iyiAl(m, ''), SAVAS.gecikme); }
+    else if (store.net.role !== 'dm') { r.label += ' → kendin'; const m = int(r.total); setTimeout(() => iyiAl(m, ''), karAcik() ? 0 : SAVAS.gecikme); }
     return;
   }
   if (a) { r.kim = a.ad || 'Düşman'; r.npc = a.id; }                 // tahtada, bildirimde ve oyuncularda düşmanın adı yazar; zar onun kartından çıkar (10c)
@@ -13231,6 +13341,7 @@ function waiterStop() {
    Ayrıntı camı (store.meMin false iken): kurtarma zarları, can işlemleri, ölüm zarı, yetkinlik / hız / inisiyatif / pasif algı,
    ilham, figür. En üstte rehber satırı (rehberMetni). */
 function renderMe() {
+  karCiz();
   const box = $('#tvMe');
   const show = mode === 'table' && store.net.role !== 'dm';
   box.hidden = !show;
@@ -13320,6 +13431,7 @@ function renderMe() {
       <button class="btn${sek === 'envanter' ? ' on' : ''}" data-act="me-sek" data-k="envanter" aria-expanded="${sek === 'envanter'}" title="Envanterin: eşyalar ve paralar"><svg class="ic"><use href="#i-canta"/></svg>Envanter</button>
       <button class="btn${sek === 'dinlen' ? ' on' : ''}" data-act="me-sek" data-k="dinlen" aria-expanded="${sek === 'dinlen'}" title="Kısa ve uzun dinlenme"><svg class="ic"><use href="#i-moon"/></svg>Dinlen</button>
       <button class="btn" data-act="mode-sheet" title="Karakter kağıdının tamamı"><svg class="ic"><use href="#i-scroll"/></svg>Kağıdım</button>
+      <button class="btn" data-act="karakter" title="Karakterin: üstündekiler, çantan ve hakların (C)"><svg class="ic"><use href="#i-kalkan"/></svg>Karakterim</button>
       <button class="btn" data-act="defter" title="Şahsi defterin: kilitli, istediğin satırı DM'e ya da masaya açarsın (J)"><svg class="ic"><use href="#i-book"/></svg>Defter</button>
       <button class="btn icon" data-act="me-min" aria-expanded="${!min}" title="${min ? 'Ayrıntıları aç: kurtarma zarları, can, inisiyatif' : 'Ayrıntıları kapat'}" aria-label="${min ? 'Ayrıntıları aç' : 'Ayrıntıları kapat'}"><svg class="ic"><use href="#i-yukari"/></svg></button></div>
     <div class="mc-hud${ikiSira ? ' iki' : ''}">
@@ -13565,7 +13677,7 @@ function addRecent(item) {
   tv.recent.push(item);
   tv.recent.sort((a, b) => b.ts - a.ts);
   if (tv.recent.length > 8) tv.recent.length = 8;
-  renderTableLog();
+  renderTableLog(); karCiz();
 }
 function renderTableLog() {
   if (mode !== 'table') return;
@@ -13599,7 +13711,7 @@ function tableRoll(r, opt) {
     if (item.mine) sesSonuc(item.flag);
     addRecent(item); return;
   }
-  if (document.hidden) { tvFlush(); addRecent(item); drawThrow(tv.recent[0], false); return; }
+  if (document.hidden || karAcik()) { if (item.mine) sesSonuc(item.flag); tvFlush(); addRecent(item); drawThrow(tv.recent[0], false); return; }
   tv.queue.push(item);
   while (tv.queue.length > 6) addRecent(tv.queue.shift());          // çok birikirse en eskiler animasyonsuz listeye geçer
   if (!tv.busy) playNext();
@@ -13951,6 +14063,7 @@ function kaliteUygula() {
   $$('.hud-dug [data-kalite]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.kalite === kaliteNo())));
   if (tav.state === 'on') tavKick();
   if (A3.s) A3.s.kalite();
+  if (window.KARAKTER) KARAKTER.kalite();
 }
 function kaliteKoy(v) { store.kalite = v; save(); kaliteUygula(); }
 $$('.hud-dug [data-kalite]').forEach(b => b.addEventListener('click', () => kaliteKoy(+b.dataset.kalite)));
@@ -13978,7 +14091,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#duzen
 
 // Esc: açık çekmece, pencere ya da zar tepsisi yoksa kağıdı kapatır (onları kapatan Esc'den önce bakılır)
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !kagitUstte || !$('#modal').hidden || !$('#lvModal').hidden || $('.drawer.open') || $('#tray').classList.contains('open') || !$('#defterKat').hidden) return;
+  if (e.key !== 'Escape' || !kagitUstte || !$('#modal').hidden || !$('#lvModal').hidden || $('.drawer.open') || $('#tray').classList.contains('open') || !$('#defterKat').hidden || karAcik()) return;
   kagitKapa();
 }, true);
 
@@ -15150,10 +15263,10 @@ function tavAvuc(k, s, v) {
 }
 
 // Çizim döngüsü: "Canlı" açıkken sürekli (en çok TAV.fps); değilse yalnızca bir şey değişince ya da tablo kayarken
-function tavKick() { tav.dirty = true; if (!tav.raf && tav.state === 'on' && (mode === 'table' || kagitUstte) && !document.hidden) tav.raf = requestAnimationFrame(tavFrame); }
+function tavKick() { tav.dirty = true; if (!tav.raf && tav.state === 'on' && (mode === 'table' || kagitUstte) && !document.hidden && !karAcik()) tav.raf = requestAnimationFrame(tavFrame); }
 function tavFrame(now) {
   tav.raf = 0;
-  if (tav.state !== 'on' || (mode !== 'table' && !kagitUstte) || document.hidden) return;
+  if (tav.state !== 'on' || (mode !== 'table' && !kagitUstte) || document.hidden || karAcik()) return;
   // 7a: kamera inerken (son kare göz hizasında çizilene kadar) ve yükselirken (eğik görünüme dönene kadar) her karede çiz
   const st = $('#tvStage'), inis = !!tav.inis && (tav.inis.yon < 0 || now - tav.inis.t0 < tav.inis.sure + 120);
   const moving = st.classList.contains('ease') || st.classList.contains('drag') || inis || tavKolVar() || zarOynuyor(), canli = tavCanli() && !reduceMotion.matches;

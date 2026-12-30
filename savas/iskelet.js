@@ -2,7 +2,7 @@
    store'u, ağı ve sahneyi bilmez. Süreler hareket.js'teki AYAR'dan. Denemesi: node araclar/test/iskelet_test.js · görmek için: araclar/test/karakter-atolyesi.html
 
    const I = ISKELET(THREE)
-     k = I.kalip(asker sahnesi, silah sahnesi, sınıf)      bir kez: gövde + eldekiler tek ağ olur (kişi başına tek çizim)
+     k = I.kalip(asker sahnesi, silah sahnesi, sınıf, tut?)   bir kez: gövde + eldekiler tek ağ olur (kişi başına tek çizim) · tut: { durus, sag, sol }, sınıfınki yerine (karakter ekranı)
      b = I.kur(k, malzeme, tohum)                          kişi başına: b.nesne (1 birim boyunda, ayakları y = 0'da, yüzü +z'ye)
      b.kare(t, { x, z, yaw, boy, sira, guc, kisi, saldiri: { t, Q, iska, kritik }, darbe: { t, d }, kacin: { t, yon }, olum: { t, d }, kalk: { t }, yuru: { t, Y, a }, don, azalt })
      b.devret(t, s): o anki duruş s saniyede yenisine erir · b.yer('sag' | 'sol' | 'uc', V): elin / silah ucunun dünyadaki yeri
@@ -37,7 +37,7 @@
   /* Eldeki eşyanın ele göre dönüşü (derece) ve ölçeği. parmak: ön yüzü parmakların gösterdiği yöne bakar (yay, arbalet). cift: iki elle tutulunca öbür elin kabzadaki yeri */
   const ESYA = {
     hancer: { olcek: 1.2 }, kure: { ek: [-90, 0, 0], olcek: 1.2 }, kitap: { ek: [-90, 0, 0] }, yay: { parmak: true }, arbalet: { parmak: true }, lavta: { ek: [0, 180, 0] },
-    buyuk_kilic: { cift: -.105 }, balta: { cift: -.17 }, sopa: { cift: -.24 }, asa_kristal: { cift: -.17 }, asa_dal: { cift: -.17 }, mizrak: { cift: -.2 }
+    buyuk_kilic: { cift: -.105 }, balta: { cift: -.17 }, sopa: { cift: -.24 }, asa_kristal: { cift: -.17 }, asa_dal: { cift: -.17 }, mizrak: { cift: -.2 }, kilic: { cift: -.1 }, kilic_kutsal: { cift: -.1 }, topuz: { cift: -.12 }
   };
 
   /* ═════════ DURUŞLAR ═════════
@@ -332,8 +332,8 @@
     const cerceve = (q, u, n) => { b3.crossVectors(u, n); return q.setFromRotationMatrix(M4.makeBasis(u, n, b3)); };   // u ve ona dik n'den dönüş
 
     /* ───── Kalıp: sınıfın ağı ve kemik ölçüleri ───── */
-    function kalip(sahne, silah, sinif) {
-      const S = SINIF[sinif] || { durus: 'silahsiz' }; sahne.updateMatrixWorld(true);
+    function kalip(sahne, silah, sinif, tut) {
+      const S = tut || SINIF[sinif] || { durus: 'silahsiz' }; sahne.updateMatrixWorld(true);
       const ters = new T.Matrix4().copy(sahne.matrixWorld).invert(), agaclar = [], kemikler = []; let varM = false;
       sahne.traverse(o => { if (o.isSkinnedMesh) agaclar.push(o); if (o.isBone) kemikler.push(o); if (o.isSkinnedMesh) varM = true; });
       if (!varM) return null;
