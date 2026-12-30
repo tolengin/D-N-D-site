@@ -16,7 +16,7 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
 <link rel="stylesheet" href="menu/menu.css"><!-- ana menü (BÖLÜM 11d) -->
-<link rel="stylesheet" href="karakter/karakter.css"><link rel="stylesheet" href="karakter/cubuk.css"><!-- karakter ekranı ve defter (BÖLÜM 8f) -->
+<link rel="stylesheet" href="karakter/karakter.css"><link rel="stylesheet" href="karakter/cubuk.css"><link rel="stylesheet" href="karakter/bildiri.css"><!-- karakter ekranı ve defter (BÖLÜM 8f) -->
 <style>
 /* Açılış perdesi (2026-12-30): sayfa inerken alttaki kâğıt ve masa bir an görünüyordu. Menü çizilene kadar ekran menünün koyu renginde durur;
    html'deki "perde" sınıfını perdeKalk() (BÖLÜM 11d) kaldırır. Betik hiç çalışmazsa 12 sn sonra kendiliğinden kalkar. */
@@ -2424,6 +2424,7 @@ body.tv-full #tableView{height:100dvh}
 <div id="karakterKat" class="ke-kat" role="dialog" aria-modal="true" aria-label="Karakterin" hidden></div><!-- karakter ekranı (karakter/ekran.js) -->
 <div class="sec-pop" id="secPop" role="listbox" hidden></div><!-- Tür / sınıf / geçmiş listesi (2026-11-12, secAc): hem kâğıtta hem Kâğıdım'da açılır; yazılı değer tam eşleşiyorsa hepsi görünür -->
 <div id="defterKat" class="df-kat" hidden></div><!-- DM'in okuduğu defter (karakter/defter.js) -->
+<div id="bildiriKat" class="bl" role="dialog" aria-modal="true" aria-label="Yolcular" hidden></div><!-- DM'in bildirisi: Divan ve ferman (karakter/bildiri.js; BÖLÜM 8g) -->
 
 <!-- ═════════ ESKİ AÇILIŞ: hanın kapısı ve uçuş. Yalnızca ?acilis=1 ile (Behance fragmanı çekilene kadar duruyor) ═════════ -->
 <div class="acilis" id="acilis" role="dialog" aria-label="Hanın kapısı" hidden>
@@ -2484,6 +2485,7 @@ body.tv-full #tableView{height:100dvh}
   <symbol id="i-ayar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.6"/><path d="M18.6 12h2.6M16.7 16.7l1.8 1.8M12 18.6v2.6M7.3 16.7l-1.8 1.8M5.4 12H2.8M7.3 7.3 5.5 5.5M12 5.4V2.8M16.7 7.3l1.8-1.8"/></symbol>
   <symbol id="i-oynat" viewBox="0 0 24 24"><path d="M7.5 5v14l11-7z"/></symbol>
   <symbol id="i-duraklat" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
+  <symbol id="i-muhur" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6.2"/><path d="M12 5.9 15.1 9 12 12.1 8.9 9zM8.9 14.6 7.4 21l3.1-1.7M15.1 14.6 16.6 21l-3.1-1.7"/></symbol>
   <symbol id="i-mektup" viewBox="0 0 24 24"><path d="M3.5 6h17v12.5h-17z"/><path d="M3.5 6.5 10 12.4M20.5 6.5 14 12.4"/><circle cx="12" cy="13.6" r="2.7"/></symbol>
   <symbol id="i-tut" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/></symbol>
   <symbol id="i-konus" viewBox="0 0 24 24"><path d="M4 5h16v10.5h-8.6L6.8 19.4v-3.9H4z"/><path d="M8 9h8M8 12h5"/></symbol>
@@ -2782,6 +2784,8 @@ body.tv-full #tableView{height:100dvh}
         <button class="btn sm tv-fs" id="tvFull" data-act="tv-full" aria-pressed="false" title="Tam ekran" hidden><svg class="ic"><use href="#i-expand"/></svg><span>Tam ekran</span></button>
         <!-- DM ekranı (2026-11-12): yalnızca DM'de. Eskiden üstteki masa şeridindeydi; şerit masada kalktı -->
         <button class="btn sm" id="tvDm" data-act="mode-dm" title="DM ekranı: oyuncular, düşmanlar, zarlar" hidden><svg class="ic"><use href="#i-users"/></svg><span>DM ekranı</span></button>
+        <!-- Yolcular (2026-12-31, BÖLÜM 8g): yalnızca DM'de. Divan: bütün yolcular yan yana; ada basınca fermanı -->
+        <button class="btn sm" id="tvYol" data-act="bildiri" title="Yolcular (K): kim fark eder, kim dayanır, kim ne hâlde; ada basınca fermanı açılır" hidden><svg class="ic"><use href="#i-muhur"/></svg><span>Yolcular</span></button>
         <!-- Zar iste (2026-12-26, BÖLÜM 10j): yalnızca DM'de. Oyunculardan beceri, kurtarma ya da yetenek zarı ister -->
         <button class="btn sm" id="tvZar" data-act="zi-ac" aria-pressed="false" title="Zar iste: oyunculardan beceri, kurtarma ya da yetenek zarı iste" hidden><svg class="ic"><use href="#i-d20"/></svg><span>Zar iste</span></button>
         <!-- NPC'ler (2026-11-26, R4 madde 30): yalnızca DM'de. Konuşan NPC'ler: resim, ad, iş, dükkan; "Konuş" herkesin ekranına kart çıkarır -->
@@ -3379,7 +3383,7 @@ body.tv-full #tableView{height:100dvh}
       Ses efektleri: <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> kullanıcıları, CC0.
       Müzik: <a href="https://www.scottbuckley.com.au/library/snowfall/" target="_blank" rel="noopener">“Snowfall”</a>, <a href="https://www.scottbuckley.com.au/library/what-we-dont-say/" target="_blank" rel="noopener">“What We Don’t Say”</a>, <a href="https://www.scottbuckley.com.au/library/hiraeth/" target="_blank" rel="noopener">“Hiraeth”</a>, <a href="https://www.scottbuckley.com.au/library/golden-hour/" target="_blank" rel="noopener">“Golden Hour”</a>, <a href="https://www.scottbuckley.com.au/library/the-long-dark/" target="_blank" rel="noopener">“The Long Dark”</a>, <a href="https://www.scottbuckley.com.au/library/annas/" target="_blank" rel="noopener">“Anna’s Theme”</a>, <a href="https://www.scottbuckley.com.au/library/echoes/" target="_blank" rel="noopener">“Echoes”</a>, <a href="https://www.scottbuckley.com.au/library/this-too-shall-pass/" target="_blank" rel="noopener">“This Too Shall Pass”</a>, Scott Buckley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">“Night Vigil”</a>, Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Ses yüksekliği eşitlendi, dosyalar küçültüldü.
       Büyü ve özellik çizimleri: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>; çizenler Lorc, Delapouite, Skoll, sbed, DarkZaitzev, Cathelineau, Carl Olsen, Caro Asercion, John Colburn, Quoting, SeregaCthtuf (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>; renkleri değişti).
-      Yazı tipleri: Eczar (Rosetta Type), Figtree (Erik Kennedy), Caveat (Pablo Impallari), SIL Open Font License 1.1. Kütüphaneler: three.js, PeerJS, cannon-es (MIT; lisansları kutuphaneler/ içinde).</p>
+      Yazı tipleri: Eczar (Rosetta Type), Figtree (Erik Kennedy), Caveat (Pablo Impallari), Fondamento (Astigmatic), SIL Open Font License 1.1. Kütüphaneler: three.js, PeerJS, cannon-es (MIT; lisansları kutuphaneler/ içinde).</p>
     <!-- Yalnızca sitede bugün kullanılan modeller (masa/LISANS.txt ile aynı). Atıf zorunlu (CC BY 4.0): bir model kendi modelimizle
          değişince satırı ikisinden de silinir, yeni bir model gelince ikisine de eklenir -->
     <details class="emek"><summary>Uyarlanan 3D modeller (Sketchfab, 16 model)</summary>
@@ -3545,7 +3549,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
-<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ara.js"></script><script src="karakter/cubuk.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
+<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ara.js"></script><script src="karakter/cubuk.js"></script><script src="karakter/ekran.js"></script><script src="karakter/bildiri.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -5412,8 +5416,9 @@ let critRow = -1;          // doğal 20 atılan saldırı satırı: bir sonraki 
    Bu liste yalnızca masa görünümündeki zar çizimi içindir; sonucu etkilemez. */
 function showRoll(r, opt = {}) {
   if (CB.tut && !opt.remote) CB.tut.push(r);                         // çubuktan atıldı: sonucu kartta yazar (BÖLÜM 11c)
-  if (!opt.remote && !opt.gizliIstek) { zarHedefle(r); defterZar(r); }   // masadaysan: kimin adına, kime, hasar mı (BÖLÜM 10b); defterdeki zar sayısı (8f)
-  if (mode !== 'table' || (karAcik() && KARAKTER.sekme() !== 'kagit')) {   // Kâğıdım sonucu kendi sayfasında yazar; masa görünümünde sonucu zar yere inince masa söyler; bildirim kutusu erken söylemesin
+  if (BLD.gizli) BLD.son = r;                                        // fermandan atıldı: sonucu ferman yazar, hedefe ve savaşa bağlanmaz
+  else if (!opt.remote && !opt.gizliIstek) { zarHedefle(r); defterZar(r); }   // masadaysan: kimin adına, kime, hasar mı (BÖLÜM 10b); defterdeki zar sayısı (8f)
+  if (!BLD.gizli && (mode !== 'table' || (karAcik() && KARAKTER.sekme() !== 'kagit'))) {   // Kâğıdım sonucu kendi sayfasında yazar; masa görünümünde sonucu zar yere inince masa söyler; bildirim kutusu erken söylemesin
     const t = $('#toast');
     t.className = 'toast show' + (r.flag ? ' ' + r.flag : '');
     t.innerHTML = `<div class="toast-total">${esc(r.total)}</div><div class="toast-body"><strong>${esc(r.kim ? r.kim + ': ' : '')}${esc(r.label)}</strong><span>${esc(r.detail)}</span>${r.note ? `<em>${esc(r.note)}</em>` : ''}</div>`;
@@ -6559,6 +6564,7 @@ function karModel(c, el) {
 }
 /* Kâğıdım (karakter/kagit.js ve bolumler.js, 2026-12-30): açık defter. Oyuncunun bütün kâğıdı burada: Puanlar, Savaş, Büyüler, Envanter, Özellikler, Hikâye, Notlar.
    Eski tam kâğıt (#sheet) oyuncuya artık açılmaz; yalnızca DM'de (oyuncunun kâğıdını izlerken ve kendi kağıtlarında) ve karakter oluştururken durur. */
+const hasarYaz = a => deger(atkHasar(a)).replace(/bludgeoning|piercing|slashing/gi, x => Object.values(HASAR_TR).find(y => y[0] === x.toLowerCase())[1]);
 const defterli = () => store.net.role !== 'dm' && !!window.KARAKTER;
 function karBolum(c, k) {                                             // açık bölümün verisi (bolumler.js → parca)
   if (k === 'savas') {
@@ -6566,7 +6572,7 @@ function karBolum(c, k) {                                             // açık 
     return { can: int(c.hp.cur), max: Math.max(0, int(c.hp.max)), canNot: olu(c) ? oluNeden(c) : int(c.hp.cur) <= 0 ? 'Baygınsın. Her turunun başında ölüm zarı at.' : '', ini: sign(mod('dex') + int(c.initBonus)),
       hdKalan: Math.max(0, int(c.level) - int(c.hdUsed)), seviye: int(c.level), hdTur: c.hitDie, ds: { s: int(c.ds.s), f: int(c.ds.f) }, ilham: !!c.insp,
       kosul: CONDS.map(x => ({ k: x.k, en: x.en, tr: x.tr, d: x.d, on: c.conds.includes(x.k) })), bitkin: int(c.exh), bitkinNot: int(c.exh) >= 6 ? 'Karakter ölür.' : int(c.exh) ? `Zarların −${2 * c.exh}, hızın −${5 * c.exh} ft.` : 'Dinçsin.',
-      sal: c.attacks.map((a, i) => { const e = atkSilah(a); return { i, ad: deger(a.name), not: [a.el ? EL_AD[a.el] : '', deger(a.note)].filter(Boolean).join(', '), ic: e ? 'e-' + e.ic : 'i-hancer', b: sign(attackBonus(a)), dmg: deger(atkHasar(a)).replace(/bludgeoning|piercing|slashing/gi, x => Object.values(HASAR_TR).find(y => y[0] === x.toLowerCase())[1]), prof: !!a.prof }; }),
+      sal: c.attacks.map((a, i) => { const e = atkSilah(a); return { i, ad: deger(a.name), not: [a.el ? EL_AD[a.el] : '', deger(a.note)].filter(Boolean).join(', '), ic: e ? 'e-' + e.ic : 'i-hancer', b: sign(attackBonus(a)), dmg: hasarYaz(a), prof: !!a.prof }; }),
       yumruk: { b: sign(u.vurus), dmg: u.dmg, zd: u.zd } };
   }
   if (k === 'buyu') {
@@ -6773,10 +6779,85 @@ Object.assign(ACTIONS, {
     DEF.pid = p.pid; document.body.classList.add('defter-acik');
   },
 });
+/* ═══════════════════════════════════════════════════════════════════
+   BÖLÜM 8g — DM'İN BİLDİRİSİ (2026-12-31, kullanıcının seçimi: Huzurda ve Divan birlikte): karakter/bildiri.js ile oyun arasındaki köprü
+   K ya da soldaki "Yolcular" Divan'ı açar; bir ada basınca o yolcunun fermanı gelir. Oyuncunun kâğıdı değişince açık ferman da değişir.
+   Fermandaki bir sayıya basınca DM o yolcu adına gizli zar atar: oyunculara yalnızca "perdenin arkasında zar attı" gider, sayı gitmez.
+   Defterden yalnızca oyuncunun açtığı satırlar gelir (DEFTER.paylas); kilitli satırlar bu tarayıcıya hiç gönderilmez.
+   ═══════════════════════════════════════════════════════════════════ */
+const BLD = { gizli: false, son: null, raf: 0 };                       // gizli: fermandan zar atılırken; son: o zarın sonucu
+const bldAcik = () => !!window.BILDIRI && BILDIRI.acik();
+const ustAcik = () => karAcik() || bldAcik();                          // masayı örten ekran: arkada 3D çizilmez, zar yuvarlanmaz
+const perdeArkasi = () => mode === 'peek' || BLD.gizli || !!store.net.dmSecret;
+const DIL_TR = { common: 'Ortak dil', 'common sign language': 'İşaret dili', draconic: 'Ejderce', dwarvish: 'Cücece', elvish: 'Elfçe', giant: 'Devce', gnomish: 'Gnomca', goblin: 'Goblince', halfling: 'Buçuklukça', orc: 'Orkça', "thieves' cant": 'Hırsız ağzı' };
+const dilYaz = v => deger(v).split(/\s*[,;]\s*/).filter(Boolean).map(d => DIL_TR[d.trim().toLowerCase().replace('’', "'")] || d.trim()).join(', ');
+const bldResim = c => (/^(data:image\/|masa\/)/.test(c.portrait) ? c.portrait : '');
+function bldOzellik(c) {                                               // aldığı sınıf özellikleri ve hünerleri (adı ve Türkçesi)
+  const cl = findClass(), v = cl && SINIF_OZ[cl.name], alt = v && (!deger(c.subclass) || deger(c.subclass).toLowerCase() === v.alt.toLowerCase()), l = int(c.level);
+  const s = v ? v.oz.concat(alt ? v.altOz : []).filter(o => o[0] <= l).sort((a, b) => a[0] - b[0]).map(o => ({ ad: o[1], d: `${o[2]}, ${o[0]}. seviye` })) : [];
+  return s.concat(c.feats.filter(f => deger(f.name)).map(f => ({ ad: f.name, d: 'hüner' })), [c.features, c.traits].map(deger).filter(Boolean).map(d => ({ ad: 'Kendi yazdığı', d })));
+}
+function bldVeri() {
+  return seated().map((p, i) => {
+    const m = { pid: p.pid, ad: ziAd(p), oy: p.name, bagli: !!p.online, var: !!p.char, muhur: CAMLAR.includes(tv.cam && tv.cam.get(p.seat)) ? tv.cam.get(p.seat) : CAMLAR[i % CAMLAR.length] };
+    if (!p.char) return m;
+    return calc(p.char, () => {
+      const c = C, cl = findClass(), sa = c.spellAbility, cur = int(c.hp.cur), t = turKey(), g = gecKey(c), k = c.coins;
+      return Object.assign(m, {
+        resim: bldResim(c), soy: t && OL_TUR[t] ? OL_TUR[t].tr : deger(c.species), gec: g ? OL_GECMIS[g].tr : deger(c.background), sn: cl && OL_SINIF[cl.name] ? OL_SINIF[cl.name].tr : deger(c.cls), sv: int(c.level), dil: dilYaz(c.profs.languages),
+        pas: ['perception', 'investigation', 'insight'].map(pasifDeger), ac: int(c.ac), can: cur, max: Math.max(0, int(c.hp.max)), gecici: int(c.hp.temp), dc: sa ? 8 + pb() + mod(sa) : 0, ilham: !!c.insp,
+        hal: [olu(c) ? 'Hayatını kaybetti' : cur <= 0 && int(c.hp.max) > 0 ? 'Baygın' : '', ...c.conds.map(x => (CONDS.find(y => y.k === x) || {}).tr), int(c.exh) ? `Bitkinlik ${int(c.exh)}` : '', c.ofke ? 'Öfkeli' : '', c.pervasiz ? 'Pervasız' : ''].filter(Boolean),
+        alti: ABIL.map(a => ({ k: a.k, tr: a.tr, m: mod(a.k), s: saveBonus(a.k), y: saveYetkin(a.k) })), bec: SKILLS.map(s => ({ k: s.k, en: s.en, tr: s.tr, b: skillBonus(s.k), l: clamp(int(c.skills[s.k]), 0, 2) })),
+        kis: deger(c.personality), bag: deger(c.bonds), kus: deger(c.flaws), ulku: deger(c.ideals), gorunus: deger(c.appearance), hikaye: deger(c.backstory),
+        sil: c.attacks.filter(a => deger(a.name)).map(a => ({ ad: a.name, b: sign(attackBonus(a)), d: hasarYaz(a) })),
+        yuva: c.slots.map((s, n) => ({ s: n + 1, t: int(s.t), k: Math.max(0, int(s.t) - int(s.u)) })).filter(s => s.t), buy: c.spells.filter(s => deger(s.name)).map(s => ({ ad: s.name, tr: (buyuBul(s) || {}).t || '', s: int(s.lvl) })).sort((a, b) => a.s - b.s),
+        yuk: c.items.filter(x => deger(x.name)).map(x => { const e = esyaBul(x), n = e && silahMi(e) ? karSilah(c, x) : -1, el = n >= 0 && c.attacks[n].el; return { ad: x.name, tr: e ? e.tr : '', n: [el ? EL_AD[el].toLocaleLowerCase('tr') : x.eq ? 'üstünde' : '', int(x.qty) > 1 ? int(x.qty) + ' tane' : ''].filter(Boolean).join(', ') }; }),
+        altin: `${tr(int(k.cp) / 100 + int(k.sp) / 10 + int(k.ep) / 2 + int(k.gp) + int(k.pp) * 10)} altın`, oz: bldOzellik(c),
+        def: window.DEFTER ? DEFTER.paylas(c.defter).g.filter(x => x.l.length).map(x => ({ n: x.n, l: x.l.map(y => y.m) })).reverse() : [],
+      });
+    });
+  });
+}
+const bldCiz = () => { if (bldAcik() && !BLD.raf) BLD.raf = requestAnimationFrame(() => { BLD.raf = 0; if (bldAcik()) { if (store.net.role === 'dm') BILDIRI.ciz(); else BILDIRI.kapat(); } }); };
+function bldZar(pid, z) {                                              // yolcunun adına gizli zar
+  const p = net.players.get(pid); if (!p || !p.char || store.net.role !== 'dm') return null;
+  BLD.gizli = true; BLD.son = null;
+  try { zrAt(p.char, z); } finally { BLD.gizli = false; }
+  const r = BLD.son; BLD.son = null;
+  return r && { ne: `${ziAd(p)} için gizli zar: ${r.label}`, top: r.total, nasil: r.detail };
+}
+function xpVer(miktar, seat) {                                         // DM: birine ya da (seat boşsa) herkese; gittiyse true
+  if (store.net.role !== 'dm') return false;
+  const n = clamp(int(miktar), 0, 100000); if (!n) { notify('Önce XP miktarını yaz', 'Örnek: 50'); return false; }
+  const ok = seated().filter(p => (!seat || p.seat === seat) && send(p.conn, { t:'xp', miktar: n }));
+  if (!ok.length) { notify('XP gönderilemedi', 'Oyuncu şu an bağlı değil.'); return false; }
+  notify(`${n} XP verildi`, ok.map(ziAd).join(', ')); return true;
+}
+function bldAc(pid) {
+  if (!window.BILDIRI || store.net.role !== 'dm' || ustAcik()) return;
+  koltukKapa(); if (FIS.acik) fisAc(false);
+  if (tv.busy) { tvFlush(); if (mode === 'table') drawThrow(tv.recent[0], false); }   // havadaki zar arkada kalmasın
+  seatList(); ses('kagit-ac'); document.body.classList.add('bildiri-acik'); if (A3.s) A3.s.calis(false);
+  BILDIRI.ac($('#bildiriKat'), { veri: bldVeri, zar: bldZar,
+    is: (ne, kim, x) => {
+      const p = net.players.get(kim), b = { dataset: { pid: kim } };
+      if (ne === 'cevir') ses('kagit-ac');
+      else if (ne === 'zar') ziAc(p ? p.seat : '');
+      else if (ne === 'xp') return xpVer(x, p ? p.seat : '');
+      else if (!p) return;
+      else if (ne === 'esya') esyaVerAc(kim);
+      else if (ne === 'ilham') ACTIONS['give-insp'](b);
+      else if (ne === 'fis') { BILDIRI.kapat(); if (mode !== 'table') setMode('table'); fisAc(true); ACTIONS['fis-kim'](b); }
+    },
+    kapandi: () => { ses('kagit-kapa'); document.body.classList.remove('bildiri-acik'); if (A3.s) A3.s.calis(true); tavKick(); } }, pid);
+}
+Object.assign(ACTIONS, { bildiri: b => bldAc(b.dataset.pid || (seated().find(p => p.seat === b.dataset.id) || {}).pid) });
+
 document.addEventListener('keydown', e => {                           // Y: Yetenekler, J: defter, C: karakter, K: Kâğıdım (yazı yazarken ve başka pencere açıkken değil)
   const sek = { j: 'defter', c: 'canta', k: 'kagit', y: 'yet' }[e.key.toLowerCase()];
   if (!sek || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, textarea, select, [contenteditable]')) return;
-  if (!$('#menu').hidden || $('.modal:not([hidden])') || (mode !== 'table' && !karAcik()) || store.net.role === 'dm') return;
+  if (!$('#menu').hidden || $('.modal:not([hidden])') || (mode !== 'table' && !ustAcik())) return;
+  if (store.net.role === 'dm') { if (sek === 'kagit') { e.preventDefault(); if (bldAcik()) BILDIRI.kapat(); else bldAc(); } return; }   // DM'de K: Yolcular (BÖLÜM 8g)
   if (sek === 'yet') { if (karAcik() || $('#tray').classList.contains('open')) return; e.preventDefault(); yetAc(store.meSek !== 'beceri'); return; }
   e.preventDefault(); karAc(sek);
 });
@@ -9652,8 +9733,8 @@ function shareRoll(r) {
   if (r.vur) r.vn = ++CB.vn;                                          // vuruşun numarası: DM "tuttu mu" cevabını bununla yollar
   if (store.net.role === 'player') send(net.conn, { t:'roll', vn: r.vn || 0, roll: cleanRoll(r), hedef: r.hedef || '', hasar: !!r.hasar, ini: !!r.ini, iyi: !!r.iyi, vur: !!r.vur, krit: !!r.krit, iska: !!r.iska, silah: r.silah || '', hedefler: r.hedefler || [], kurt: r.kurt || null });
   else if (store.net.role === 'dm' && net.peer) {
-    const secret = mode === 'peek' || !!store.net.dmSecret;
-    pushFeed(Object.assign(cleanRoll(r), { who: r.kim || 'DM', char: mode === 'peek' ? `${C.name.trim() || 'oyuncu'} adına` : '', ts: Date.now(), secret }));
+    const secret = perdeArkasi();
+    pushFeed(Object.assign(cleanRoll(r), { who: r.kim || 'DM', char: mode === 'peek' || BLD.gizli ? `${C.name.trim() || 'oyuncu'} adına` : '', ts: Date.now(), secret }));
     if (!secret && r.vur && r.npc && r.hedef) { const [k, h, ek] = [r.npc, r.hedef, { kritik: !!r.krit, iska: !!r.iska, silah: r.silah }]; setTimeout(() => olayYay('vur', k, h, ek), SAVAS.gecikme); }   // gizli atışta vuruş hareketi de gitmez
     if (!secret) net.players.forEach(p => send(p.conn, { t:'roll', who: (r.npc && tanimadigi(p.seat).has(r.npc) ? '?' : short(r.kim, 30)) || store.net.name || 'DM', char:'DM', seat:'dm', npc: r.npc || '', roll: cleanRoll(r) }));   // karanlıktan vuranın adı yazılmaz
     // Gizli atış (2026-10-28): oyuncular DM'in perdenin arkasına zar attığını görür ama sonucu görmez. Yalnızca zar türleri gider;
@@ -9730,7 +9811,7 @@ function whoList() {
 function renderNetUI() {
   const role = store.net.role, code = prettyCode(store.net.code);
   pzDugme();                                                         // pazar düğmesi (BÖLÜM 10g)
-  $('#tvDm').hidden = role !== 'dm'; $('#tvZar').hidden = role !== 'dm';                                 // araç şeridinde "DM ekranı" (2026-11-12)
+  $('#tvDm').hidden = role !== 'dm'; $('#tvZar').hidden = $('#tvYol').hidden = role !== 'dm';                                 // araç şeridinde "DM ekranı" (2026-11-12)
   $('#tvKisi').hidden = role !== 'dm';                               // NPC'ler (2026-11-26)
   ksKartCiz();
   document.body.classList.toggle('role-dm', role === 'dm');          // DM isimliklere basıp hedef seçebilir (imleç)
@@ -9880,12 +9961,13 @@ function pcCard(p) {
       <div class="pc-saves" title="Kurtarma zarı bonusları. Renkli olanlarda yetkin.">${ABIL.map(a => `<span class="${saveYetkin(a.k) ? 'p' : ''}">${a.k.toUpperCase()} <b>${sign(saveBonus(a.k))}</b></span>`).join('')}</div>
       ${tags ? `<div class="tags">${tags}</div>` : ''}
       ${p.lastRoll ? `<p class="pc-last">Son zar: ${esc(p.lastRoll.label)} <b>${esc(p.lastRoll.total)}</b></p>` : ''}
-      <footer class="pc-act"><button class="btn sm" data-act="peek" data-pid="${esc(p.pid)}"><svg class="ic"><use href="#i-scroll"/></svg>Kağıdı</button>${defterAcik(c) ? `<button class="btn sm" data-act="defter-dm" data-pid="${esc(p.pid)}" title="Defterinden sana açtığı satırlar"><svg class="ic"><use href="#i-book"/></svg>Defteri (${defterAcik(c)})</button>` : ''}<button class="btn sm" data-act="give-insp" data-pid="${esc(p.pid)}" title="Heroic Inspiration: oyuncu bir d20 zarını yeniden atabilir">${c.insp ? 'İlhamı geri al' : 'İlham ver'}</button><button class="btn sm" data-act="esya-ver-ac" data-pid="${esc(p.pid)}" title="Çantasına eşya koy: katalogdan ya da kendi yazdığın (büyülü olabilir)">Eşya ver</button><button class="btn sm bad" data-act="kick" data-pid="${esc(p.pid)}">Çıkar</button></footer>
+      <footer class="pc-act"><button class="btn sm" data-act="bildiri" data-pid="${esc(p.pid)}" title="Huzurda: kendi sözleri, sayıları, silahları, yükü"><svg class="ic"><use href="#i-muhur"/></svg>Fermanı</button>${defterAcik(c) ? `<button class="btn sm" data-act="defter-dm" data-pid="${esc(p.pid)}" title="Defterinden sana açtığı satırlar"><svg class="ic"><use href="#i-book"/></svg>Defteri (${defterAcik(c)})</button>` : ''}<button class="btn sm" data-act="give-insp" data-pid="${esc(p.pid)}" title="Heroic Inspiration: oyuncu bir d20 zarını yeniden atabilir">${c.insp ? 'İlhamı geri al' : 'İlham ver'}</button><button class="btn sm" data-act="esya-ver-ac" data-pid="${esc(p.pid)}" title="Çantasına eşya koy: katalogdan ya da kendi yazdığın (büyülü olabilir)">Eşya ver</button><button class="btn sm bad" data-act="kick" data-pid="${esc(p.pid)}">Çıkar</button></footer>
     </article>`;
   });
 }
 function renderParty() {
   renderTable();                         // masa görünümündeysek koltukları ve DM'in can çubuklarını tazele
+  bldCiz();                              // açık ferman canlıdır (BÖLÜM 8g)
   if (mode !== 'dm') return;
   const sel = $('#xpKime'), sv = sel.value;                          // XP ver: kime listesi (seçim korunur)
   sel.innerHTML = '<option value="">Herkese</option>' + seated().map(p => `<option value="${esc(p.seat)}">${esc((p.char && p.char.name.trim()) || p.name)}</option>`).join('');
@@ -10744,7 +10826,7 @@ function koltukAc(el, tag) {
   const h = hedefListe().includes(s.id);
   pop.innerHTML = `<div class="kp-ad">${esc(s.char || s.name)}<small>${esc(s.char ? s.name : '')}</small></div>
     <div class="kp-btn"><button class="btn sm${h ? '' : ' accent'}" data-act="hedef-yap" data-id="${s.id}"><svg class="ic"><use href="#i-hedef"/></svg>${h ? 'Hedefi kaldır' : 'Hedef yap'}</button>
-      ${seated().some(p => p.seat === s.id) ? `<button class="btn sm" data-act="zi-ac" data-id="${s.id}" title="Bu oyuncudan bir zar iste: beceri, kurtarma ya da yetenek"><svg class="ic"><use href="#i-d20"/></svg>Zar iste</button>` : ''}
+      ${seated().some(p => p.seat === s.id) ? `<button class="btn sm" data-act="bildiri" data-id="${s.id}" title="Bu yolcunun fermanını oku"><svg class="ic"><use href="#i-muhur"/></svg>Fermanı</button><button class="btn sm" data-act="zi-ac" data-id="${s.id}" title="Bu oyuncudan bir zar iste: beceri, kurtarma ya da yetenek"><svg class="ic"><use href="#i-d20"/></svg>Zar iste</button>` : ''}
       ${seated().some(p => p.seat === s.id) ? `<button class="btn sm" data-act="esya-ver-ac" data-id="${s.id}" title="Çantasına eşya koy: katalogdan ya da kendi yazdığın (büyülü olabilir)"><svg class="ic"><use href="#i-canta"/></svg>Eşya ver</button>` : ''}</div>
     <div class="kp-xp"><input type="number" id="kpXp" min="1" max="100000" placeholder="XP" aria-label="Verilecek XP"><button class="btn sm" data-act="xp-ver" data-id="${s.id}">XP ver</button></div>`;
   pop.hidden = false; pop.dataset.id = s.id;
@@ -11812,7 +11894,7 @@ Object.assign(ACTIONS, {
 $('#fisYaz').addEventListener('submit', e => { e.preventDefault(); fisGonder(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && FIS.acik) fisCiz(); });
 document.addEventListener('keydown', e => {                           // F: Fısılda (oyuncuda da DM'de de), Esc kapatır
-  if (mode !== 'table' || !store.net.role || karAcik() || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !$('#menu').hidden || $('.modal:not([hidden])')) return;
+  if (mode !== 'table' || !store.net.role || ustAcik() || e.ctrlKey || e.metaKey || e.altKey || e.repeat || !$('#menu').hidden || $('.modal:not([hidden])')) return;
   if (e.key === 'Escape' && FIS.acik) { e.preventDefault(); e.stopPropagation(); fisAc(false); return; }
   if (e.key.toLowerCase() !== 'f' || e.target.closest('input, textarea, select, [contenteditable]') || $('#tray').classList.contains('open')) return;
   e.preventDefault(); fisAc(!FIS.acik);
@@ -13341,15 +13423,15 @@ function tableRoll(r, opt) {
     npc: (opt.remote ? opt.npc : r.npc) || '',   // DM bir düşman adına attıysa: savaş sahnesinde zar o düşmanın kartından çıkar
     hist: opt.hist || null,                  // zar tepsisinin geçmişine, zar yere inince eklenecek atış
     gizli: !!opt.gizli || !!opt.gizliIstek,  // oyuncuda: DM'in perde arkası atışı ya da DM'in gizli isteği (sonucu bilinmiyor: yüzler boş, toplam "?")
-    perde: !!opt.gizli || (!opt.remote && role === 'dm' && (mode === 'peek' || !!store.net.dmSecret)),   // zar DM'in perdesinin arkasına düşer
+    perde: !!opt.gizli || (!opt.remote && role === 'dm' && perdeArkasi()),   // zar DM'in perdesinin arkasına düşer
     // Kendi ekranımda küçük bir hatırlatma: bu zarı kimler görüyor?
-    tag: opt.gizliIstek ? 'Gizli istek: sonucu yalnızca DM görür' : opt.remote || !role ? '' : role === 'dm' ? (mode === 'peek' || store.net.dmSecret ? 'Gizli: oyuncular görmez' : '') : (!net.publicRolls ? 'Yalnızca DM görür' : ''),
+    tag: opt.gizliIstek ? 'Gizli istek: sonucu yalnızca DM görür' : opt.remote || !role ? '' : role === 'dm' ? (perdeArkasi() ? 'Gizli: oyuncular görmez' : '') : (!net.publicRolls ? 'Yalnızca DM görür' : ''),
   };
   if (mode !== 'table') {                                           // kağıtta sonuç hemen yazılır: zar sesi olmaz (sayıdan sonra çalardı)
     if (item.mine) sesSonuc(item.flag);
     addRecent(item); return;
   }
-  if (document.hidden || karAcik()) { if (item.mine) sesSonuc(item.flag); tvFlush(); addRecent(item); drawThrow(tv.recent[0], false); return; }
+  if (document.hidden || ustAcik()) { if (item.mine) sesSonuc(item.flag); tvFlush(); addRecent(item); drawThrow(tv.recent[0], false); return; }
   tv.queue.push(item);
   while (tv.queue.length > 6) addRecent(tv.queue.shift());          // çok birikirse en eskiler animasyonsuz listeye geçer
   if (!tv.busy) playNext();
@@ -13727,7 +13809,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#duzen
 
 // Esc: açık çekmece, pencere ya da zar tepsisi yoksa kağıdı kapatır (onları kapatan Esc'den önce bakılır)
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !kagitUstte || !$('#modal').hidden || !$('#lvModal').hidden || $('.drawer.open') || $('#tray').classList.contains('open') || !$('#defterKat').hidden || karAcik()) return;
+  if (e.key !== 'Escape' || !kagitUstte || !$('#modal').hidden || !$('#lvModal').hidden || $('.drawer.open') || $('#tray').classList.contains('open') || !$('#defterKat').hidden || ustAcik()) return;
   kagitKapa();
 }, true);
 
@@ -13825,13 +13907,8 @@ Object.assign(ACTIONS, {
   'tav-uzak': () => tavZoom(1 / TAV.adim),
   // İlhamı yalnızca DM verir (ya da geri alır). Oyuncunun kağıdında yıldız kendiliğinden yanar.
   'xp-ver': b => {                                                    // DM: XP ver (isimlikteki menüden tek oyuncuya, DM ekranından herkese ya da birine)
-    if (store.net.role !== 'dm') return;
-    const tek = b.dataset.id ? cleanSeat(b.dataset.id) : '', inp = tek ? $('#kpXp') : $('#xpMiktar'), n = clamp(int(inp && inp.value), 0, 100000);
-    if (!n) { notify('Önce XP miktarını yaz', 'Örnek: 50'); if (inp) inp.focus(); return; }
-    const kime = tek || $('#xpKime').value, ok = seated().filter(p => (!kime || p.seat === kime) && send(p.conn, { t:'xp', miktar: n }));
-    if (!ok.length) { notify('XP gönderilemedi', 'Oyuncu şu an bağlı değil.'); return; }
-    inp.value = ''; koltukKapa();
-    notify(`${n} XP verildi`, ok.map(p => (p.char && p.char.name.trim()) || p.name).join(', '));
+    const tek = b.dataset.id ? cleanSeat(b.dataset.id) : '', inp = tek ? $('#kpXp') : $('#xpMiktar');
+    if (xpVer(inp && inp.value, tek || $('#xpKime').value)) { inp.value = ''; koltukKapa(); } else if (inp && !int(inp.value)) inp.focus();
   },
   'give-insp': b => {
     const p = net.players.get(b.dataset.pid); if (!p || !p.char) return;
@@ -14894,10 +14971,10 @@ function tavAvuc(k, s, v) {
 }
 
 // Çizim döngüsü: "Canlı" açıkken sürekli (en çok TAV.fps); değilse yalnızca bir şey değişince ya da tablo kayarken
-function tavKick() { tav.dirty = true; if (!tav.raf && tav.state === 'on' && (mode === 'table' || kagitUstte) && !document.hidden && !karAcik()) tav.raf = requestAnimationFrame(tavFrame); }
+function tavKick() { tav.dirty = true; if (!tav.raf && tav.state === 'on' && (mode === 'table' || kagitUstte) && !document.hidden && !ustAcik()) tav.raf = requestAnimationFrame(tavFrame); }
 function tavFrame(now) {
   tav.raf = 0;
-  if (tav.state !== 'on' || (mode !== 'table' && !kagitUstte) || document.hidden || karAcik()) return;
+  if (tav.state !== 'on' || (mode !== 'table' && !kagitUstte) || document.hidden || ustAcik()) return;
   // 7a: kamera inerken (son kare göz hizasında çizilene kadar) ve yükselirken (eğik görünüme dönene kadar) her karede çiz
   const st = $('#tvStage'), inis = !!tav.inis && (tav.inis.yon < 0 || now - tav.inis.t0 < tav.inis.sure + 120);
   const moving = st.classList.contains('ease') || st.classList.contains('drag') || inis || tavKolVar() || zarOynuyor(), canli = tavCanli() && !reduceMotion.matches;

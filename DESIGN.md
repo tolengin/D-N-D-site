@@ -192,6 +192,7 @@ Dört element teması (Ateş, Su, Toprak, Hava), metal arma çerçeveler, hap d�
 - Her oyuncu tek bir cam rengine sahiptir ve o renk her yerde onu gösterir.
 - Işık dolgudur, hale değil: olay olunca cam kendi renginin açık tonuyla dolar.
 - Başlık ve büyük sayılar Eczar, arayüz Figtree; terimler İngilizce önde, Türkçe yanında.
+- Kâğıt üstünde yazı tipi yazanı anlatır: kâtibin eli Fondamento (DM'in bildirisi, `karakter/bildiri.css`), oyuncunun kendi eli Caveat. İkisi arayüzde kullanılmaz. Kâğıtta gruplar arası boşluk (2em) grup içindekinin en az iki katıdır.
 - Sonuç zar yere inmeden hiçbir yerde görünmez.
 
 ## Colors

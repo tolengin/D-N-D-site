@@ -146,3 +146,10 @@ defter/ (tek.webp, acik.webp, masa.webp, sekme-*.webp, e-*.webp)
             ambientCG Paper001, Paper003 (https://docs.ambientcg.com/license/)
   Lisans  : CC0 (atif sart degil)
   Yazi    : Caveat, SIL Open Font License 1.1 (yazitipleri/OFL-Caveat.txt)
+
+bildiri/ (ferman.webp, m-*.webp)
+  Ne icin : DM'in bildirisi: yolcunun fermani (iki tahta cubuga sarili parsomen) ve koltuk renklerinde sekiz mum muhur (2026-12-31)
+  Kaynak  : Modeller ve sekiz koseli yildiz damgasi bize ait (Blender).
+            Dokular: ambientCG Paper001, Paper003 (https://docs.ambientcg.com/license/); Poly Haven rough_wood (https://polyhaven.com/license)
+  Lisans  : CC0 (atif sart degil)
+  Yazi    : Fondamento, SIL Open Font License 1.1 (yazitipleri/OFL-Fondamento.txt)
