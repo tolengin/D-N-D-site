@@ -48,7 +48,10 @@ try {
 
   await bas('li:nth-child(2) .df-kil'); await bas('[data-df=duz]'); await J(`${df('.duz textarea')}.value='GIZLIYENI';0`); await tus('Enter'); ok('düzeltme', await J(`DT.ownChar().defter.g[0].l[1].m==='GIZLIYENI'`));
   await bas('li:nth-child(2) .df-kil'); await bas('[data-df=sil]'); ok('silme', await J(`DT.ownChar().defter.g[0].l.length===3`)); await J(`document.querySelector('#toast [data-act=toast-geri]').click()`); ok('geri al', await J(`DT.ownChar().defter.g[0].l[1].m==='GIZLIYENI'&&DT.ownChar().defter.g[0].l[1].g===''`));
-  await J(`${df('[name=yer]')}.focus();${df('[name=yer]')}.select()`); await yaz('Hanın avlusu'); ok('yer yazılır', await J(`DT.ownChar().defter.g[0].y==='Hanın avlusu'`)); await bas('[data-df=resim]'); ok('resim değişir', await J(`DT.ownChar().defter.g[0].c==='zindan'`)); await bas('[data-df=resim]'); await bas('[data-df=resim]'); await bas('[data-df=resim]'); await bas('[data-df=resim]');
+  await J(`${df('[name=yer]')}.focus();${df('[name=yer]')}.select()`); await yaz('Hanın avlusu'); ok('yer yazılır', await J(`DT.ownChar().defter.g[0].y==='Hanın avlusu'`)); await bas('[data-df=resim]'); ok('resim değişir', await J(`DT.ownChar().defter.g[0].c==='zindan'`));
+  const yeri = () => J(`Math.round(${df('.df-res')}.getBoundingClientRect().height)+'|'+Math.round(${df('ol')}.getBoundingClientRect().top)`), y0 = await yeri(), yl = []; let bos = 0;
+  for (let i = 0; i < 4; i++) { await bas('[data-df=resim]'); await uyu(60); yl.push(await yeri()); if (await J(`!!${df('.df-res.yok svg')}&&${df('.df-res')}.textContent===''`)) { bos++; await foto('resimsiz'); } }
+  ok('resimsiz sayfada yer aynı kalır, yalnızca ikon', bos === 1 && yl.every(y => y === y0), [y0, yl, bos]);
 
   // Oyunun yazdıkları
   await J(`DT.showRoll({label:'Longsword',total:'26',detail:'',flag:'crit-hit',note:'',dice:[{s:20,v:20}]});DT.showRoll({label:'Hasar',total:'9',detail:'',flag:'crit-hit',note:'',hasar:true,dice:[{s:8,v:3}]});DT.showRoll({label:'Başkası',total:'25',flag:'crit-hit',dice:[{s:20,v:20}]},{remote:true})`); await uyu(2900);

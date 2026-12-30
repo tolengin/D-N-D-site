@@ -25,7 +25,8 @@
 .df input,.df textarea{background:none;border:0;border-bottom:1px solid transparent;border-radius:0;color:var(--murekkep);font:inherit;padding:.1em 0;margin:0;min-height:0;box-shadow:none}
 .df h2 input{flex:1;min-width:0;font-size:.58em;font-weight:500;color:var(--soluk);text-overflow:ellipsis}.df h2 input:hover{border-color:var(--soluk)}
 .df input:focus,.df textarea:focus{outline:0;border-bottom:2px solid var(--kizil)}.df ::placeholder{color:var(--soluk);opacity:1}
-.df .df-res{display:block;width:88%;margin:.1em auto -.1em}.df-res img{display:block;width:100%;height:auto;aspect-ratio:560/250;object-fit:cover}.df .df-res.yok{width:auto;margin:.3em 0;align-self:flex-start;color:var(--soluk);text-decoration:underline;text-underline-offset:.15em}
+.df .df-res{display:block;width:88%;margin:.1em auto -.1em}.df-res img{display:block;width:100%;height:auto;aspect-ratio:560/250;object-fit:cover}/* Resimsiz sayfa: resmin yeri aynı boyda durur, köşeleri kurşun kalemle işaretli, ortasında artılı resim */
+.df .df-res.yok{aspect-ratio:560/250;display:grid;place-items:center;color:var(--soluk);--k:linear-gradient(currentColor,currentColor);background:var(--k) 0 0/1.1em 1px,var(--k) 0 0/1px 1.1em,var(--k) 100% 0/1.1em 1px,var(--k) 100% 0/1px 1.1em,var(--k) 0 100%/1.1em 1px,var(--k) 0 100%/1px 1.1em,var(--k) 100% 100%/1.1em 1px,var(--k) 100% 100%/1px 1.1em;background-repeat:no-repeat}.df-re{width:2.6em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.df .df-res.yok:hover{color:var(--murekkep,#3a2a1c)}
 .df-yazi .ic{width:1.15em;height:1.15em}
 .df ol{list-style:none;margin:.2em 0 0;padding:0;flex:0 1 auto;min-height:3em;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soluk) transparent}
 .df li{display:grid;grid-template-columns:1.25em minmax(0,1fr) auto;gap:0 .45em;padding:.2em 0;overflow-wrap:anywhere}.df li>.ic{color:var(--soluk);margin-top:.05em}

@@ -39,6 +39,7 @@ function paylas(d) {
 }
 const satirlar = d => ((d && d.g) || []).flatMap(g => g.l), bul = (d, id) => satirlar(d).find(s => s.id === id);
 const sayim = d => { const l = satirlar(d); return { hepsi: l.length, dm: l.filter(s => s.g === 'dm').length, masa: l.filter(s => s.g === 'masa').length }; };
+const RES_EKLE = '<svg class="df-re" viewBox="0 0 48 40" aria-hidden="true"><path d="M28 5H7q-3 0-3 3v24q0 3 3 3h31q3 0 3-3V19"/><path d="m5 31 10-11 8 8 6-6 11 11"/><circle cx="14" cy="13" r="2.6"/><path d="M39 3v11M33.5 8.5h11"/></svg>';   // resimsiz sayfada resmin yeri: aynı boyda kalır, yazı kaymaz
 function gun(d, n) {                                                 // n. günün sayfası; yoksa açılır (yer ve resim önceki günden sürer)
   let g = d.g.find(x => x.n === n); if (g) return g;
   const o = d.g.filter(x => x.n < n).pop();
@@ -117,7 +118,7 @@ function ciz() {
   k.innerHTML = `${S.a.gomulu ? `<section class="df gomulu" aria-label="${h(S.a.ad)}">` : `<div class="df-perde${S.ilk ? ' ilk' : ''}" data-df="kapa"></div><section class="df${S.ilk ? ' ilk' : ''}" role="dialog" aria-modal="true" aria-label="${h(S.a.ad)}">
     <header><h1>${h(S.a.ad)}</h1><button class="df-kapa" data-df="kapa" aria-label="Defteri kapat" title="Kapat (Esc)">${ic('i-x')}</button></header>`}
     <div class="df-kitap"><i class="df-kagit"></i><div class="df-yazi">${S.n ? `<h2>${S.n}. gün ${oku ? '' : `<input name="yer" maxlength="${YER}" value="${h(g.y)}" placeholder="neredesin?" aria-label="Bugün neredesin" autocomplete="off">`}</h2>
-      ${oku ? '' : `<button class="df-res${g.c ? '' : ' yok'}" data-df="resim" title="Resmi değiştir" aria-label="Sayfanın resmi: ${g.c ? RESIM[g.c] : 'yok'}. Değiştir">${g.c ? `<img src="masa/defter/e-${g.c}.webp" alt="" width="560" height="250">` : 'Resim ekle'}</button>`}
+      ${oku ? '' : `<button class="df-res${g.c ? '' : ' yok'}" data-df="resim" title="${g.c ? 'Resmi değiştir' : 'Resim ekle'}" aria-label="${g.c ? `Sayfanın resmi: ${RESIM[g.c]}. Değiştir` : 'Sayfaya resim ekle'}">${g.c ? `<img src="masa/defter/e-${g.c}.webp" alt="" width="560" height="250">` : RES_EKLE}</button>`}
       <ol tabindex="0" aria-label="${S.n}. günün satırları">${g.l.map(satir).join('') || `<li class="bos">Bu sayfa boş. ${S.n === S.a.gun() ? 'Yolda olanlar kendiliğinden yazılır, sen de aşağıya yazabilirsin.' : ''}</li>`}</ol>
       ${oku || !g.z ? '' : `<p class="df-ozet">${g.z} zar attım${g.k ? `, ${g.k} doğal 20` : ''}.</p>`}
       ${oku ? '' : `<form data-df="yaz"><textarea name="yaz" rows="1" maxlength="${UZUN}" placeholder="Bugünü sen de yaz" aria-label="Deftere yaz" autocomplete="off"></textarea><button>Yaz</button></form>`}` : '<p class="bos">Açık satır kalmadı. Oyuncu defterini kilitledi.</p>'}</div>
