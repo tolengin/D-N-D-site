@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>tutuş</title>
+<!-- Ellerin yakından fotoğrafı: karakter ekranındaki 3D karakter (karakter/govde.js), tek montajda. tutus_foto.ps1 açar.
+     Adres sonu: #0 ya da #1 … (kareler sayfa sayfa). Kare: [karakter, tutuş, duruş hazır mı, dönüş, yakınlık] -->
+<style>body{margin:0;background:#15110d}canvas{display:block}#k{position:absolute;left:-9999px;width:480px;height:480px}</style>
+<canvas id="k"></canvas><canvas id="m"></canvas><pre id="testlog"></pre>
+<script type="importmap">{"imports":{"three":"../../kutuphaneler/three/build/three.module.min.js","three/addons/":"../../kutuphaneler/three/examples/jsm/"}}</script>
+<script src="../../savas/altigen.js"></script><script src="../../savas/hareket.js"></script><script src="../../savas/iskelet.js"></script><script src="../../karakter/ekran.js"></script><script src="../../karakter/govde.js"></script>
+<script type="module">
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+const L = new GLTFLoader(), D = new DRACOLoader(); D.setDecoderPath('../../kutuphaneler/three/examples/jsm/libs/draco/gltf/'); L.setDRACOLoader(D);
+const t = KARAKTER.tutus, iki = (c, k) => [c, t(c, { sag: k, iki: true })], tek = (c, k, o) => [c, t(c, { sag: k, ...o })], N = 480, SUT = 4;
+const SAYFA = [
+  [[...iki('fighter', 'Greatsword'), 0, .28, 3.4], [...iki('fighter', 'Greatsword'), 0, -.7, 3.4], [...iki('fighter', 'Greatsword'), 1, .28, 3], [...iki('monk_k', 'Greatsword'), 0, .28, 3.4],
+   [...iki('fighter', 'Longsword'), 0, .28, 3.4], [...iki('fighter', 'Longsword'), 1, .28, 3], [...iki('paladin', 'Longsword'), 0, .28, 3.4], [...iki('wizard', 'Greataxe'), 0, .28, 2.6],
+   [...tek('fighter', 'Longsword', { kalkan: true }), 0, .9, 3.4], [...tek('fighter', 'Longsword'), 1, .9, 3.4], [...tek('paladin_k', 'Mace'), 0, .9, 3.4], [...tek('warlock', 'Dagger', { sol: 'Dagger' }), 0, .28, 2.2]],
+  [[...iki('fighter', 'Greatsword'), 0, .28, 1], [...tek('fighter', 'Longsword', { kalkan: true }), 0, .28, 1], [...iki('paladin', 'Longsword'), 0, .28, 1], [...tek('warlock', 'Dagger', { sol: 'Dagger' }), 0, .28, 1],
+   ['wizard', { durus: 'asa', sag: 'asa_kristal' }, 0, .6, 1], ['monk', { durus: 'sopa', sag: 'sopa' }, 1, .28, 1], ['fighter', { durus: 'yay', sol: 'yay' }, 0, -.5, 3], ['fighter', { durus: 'lavta', sol: 'lavta' }, 0, .28, 1],
+   ['fighter', { durus: 'lavta', sol: 'lavta' }, 0, -.2, 2.6], ['fighter', { durus: 'tekel', sag: 'arbalet' }, 0, .9, 2.6], ['wizard', { durus: 'asa', sag: 'asa_kristal' }, 0, .9, 3.4], ['fighter', { durus: 'tekel', sag: 'kilic', sol: 'kalkan_yuvarlak' }, 0, 2.6, 2.6]]];
+const kareler = SAYFA[+location.hash.slice(1) || 0], m = document.getElementById('m'), k = document.getElementById('k'), x = m.getContext('2d'); m.width = N * SUT; m.height = N * Math.ceil(kareler.length / SUT);
+let kutu = { x: 0, y: 0, w: N, h: N }, yaw = .28; for (const d of Object.keys(ISKELET.DUR)) if (d.endsWith('H')) ISKELET.DUR[d + 'H'] = ISKELET.DUR[d];
+const g = KARAKTER_3D(T, k, { ac: ad => L.loadAsync(`../../masa/savas/${ad}.glb`), kalite: () => ({ carp: 1, savas: 1, ornek: 4, golge: 1, fps: 30 }), azalt: () => true, kutu: () => kutu });
+for (const [i, [ad, tut, hz, y, z]] of kareler.entries()) {
+  await g.goster({ ad, sinif: ad.replace('_k', ''), tut: hz ? { ...tut, durus: tut.durus + 'H' } : tut }); g.cevir(y - yaw); yaw = y; kutu = { x: 0, y: 0, w: N, h: N }; g.boyut(); g.ciz();
+  if (z > 1) { kutu = { x: 0, y: 0, w: N * z, h: N * z }; g.ciz(); const a = g.el('sag'), b = g.el('sol'), c = !tut.sag ? b : tut.sol && y < 2 && z < 3 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : y > 2 ? b : a; kutu = { ...kutu, x: N / 2 - c[0] - (tut.durus === 'iki' ? -N * .06 : 0), y: N / 2 - c[1] }; g.ciz(); }
+  x.fillStyle = '#241c15'; x.fillRect((i % SUT) * N, Math.floor(i / SUT) * N, N - 2, N - 2); x.drawImage(k, (i % SUT) * N, Math.floor(i / SUT) * N, N - 2, N - 2); x.fillStyle = '#e9bd7c'; x.font = '16px sans-serif'; x.fillText(`${ad} · ${tut.sag || ''} ${tut.sol || ''} · ${tut.durus}${hz ? ' (hazır)' : ''}`, (i % SUT) * N + 10, Math.floor(i / SUT) * N + 22);
+}
+document.title = 'HAZIR';
+</script>

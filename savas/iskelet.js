@@ -34,10 +34,14 @@
     goblin:    { durus: 'hancer',  sag: 'hancer', sol: 'hancer' },
     iskelet:   { durus: 'tekel',   sag: 'kilic', sol: 'kalkan_yuvarlak' }
   };
-  /* Eldeki eşyanın ele göre dönüşü (derece) ve ölçeği. parmak: ön yüzü parmakların gösterdiği yöne bakar (yay, arbalet). cift: iki elle tutulunca öbür elin kabzadaki yeri */
+  /* Eldeki eşyanın ele göre dönüşü (derece) ve ölçeği. parmak: ön yüzü parmakların gösterdiği yöne bakar (yay, arbalet). avuc: sapı yoktur, avuçta durur (öbürlerini parmaklar sarar: kavra())
+     yer: elin sapta durduğu yükseklik (yazılmazsa 0) · cift: iki elle tutulunca sol elin sağ ele uzaklığı · iki: iki elle tutunca (sag.kay = 1) sağ elin yeri; yazılmazsa sapın dibine kayabildiği kadar.
+     Ölçüler araclar/silah_blender.py'deki saplardan: bir el yaklaşık .062 yer kaplar, başparmak .045 yukarıdadır; topuza ve siperliğe binmesin */
   const ESYA = {
-    hancer: { olcek: 1.2 }, kure: { ek: [-90, 0, 0], olcek: 1.2 }, kitap: { ek: [-90, 0, 0] }, yay: { parmak: true }, arbalet: { parmak: true }, lavta: { ek: [0, 180, 0] },
-    buyuk_kilic: { cift: -.105 }, balta: { cift: -.17 }, sopa: { cift: -.24 }, asa_kristal: { cift: -.17 }, asa_dal: { cift: -.17 }, mizrak: { cift: -.2 }, kilic: { cift: -.1 }, kilic_kutsal: { cift: -.1 }, topuz: { cift: -.12 }
+    hancer: { olcek: 1.2, yer: -.012 }, kure: { ek: [-90, 0, 0], olcek: 1.2, avuc: 1 }, kitap: { ek: [-90, 0, 0], avuc: 1 }, yay: { parmak: true }, arbalet: { parmak: true }, lavta: { ek: [0, -70, 0] },   // el sapın altından sarar, teller öne bakar
+   
+    buyuk_kilic: { yer: -.010, cift: -.082, iki: -.010 }, balta: { cift: -.155, iki: -.060 }, sopa: { cift: -.24 }, asa_kristal: { cift: -.17 }, asa_dal: { cift: -.17 }, mizrak: { cift: -.2 },
+    kilic: { yer: -.006, cift: -.062, iki: -.004 }, kilic_kutsal: { yer: -.022, cift: -.062, iki: -.012 }, topuz: { cift: -.105, iki: .098 }
   };
 
   /* ═════════ DURUŞLAR ═════════
@@ -52,29 +56,29 @@
   const DUR = {};
   // Tek el + kalkan: sol ayak ve kalkan önde, ağırlık arkadaki sağ bacakta
   DUR.tekel = P(BOS, { kal: [-.020, -.016, -.012], kalD: [2, -16, 3], bel: [2, 6, -4], bas: [5, 3, 0], L: [.088, .062, 16], R: [-.086, -.066, -34],
-    sag: { g: [-.215, .505, .085], d: [-.34, -.40, .85] }, sol: { g: [.205, .600, .135], d: [-.05, 1, .05], dis: [.62, .04, .78], dirsek: [.8, -.7, -.3] } });
+    sag: { g: [-.222, .503, .086], d: [-.744, -.109, .692], dirsek: [-.83, -.61, -.07] }, sol: { g: [.188, .602, .140], d: [-.145, .956, .159], dis: [.868, .104, .516], dirsek: [1.17, -.67, -.29] } });
   DUR.tekelH = P(DUR.tekel, { kal: [-.004, -.050, .0], kalD: [7, -26, 0], bel: [7, 8, 0], bas: [7, 2, 0], L: [.092, .120, 8], R: [-.104, -.104, -48],
-    sag: { g: [-.225, .715, -.005], d: [-.22, .78, .58], dirsek: [-.9, -.6, -.3] }, sol: { g: [.105, .675, .220], d: [-.08, 1, -.02], dis: [.22, .05, 1], dirsek: [.8, -.7, 0] } });
-  // İki elli büyük silah: uç önde aşağıda, ağır
+    sag: { g: [-.204, .629, .129], d: [-.148, .808, .510], dirsek: [-.92, -.59, -.37] }, sol: { g: [.094, .674, .216], d: [-.086, .953, -.029], dis: [.402, .081, .870], dirsek: [.79, -.27, .06] } });
+  // İki elli büyük silah: eller belin önünde, namlu sağ omza doğru yükselir (önden bakınca da boyu görünür)
   DUR.iki = P(BOS, { kal: [-.016, -.022, -.010], kalD: [3, -10, 3], bel: [5, -2, -4], bas: [4, 5, 0], L: [.096, .058, 18], R: [-.100, -.060, -32],
-    sag: { g: [-.155, .535, .200], d: [-.78, -.42, .46], kay: 1, dirsek: [-.8, -.4, -.5] }, sol: { cift: 1, g: [.02, .58, .14], d: [-.78, -.42, .46], dirsek: [.8, -.6, -.2] } });
+    sag: { g: [-.109, .534, .215], d: [-.691, .461, .539], kay: 1, dirsek: [-2.05, -.51, -.83] }, sol: { cift: 1, g: [-.04, .49, .17], d: [-.691, .461, .539], dirsek: [1.02, -.70, -.43] } });
   DUR.ikiH = P(DUR.iki, { kal: [-.010, -.056, -.006], kalD: [6, -24, 0], bel: [7, -8, 2], bas: [7, 4, 0], L: [.100, .116, 10], R: [-.116, -.100, -46],
-    sag: { g: [-.155, .700, .215], d: [-.36, .90, .22], kay: 1, dirsek: [-1, -.3, -.3] }, sol: { cift: 1, g: [-.06, .56, .18], d: [-.36, .90, .22], dirsek: [.6, -.8, .2] } });
+    sag: { g: [-.130, .660, .215], d: [-.30, .90, .25], kay: 1, dirsek: [-1, -.3, -.3] }, sol: { cift: 1, g: [-.06, .56, .18], d: [-.36, .90, .22], dirsek: [.6, -.8, .2] } });
   // Asa: yere dayalı, sol el serbest
   DUR.asa = P(BOS, { kal: [-.020, -.012, -.004], kalD: [1, -8, 4], bel: [3, 2, -5], bas: [5, 6, -2], L: [.084, .046, 18], R: [-.076, -.034, -22],
-    sag: { g: [-.215, .515, .135], d: [-.06, 1, .03], dirsek: [-.7, -.6, -.5] }, sol: { g: [.190, .505, .075], d: [-.35, .1, 1], kav: .45 } });
+    sag: { g: [-.217, .560, .153], d: [-.053, .944, .122], dirsek: [-.59, -.71, -.54] }, sol: { g: [.190, .505, .075], d: [-.35, .1, 1], kav: .45 } });
   DUR.asaH = P(DUR.asa, { kal: [0, -.040, 0], kalD: [5, -20, 0], bel: [5, 0, 0], bas: [6, 3, 0], L: [.086, .102, 10], R: [-.094, -.086, -44],
     sag: { g: [-.220, .630, .145], d: [.13, .90, .40], dirsek: [-.9, -.6, -.2] }, sol: { g: [.150, .660, .245], d: [-.5, .6, .1], kav: .15, dirsek: [.8, -.7, 0] } });
   // Çift hançer: alçak, tetikte
   DUR.hancer = P(BOS, { kal: [.012, -.034, .0], kalD: [6, 10, -2], bel: [8, -4, 3], bas: [5, -3, 0], L: [.090, -.046, 28], R: [-.086, .056, -14],
-    sag: { g: [-.190, .545, .125], d: [.12, -.30, .94], dirsek: [-.8, -.5, -.5] }, sol: { g: [.200, .535, .065], d: [.10, -.42, .90], dirsek: [.8, -.5, -.5] } });
+    sag: { g: [-.190, .545, .125], d: [.10, .45, .90], dirsek: [-.8, -.5, -.5] }, sol: { g: [.200, .535, .065], d: [-.05, .35, .93], dirsek: [.8, -.5, -.5] } });
   DUR.hancerH = P(DUR.hancer, { kal: [0, -.074, .0], kalD: [12, 16, 0], bel: [12, 4, 0], bas: [4, -2, 0], L: [.108, -.092, 42], R: [-.092, .108, -6],
-    sag: { g: [-.120, .640, .245], d: [.22, .20, .95], dirsek: [-1, -.5, 0] }, sol: { g: [.170, .690, .090], d: [-.30, .42, .86], dirsek: [1, -.3, -.3] } });
+    sag: { g: [-.121, .631, .249], d: [.184, .767, .672], dirsek: [-2.14, -.33, .38] }, sol: { g: [.190, .655, .135], d: [-.223, .795, .564], dirsek: [.84, -.04, -.14] } });
   // Yay: sol elde, ucu öne sarkık
   DUR.yay = P(BOS, { kal: [-.016, -.012, -.004], kalD: [1, -14, 3], bel: [2, 6, -3], bas: [4, 4, 0], L: [.084, .056, 16], R: [-.080, -.050, -32],
     sag: { g: [-.180, .505, .055], d: [.25, -.05, 1], kav: .45 }, sol: { g: [.200, .520, .120], d: [-.16, .34, .92], dirsek: [.8, -.5, -.5] } });
   DUR.yayH = P(DUR.yay, { kal: [0, -.036, 0], kalD: [4, -34, 0], bel: [4, 2, 0], bas: [5, 2, 0], L: [.080, .104, 4], R: [-.094, -.092, -58],
-    sag: { g: [-.060, .610, .160], d: [.30, .2, 1], kav: .8, dirsek: [-1, -.3, -.3] }, sol: { g: [.120, .630, .225], d: [-.42, .66, .62], dirsek: [.8, -.6, 0] } });
+    sag: { g: [-.060, .610, .160], d: [.30, .2, 1], kav: .8, dirsek: [-1, -.3, -.3] }, sol: { g: [.119, .624, .223], d: [-.373, .684, .559], dirsek: [1.44, -.58, .16] } });
   // Büyücü (elleri boş ya da küreli)
   DUR.buyucu = P(BOS, { kal: [.018, -.012, -.004], kalD: [1, 8, -4], bel: [3, -2, 5], bas: [6, -4, 1], L: [.076, -.036, 22], R: [-.082, .046, -14],
     sag: { g: [-.180, .530, .110], d: [.45, .1, 1], kav: .4 }, sol: { g: [.170, .610, .190], d: [.85, .1, .45], dis: [0, -1, .15], kav: .5, dirsek: [.6, -.7, -.5] } });
@@ -82,9 +86,9 @@
     sag: { g: [-.130, .690, .235], d: [.65, .7, -.1], kav: .1, dirsek: [-1, -.6, 0] }, sol: { g: [.180, .680, .215], d: [.85, .1, .45], dis: [0, -1, .1], kav: .5, dirsek: [.8, -.7, -.2] } });
   // Sopa: iki elle, gövdenin önünde çapraz
   DUR.sopa = P(BOS, { kal: [-.016, -.014, 0], kalD: [2, -12, 3], bel: [3, 4, -4], bas: [4, 5, 0], L: [.082, .050, 14], R: [-.078, -.044, -30],
-    sag: { g: [-.245, .530, .150], d: [-.03, .99, .10], dirsek: [-.7, -.5, -.6] }, sol: { g: [.175, .510, .080], d: [-.25, .1, 1], kav: .6 } });
+    sag: { g: [-.226, .555, .154], d: [-.057, .973, .162], dirsek: [-.54, -.48, -.56] }, sol: { g: [.175, .510, .080], d: [-.25, .1, 1], kav: .6 } });
   DUR.sopaH = P(DUR.sopa, { kal: [0, -.064, 0], kalD: [6, -30, 0], bel: [5, 6, 0], bas: [6, 2, 0], L: [.088, .124, 6], R: [-.110, -.108, -56],
-    sag: { g: [-.170, .640, .130], d: [.35, .48, .81], dirsek: [-1, -.2, -.3] }, sol: { cift: 1, g: [.10, .56, .12], d: [.34, .48, .82], dirsek: [.9, -.6, -.2] } });
+    sag: { g: [-.159, .673, .243], d: [-.633, .842, .328], dirsek: [-1.25, -.40, -.27] }, sol: { cift: 1, g: [-.02, .49, .17], d: [-.633, .842, .328], dirsek: [1.05, -.59, -.21] } });
   // Yumruk
   DUR.yumruk = P(BOS, { kal: [-.012, -.016, 0], kalD: [2, -14, 3], bel: [2, 5, -3], bas: [4, 4, 0], L: [.080, .052, 14], R: [-.078, -.046, -30],
     sag: { g: [-.165, .520, .100], d: [.35, 0, 1], kav: .75 }, sol: { g: [.165, .530, .120], d: [-.35, 0, 1], kav: .75 } });
@@ -94,7 +98,7 @@
   DUR.silahsizH = DUR.yumrukH;
   // Lavta: sol el sapta, sağ el tellerde
   DUR.lavta = P(BOS, { kal: [-.016, -.012, 0], kalD: [1, -10, 3], bel: [1, 4, -3], bas: [6, 14, 2], L: [.084, .050, 18], R: [-.078, -.040, -26],
-    sag: { g: [-.070, .555, .205], d: [.75, .6, .1], kav: .5, dirsek: [-1, -.3, -.2] }, sol: { g: [.185, .665, .205], d: [.88, .46, .06], dis: [.05, .1, -1], dirsek: [.8, -.8, 0] } });
+    sag: { g: [-.070, .555, .205], d: [.75, .6, .1], kav: .5, dirsek: [-1, -.3, -.2] }, sol: { g: [.185, .665, .205], d: [.88, .46, .06], dis: [.41, -.87, .28], dirsek: [.8, -.8, 0] } });
   DUR.lavtaH = P(DUR.lavta, { kal: [0, -.030, 0], kalD: [2, -20, 0], bel: [0, 6, 0], bas: [4, 6, 0], L: [.090, .094, 12], R: [-.092, -.078, -44] });
 
   /* ═════════ SALDIRILAR ═════════
@@ -137,7 +141,7 @@
       [2.75, { kal: [.004, -.074, .068], kalD: [9, 4, 0], bel: [12, 9, 0], bas: [8, 0, 0], sag: { g: [-.040, .800, .440], d: [-.06, .42, .90], kay: 1, dirsek: [-1, 0, .1] }, sol: { cift: 1, g: [-.03, .73, .30], d: [-.06, .42, .90], dirsek: [1, -.2, .3] } }],
       [3, { kal: [.012, -.100, .100], kalD: [16, 14, 0], bel: [22, 18, -2], bas: [12, 0, 0], L: [.086, .246, 4], sag: { g: [.000, .550, .500], d: [.04, -.10, 1], kay: 1, dirsek: [-1, -.3, 0] }, sol: { cift: 1, g: [.04, .58, .38], d: [.05, -.12, 1], dirsek: [1, -.3, 0] } }],
       [4, { kal: [.012, -.106, .102], bel: [23, 19, -2], sag: { g: [.002, .535, .500], d: [.05, -.16, .98], kay: 1, dirsek: [-1, -.3, 0] } }],
-      [4.25, { kal: [.014, -.108, .094], kalD: [16, 22, 0], bel: [24, 26, -2], sag: { g: [.090, .430, .440], d: [.44, -.46, .77], kay: 1, dirsek: [-.8, -.3, .3] } }],
+      [4.25, { kal: [.014, -.108, .094], kalD: [16, 22, 0], bel: [24, 26, -2], sag: { g: [.098, .444, .427], d: [.44, -.46, .77], kay: 1, dirsek: [-.8, -.3, .3] } }],
       [4.5, { kal: [.004, -.084, .066], kalD: [12, 6, 0], bel: [16, 14, 0], sag: { g: [.010, .470, .385], d: [.22, -.40, .89], kay: 1, dirsek: [-.8, -.3, .2] } }]]),
     // Asanın başıyla iki elle vuruş
     asaVur: V_(DUR.asaH, [
@@ -167,12 +171,12 @@
       [4.52, { kal: [.002, -.068, .040], kalD: [6, -14, 0], bel: [8, 12, 0], sag: { g: [-.180, .600, .260], d: [.26, .22, .94], kay: .3, dirsek: [-1, -.3, 0] }, sol: { g: [.080, .600, .280], d: [-.4, .5, .6], kav: .5, dirsek: [.9, -.6, 0] } }]]),
     // Ön ayakla iterek tekme (silah iki elde kalır)
     tekme: V_(DUR.sopaH, [
-      [1, { kal: [.052, -.036, -.030], kalD: [2, -16, -4], bel: [12, 2, 4], bas: [6, 4, 0], L: [.066, .050, 24], R: [-.050, .130, -6, .260, 30] }],
-      [2, { kal: [.056, -.034, -.034], kalD: [-2, -12, -5], bel: [15, 0, 5], R: [-.046, .150, -4, .300, 24] }],
-      [3, { kal: [.052, -.014, .080], kalD: [-30, 16, -8], bel: [-4, -12, 8], bas: [6, 0, 0], L: [.066, .050, 34, 0, 12], R: [.000, .560, 0, .480, -72] }],
-      [4, { kal: [.052, -.014, .084], R: [.000, .566, 0, .484, -74] }],
-      [4.2, { kal: [.048, -.034, .020], kalD: [-10, 0, -4], bel: [8, 0, 3], L: [.066, .050, 28], R: [-.050, .230, -6, .300, 10] }],
-      [4.48, { kal: [.010, -.056, .010], kalD: [4, -16, 0], bel: [7, 4, 0], L: [.080, .080, 14], R: [-.090, .020, -30, .050, 14] }]]),
+      [1, { kal: [.052, -.036, -.030], kalD: [2, -16, -4], bel: [12, 2, 4], bas: [6, 4, 0], L: [.066, .050, 24], R: [-.050, .130, -6, .260, 30], sag: { g: [-.073, .649, .148], d: [-.633, .842, .328], dirsek: [-1.25, -.40, -.27] } }],
+      [2, { kal: [.056, -.034, -.034], kalD: [-2, -12, -5], bel: [15, 0, 5], R: [-.046, .150, -4, .300, 24], sag: { g: [-.082, .650, .155], d: [-.633, .842, .328], dirsek: [-1.25, -.40, -.27] } }],
+      [3, { kal: [.052, -.014, .080], kalD: [-30, 16, -8], bel: [-4, -12, 8], bas: [6, 0, 0], L: [.066, .050, 34, 0, 12], R: [.000, .560, 0, .480, -72], sag: { g: [-.074, .617, .050], d: [-.633, .842, .328], dirsek: [-1.25, -.40, -.27] } }],
+      [4, { kal: [.052, -.014, .084], R: [.000, .566, 0, .484, -74], sag: { g: [-.095, .623, .045], d: [-.633, .842, .328], dirsek: [-1.25, -.40, -.27] } }],
+      [4.2, { kal: [.048, -.034, .020], kalD: [-10, 0, -4], bel: [8, 0, 3], L: [.066, .050, 28], R: [-.050, .230, -6, .300, 10], sag: { g: [-.062, .644, .121], d: [-.633, .842, .328], dirsek: [-1.25, -.40, -.27] } }],
+      [4.48, { kal: [.010, -.056, .010], kalD: [4, -16, 0], bel: [7, 4, 0], L: [.080, .080, 14], R: [-.090, .020, -30, .050, 14], sag: { g: [-.088, .628, .108], d: [-.633, .842, .328], dirsek: [-1.25, -.40, -.27] } }]]),
     // Yumruk: kalçadan dönen sağ düz
     yumruk: V_(DUR.yumrukH, [
       [1, { kal: [-.016, -.064, -.030], kalD: [4, -44, 0], bel: [5, -20, 0], sag: { g: [-.150, .680, .010], d: [.4, .9, 0], kav: 1, dirsek: [-.7, -.6, -.7] }, sol: { g: [.050, .730, .290], d: [-.4, .9, 0], kav: 1, dirsek: [.6, -1, 0] } }],
@@ -233,7 +237,7 @@
       [4.4, { bel: [8, 6, 0], sag: { g: [-.110, .700, .330], d: [.05, .30, .95], dirsek: [-1, -.4, 0] } }]]),
     // Lavta: tellere sertçe vurur, ses hedefe gider
     tel: V_(DUR.lavtaH, [
-      [1, { kal: [-.014, -.020, -.030], kalD: [-4, -18, 2], bel: [-8, -4, 2], bas: [0, 6, 0], sag: { g: [-.170, .760, .160], d: [.6, .7, 0], kav: .2, dirsek: [-1, .1, 0] }, sol: { g: [.170, .700, .215], d: [.85, .52, .10], dis: [.05, .1, -1], dirsek: [.8, -.8, 0] } }],
+      [1, { kal: [-.014, -.020, -.030], kalD: [-4, -18, 2], bel: [-8, -4, 2], bas: [0, 6, 0], sag: { g: [-.170, .760, .160], d: [.6, .7, 0], kav: .2, dirsek: [-1, .1, 0] }, sol: { g: [.170, .700, .215], d: [.85, .52, .10], dis: [.45, -.84, .28], dirsek: [.8, -.8, 0] } }],
       [1.7, { bel: [-10, -5, 2], sag: { g: [-.180, .790, .150], d: [.6, .7, 0], kav: .2, dirsek: [-1, .1, 0] } }],
       [2.2, { kal: [.004, -.050, .040], kalD: [6, 0, 0], bel: [10, 6, 0], bas: [6, 0, 0], sag: { g: [-.040, .500, .240], d: [.8, .3, .2], kav: .2, dirsek: [-1, -.3, 0] } }],
       [4, { bel: [9, 6, 0] }],
@@ -268,7 +272,7 @@
       [1.0, { kal: [.012, -.430, -.152], kalD: [-90, 4, 2], bas: [-86, 0, 0], basDon: 42, L: [.136, .195, 40, 0, 0, 0, 26], R: [-.126, .275, -34, 0, -56, -10, -20] }],
       [1.3, { basDon: 50, L: [.142, .185, 42, 0, 0, 0, 34], R: [-.128, .285, -36, 0, -62, -14, -24] }]]),
     one: V_(BOS, [
-      [.14, { kal: [0, -.036, .040], kalD: [10, 0, -3], bel: [14, -6, -4], bas: [-6, 0, 0], L: [.086, .070, 12], R: [-.088, -.070, -22], sag: { g: [-.290, .640, .000], d: [-.4, .3, .8], dU: [-.02, .85, .52], kav: .9 }, sol: { g: [.290, .660, .020], d: [.2, 1, .2], dis: [.8, .2, .5], kav: .8 } }],
+      [.14, { kal: [0, -.036, .040], kalD: [10, 0, -3], bel: [14, -6, -4], bas: [-6, 0, 0], L: [.086, .070, 12], R: [-.088, -.070, -22], sag: { g: [-.290, .640, .000], dirsek: [-.8, -.2, -.5], d: [-.4, .3, .8], dU: [-.02, .85, .52], kav: .9 }, sol: { g: [.245, .610, .060], d: [.2, 1, .2], dis: [.8, .2, .5], kav: .8 } }],
       [.40, { kal: [0, -.262, .010], kalD: [8, -4, -4], bel: [18, -4, -5], bas: [34, -6, 0], L: [.090, -.185, 8, 0, 62], R: [-.086, -.215, -8, 0, 66], sag: { g: [-.240, .330, .110], gU: [-.290, .340, .110], d: [-.5, -.35, .8], dU: [-.06, .10, 1], kav: .8 }, sol: { g: [.250, .350, .120], d: [.3, .9, .3], dis: [.8, .4, .3], kav: .8 } }],
       [.60, { kal: [0, -.335, .060], kalD: [52, -6, -4], bel: [10, -4, -4], bas: [50, -10, 0], L: [.096, -.400, 10, 0, 84], R: [-.090, -.420, -10, 0, 86], sag: { g: [-.300, .160, .330], d: [-.7, -.1, .7], dU: [-.10, .03, 1], kav: .7 }, sol: { g: [.290, .180, .300], d: [.5, .3, .8], dU: [-.05, .2, 1], dis: [.4, .9, 0], kav: .7 } }],
       [.76, { kal: [0, -.410, .070], kalD: [90, -4, -2], bel: [0, 0, -5], bas: [86, 0, 0], basDon: 30, L: [.104, -.540, 14, 0, 112], R: [-.096, -.555, -16, 0, 116], sag: { g: [-.345, .030, .410], d: [-.55, .02, .83], dU: [-.12, .015, 1], dis: [0, 1, 0], kav: .5, dirsek: [-1, .2, 0] }, sol: { g: [.320, .050, .330], d: [.60, .05, .75], dU: [-.10, .02, 1], dis: [.05, 1, 0], kav: .6, dirsek: [1, .2, 0] } }],
@@ -330,6 +334,33 @@
     const a1 = v3(), a2 = v3(), a3 = v3(), a4 = v3(), a5 = v3(), b1 = v3(), b2 = v3(), b3 = v3(), q1 = new Q4(), q2 = new Q4(), q3 = new Q4(), q4 = new Q4();
     const acili = (q, x, y, z) => q.setFromEuler(EU.set(x, y, z, 'YXZ'));                    // önce yatma, sonra eğim, en son burulma
     const cerceve = (q, u, n) => { b3.crossVectors(u, n); return q.setFromRotationMatrix(M4.makeBasis(u, n, b3)); };   // u ve ona dik n'den dönüş
+
+    /* ───── Kavrama: el, tuttuğu sapın kalınlığına göre kapanır (kalıp kurulurken bir kez) ─────
+       n: elin ağı, noktalar { b: kemik (0 el, 1–2 parmaklar, 3–4 başparmak), u: parmakların yönü, y: sapın yönü, a: avucun baktığı yön }, kıyı ve yüz ortaları da içinde (o: karışan noktalar)
+       Sap (yarıçapı r) avuca yaslanır; sonra her boğum sapa değene kadar kapanır. → { u, a: sapın yeri, aci: [parmak, ucu, başparmak, ucu] derece } */
+    function kavra(el, r) {
+      const { n, o, m } = el, c = n.map(() => [0, 0]), BAS = .0012, sar = [0, 0, 0, 0];
+      const yerles = (i, k) => { const q = n[i], K1 = k ? 2 : 0, A = sar[K1] * D, B = A + sar[K1 + 1] * D, p = m[K1], p2 = m[K1 + 1], cA = Math.cos(A), sA = Math.sin(A); if (q.b === 0) { c[i][0] = q.u; c[i][1] = q.a; return; } if (q.b === K1 + 1) { const x = q.u - p[0], z = q.a - p[1]; c[i][0] = p[0] + x * cA - z * sA; c[i][1] = p[1] + x * sA + z * cA; return; } const x = p2[0] - p[0], z = p2[1] - p[1], x2 = q.u - p2[0], z2 = q.a - p2[1], cB = Math.cos(B), sB = Math.sin(B); c[i][0] = p[0] + x * cA - z * sA + x2 * cB - z2 * sB; c[i][1] = p[1] + x * sA + z * cA + x2 * sB + z2 * cB; };
+      const gr = k => { const uc = 2 + k * 2, orta = uc - 1; return { k, ni: n.map((q, i) => i).filter(i => n[i].b === 0 || n[i].b === uc || n[i].b === orta), ilk: o.filter(x => x.some(i => n[i].b === orta) && x.every(i => n[i].b === orta)), hep: o.filter(x => x.some(i => n[i].b === uc || n[i].b === orta) && x.every(i => n[i].b === 0 || n[i].b === uc || n[i].b === orta)), uc: o.filter(x => x.every(i => n[i].b === uc || n[i].b === orta)) }; };
+      const uz = (x, U, A) => { let u = 0, a = 0; for (const i of x) { u += c[i][0]; a += c[i][1]; } return Math.hypot(u / x.length - U, a / x.length - A) - r; }, enaz = (l, U, A) => { let e = 9; for (const x of l) e = Math.min(e, uz(x, U, A)); return e; };
+      // Bir parmak grubunu kapat: ilk boğumun her açısı için ucu sapa değene kadar bükülür; sapı en yakından saran seçilir
+      const kapat = (g, U, A, son, ucSon) => {
+        let en = null; const K1 = g.k ? 2 : 0;
+        for (let x = 0; x <= son; x += 5) {
+          sar[K1] = x; const dene = y => { sar[K1 + 1] = y; for (const i of g.ni) yerles(i, g.k); return enaz(g.hep, U, A); };
+          let y = 0, f = dene(0), oncesi = f; if (f > -BAS) { let ust = ucSon; for (let q = 12; q <= ucSon; q += 12) { const w = dene(q); if (w <= -BAS) { ust = q; break; } y = q; oncesi = w; } if (y < ucSon) for (let k = 0, h = ust; k < 4; k++) { const q = (y + h) / 2; if (dene(q) > -BAS) y = q; else h = q; } }
+          dene(y); let t = 0; for (const q of g.uc) t += Math.abs(uz(q, U, A)); t = t / g.uc.length + Math.max(0, -BAS - enaz(g.hep, U, A)) * 6; if (!en || t < en.t) en = { t, x, y };
+        }
+        return en;
+      };
+      const P = gr(0), B = gr(1), avuc = o.filter(x => x.every(i => n[i].b === 0 && Math.abs(n[i].y) < .04)); let en = null; n.forEach((q, i) => { if (!q.b) { c[i][0] = q.u; c[i][1] = q.a; } });
+      for (let U = -.010; U <= .0101; U += .004) {
+        let A = -9; for (const x of avuc) { let u = 0, a = 0; for (const i of x) { u += c[i][0]; a += c[i][1]; } u = u / x.length - U; if (Math.abs(u) < r) A = Math.max(A, a / x.length + Math.sqrt(r * r - u * u)); } if (A < -1) continue; A -= BAS;
+        const p = kapat(P, U, A, 100, 110); if (!en || p.t < en.p.t) en = { U, A, p };
+      }
+      if (!en) return null; const b = kapat(B, en.U, en.A, 100, 100); return { u: en.U, a: en.A, aci: [en.p.x, en.p.y, b.x, b.y] };
+    }
+    const eller = new WeakMap();                                                             // karakterin ağı → bulunan kavramalar (aynı karakter başka eşya alınca yeniden hesaplanmasın)
 
     /* ───── Kalıp: sınıfın ağı ve kemik ölçüleri ───── */
     function kalip(sahne, silah, sinif, tut) {
@@ -398,14 +429,36 @@
           const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P_, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N_, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C_, 3)); g.setIndex(I_); ekle(g, { name: ad }, mk, kisa.Ok);
         }
       };
+      /* Sapın h yüksekliğindeki kesiti: ortası (x, z) ve yarıçapı, eşyanın kendi ekseninde. Eksenden .038'den uzaktaki parçalar (siperlik, kiriş, kalkanın kendisi) sayılmaz */
+      const sapKes = (ad, h) => {
+        const o = silah && ad && silah.getObjectByName(ad), e = ESYA[ad] || {}; if (!o || e.avuc) return null; const ol = e.olcek || 1; o.updateMatrixWorld(true); const t = new T.Matrix4().copy(o.matrixWorld).invert(), kat = []; for (let q = -.024; q <= .0241; q += .008) kat.push({ y: (h + q) / ol + .00011, k: [9, -9, 9, -9], p: [] });
+        o.traverse(p => { if (!p.isMesh) return; const pm = new T.Matrix4().multiplyMatrices(t, p.matrixWorld), q = p.geometry.attributes.position, x = p.geometry.index, A = [v3(), v3(), v3()]; for (let i = 0; i < (x ? x.count : q.count); i += 3) { for (let j = 0; j < 3; j++) A[j].fromBufferAttribute(q, x ? x.getX(i + j) : i + j).applyMatrix4(pm); if (A.some(a => Math.hypot(a.x, a.z) > .038 / ol)) continue; for (const s of kat) for (let j = 0; j < 3; j++) { const a = A[j], b = A[(j + 1) % 3]; if ((a.y - s.y) * (b.y - s.y) >= 0) continue; const u = (s.y - a.y) / (b.y - a.y), X = kar(a.x, b.x, u), Z = kar(a.z, b.z, u); s.p.push([X, Z]); s.k = [Math.min(s.k[0], X), Math.max(s.k[1], X), Math.min(s.k[2], Z), Math.max(s.k[3], Z)]; } } });
+        const l = kat.filter(s => s.p.length > 5); if (!l.length) return null; let X = 0, Z = 0, R = 0; for (const s of l) { X += (s.k[0] + s.k[1]) / 2 / l.length; Z += (s.k[2] + s.k[3]) / 2 / l.length; } for (const s of l) R += Math.max(...s.p.map(p => Math.hypot(p[0] - X, p[1] - Z))) / l.length; return { x: X * ol, z: Z * ol, r: sik(R * ol * .97, .006, .03) };
+      };
+      /* Sapı avuca oturt: Tut kemiği (kabzanın yeri) elin içinde kayar, parmakların açıları sapa göre bulunur */
+      const oturt = (y, r) => {
+        const k = K[y], i = kisa[y + 'Tut'], e = K.kemik[i]; let d = eller.get(sahne); if (!d) eller.set(sahne, d = {}); const ad = y + Math.round(r * 4000); let q = d[ad];
+        if (q === undefined) {
+          let el = d[y]; if (!el) {                                                            // elin ağı, kabzanın eksenlerinde
+            const hangi = {}; ['Hand', 'Finger1', 'Finger11', 'Finger0', 'Finger01'].forEach((x, j) => { hangi[kisa[y + x]] = j; }); const n = [], no = new Map(), bul = new Map(), o = new Map(), al = v => { if (bul.has(v)) return bul.get(v); const b = v < K.govde ? hangi[ki[v * 4]] : undefined; let j = -1; if (b !== undefined && ka[v * 4] > .5) { a1.set(yer[v * 3], yer[v * 3 + 1], yer[v * 3 + 2]).applyMatrix4(e.ters); const s = b + '|' + a1.toArray().map(x => Math.round(x * 5000)).join(); j = no.has(s) ? no.get(s) : (no.set(s, n.length), n.push({ b, u: a1.x * k.sx, y: a1.y, a: -a1.z }) - 1); } bul.set(v, j); return j; };
+            for (let t = 0; t < dizi.length; t += 3) { const a = al(dizi[t]), b = al(dizi[t + 1]), c = al(dizi[t + 2]); if (a < 0 || b < 0 || c < 0) continue; for (const x of [[a], [b], [c], [a, b], [b, c], [a, c], [a, b, c]]) o.set(x.slice().sort((p, q) => p - q).join(), x); }
+            el = d[y] = { n, o: [...o.values()], m: ['Finger1', 'Finger11', 'Finger0', 'Finger01'].map(x => { a1.copy(K.y[y + x]).applyMatrix4(e.ters); return [a1.x * k.sx, -a1.z]; }) };
+          }
+          q = d[ad] = el.n.length ? kavra(el, r) : null;
+        }
+        if (!q) return; k.aci = q.aci; e.m = new T.Matrix4().multiplyMatrices(e.m, M4.makeTranslation(q.u * k.sx, 0, -q.a)); e.y.setFromMatrixPosition(e.m); e.ters = e.m.clone().invert(); k.tut = e.y.clone().sub(K.y[y + 'Hand']);
+      };
+      K.ciftO = v3(); for (const [yan, y] of [['sag', 'R'], ['sol', 'L']]) {
+        const ad = S[yan] || (yan === 'sag' ? S.yakinda : ''), e = ESYA[ad] || {}, c = ad && sapKes(ad, e.yer || 0); K[y].merkez = c || { x: 0, z: 0 }; if (c) oturt(y, c.r); else if (yan === 'sol' && !ad && S.sag && (ESYA[S.sag] || {}).cift) { const s = ESYA[S.sag], q = sapKes(S.sag, (s.iki === undefined ? s.yer || 0 : s.iki) + s.cift); if (q) { oturt('L', q.r); K.ciftO.set(q.x - K.R.merkez.x, 0, q.z - K.R.merkez.z); if (s.parmak || s.ek) K.ciftO.set(0, 0, 0); } }
+      }
       const koy = (yan, ad, gizli) => {
         const o = silah && ad && silah.getObjectByName(ad); if (!o) return;
-        const e = ESYA[ad] || {}, y = yan === 'sag' ? 'R' : 'L', m = new T.Matrix4().multiplyMatrices(K.kemik[kisa[y + 'Tut']].m, new T.Matrix4().compose(v3(0, 0, 0), e.parmak ? new Q4().setFromAxisAngle(Y1, K[y].sx * PI / 2) : e.ek ? new Q4().setFromEuler(new T.Euler(...e.ek.map(x => x * D))) : new Q4(), v3(1, 1, 1).multiplyScalar(e.olcek || 1)));
+        const e = ESYA[ad] || {}, y = yan === 'sag' ? 'R' : 'L', yr = e.yer || 0, mz = K[y].merkez, m = new T.Matrix4().multiplyMatrices(K.kemik[kisa[y + 'Tut']].m, new T.Matrix4().compose(v3(0, 0, 0), e.parmak ? new Q4().setFromAxisAngle(Y1, K[y].sx * PI / 2) : e.ek ? new Q4().setFromEuler(new T.Euler(...e.ek.map(x => x * D))) : new Q4(), v3(1, 1, 1)).multiply(new T.Matrix4().compose(v3(-mz.x, -yr, -mz.z), new Q4(), v3(1, 1, 1).multiplyScalar(e.olcek || 1))));
         o.updateMatrixWorld(true); const t = new T.Matrix4().copy(o.matrixWorld).invert(), k = new T.Box3(), orta = []; const b0 = bas;
         o.traverse(p => { if (!p.isMesh) return; const pm = new T.Matrix4().multiplyMatrices(t, p.matrixWorld); p.geometry.computeBoundingBox(); k.union(p.geometry.boundingBox.clone().applyMatrix4(pm)); if (ad === 'yay' && yan === 'sol') for (let i = 0, q = p.geometry.attributes.position; i < q.count; i++) { a1.fromBufferAttribute(q, i).applyMatrix4(pm); if (Math.abs(a1.y) < .01 && a1.z < -.08) orta.push({ i: bas + i, p: a1.clone() }); } ekle(p.geometry, p.material, pm.premultiply(m), kisa[y + 'Tut']); });
         if (orta.length) kirisKur(orta, m, kisa.LTut);
-        K.el[yan] = { ad, uc: k.max.y * (e.olcek || 1), dip: k.min.y * (e.olcek || 1), kutu: k, gizli: !!gizli, b0, b1: bas };
-        (yan === 'sag' ? K.uc : K.ucSol).set(0, k.max.y * (e.olcek || 1), 0); if (yan === 'sag') K.cift = e.cift || 0;
+        K.el[yan] = { ad, yer: yr, uc: k.max.y * (e.olcek || 1) - yr, dip: k.min.y * (e.olcek || 1) - yr, kutu: k, gizli: !!gizli, b0, b1: bas };
+        (yan === 'sag' ? K.uc : K.ucSol).set(0, k.max.y * (e.olcek || 1) - yr, 0); if (yan === 'sag') { K.cift = e.cift || 0; K.kay = e.iki === undefined ? Math.max(0, -K.el.sag.dip - Math.abs(K.cift || .1) - .025) : yr - e.iki; }
       };
       koy('sag', S.sag || S.yakinda, !S.sag); koy('sol', S.sol);
       const G = new T.BufferGeometry(), F = (a, n) => new T.BufferAttribute(new Float32Array(a), n);
@@ -462,9 +515,9 @@
         if (e.dis) { a5.fromArray(e.dis).normalize(); if (y === 'L' && K.S.sol === 'kure' && a5.y > .5) a5.negate();   // yerde küre avucun üstünde durur
           a3.copy(d).addScaledVector(a5, -d.dot(a5)).normalize(); a4.crossVectors(a3, a5); q.setFromRotationMatrix(M4.makeBasis(a4, a3, a5)); }
         else { f.copy(G).sub(S).normalize(); for (let t = 0; t < 6; t++) { elDonusu(q, k, d, f, !dolu && !(gizle !== undefined && y === 'R')); ik(S, elH(W, k, K, y, q, G), dy, k.kol.a, k.kol.b, u, f, n); } }
-        elH(W, k, K, y, q, G); dirsekSakla(o, i, y, S, W, dy, gt); q.premultiply(gt); o[i + 3] = q.x; o[i + 4] = q.y; o[i + 5] = q.z; o[i + 6] = q.w; o[i + 10] = e.kav === undefined ? 1 : e.kav;
+        elH(W, k, K, y, q, G); dirsekSakla(o, i, y, S, W, dy, gt); q.premultiply(gt); o[i + 3] = q.x; o[i + 4] = q.y; o[i + 5] = q.z; o[i + 6] = q.w; o[i + 10] = e.kav === undefined || (e.cift && K.cift) ? 1 : e.kav;
       }
-      o[CIFT] = p.sol.cift && K.cift ? 1 : 0; o[YER] = K.cift || 0; o[SAGS] = K.S.sag ? (gizle ? 0 : 1) : gizle === 0 ? 1 : 0; o[SOLS] = 1; o[KAY] = K.el.sag ? (p.sag.kay || 0) * Math.max(0, -K.el.sag.dip - Math.abs(K.cift || .1) - .025) : 0; o[GER] = p.sag.ger || 0;
+      o[CIFT] = p.sol.cift && K.cift ? 1 : 0; o[YER] = K.cift || 0; o[SAGS] = K.S.sag ? (gizle ? 0 : 1) : gizle === 0 ? 1 : 0; o[SOLS] = 1; o[KAY] = K.el.sag ? (p.sag.kay || 0) * K.kay : 0; o[GER] = p.sag.ger || 0;
       return o;
     }
     const duz = K => { for (let i = 1; i < K.length; i++) for (const j of [SAG + 3, SOL + 3]) { let s = 0; for (let c = 0; c < 4; c++) s += K[i][j + c] * K[i - 1][j + c]; if (s < 0) for (let c = 0; c < 4; c++) K[i][j + c] *= -1; } return K; };
@@ -542,7 +595,7 @@
         GR.set(o[i], o[i + 1], o[i + 2]).add(k.omuz).applyQuaternion(G_.gog).add(G_.gogP); Qw.set(o[i + 3], o[i + 4], o[i + 5], o[i + 6]).normalize().premultiply(G_.gog);
         const cf = sol ? o[CIFT] : 0;
         if (cf > 0) {                                                                          // sol el sağ elin tuttuğu silahta: kabzanın öbür yerini kavrar
-          const d = CY.set(0, 1, 0).applyQuaternion(Qs), hedef = CH.copy(GS).addScaledVector(d, o[YER]); F.copy(hedef).sub(S).normalize();
+          const d = CY.set(0, 1, 0).applyQuaternion(Qs), hedef = CH.copy(GS).addScaledVector(d, o[YER]).add(b2.copy(K.ciftO).applyQuaternion(Qs)); F.copy(hedef).sub(S).normalize();
           for (let t = 0; t < 4; t++) { elDonusu(q4, k, d, F, false); elH(W, k, K, y, q4, hedef); ik(S, W, dirsekOku(DY, o, i, y, S, W), k.kol.a, k.kol.b, U, F, NN); }
           if (q4.dot(Qw) < 0) q4.set(-q4.x, -q4.y, -q4.z, -q4.w); GR.lerp(hedef, cf); Qw.slerp(q4, cf);
         }
@@ -566,7 +619,7 @@
         }
         if (!sol) { Qs.copy(Qw); GS.copy(k.tut).applyQuaternion(D_.RHand).add(W); }            // kabzanın gerçek yeri (kol yetişmediyse silah eldedir)
         // Parmaklar
-        const kv = o[i + 10], p = sol ? -1 : 1; for (const f of PARMAK[y]) { D_[f[0]].copy(D_[f[1]]).multiply(q3.setFromAxisAngle(k.bas, p * f[2] * D * kv)); koy(f[0], f[1]); }
+        const kv = o[i + 10], p = sol ? -1 : 1, sar = !k.aci ? 0 : sol ? (dolu ? 1 : sik(cf)) : sik(o[SAGS]); PARMAK[y].forEach((f, j) => { D_[f[0]].copy(D_[f[1]]).multiply(q3.setFromAxisAngle(k.bas, p * (sar ? kar(f[2], k.aci[j], sar) : f[2]) * D * kv)); koy(f[0], f[1]); });
       }
 
       /* Etek ve pelerin: sarkaç. Kök gidince ağırlık arkada kalır, yayla geri gelir */

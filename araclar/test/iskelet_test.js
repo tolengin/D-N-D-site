@@ -1,26 +1,16 @@
 // İskeletli askerlerin hareketleri (savas/iskelet.js). Çalıştırma: node araclar/test/iskelet_test.js [sınıf]
+// Ellerin silahı kavraması da burada denenir (ölçümü tutus_olc.js'te; fotoğrafı: tutus_foto.ps1)
 // Ölçtükleri: 1) her hareket beklemeden çıkar, beklemeye döner, arada sıçramaz · 2) ayak yere girmez, havada kalmaz, koşarken kaymaz; ölen yerde yatar · 3) vuruş anında silah önde, hedefe doğrudur
 // Modeller: önce sitedeki (masa/savas/<ad>.glb, iskeletliyse), yoksa çalışma dosyası (3d/karakter-yeni/<ad>.glb)
 'use strict';
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url'), KOK = path.join(__dirname, '..', '..');
 ['altigen', 'hareket', 'iskelet'].forEach(d => require(path.join(KOK, 'savas', d + '.js')));
-const H = globalThis.HAREKET, A = H.AYAR, YER = .01, KARE = 1 / 120; let n = 0, kal = 0;
+const OLC = require('./tutus_olc.js'), H = globalThis.HAREKET, A = H.AYAR, YER = .01, KARE = 1 / 120; let n = 0, kal = 0;
 const dene = (ad, f) => { n++; try { const s = f(); if (s !== true) throw new Error(typeof s === 'string' ? s : 'sonuç: ' + JSON.stringify(s)); } catch (e) { kal++; console.log('KALDI', ad, '·', e.message); } };
 
 (async () => {
   const T = await import(pathToFileURL(path.join(KOK, 'kutuphaneler', 'three', 'build', 'three.module.min.js')).href), I = globalThis.ISKELET(T), S = globalThis.ISKELET.SINIF, HANGI = globalThis.ISKELET.HANGI;
-  // Küçük .glb okuyucu (tarayıcısız): düğümler, ağlar, deri
-  function glb(yol) {
-    const b = fs.readFileSync(yol), u = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + u)), bin = b.subarray(28 + u), DIZI = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, KAC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
-    const oku = i => { const a = J.accessors[i], v = J.bufferViews[a.bufferView], C = DIZI[a.componentType], k = KAC[a.type], y = C.BYTES_PER_ELEMENT, bas = (v.byteOffset || 0) + (a.byteOffset || 0), ad = v.byteStride || k * y, o = new C(a.count * k), d = Buffer.from(bin.subarray(bas, bas + ad * a.count)); for (let j = 0; j < a.count; j++) o.set(new C(d.buffer.slice(d.byteOffset + j * ad, d.byteOffset + j * ad + k * y)), j * k); return new T.BufferAttribute(o, k, !!a.normalized); };
-    const kemik = new Set((J.skins || []).flatMap(s => s.joints)), malz = (J.materials || []).map(m => { const x = new T.MeshBasicMaterial(); x.name = m.name; return x; }), D = J.nodes.map((d, i) => { const o = kemik.has(i) ? new T.Bone() : new T.Group(); o.name = (d.name || '').replace(/\s/g, '_'); if (d.translation) o.position.fromArray(d.translation); if (d.rotation) o.quaternion.fromArray(d.rotation); if (d.scale) o.scale.fromArray(d.scale); return o; });
-    const kok = new T.Group(); J.nodes.forEach((d, i) => (d.children || []).forEach(c => D[i].add(D[c]))); J.scenes[0].nodes.forEach(i => kok.add(D[i])); kok.updateMatrixWorld(true);
-    J.nodes.forEach((d, i) => { if (d.mesh === undefined) return; J.meshes[d.mesh].primitives.forEach(p => {
-      const g = new T.BufferGeometry(), a = p.attributes; g.setAttribute('position', oku(a.POSITION)); g.setAttribute('normal', oku(a.NORMAL)); if (a.COLOR_0 !== undefined) g.setAttribute('color', oku(a.COLOR_0)); g.setIndex(oku(p.indices)); let m;
-      if (d.skin === undefined) m = new T.Mesh(g, malz[p.material]); else { g.setAttribute('skinIndex', oku(a.JOINTS_0)); g.setAttribute('skinWeight', oku(a.WEIGHTS_0)); const s = J.skins[d.skin], t = oku(s.inverseBindMatrices).array; m = new T.SkinnedMesh(g, malz[p.material]); m.bind(new T.Skeleton(s.joints.map(j => D[j]), s.joints.map((_, k) => new T.Matrix4().fromArray(t, k * 16))), new T.Matrix4()); }
-      D[i].add(m); }); });
-    kok.updateMatrixWorld(true); return kok;
-  }
+  const glb = OLC.glbOku(T);
   const iskeletli = yol => { if (!fs.existsSync(yol)) return false; const b = fs.readFileSync(yol); return !!(JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12))).skins || []).length; };
   const silah = glb(path.join(KOK, 'masa', 'savas', 'silahlar.glb')), liste = [], yeni = path.join(KOK, '3d', 'karakter-yeni');
   for (const s in S) { const y = [path.join(KOK, 'masa', 'savas', s + '.glb'), path.join(yeni, s + '.glb')].find(iskeletli); if (y) liste.push([s, s, y]); if (iskeletli(path.join(yeni, s + '_k.glb'))) liste.push([s + '_k', s, path.join(yeni, s + '_k.glb')]); }
@@ -77,6 +67,23 @@ const dene = (ad, f) => { n++; try { const s = f(); if (s !== true) throw new Er
     dene(`${ad}: yerinde dönerken ayaklar yerde`, () => { const b = I.kur(K, null, 1.3); let yer = 9, hava = 0; for (let t = .9; t < 1.4; t += KARE) { const yaw = 2.4 * H.yum((t - 1) / A.donus); b.kare(t, hal(t, { yaw, ...(t >= 1 && t < 1 + A.donus ? { don: { t: 1, s: A.donus, a: 0, b: 2.4 } } : {}) })); b.nesne.rotation.y = yaw; b.nesne.updateMatrixWorld(true); const a = alcak(b, sol), z = alcak(b, sag); yer = Math.min(yer, a, z); hava = Math.max(hava, Math.min(a, z)); } return yer < -YER ? 'giriyor ' + yer.toFixed(4) : hava > .02 ? 'havada ' + hava.toFixed(4) : true; });
     dene(`${ad}: "hareketi azalt"ta kıpırdamaz ama ölen yatar`, () => { const b = I.kur(K, null, 1.3); b.kare(0, hal(0, { azalt: true })); const a = iz(b); b.kare(1.7, hal(1.7, { azalt: true, saldiri: { t: 1.5, Q: A.saldiri.yakin }, darbe: { t: 1.5, d: [0, -1] } })); if (fark(a, iz(b)) > 1e-6) return 'kıpırdıyor'; b.kare(1.8, hal(1.8, { azalt: true, olum: { t: 1.79, d: [0, -1] } })); return iz(b)[0].y < .17 || 'yatmıyor'; });
     if (process.argv[2]) console.log(ad, 'en büyükler:', JSON.stringify(en, (k, x) => (typeof x === 'number' ? +x.toFixed(4) : x)));
+  }
+  // Kavrama: her karakter × karakter ekranının verebileceği her tutuş × bekleme ve hazır duruşu
+  const olc = OLC.olcer(T), b1 = x => (x * 1000).toFixed(1);
+  for (const ad of OLC.KISILER) {
+    if (process.argv[2] && !ad.startsWith(process.argv[2])) continue; const sahne = glb(path.join(KOK, 'masa', 'savas', ad + '.glb')), sinif = ad.replace(/_k$/, '');
+    for (const [is, tut] of OLC.tutuslar(ad)) {
+      const K = I.kalip(sahne, silah, sinif, tut);
+      dene(`${ad}: ${is}: eller sapı kavrar`, () => {
+        for (const sira of [false, true]) {
+          const b = I.kur(K, null, 1.3), d = { x: 0, z: 0, yaw: 0, boy: 1, sira, guc: 0, kisi: 'savasci' }; b.kare(0, d); b.kare(3, d); const r = olc(b), hal = sira ? 'hazır' : 'beklerken'; const gv = OLC.govdeyeGirme(T, b); if (!r.R && !r.L) return 'eli boş';
+          for (const y of ['R', 'L']) { const q = r[y]; if (!q) continue; const kim = `${hal}, ${y === 'R' ? 'sağ' : 'sol'} el: `;
+            if (gv[y] > .08) return `${kim}gövdenin içinde %${(gv[y] * 100).toFixed(0)}`; if (q.kopuk > .002) return `${kim}kabzadan uzak ${b1(q.kopuk)}`; if (q.e > 12) return `${kim}kabza avuçta dönük ${q.e.toFixed(0)}°`; if (OLC.KESITSIZ.has(q.ad)) continue;
+            const gir = Math.max(q.gir.Hand || 0, q.gir.Finger1 || 0, q.gir.Finger11 || 0); if (gir > .006) return `${kim}parmak sapın içinde ${b1(gir)}`; if (q.bos.Finger11 > .006) return `${kim}parmak sapa değmiyor ${b1(q.bos.Finger11)}`; if (Math.max(q.gir.Finger01 || 0, q.gir.Finger0 || 0) > .012) return `${kim}başparmak sapın içinde`;
+            if (q.uc < (/^kilic/.test(q.ad) && r.ara !== undefined ? -.034 : -.003)) return `${kim}saptan taşıyor ${b1(q.uc)}`; }   // bir buçuk elli kılıcın sapı kısadır: sol elin altı topuza gelir
+          if (r.ara < 0) return `${hal}: eller üst üste ${b1(r.ara)}`; } return true; });
+      if (K.cift) dene(`${ad}: ${is}: vururken iki el de silahta`, () => { for (const h of new Set(['yakin', 'agir'].flatMap(t => HANGI[K.durus][t]))) { const b = I.kur(K, null, 1.3), Q = A.saldiri.yakin; for (let t = 6; t < 9 + H.saldiriSuresi(Q, {}); t += 1 / 60) { b.kare(t, { x: 0, z: 0, yaw: 0, boy: 1, sira: true, guc: 0, kisi: 'savasci', ...(t >= 9 ? { saldiri: { t: 9, Q, ad: h } } : {}) }); const r = olc(b, true); if (r.L && b.son[36] > .97 && r.L.kopuk > .012) return `${h} ${(t - 9).toFixed(2)}. sn: sol el ${b1(r.L.kopuk)} uzakta`; } } return true; });
+    }
   }
   dene('iki asker aynı anda aynı şeyi yapmaz', () => { const K = I.kalip(glb(liste[0][2]), silah, liste[0][1]), a = I.kur(K, null, .6), b = I.kur(K, null, 1.97), d = { x: 0, z: 0, yaw: 0, boy: 1, sira: false, guc: 2.1, kisi: 'savasci' }; a.kare(5, d); b.kare(5, d); a.nesne.updateMatrixWorld(true); b.nesne.updateMatrixWorld(true); return a.kemik('Head').getWorldPosition(v).distanceTo(b.kemik('Head').getWorldPosition(w)) > .002; });
   console.log(liste.map(l => l[0]).join(', ')); console.log(kal ? `${kal} / ${n} KALDI` : `${n} deneme geçti`); process.exit(kal ? 1 : 0);
