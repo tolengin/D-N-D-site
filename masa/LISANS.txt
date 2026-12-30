@@ -11,6 +11,18 @@ buyucu.glb, buyucu.js
   Degisiklik: araclar/buyucu_oturt_blender.py ile sandalyede oturur poza getirildi, iskeleti ve asasi cikarildi,
             kucultuldu. Ham hali proje kokunde poly-art_wizard_medieval_fantasy.glb.
 
+cizim/ (*.svg)
+  Ne icin : Masadaki cubukta, Buyulerim'de ve kartlarda buyu ve ozellik cizimleri (2026-12-30)
+  Kaynak  : https://game-icons.net (hangi buyuye hangi cizim: araclar/cizim/esle.tsv)
+  Sahibi  : Lorc, Delapouite, Skoll, sbed, DarkZaitzev, Cathelineau, Carl Olsen, Caro Asercion, John Colburn,
+            Quoting, SeregaCthtuf (https://game-icons.net/about.html#authors)
+  Lisans  : CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)  Atif GEREKIR. Ticari kullanim serbest.
+  Degisiklik: siyah zeminleri kaldirildi, sitede renklendiriliyor.
+
+cubuk/ (*.webp)
+  Ne icin : Cubuktaki silah, zar, canta ve mum resimleri (2026-12-30)
+  Kaynak  : bize ait (kendi modellerimizin Blender resimleri)
+
 dm-iskelet.glb, dm-iskelet.js
   Ne icin : Masadaki DM'in 3D figuru (2026-10-28)
   Kaynak  : Meshy_AI_ Aurelian_0405041635_texture

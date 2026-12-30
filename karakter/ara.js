@@ -69,24 +69,34 @@ function ara(q, liste) {
 const notlar = zs => KARIS.filter(c => zs.includes(c[0]) && zs.includes(c[1])).slice(0, 1).map(c => c[2]);
 
 /* ───────── Pencere ─────────
-   v: { q, hepsi: [{ z, en, tr, ab, hint, b: '+5', p: 0|1|2 }], ilk } ; p: 1 yetkin, 2 uzman */
+   v: { q, hepsi: [{ z, en, tr, ab, hint, b: '+5', p: 0|1|2 }], pb: '+2', dz: 'normal'|'adv'|'dis', ilk } ; p: 1 yetkin, 2 uzman */
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const ORNEK = ['yalanını anlamak', 'kapıyı kırmak', 'iz sürmek', 'gizlice geçmek'], IPUCU = 'Bir yeteneğin üstüne gel, ne işe yaradığı burada yazar.';
+const ORNEK = ['yalanını anlamak', 'kapıyı kırmak', 'iz sürmek', 'gizlice geçmek'], IPUCU = 'Bir zarın üstüne gel, ne işe yaradığı burada yazar.';
 const anlat = t => (t ? `<b lang="en">${h(t.en)}</b>, ${h(t.tr)}: ${h(t.hint)}` : IPUCU);
-const dug = (t, ic) => `<button data-act="yet-at" data-z="${t.z}" aria-label="${h(t.en)}, ${h(t.tr)}: ${t.b}, zar at">${ic}</button>`;
+const IM = '<i class="yt-im" aria-hidden="true"></i>';                 // iyi olduğun zarın işareti: dolu baklava (çok iyi: iki tane)
+const im = t => (t.p ? `<span class="yt-ims">${IM.repeat(t.p)}</span>` : '');
+const soz = t => (t.p ? (t.p > 1 ? ', çok iyi olduğun' : ', iyi olduğun') : '');
+const dug = (t, ic, cls = '') => `<button data-act="yet-at" data-z="${t.z}"${cls || t.p ? ` class="${[cls, t.p ? 'iy' : ''].filter(Boolean).join(' ')}"` : ''} aria-label="${h(t.en)}, ${h(t.tr)}${soz(t)}: ${t.b}, zar at">${ic}</button>`;
+const KZ_NOT = 'Bunu sen seçmezsin, başına bir şey gelince atarsın: alevden sıyrılmak, zehre dayanmak, büyüye direnmek. DM hangisini atacağını söyler.';
 function govde(v) {
-  const bek = v.hepsi.filter(t => t.z.startsWith('skill:')), kurt = v.hepsi.filter(t => t.z.startsWith('save:')), harf = sozler(v.q).join('').length;
+  const bul = z => v.hepsi.find(t => t.z === z), harf = sozler(v.q).join('').length;
   if (harf > 1) {
-    const zs = ara(v.q, v.hepsi), l = zs.map(z => v.hepsi.find(t => t.z === z)), n = notlar(zs)[0];
-    if (l.length) return `<h3>${l.length > 1 ? 'Bunlardan biri' : 'Bunu at'}</h3><div class="yt-son">${l.map(t => dug(t, `<span><b lang="en">${h(t.en)}</b><small>${h(t.tr)}. ${h(t.hint)}</small></span><strong>${t.b}</strong>`)).join('')}</div>${n ? `<p class="yt-ack">${n}</p>` : ''}`;
+    const zs = ara(v.q, v.hepsi), l = zs.map(bul), n = notlar(zs)[0];
+    if (l.length) return `<h3>${l.length > 1 ? 'Bunlardan biri' : 'Bunu at'}</h3><div class="yt-son">${l.map(t => dug(t, `<span><b lang="en">${im(t)}${h(t.en)}</b><small>${h(t.tr)}. ${h(t.hint)}</small></span><strong>${t.b}</strong>`)).join('')}</div>${n ? `<p class="yt-ack">${n}</p>` : ''}`;
     if (harf > 3) return '<p class="yt-yok">Bunu bulamadım. Ne yapmak istediğini DM\'ine söyle, hangi zarı atacağını o seçer.</p>';
   }
-  const iyi = bek.filter(t => t.p), obr = bek.filter(t => !t.p), ad = t => `<span lang="en">${h(t.en)}</span><b>${t.b}</b>`;
+  // İki ayrı bölüm (2026-12-30, kullanıcı: "hepsi birbirine benziyor, kurtarma zarları normal görevmiş gibi"): solda senin denediğin işler, sağda başına gelenler
+  const ab = v.hepsi.filter(t => t.z.startsWith('ability:')), ki = t => t.z.split(':')[1];
+  const kol = a => { const l = v.hepsi.filter(t => t.z.startsWith('skill:') && t.ab === a.ab); return `<div class="yt-kol">${dug(a, `<span><b>${a.ab.toUpperCase()}</b><small>${h(a.tr)}</small></span><strong>${a.b}</strong>`, 'yt-ab')}${l.map(t => dug(t, `<span><b lang="en">${im(t)}${h(t.en)}</b><small>${h(t.tr)}</small></span><strong>${t.b}</strong>`)).join('') || '<p>Becerisi yok. Uzun koşmak, nefes tutmak gibi dayanma işleri.</p>'}</div>`; };
+  const mod = (k, ad) => `<button role="radio" data-act="dice-mode" data-mode="${k}" aria-checked="${(v.dz || 'normal') === k}">${ad}</button>`;
   return `<p class="yt-orn">Örnek: ${ORNEK.map(o => `<button data-act="yet-orn" data-o="${o}">${o}</button>`).join('')}</p>
-    ${iyi.length ? `<h3>İyi oldukların</h3><div class="yt-iyi">${iyi.map(t => dug(t, ad(t))).join('')}</div>` : ''}<div class="yt-obr">${obr.map(t => dug(t, ad(t))).join('')}</div>
-    <div class="yt-krt"><span>Kurtarma zarı</span>${kurt.map(t => `<button data-act="yet-at" data-z="${t.z}"${t.p ? ' class="iy"' : ''} aria-label="${h(t.tr)}: ${t.b}, zar at">${t.ab.toUpperCase()} <b>${t.b}</b></button>`).join('')}</div><p class="yt-ack" id="yetAck">${IPUCU}</p>`;
+    <div class="yt-iki"><section class="yt-is" aria-labelledby="ytIsB"><h3 id="ytIsB">Bir iş denemek</h3><p>Üstte yetenek, altında o yeteneğin becerileri. İşine uyan beceri varsa onu at, yoksa üsttekini.</p><div class="yt-a6">${ab.map(kol).join('')}</div></section>
+    <section class="yt-kz" aria-labelledby="ytKzB"><h3 id="ytKzB">${kalkan}Kurtarma zarı</h3><p>${KZ_NOT}</p><div class="yt-k6">${ab.map(a => bul('save:' + ki(a))).filter(Boolean).map(t => dug(t, `<span><b>${im(t)}${t.ab.toUpperCase()}</b><small>${h(t.tr.replace(/ kurtarması$/, ''))}</small></span><strong>${t.b}</strong>`)).join('')}</div></section></div>
+    <div class="yt-alt"><p class="yt-acik">${IM}iyi olduğun zar${v.pb ? `, ${v.pb} eklenmiş hâli` : ''}</p><p class="yt-ack" id="yetAck">${IPUCU}</p>
+    <div class="yt-dz" role="radiogroup" aria-label="Sonraki zar">${mod('dis', 'Dezavantaj')}${mod('normal', 'Normal')}${mod('adv', 'Avantaj')}</div><button class="yt-tep" data-act="yet-tepsi">Elinle zar at</button></div>`;
 }
-const html = v => `<section class="yt${v.ilk ? ' ilk' : ''}" id="yetPen" aria-label="Yetenekler"><div class="yt-ust"><input id="yetSoz" type="search" placeholder="Ne yapmak istiyorsun?" aria-label="Ne yapmak istiyorsun?" value="${h(v.q)}" autocomplete="off" spellcheck="false" maxlength="80"><button data-act="yet-kapat" class="yt-kapa" title="Kapat (Esc)" aria-label="Yetenekleri kapat"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="yetGov" aria-live="polite">${govde(v)}</div></section>`;
+const kalkan = '<svg class="ic" aria-hidden="true"><use href="#i-kalkan"/></svg>';
+const html = v => `<section class="cb-pan yt${v.ilk ? ' ilk' : ''}" id="yetPen" aria-label="Bütün zarlar"><div class="yt-ust"><input id="yetSoz" type="search" placeholder="Ne yapmak istiyorsun?" aria-label="Ne yapmak istiyorsun?" value="${h(v.q)}" autocomplete="off" spellcheck="false" maxlength="80"><button data-act="yet-kapat" class="yt-kapa" title="Kapat (Esc)" aria-label="Zarları kapat"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="yetGov" aria-live="polite">${govde(v)}</div></section>`;
 
 kok.YETENEK = { ara, notlar, html, govde, anlat };
 })(typeof window === 'undefined' ? globalThis : window);

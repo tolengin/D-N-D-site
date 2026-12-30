@@ -319,25 +319,3 @@ body.karakter-acik.kagidim-acik .toast{left:50%}
   .kg-st{gap:.4em}.ke .kg-hs{width:5.6em}.kg-zr>div{flex-wrap:wrap}.kg-ys{grid-template-columns:4.8em 1fr auto}.kg-mt{max-width:34%}
 }
 @media (prefers-reduced-motion:reduce){.ke .kg-ay button,.kg-cz i{transition:none}}
-/* ═════ Yetenekler penceresi (ara.js): masada kendi camının üstünde. Ölçüler .tv-me'nin zoom'uyla (--mek) birlikte küçülür. ═════ */
-.yt{--gumus:#cdd6e0;--tas:#b2aa9c;--orman:#102818;--mum:#e9bd7c;--cizgi:rgba(205,214,224,.16);align-self:stretch;box-sizing:border-box;--z:max(var(--mek,1),.8);max-height:calc((100dvh - 41px - 395px*var(--mek,1))/var(--z));container-type:inline-size;overflow:auto;overscroll-behavior:contain;padding:18px 24px 14px;background:rgba(11,18,14,.96);color:var(--gumus);box-shadow:var(--shadow);font-size:16px;line-height:1.35;scrollbar-width:thin;scrollbar-color:var(--tas) transparent}
-.tv-me>.yt{zoom:var(--z)}   /* masa çok küçülse de yazılar okunur */
-.yt.ilk{animation:ytCik .28s cubic-bezier(.16,1,.3,1)}@keyframes ytCik{from{translate:0 20px;opacity:0}}
-.yt button{border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}.yt :focus-visible{outline:2px solid var(--mum);outline-offset:2px}
-.yt b,.yt strong{font-variant-numeric:lining-nums tabular-nums}
-.yt-ust{position:sticky;top:-18px;z-index:1;background:#0b120e;display:flex;gap:10px;align-items:center;margin-bottom:12px}.yt .yt-ust input{flex:1;min-width:0;height:46px;padding:0 14px;border:0;border-bottom:2px solid var(--tas);border-radius:0;background:rgba(205,214,224,.07);color:var(--gumus);font:500 18px/1.2 var(--font-ui)}.yt-ust input::-webkit-search-cancel-button{display:none}.yt-ust input::placeholder{color:var(--tas);opacity:1}.yt .yt-ust input:focus{outline:0;border-color:var(--mum);box-shadow:none}
-.yt .yt-kapa{display:grid;place-items:center;flex:none;width:44px;height:44px;color:var(--tas)}.yt .yt-kapa:hover{color:var(--mum)}.yt-kapa .ic{width:20px;height:20px}
-.yt h3{margin:0 0 8px;font:600 17px/1.2 var(--font-display);color:var(--gumus)}.yt p{margin:0}
-.yt-orn{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin-bottom:10px!important;color:var(--tas);font-size:15px}.yt .yt-orn button{min-height:28px;color:var(--mum);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-.yt-iyi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.yt .yt-iyi button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;min-height:58px;padding:8px 14px;background:var(--orman)}.yt-iyi span{font-weight:600;font-size:17px;line-height:1.15}.yt-iyi b{font:600 32px/1 var(--font-display);color:var(--mum)}
-.yt .yt-iyi button:hover,.yt .yt-son button:hover{background:#1b4029}
-.yt-obr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px}.yt .yt-obr button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:34px;padding:0 4px;border-bottom:1px solid var(--cizgi)}.yt .yt-obr button:hover{color:var(--mum)}.yt-obr b{font-weight:600}
-.yt-krt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.yt-krt>span{margin-right:auto;color:var(--tas)}.yt .yt-krt button{display:flex;gap:8px;align-items:center;min-height:36px;padding:0 12px;background:rgba(205,214,224,.08)}.yt .yt-krt button:hover{background:var(--orman)}.yt-krt .iy b{color:var(--mum)}
-.yt .yt-ack{min-height:22px;margin-top:10px;color:var(--tas)}.yt-ack b{color:var(--gumus)}.yt-yok{padding:10px 0;color:var(--gumus)}
-.yt-son{display:grid;gap:8px}.yt .yt-son button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center;min-height:66px;padding:8px 18px;background:var(--orman)}.yt-son span b{display:block;font-weight:600;font-size:19px}.yt-son small{display:block;font-size:15px;color:var(--tas)}.yt-son strong{font:600 40px/1 var(--font-display);color:var(--mum)}
-@container (max-width:680px){.yt-iyi,.yt-obr{grid-template-columns:repeat(2,minmax(0,1fr))}.yt-obr{gap:0 14px}.yt-krt>span{flex:1 0 100%}.yt-iyi b{font-size:26px}}
-@media (max-height:480px){.tv-me:has(>.yt)>.mc-hud{display:none}.yt{max-height:calc((100dvh - 90px)/var(--z))}}   /* yatay telefon: pencere açıkken alttaki kart yerini ona bırakır */
-@media (pointer:coarse){.yt .yt-obr button,.yt .yt-krt button,.yt .yt-orn button{min-height:44px}}
-@media (max-width:640px) and (orientation:portrait){.yt{--z:1;flex:none;max-height:none;padding:12px 14px}.yt-ust{top:0}.yt .yt-obr button,.yt .yt-krt button{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.yt.ilk{animation:none}}
-@media (hover:none){#yetAck{display:none}}
