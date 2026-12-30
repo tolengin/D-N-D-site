@@ -10759,7 +10759,7 @@ async function a3Ac(yer) {
     A3.s = s;
     if (SES.ctx && sesAyar().efekt) savasSahne.SESLER.forEach(ad => sesYukle('v-' + ad));   // ~200 KB; ilk vuruşta gecikmesin
     await s.yer(y);
-    if (no !== A3.no) return;
+    if (no !== A3.no || !a3Alan()) return;                              // yüklenirken savaş bitti: hata değil, sahne birazdan kapanır
     A3.hal = 'acik'; const hazir = a3Ver(); s.calis(true);
     await hazir;
     if (no !== A3.no) return;
