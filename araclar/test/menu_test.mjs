@@ -25,27 +25,38 @@ try {
   await git(URL_); ok('ilk açılış buğulu cam', await bekle(buguda)); ok('arkadaki sayfa kilitli', await J('document.querySelector(".topbar").inert')); ok('tıklamadan müzik yok', await J(calan) === '');
   await tus('Enter'); await J('document.querySelector(".mn-basla").click()'); await uyu(1600);
   ok('karaktersizken "Devam et" yok', await J(satir) === 'yeni,katil,kur,ayar,yapim', await J(satir)); const m1 = await J(calan); ok('menüde müzik çalar', /^m-/.test(m1), m1);
-  await tus('ArrowDown'); await tus('ArrowDown'); ok('ok tuşu satır seçer', await J('document.querySelector(".mn-menu .sec").dataset.k') === 'kur');
+  await tik(500, 860); await tus('ArrowDown'); await tus('ArrowDown'); ok('boş yere basınca da ok tuşu satır seçer', await J('document.querySelector(".mn-menu .sec").dataset.k') === 'kur');
   await J('document.querySelector("[data-k=ayar]").click()'); await uyu(300); await tus('Escape'); ok('Esc menüye döner', await J('document.querySelector("#menu").dataset.yuz') === 'menu');
-  await J('document.querySelector("[data-k=kur]").click();document.querySelector(".mn-kur").ad.value="Usta";document.querySelector(".mn-kur").requestSubmit()'); await uyu(700);
+  await J('document.querySelector("[data-k=kur]").click();document.querySelector(".mn-kur").ad.value="Usta";document.querySelector(".mn-kur").au.value="deneme";document.querySelector(".mn-kur").requestSubmit()'); await uyu(200);
+  ok('yarım aktarıcı bilgisi geri çevrilir', await J('document.querySelector(".mn-kur .mn-hata").textContent.length>10&&document.querySelector(".mn-kur .mn-aktar").open&&!localStorage.getItem("kervansaray-aktarici")'));
+  await J('window.DE_PEER_OPTIONS={config:{iceServers:[]}};document.querySelector(".mn-kur").ap.value="de:neme";document.querySelector(".mn-kur").requestSubmit()'); await uyu(700);      // boş liste: sahte bilgi Metered'a gitmesin
+  ok('aktarıcı kaydedilir', await J('localStorage.getItem("kervansaray-aktarici")') === '{"u":"deneme","p":"de:neme"}');
   ok('yükleme ekranı', await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masa kuruldu, DM ekranı', await bekle(icerde + '&&!document.querySelector("#dmScreen").hidden', 25)); await uyu(1800);
   const m2 = await J(calan); ok('handa başka parça', /^m-/.test(m2) && m2 !== m1, [m1, m2]); ok('kilit kalktı', !await J('document.querySelector(".topbar").inert')); await foto('dm');
   await J('document.querySelector("[data-act=ana-menu]").click()'); await uyu(1500);
   ok('menüye dönünce masa açık', (await J('document.querySelector(".mn-menu").innerText')).includes('Masan açık') && await J(satir) === 'devam,yeni,ayar,yapim', await J(satir)); await foto('donus');
   await J('document.querySelector("[data-k=devam]").click()'); await uyu(400); ok('dönüşte yükleme ekranı yok', !await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masaya döndü', await bekle(icerde, 4));
-  await C('Page.reload'); await uyu(2500); ok('yenileyince menü çıkmaz', await J(icerde)); ok('yenileyince masa açık', await J('!document.querySelector(".topbar").inert'));
+  await J('localStorage.removeItem("kervansaray-aktarici")'); await C('Page.reload'); await uyu(2500); ok('yenileyince menü çıkmaz', await J(icerde)); ok('yenileyince masa açık', await J('!document.querySelector(".topbar").inert'));
 
   await J('localStorage.clear();sessionStorage.clear();window.addEventListener("pagehide",()=>localStorage.clear())'); await git(URL_ + '#masa=ABC-123'); ok('davet linki buğulu cam', await bekle(buguda)); ok('davet yazısı', await J('document.querySelector(".mn-oku").textContent') === 'Katılmak için tıkla');
-  await foto('davet'); await J('document.querySelector(".mn-basla").click()'); await uyu(1300); ok('davet menüye uğramaz', await J('document.querySelector("#menu").classList.contains("yukle")&&!document.querySelector("#menu").classList.contains("acik")'));
+  await foto('davet'); await tik(1100, 400); await tik(200, 850); await uyu(1300); await tik(800, 450); ok('davet menüye uğramaz', await J('document.querySelector("#menu").classList.contains("yukle")&&!document.querySelector("#menu").classList.contains("acik")'));
   ok('davet masaya katılmayı açar', await bekle(icerde + '&&document.querySelector("#tableDrawer").classList.contains("open")&&document.querySelector("#netCode").value==="ABC-123"', 25)); await foto('davet-son');
 
   await J('localStorage.clear();sessionStorage.clear()'); await C('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const [w, h] of [[1366, 768], [1024, 768], [2560, 1080], [390, 844]]) {
-    await boy(w, h); await git(URL_); await bekle(buguda); await J('document.querySelector(".mn-basla").click()'); await uyu(500);
-    for (const y of ['menu', 'katil', 'ayar', 'yapim']) {
+  // Küçültülmüş tarayıcı pencereleri de var (kullanıcı Opera'da kupayı ve kitabı göremiyordu, 2026-12-30)
+  await git(URL_); await bekle(buguda); await tik(1500, 850); await uyu(600);
+  for (const [w, h] of [[1366, 768], [1860, 940], [1280, 560], [1000, 430], [2560, 1080], [1250, 900], [1024, 768], [1000, 820], [900, 950], [640, 620], [390, 844]]) {
+    await boy(w, h); await uyu(350);
+    const g = await J(`(()=>{const r=document.querySelector('.mn-sahne').getBoundingClientRect(),X=x=>r.left+x*r.width,Y=y=>r.top+y*r.height;return{kupa:X(.5)>=0&&Y(.94)<=innerHeight,kitap:X(.83)<=innerWidth&&Y(.95)<=innerHeight,tepe:Y(.03)>=0,mum:X(.965)<=innerWidth,bosluk:r.left/r.width<.42}})()`);
+    const mumsuz = w / h > 1.25 && w / h < 1.5; ok(`${w}x${h}: kupa, kitap${mumsuz ? '' : ', mum'} ve pencere bütün görünür`, g.kupa && g.kitap && g.tepe && g.bosluk && (g.mum || mumsuz), g);
+    for (const y of ['menu', 'katil', 'kur', 'ayar', 'yapim']) {
       if (y !== 'menu') await J(`document.querySelector("[data-k=${y}]").click()`); await uyu(150);
-      const t = await J(`(()=>{const e=[...document.querySelectorAll('.mn-ad,.mn-${y} *')].filter(q=>q.offsetParent&&!q.closest('.mn-kayan *')&&!q.classList.contains('mn-kayan')).map(q=>[q.getBoundingClientRect(),q]);const d=e.filter(([r])=>r.width&&(r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1)).map(([r,q])=>q.className||q.tagName);const k=e.filter(([r,q])=>q.childElementCount===0&&q.textContent.trim()&&parseFloat(getComputedStyle(q).fontSize)<12).length;return {d,k}})()`);
-      ok(`${w}x${h} ${y}: taşma yok, yazı 12 px'ten büyük`, t.d?.length === 0 && t.k === 0, t); if (y === 'menu' || y === 'ayar') await foto(`${w}-${y}`); if (y !== 'menu') await J(`document.querySelector(".mn-${y} .mn-geri").click()`);
+      const t = await J(`(()=>{const e=[...document.querySelectorAll('.mn-ad,.mn-${y} *')].filter(q=>q.offsetParent&&!q.closest('.mn-aktar:not([open])>:not(summary)')&&!q.closest('.mn-kayan *')&&!q.classList.contains('mn-kayan')).map(q=>[q.getBoundingClientRect(),q]);const d=e.filter(([r])=>r.width&&(r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1)).map(([r,q])=>q.className||q.tagName);const k=e.filter(([r,q])=>q.childElementCount===0&&q.textContent.trim()&&parseFloat(getComputedStyle(q).fontSize)<12).length;return {d,k}})()`);
+      ok(`${w}x${h} ${y}: taşma yok, yazı 12 px'ten büyük`, t.d?.length === 0 && t.k === 0, t); if (y === 'menu' || y === 'ayar') await foto(`${w}-${y}`);
+      if (y === 'katil' || y === 'kur') {                              // aktarıcı kutusu açılınca her şeye kaydırarak ulaşılır
+        const a = await J(`(()=>{const f=document.querySelector('.mn-${y}');f.querySelector('.mn-aktar').open=true;const r=f.getBoundingClientRect();f.scrollTop=1e4;const b=f.querySelector('.mn-geri').getBoundingClientRect();return{alt:r.bottom<=innerHeight+1&&r.right<=innerWidth+1,geri:b.bottom<=innerHeight+1&&b.top>=r.top,yan:f.scrollWidth<=f.clientWidth+1}})()`);
+        ok(`${w}x${h} ${y}: aktarıcı kutusu sığar`, a.alt && a.geri && a.yan, a); if (y === 'katil') await foto(`${w}-katil`);
+      } if (y !== 'menu') await J(`document.querySelector(".mn-${y} .mn-geri").click()`);
     }
   }
   await boy(1600, 900); await git(pathToFileURL(path.join(KOK, 'index.html')).href); ok('dosyadan açılış', await bekle(buguda)); await J('document.querySelector(".mn-basla").click()'); await uyu(800); ok('dosyadan müzik', /^m-/.test(await J(calan)), await J(calan));

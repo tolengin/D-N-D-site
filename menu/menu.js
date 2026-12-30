@@ -7,9 +7,15 @@
   if (!V) return;
   const Y = V.yer, rast = (a, b) => a + Math.random() * (b - a), kis = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ALEV = '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M6.6 0C7.4 4.2 11.6 7.4 11.6 12.9A5.6 5.8 0 0 1 .4 13C.4 9.8 2.2 8.6 2.7 5.6 3.9 6.6 4.5 7.7 4.6 9 6.2 6.8 7 3.6 6.6 0z"/></svg>';
+  // Okul ve iş ağları için aktarıcı bilgisi: katılırken de masa kurarken de yazılabilir. Kayıtlı şifre buraya geri yazılmaz.
+  const AKTAR = `<details class="mn-aktar"><summary>Okul ya da iş ağından bağlanamıyorsan</summary>
+          <p class="mn-aktarVar">Aktarıcı bu tarayıcıda kayıtlı. <button type="button" class="mn-aktarSil">Kaydı sil</button></p>
+          <p class="mn-aktarNe"></p>
+          <label class="mn-kutucuk">Aktarıcı kullanıcı adı<input name="au" autocomplete="off" spellcheck="false"></label>
+          <label class="mn-kutucuk">Aktarıcı şifresi<input name="ap" type="password" autocomplete="new-password" spellcheck="false"></label></details>`;
   const KALIP = `
     <div class="mn-sahne">
-      <img alt="" class="mn-soguk"><img alt="" class="mn-yanik">
+      <div class="mn-ayna"></div><div class="mn-ayna mn-yanik"></div><img alt="" class="mn-soguk"><img alt="" class="mn-yanik">
       <canvas class="mn-cHayvan" width="1920" height="1080" aria-hidden="true"></canvas><canvas class="mn-cKar" width="1600" height="900" aria-hidden="true"></canvas>
       <div class="mn-titrek"></div><div class="mn-karart"></div><canvas class="mn-cBugu" width="1600" height="900" aria-hidden="true"></canvas>
       <button class="mn-basla"><span class="mn-oku"></span></button>
@@ -21,11 +27,12 @@
       <form class="mn-yuz mn-katil" aria-label="Masaya katıl"><h2>Masaya katıl</h2>
         <label class="mn-kutucuk">Adın<input name="ad" maxlength="30" autocomplete="off" placeholder="Masada böyle görünürsün"></label>
         <label class="mn-kutucuk">Masa kodu<input name="kod" class="kod" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123"></label>
-        <p class="mn-hata" role="alert"></p>
+        ${AKTAR}<p class="mn-hata" role="alert"></p>
         <div class="mn-alt"><button class="mn-yap">Katıl</button><button type="button" class="mn-geri">Geri</button></div></form>
       <form class="mn-yuz mn-kur" aria-label="Masa kur"><h2>Masa kur</h2>
         <p class="mn-p">DM sen olursun. Çıkan kodu arkadaşlarına gönderirsin, onlar da "Masaya katıl" ile gelir.</p>
         <label class="mn-kutucuk">Adın<input name="ad" maxlength="30" autocomplete="off" placeholder="Masada böyle görünürsün"></label>
+        ${AKTAR}<p class="mn-hata" role="alert"></p>
         <div class="mn-alt"><button class="mn-yap">Masayı kur</button><button type="button" class="mn-geri">Geri</button></div></form>
       <section class="mn-yuz mn-ayar" aria-label="Ayarlar"><h2>Ayarlar</h2>
         ${[['ana', 'Ana ses'], ['muzik', 'Müzik'], ['ortam', 'Hanın sesi'], ['efekt', 'Efektler']].map(([k, ad]) => `<label class="mn-satir">${ad}<input type="range" min="0" max="100" data-ses="${k}"></label>`).join('')}
@@ -50,7 +57,7 @@
   function kur(s, a) {
     s.innerHTML = KALIP; s.classList.add('mn');
     const $ = q => s.querySelector(q), $$ = q => [...s.querySelectorAll(q)], y16 = yol(1600, 900), y19 = yol(1920, 1080), azalt = a.azalt;
-    const sicak = $('.mn-yanik'), soguk = $('.mn-soguk'), on = new Image(), buguR = new Image();
+    const sicak = $('img.mn-yanik'), soguk = $('.mn-soguk'), on = new Image(), buguR = new Image();
     let calis = false, hazir = null, yagsin = a.tercih('kar', 1), saat = [];
     s.style.setProperty('--mx', Y.mum[0] * 100 + '%'); s.style.setProperty('--my', Y.mum[1] * 100 + '%');
 
@@ -156,7 +163,7 @@
       if (k === 'menu') satirlar();
       if (k === 'ayar') { $$('[data-ses]').forEach(i => { i.value = Math.round(a.sesAl(i.dataset.ses) * 100); }); $$('.mn-sec3').forEach(g => basili(g, a.tercih(g.dataset.ay, 1))); }
       if (k === 'yapim' && !$('.mn-kayan').childElementCount) $('.mn-kayan').innerHTML = a.yapimcilar();
-      if (k === 'katil' || k === 'kur') { const f = $('.mn-' + k); f.ad.value = a.ad(); if (f.kod) { f.kod.value = a.kod(); $('.mn-hata').textContent = ''; } }
+      if (k === 'katil' || k === 'kur') { const f = $('.mn-' + k); f.ad.value = a.ad(); if (f.kod) f.kod.value = a.kod(); f.querySelector('.mn-hata').textContent = ''; aktarYaz(f); }
       const b = $({ menu: '.mn-menu .sec', katil: '.mn-katil input', kur: '.mn-kur input', ayar: '.mn-ayar input', yapim: '.mn-kayan' }[k]);
       setTimeout(() => b && b.focus({ preventScroll: true, focusVisible: false }), 60);
     }
@@ -170,19 +177,31 @@
     }
     const sec = k => (['ayar', 'yapim', 'katil', 'kur'].includes(k) ? yuz(k) : a.sec(k));
     $$('.mn-geri').forEach(b => { b.onclick = () => yuz('menu'); });
-    $('.mn-katil').onsubmit = e => { e.preventDefault(); const f = e.target, h = a.sec('katil', { ad: f.ad.value, kod: f.kod.value }); if (h) { $('.mn-hata').textContent = h; f.kod.focus(); } };
-    $('.mn-kur').onsubmit = e => { e.preventDefault(); a.sec('kur', { ad: e.target.ad.value }); };
+    function aktarYaz(f) {
+      const var_ = a.aktarVar(); f.au.value = f.ap.value = ''; f.querySelector('.mn-aktar').open = false; f.querySelector('.mn-aktarVar').hidden = !var_;
+      f.querySelector('.mn-aktarNe').textContent = f.kod ? 'Bilgiyi DM verir. DM\'in davet linkiyle geldiysen yazman gerekmez.' : 'Bir kez yaz: davet linkin bilgiyi arkadaşlarına taşır. Linki yalnızca özelden gönder.';
+    }
+    for (const k of ['katil', 'kur']) {
+      const f = $('.mn-' + k), hata = (h, el) => { f.querySelector('.mn-hata').textContent = h; el.focus(); };
+      f.onsubmit = e => {
+        e.preventDefault(); const u = f.au.value.trim(), p = f.ap.value.trim();
+        if (!u !== !p) { f.querySelector('.mn-aktar').open = true; hata('Aktarıcının kullanıcı adı ve şifresi birlikte yazılmalı.', u ? f.ap : f.au); return; }
+        const h = a.sec(k, { ad: f.ad.value, kod: f.kod ? f.kod.value : '', aktar: u ? { u, p } : null }); if (h) hata(h, f.kod);
+      };
+      f.querySelector('.mn-aktarSil').onclick = () => { a.aktarSil(); aktarYaz(f); };
+    }
     $$('[data-ses]').forEach(i => { i.oninput = () => { a.sesKoy(i.dataset.ses, +i.value / 100); $$('[data-ses]').forEach(q => { if (q !== i) q.value = Math.round(a.sesAl(q.dataset.ses) * 100); }); }; });
     $$('.mn-sec3').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; basili(g, b.dataset.v); a.tercihKoy(g.dataset.ay, +b.dataset.v); if (g.dataset.ay === 'kar') yagsin = +b.dataset.v; else s.style.setProperty('--boy', b.dataset.v); }; });
-    s.addEventListener('keydown', e => {
-      if (!s.classList.contains('acik') || s.classList.contains('yukle')) return;
+    s.addEventListener('click', e => { if (!basladi && !basla.contains(e.target) && basla.onclick) basla.onclick(); });   // sahnenin dışında kalan karanlığa basınca da başlar
+    document.addEventListener('keydown', e => {                        // belgede dinlenir: boş bir yere basılınca odak menüden çıksa da klavye çalışsın
+      if (!acik() || !s.classList.contains('acik') || s.classList.contains('yukle')) return;
       if (e.key === 'Escape' && s.dataset.yuz !== 'menu') { e.stopPropagation(); yuz('menu'); return; }
       const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d || s.dataset.yuz !== 'menu') return;
       e.preventDefault(); const l = $$('.mn-menu button'); l[(l.findIndex(b => b.classList.contains('sec')) + d + l.length) % l.length].focus();
-    });
+    }, true);
 
     /* akış */
-    let disari = [], kapan = 0;
+    let disari = [], kapan = 0, basladi = false;
     const kilitle = v => { if (v) { disari = [...document.body.children].filter(el => el !== s && !el.inert && el.tagName !== 'SCRIPT'); disari.forEach(el => { el.inert = true; }); } else { disari.forEach(el => { el.inert = false; }); disari = []; } };   // menü açıkken klavye arkadaki sayfaya geçmesin
     function indir() {                                                 // görseller ancak menü açılınca iner
       if (hazir) return hazir;
@@ -191,16 +210,16 @@
       return (hazir = Promise.all([soguk.decode(), buguR.decode(), document.fonts.load('600 50px Eczar', 'Başlamak için tıkla')]).catch(() => {}));
     }
     async function ac({ bugu = true, yazi = ['Başlamak', 'için tıkla'], tikla = null } = {}) {
-      clearTimeout(kapan); s.className = 'mn'; s.hidden = false; s.dataset.yuz = 'menu'; s.style.setProperty('--boy', a.tercih('boy', 1)); $('.mn-oku').textContent = yazi.join(' '); kilitle(true);
+      clearTimeout(kapan); basladi = false; s.className = 'mn'; s.hidden = false; s.dataset.yuz = 'menu'; s.style.setProperty('--boy', a.tercih('boy', 1)); $('.mn-oku').textContent = yazi.join(' '); kilitle(true);
       basla.onclick = () => baslat(tikla);
       await indir(); if (s.hidden) return;
       if (!calis) { calis = true; onceki = performance.now(); if (azalt()) karCiz(0, 0); requestAnimationFrame(dongu); }
       for (const h of Object.values(hayvanlar)) { clearTimeout(h.z); h.git(); } hayvanlar.geyik.gel();
-      if (bugu) { buguKur(yazi); basla.focus({ preventScroll: true, focusVisible: false }); } else { bx.clearRect(0, 0, 1600, 900); s.classList.add('acik'); yuz('menu'); hayvanlar.kus.don(7); }
+      if (bugu) { buguKur(yazi); basla.focus({ preventScroll: true, focusVisible: false }); } else { basladi = true; bx.clearRect(0, 0, 1600, 900); s.classList.add('acik'); yuz('menu'); hayvanlar.kus.don(7); }
     }
     function baslat(tikla) {
-      if (s.classList.contains('acik')) return;
-      a.basladi();
+      if (basladi) return;                                               // çift tıklama iki kez başlatmasın
+      basladi = true; a.basladi();
       if (tikla) { buguCek(); saat = [setTimeout(tikla, azalt() ? 0 : 900)]; return; }      // davet linki: menüye uğramaz
       satirlar(); s.classList.add('acik'); buguCek(); saat = [setTimeout(() => { if (s.dataset.yuz === 'menu') yuz('menu'); }, azalt() ? 0 : 1200)]; hayvanlar.kus.don(7);
     }

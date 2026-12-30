@@ -8,8 +8,13 @@
 .mn button,.mn input{font:inherit;color:inherit}
 .mn button{background:none;border:0;cursor:pointer}
 .mn :focus-visible{outline:2px solid var(--mum);outline-offset:4px}
-/* sahne: ekranı hep kaplar; dar ekranda soldaki duvar kırpılır, pencere görünür kalır */
-.mn-sahne{--W:max(100vw,177.7778vh);position:absolute;width:var(--W);height:calc(var(--W)*.5625);left:calc((100vw - var(--W))*.62);top:calc((100vh - var(--W)*.5625)/2)}
+/* sahne: resmin boyu hep ekranın boyu kadardır; pencerenin eşiği (kupa, kitap, mumlar) hiçbir ekranda alttan kesilmez.
+   Geniş ekranda sağa yaslanır, solda kalan boşluğu duvarın aynadaki hâli doldurur; dar ekranda soldaki duvar kırpılır. */
+.mn{--W:177.7778vh}
+.mn-sahne{position:absolute;width:var(--W);height:calc(var(--W)*.5625);left:calc(100vw - var(--W));top:0}
+.mn-sahne>.mn-ayna{inset:auto;left:-100%;top:0;margin-left:1px;transform:scaleX(-1);background:url(../masa/menu/pencere-sonuk.webp) 0 0/100% 100%}
+.mn-sahne>.mn-ayna.mn-yanik{background-image:url(../masa/menu/pencere.webp)}
+.mn-sahne>.mn-karart{left:-100%;width:200%}
 .mn-sahne>*{position:absolute;inset:0;width:100%;height:100%}
 .mn-sahne canvas,.mn-titrek,.mn-karart,.mn-golge{pointer-events:none}
 .mn-yanik{opacity:0;transition:opacity 2.8s var(--akis)}.mn.acik .mn-yanik{opacity:1}
@@ -35,6 +40,9 @@
 .mn-menu button.sec{color:var(--mum);translate:1.05em 0}
 .mn-menu .kucuk{font-size:1.55em}.mn-menu .ara{margin-top:.6em}
 .mn-menu svg{position:absolute;left:-1em;top:.16em;width:.55em;height:.9em;fill:var(--mum);opacity:0;transition:opacity .25s}.mn-menu .sec svg{opacity:1}
+/* aktarıcı kutusu (Masaya katıl, Masa kur) */
+.mn-katil,.mn-kur{overflow:auto;scrollbar-color:#4a5f53 transparent}
+.mn-aktar{font-size:max(1.1em,14px);line-height:1.5;color:var(--tas);margin-bottom:1em;max-width:46ch}.mn-aktar summary{cursor:pointer;color:var(--gumus);padding:.3em 0}.mn-aktar p{margin:.4em 0 .8em}.mn-aktar .mn-kutucuk{font-size:1em}.mn .mn-aktar button{text-decoration:underline;padding:.3em 0}
 .mn-yuz h2{font:600 2.5em/1.1 Eczar,serif;color:#e6ebef;margin-bottom:.6em}
 .mn-satir{display:grid;grid-template-columns:10em 1fr;align-items:center;font-size:max(1.25em,14px);min-height:2.45em;border-top:1px solid #26352c}
 .mn .mn-satir input[type=range]{border:0;background:none;box-shadow:none;padding:0;width:100%;accent-color:var(--mum);height:2em;cursor:pointer}
@@ -48,7 +56,7 @@
 .mn .mn-kutucuk input:focus{border-color:var(--mum);box-shadow:none}.mn-kutucuk input::placeholder{color:#8d9a92}.mn-kutucuk .kod{letter-spacing:.14em;text-transform:uppercase}
 .mn-hata{font-size:max(1.1em,14px);color:#f0b9ae;min-height:1.5em}
 .mn-kayan{max-height:calc(var(--e)*20);overflow:auto;padding-right:1em;font-size:max(1.1em,14px);line-height:1.6;color:var(--tas);user-select:text;scrollbar-color:#4a5f53 transparent}
-.mn-kayan a{color:var(--gumus)}.mn-kayan b{display:block;color:var(--gumus)}.mn-kayan ul{padding-left:1.1em}.mn-kayan>*+*{margin-top:.8em}.mn-kayan summary{cursor:pointer;color:var(--gumus)}
+.mn-kayan a{color:var(--gumus)}.mn-kayan b{display:block;color:var(--gumus)}.mn-kayan ul{padding-left:1.1em}.mn-kayan>*+*{margin-top:.8em}.mn-kayan summary{cursor:pointer;color:var(--gumus)}.mn-kayan p+p{margin-top:.8em}.mn-kayan li{margin-top:.35em}
 /* yükleme ekranı */
 .mn-yuk{position:absolute;inset:0;z-index:4;background:var(--gece);display:grid;align-content:end;padding:0 calc(var(--e)*8) calc(var(--e)*6);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 .mn.yukle .mn-yuk{opacity:1;visibility:visible;transition:opacity .6s .15s}
@@ -56,14 +64,24 @@
 .mn-ipucu{font-size:max(calc(var(--e)*1.5),16px);line-height:1.5;max-width:56ch;margin:calc(var(--e)*1.4) 0 calc(var(--e)*3.4)}
 .mn-cizgi{height:3px;background:#24342b}.mn-cizgi i{display:block;height:100%;background:var(--mum);transform-origin:left;transform:scaleX(0)}
 .mn-adim{font-size:max(calc(var(--e)*1.1),13px);color:var(--tas);margin-top:calc(var(--e)*.9);min-height:1.4em}
-/* dik ekran (telefon): pencere ortada, menü altta */
-@media (max-aspect-ratio:1/1){
-  .mn{--e:10px}
-  .mn-sahne{left:calc(50vw - var(--W)*.675);top:calc(50vh - var(--W)*.34)}
-  .mn-golge{background:linear-gradient(transparent 22%,rgba(11,18,14,.86) 46%,var(--gece) 80%)}
-  .mn-kutu{top:auto;bottom:24px;height:auto;display:grid;padding:0 24px}
-  .mn-ad{position:static;font-size:44px;margin-bottom:20px;opacity:0;transition:opacity 1s}.mn.acik .mn-ad{opacity:1}
-  .mn-yuz{position:static;grid-area:2/1;width:100%;max-height:none;align-self:end}
-  .mn-menu button{--ic:calc((44px - 1.15em)/2);padding-block:var(--ic)}.mn-menu svg{top:calc((44px - 1.15em)/2 + .06em)}.mn-kayan{max-height:44vh}
+/* kareye yakın ekran: soldaki duvarın bir kısmı kırpılır, mumun ucu dışarıda kalabilir; menüye yer açılır */
+@media (max-aspect-ratio:3/2){.mn-sahne{left:calc((100vw - var(--W))*.75)}}
+/* çok basık pencere: yazılar sığsın diye boşluklar küçülür */
+@media (max-height:470px) and (min-aspect-ratio:5/4){
+  .mn{--e:max(1.7778vh,5.6px)}
+  .mn-ad{top:calc(var(--e)*5)}.mn-yuz{top:calc(var(--e)*13);max-height:calc(var(--e)*41);width:max(calc(var(--e)*33),300px)}
+  .mn-menu{gap:.5em}.mn-menu button{font-size:max(2.1em,16px)}.mn-menu .kucuk{font-size:max(1.55em,13px)}
 }
+/* dik ya da kare pencere, telefon: pencere üstte bütün görünür, menü altında. --B: pencere resminin boyu (menüden artan yer) */
+@media (max-aspect-ratio:5/4){
+  .mn{--e:10px;--B:min(97vw,max(100vh - 390px,43vw));--W:calc(var(--B)*1.7778)}
+  .mn-sahne{left:calc(100vw - var(--W))}
+  .mn-golge{background:linear-gradient(transparent calc(var(--B)*.955),var(--gece) var(--B))}
+  .mn-kutu{top:min(var(--B) + 10px,100vh - 380px);bottom:12px;height:auto;display:grid;grid-template-rows:auto minmax(0,1fr);padding:0 24px}
+  .mn-ad{position:static;font-size:calc(var(--e)*4.4);margin-bottom:18px;opacity:0;transition:opacity 1s}.mn.acik .mn-ad{opacity:1}
+  .mn-yuz{position:static;grid-area:2/1;width:min(100%,460px);max-height:100%;align-self:start}
+  .mn-yuz h2{margin-bottom:.35em}.mn-kutucuk{margin-bottom:.6em}.mn-aktar{margin-bottom:.3em}.mn-alt{margin-top:.5em}.mn-katil .mn-hata:empty,.mn-kur .mn-hata:empty{min-height:0}
+  .mn-menu button{--ic:calc((44px - 1.15em)/2);padding-block:var(--ic)}.mn-menu svg{top:calc((44px - 1.15em)/2 + .06em)}.mn-kayan{max-height:calc(100vh - min(var(--B) + 10px,100vh - 380px) - 190px)}
+}
+@media (max-aspect-ratio:5/4) and (min-width:700px){.mn{--e:12px}}
 @media (prefers-reduced-motion:reduce){.mn-titrek{animation:none!important}.mn *{transition-duration:.01s!important;transition-delay:0s!important}}
