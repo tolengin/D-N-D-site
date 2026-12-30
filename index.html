@@ -2760,6 +2760,7 @@ body.tv-full #tableView{height:100dvh}
 <!-- ═════════ ANA MENÜ (menu/menu.js doldurur; BÖLÜM 11d) ═════════ -->
 <div id="menu" role="dialog" aria-label="Ana menü" hidden></div>
 <div id="karakterKat" class="ke-kat" role="dialog" aria-modal="true" aria-label="Karakterin" hidden></div><!-- karakter ekranı (karakter/ekran.js) -->
+<div class="sec-pop" id="secPop" role="listbox" hidden></div><!-- Tür / sınıf / geçmiş listesi (2026-11-12, secAc): hem kâğıtta hem Kâğıdım'da açılır; yazılı değer tam eşleşiyorsa hepsi görünür -->
 <div id="defterKat" class="df-kat" hidden></div><!-- DM'in okuduğu defter (karakter/defter.js) -->
 
 <!-- ═════════ ESKİ AÇILIŞ: hanın kapısı ve uçuş. Yalnızca ?acilis=1 ile (Behance fragmanı çekilene kadar duruyor) ═════════ -->
@@ -3132,7 +3133,7 @@ body.tv-full #tableView{height:100dvh}
         <!-- NPC'ler (2026-11-26, R4 madde 30): yalnızca DM'de. Konuşan NPC'ler: resim, ad, iş, dükkan; "Konuş" herkesin ekranına kart çıkarır -->
         <button class="btn sm" id="tvKisi" data-act="ks-ac" aria-pressed="false" title="NPC'ler: resim ve ad yükle, dükkana çalışan koy, konuş" hidden><svg class="ic"><use href="#i-konus"/></svg><span>NPC'ler</span></button>
         <!-- Karakter kağıdını açar: kamera koltuğa yaklaşır, kağıt masanın üstünde açılır (madde 7) -->
-        <button class="btn sm" id="tvKagit" data-act="mode-sheet" title="Karakter kağıdını aç"><svg class="ic"><use href="#i-scroll"/></svg><span>Kağıdım</span></button>
+        <button class="btn sm" id="tvKagit" data-act="mode-sheet" title="Karakter kağıdını aç"><svg class="ic"><use href="#i-scroll"/></svg><span>Kâğıdım</span></button>
         <!-- Harita (BÖLÜM 10d): DM yükler, herkes görür; oyuncuda DM bir harita paylaşınca görünür -->
         <button class="btn sm" id="tvHarita" data-act="hr-ac" aria-pressed="false" hidden><svg class="ic"><use href="#i-konum"/></svg><span>Harita</span></button>
         <!-- Pazar (2026-11-10, BÖLÜM 10g): DM'de hep (pazarı kurar), oyuncuda DM pazarı açınca görünür -->
@@ -3335,7 +3336,6 @@ body.tv-full #tableView{height:100dvh}
         <button class="btn sm" data-act="apply-class">Bu ayarları uygula</button>
       </div>
       <datalist id="dl-species"></datalist><datalist id="dl-class"></datalist><datalist id="dl-bg"></datalist>
-      <div class="sec-pop" id="secPop" role="listbox" hidden></div><!-- Tür / sınıf / geçmiş listesi (2026-11-12, secAc): yazılı değer tam eşleşiyorsa hepsi görünür -->
     </div>
 
     <div class="hero-side">
@@ -3907,7 +3907,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
-<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
+<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -4564,7 +4564,7 @@ const TUR_OZ = {
     [1, 'Naturally Stealthy', 'Doğuştan gizli', () => 'Seni yalnızca senden en az bir boy büyük bir yaratık örtüyor olsa bile Hide (saklanma) eylemini yapabilirsin.'],
   ] },
   Human: { boy: 'Medium (1,2–2,1 m) ya da Small (0,6–1,2 m), sen seçersin', hiz: 30, oz: [
-    [1, 'Resourceful', 'Becerikli', () => 'Her uzun dinlenmeden sonra Heroic Inspiration (ilham) kazanırsın: kağıttaki yıldız kendiliğinden yanar.'],
+    [1, 'Resourceful', 'Becerikli', () => 'Her uzun dinlenmeden sonra Heroic Inspiration (ilham) kazanırsın: ilham işaretin kendiliğinden yanar.'],
     [1, 'Skillful', 'Hünerli', () => 'Seçtiğin bir beceride yetkin olursun. Seçince Beceriler\'de işaretlenir.', ['beceri']],
     [1, 'Versatile', 'Çok yönlü', () => 'Bir başlangıç hüneri (Origin feat) seçersin; Skilled önerilir. Hünerler bölümüne ekle.'],
   ] },
@@ -4601,10 +4601,10 @@ function turHaklar(h) {                                                // hakLis
 function turOzCiz() {                                                  // kağıdın Özellikler sekmesi (refresh'ten)
   const el = $('#turOz'); if (!el) return;
   if (el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;
-  const ad = deger(C.species).trim(), x = turBaglam(), v = TUR_OZ[x.k], not = $('[data-bind="traits"]');
+  const ad = deger(C.species).trim(), x = turBaglam(), v = TUR_OZ[x.k], not = $('#sheet [data-bind="traits"]');
   if (not) not.placeholder = v ? 'Panelde olmayanlar ya da kendi notların (ör. dillerin, görünüşün).' : 'Türünden gelen özellikler. Örnek: Darkvision 60 ft…';
-  if (!ad) { el.innerHTML = '<p class="hint always">Türünü kağıdın başına yazınca (ör. Elf) türünün bütün özellikleri burada görünür.</p>'; return; }
-  if (!v) { el.innerHTML = `<p class="hint always tur-yok"><b>${esc(ad)}</b> SRD 5.2.1'de yok, bu yüzden site özelliklerini yazamıyor. Kitabından ya da kendi hesabından bakıp aşağıdaki <b>Species traits</b> kutusuna kendin yaz.</p>`; return; }
+  if (!ad) { el.innerHTML = '<p class="hint always">Türünü yazınca (ör. Elf) türünün bütün özellikleri burada görünür.</p>'; return; }
+  if (!v) { el.innerHTML = `<p class="hint always tur-yok"><b>${esc(ad)}</b> SRD 5.2.1'de yok, bu yüzden site özelliklerini yazamıyor. Kitabından ya da kendi hesabından bakıp türünle ilgili notlara kendin yaz.</p>`; return; }
   const secHtml = (set, alan) => { const T = TUR_SECENEK[alan === 'soy' ? set : alan], cur = x.s[alan] || '';
     const liste = alan === 'beceri' ? Object.fromEntries(SKILLS.map(s => [s.k, [`${s.en} · ${s.tr}`]])) : T ? T.liste : {};
     const etiket = alan === 'beceri' ? (en, y) => y[0] : T.etiket;
@@ -5341,7 +5341,7 @@ function sinifOzCiz() {                                               // refresh
   if (el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return;   // seçerken yeniden çizme
   if (el.querySelector('.ss-liste:not([hidden])')) return;                                            // silah listesi açıkken yeniden çizme
   const cl = findClass(), v = cl && SINIF_OZ[cl.name];
-  if (!v) { el.innerHTML = '<p class="hint">Sınıfını kağıdın başına yazınca (ör. Fighter) o sınıfın bütün özellikleri burada görünür: aldıkların ve sonraki seviyelerde gelecekler.</p>'; return; }
+  if (!v) { el.innerHTML = '<p class="hint">Sınıfını yazınca (ör. Fighter) o sınıfın bütün özellikleri burada görünür: aldıkların ve sonraki seviyelerde gelecekler.</p>'; return; }
   const l = int(C.level), benim = deger(C.subclass), altBaska = !!benim && benim.toLowerCase() !== v.alt.toLowerCase();
   const asi = ASI_SEVIYE[cl.name] || ASI_OLAGAN;
   const tum = v.oz.map(o => ({ o }))
@@ -5365,7 +5365,7 @@ function gecOzCiz() {
   const el = $('#gecOz'); if (!el) return;
   const ad = deger(C.background).trim(), k = gecKey(), g = OL_GECMIS[k];
   const bas = `<div class="so-bas"><h3>${esc(k || ad || 'Background')}${ad ? ' background' : ''}<em>Geçmişin${g ? ' · ' + esc(g.tr) : ''}: maceradan önceki hayatın</em></h3></div>`;
-  if (!ad) { el.innerHTML = '<p class="hint always">Geçmişini kağıdın başına yazınca (ör. Soldier) ne verdiği burada görünür.</p>'; return; }
+  if (!ad) { el.innerHTML = '<p class="hint always">Geçmişini seçince (ör. Soldier) ne verdiği burada görünür.</p>'; return; }
   if (!g || g.srd === false) { el.innerHTML = bas + `<p class="hint always tur-yok"><b>${esc(ad)}</b> SRD 5.2.1'de yok. Bir geçmiş genelde üç yetenekten birine +2 birine +1 (ya da üçüne +1), bir başlangıç hüneri, iki beceri, bir alet ve başlangıç eşyası verir. Seninkinin verdiklerini DM'inle konuşup Hünerler'e, Beceriler'e ve Eğitim'e kendin yaz.</p>`; return; }
   const h = hunerBul(g.huner), sat = (en, tr, d) => `<li class="so"><span class="so-sv" title="1. seviye">1</span><div><b>${esc(tr)}</b> <i>${esc(en)}</i><p>${d}</p></div></li>`;
   el.innerHTML = bas + `<ol class="so-liste">
@@ -5383,7 +5383,7 @@ function hunerSecCiz() {
     `<option value="${esc(h[1])}"${var_.has(h[1]) && !h[5] ? ' disabled' : ''}>${esc(hunerAd(h))}${h[3] ? ' · ' + esc(h[3]) : ''}${var_.has(h[1]) && !h[5] ? ' · alındı' : ''}</option>`).join('')}</optgroup>`).join('');
 }
 document.addEventListener('change', e => {
-  if (e.target.id !== 'hunerSec' || mode === 'peek') return;
+  if (!e.target.matches('.huner-sec') || mode === 'peek') return;
   const h = HUNERLER.find(x => x[1] === e.target.value); e.target.value = ''; e.target.blur();
   if (!h) return;
   const l = int(C.level), en = { genel: 4, boon: 19 }[h[0]] || 1;
@@ -5839,7 +5839,7 @@ const skillOpt = k => ({ kural: { tur: 'yetenek', ab: SKILL[k].ab, skill: k }, g
 /* Sayfadaki zar düğmelerinin hepsi buraya gelir */
 function doRoll(btn) {
   const kind = btn.dataset.roll, k = btn.dataset.k;
-  const row = btn.closest('.li, [data-row]');          // kağıttaki satır ya da masadaki kutumdaki satır
+  const row = btn.closest('.li, [data-row], .kg li[data-list]');          // kağıttaki satır ya da masadaki kutumdaki satır
   const i = row ? int(row.dataset.i) : -1;
 
   if (kind === 'ability' || kind === 'save' || kind === 'skill') zrAt(C, kind + ':' + k);   // yetenek, kurtarma, beceri: tek yol (BÖLÜM 10j)
@@ -6505,7 +6505,7 @@ $('#lvIc').addEventListener('change', e => {
 });
 $('#lvModal').addEventListener('click', e => { if (e.target.id === 'lvModal') lvKapa(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lvModal').hidden) { e.stopPropagation(); lvKapa(); } }, true);
-function rowOf(el) { const row = el.closest('.li'); return row ? { list: row.dataset.list, i: int(row.dataset.i), row } : null; }
+function rowOf(el) { const row = el.closest('.li, .kg li[data-list]'); return row ? { list: row.dataset.list, i: int(row.dataset.i), row } : null; }
 function setTab(tab) {
   if (!$(`.panel[data-panel="${tab}"]`)) tab = 'actions';
   store.tab = tab;
@@ -6564,7 +6564,7 @@ const ACTIONS = {
   'prof-skill': b => { C.skills[b.dataset.k] = (int(C.skills[b.dataset.k]) + 1) % 3; changed(); },
 
   hp: b => {
-    const inp = b.dataset.src === 'me' ? $('#meAmount') : $('#hpAmount'), n = Math.max(0, int(inp.value));
+    const inp = b.closest('.kg') ? $('.kg-mik') : b.dataset.src === 'me' ? $('#meAmount') : $('#hpAmount'), n = Math.max(0, int(inp.value));
     if (!n) { inp.focus(); notify('Önce miktarı yaz', 'Kutuya sayıyı gir, sonra düğmeye bas.'); return; }
     if (b.dataset.k === 'dmg') {
       const dog = !!($(b.dataset.src === 'me' ? '#meDogrudan' : '#hpDogrudan') || {}).checked, t = hasarDus(C, n, dog), ks = konsHasar(C, n);
@@ -6681,8 +6681,8 @@ const ACTIONS = {
   'chars-close': () => openDrawer(false),
   'char-pick': b => { switchChar(b.dataset.id); openDrawer(false); toTop(); },
   // Yeni karakter boş gelir, doldurulsun diye her zaman kağıda geçilir
-  'char-yeni': () => { openDrawer(false); if (mode !== 'sheet') setMode('sheet'); olAc(); },   // adım adım oluşturma (içinde "Boş kağıt" da var)
-  'char-new': () => { const c = addChar(blankChar()); switchChar(c.id); openDrawer(false); if (mode !== 'sheet') setMode('sheet'); window.scrollTo({ top:0 }); $('.name-input').focus(); },
+  'char-yeni': () => { openDrawer(false); if (mode !== 'sheet') { setMode('sheet'); measureTablebar(); } olAc(); },   // adım adım oluşturma (içinde "Boş kağıt" da var)
+  'char-new': () => { const c = addChar(blankChar()); switchChar(c.id); openDrawer(false); if (defterli()) { karAc('kagit'); $('.kg-ad').focus(); return; } if (mode !== 'sheet') setMode('sheet'); window.scrollTo({ top:0 }); $('.name-input').focus(); },
   'char-del': async b => {
     const c = store.chars[b.dataset.id]; if (!c) return;
     if (!await confirmBox(`“${c.name.trim() || 'İsimsiz karakter'}” silinsin mi? Bu işlem geri alınamaz.`, 'Sil')) return;
@@ -6854,10 +6854,40 @@ function karModel(c, el) {
   const k = i => { const e = i >= 0 && atkSilah(c.attacks[i]); return e ? e.k : ''; }, dosya = c.look === 'f' && ['monk', 'paladin'].includes(ad) ? ad + '_k' : ad;   // kadın hâli yalnızca bu ikisinde var
   return { ad: dosya, sinif: ad, boy: ad === 'wizard' ? 1.18 : 1, tut: KARAKTER.tutus(ad, { sag: k(el.sag), sol: k(el.sol), iki: el.iki, kalkan: el.kalkan >= 0 }) };   // büyücünün şapkası uzun
 }
-/* Kâğıdım (karakter/kagit.js, 2026-12-30): puanlar, kurtarma zarları, 18 yetenek. Büyüler, özellikler ve kalanlar "Ayrıntılı kâğıt"ta (eski tam kâğıt). */
+/* Kâğıdım (karakter/kagit.js ve bolumler.js, 2026-12-30): açık defter. Oyuncunun bütün kâğıdı burada: Puanlar, Savaş, Büyüler, Envanter, Özellikler, Hikâye, Notlar.
+   Eski tam kâğıt (#sheet) oyuncuya artık açılmaz; yalnızca DM'de (oyuncunun kâğıdını izlerken ve kendi kağıtlarında) ve karakter oluştururken durur. */
+const defterli = () => store.net.role !== 'dm' && !!window.KARAKTER;
+function karBolum(c, k) {                                             // açık bölümün verisi (bolumler.js → parca)
+  if (k === 'savas') {
+    const u = silahsiz();
+    return { can: int(c.hp.cur), max: Math.max(0, int(c.hp.max)), canNot: olu(c) ? oluNeden(c) : int(c.hp.cur) <= 0 ? 'Baygınsın. Her turunun başında ölüm zarı at.' : '', ini: sign(mod('dex') + int(c.initBonus)),
+      hdKalan: Math.max(0, int(c.level) - int(c.hdUsed)), seviye: int(c.level), hdTur: c.hitDie, ds: { s: int(c.ds.s), f: int(c.ds.f) }, ilham: !!c.insp,
+      kosul: CONDS.map(x => ({ k: x.k, en: x.en, tr: x.tr, d: x.d, on: c.conds.includes(x.k) })), bitkin: int(c.exh), bitkinNot: int(c.exh) >= 6 ? 'Karakter ölür.' : int(c.exh) ? `Zarların −${2 * c.exh}, hızın −${5 * c.exh} ft.` : 'Dinçsin.',
+      sal: c.attacks.map((a, i) => { const e = atkSilah(a); return { i, ad: deger(a.name), not: [a.el ? EL_AD[a.el] : '', deger(a.note)].filter(Boolean).join(', '), ic: e ? 'e-' + e.ic : 'i-hancer', b: sign(attackBonus(a)), dmg: deger(atkHasar(a)).replace(/bludgeoning|piercing|slashing/gi, x => Object.values(HASAR_TR).find(y => y[0] === x.toLowerCase())[1]), prof: !!a.prof }; }),
+      yumruk: { b: sign(u.vurus), dmg: u.dmg, zd: u.zd } };
+  }
+  if (k === 'buyu') {
+    const cl = findClass(), sa = c.spellAbility;
+    return { yet: sa, dc: sa ? 8 + pb() + mod(sa) : 0, sald: sa ? sign(pb() + mod(sa)) : '', ozet: $('#byOzet').innerHTML, doldur: cl && cl.cast ? `${cl.name}, ${int(c.level)}. seviye tablosuna göre` : '', yuva: c.slots.map(y => ({ t: int(y.t), u: int(y.u) })),
+      liste: c.spells.map((s, i) => { const b = buyuBul(s); return { i, lvl: int(s.lvl), ad: deger(s.name), tr: b ? b.t : deger(s.note), kisa: [deger(s.range), s.c ? 'konsantrasyon' : ''].filter(Boolean).join(', '), hep: s.kay === 'hep', prep: !!s.prep, c: !!s.c, r: !!s.r, m: !!s.m, acik: bySatirAcik(s) }; }).sort((a, b) => a.lvl - b.lvl || a.i - b.i) };
+  }
+  if (k === 'envanter') {
+    const gp = int(c.coins.cp) / 100 + int(c.coins.sp) / 10 + int(c.coins.ep) / 2 + int(c.coins.gp) + int(c.coins.pp) * 10;
+    return { toplam: `toplam ${tr(gp)} altın`, yuk: $('[data-out="carry"]').textContent, kitap: c.items.map((it, i) => kitapSatiri(c, it, i)).join(''),
+      liste: c.items.map((it, i) => { const e = esyaBul(it), z = zirhCoz(it), sl = silahMi(e), n = sl ? karSilah(c, it) : -1; return { i, ad: deger(it.name), tr: e ? e.tr : '', ne: esyaAciklama(it, e), ic: karIkon(it, e), n: int(it.qty), giy: !sl && !!(z || karYuva(e)), ust: !!it.eq, el: n >= 0 && c.attacks[n].el ? EL_AD[c.attacks[n].el] : '' }; }) };
+  }
+  if (k === 'ozellik') return { sinif: $('#sinifOz').innerHTML, tur: $('#turOz').innerHTML, gecmis: $('#gecOz').innerHTML, hunerSec: $('#hunerSec').innerHTML, huner: c.feats.map((x, i) => ({ i, ad: deger(x.name), d: deger(x.desc) })) };
+  if (k === 'hikaye') {
+    const d = xpDurum(c), cl = findClass(), eksik = cl && (c.hitDie !== cl.hd || cl.saves.some(s => !c.saves[s]) || (cl.sp && !c.spellAbility));
+    return { seviye: int(c.level), hazir: d.hazir, pct: Math.round(d.pct * 100), xpYazi: d.l >= 20 ? `${d.xp} XP, en yüksek seviye` : d.hazir ? `${d.xp} XP, seviye atlayabilirsin` : `${d.xp} / ${d.ust} XP`, geri: !!LV.geri && LV.geri.id === c.id, oneri: eksik ? `${cl.name} için can zarı, kurtarma zarları ve zırh eğitimi hazır.` : '',
+      resim: !!c.portrait, portre: Object.values(OL_PORTRE).flat().filter((p, i, a) => a.findIndex(x => x.k === p.k) === i).map(p => ({ k: p.k, src: portreYol(p.k), on: c.portrait === portreYol(p.k), ad: `${OL_TUR[p.tur].tr} portresi` })), yon: ALIGN.map(a => ({ k: a.k, tr: a.tr, d: a.d, on: c.alignment === a.k })) };
+  }
+  return { gun: c.defter.g.filter(g => g.l.length).slice(-4).reverse().map(g => ({ n: g.n, y: g.y, l: g.l.slice(-6).map(x => ({ i: x.i, m: x.m })) })) };
+}
 function karKagit(c) {
-  const g = deger(c.background).trim(), k = gecKey(c), adlar = BACKGROUNDS.map(b => [b, (OL_GECMIS[b] || {}).tr || '']), z = tv.recent.find(r => r.mine);
+  const bol = KARAKTER.bolum(), g = deger(c.background).trim(), k = gecKey(c), adlar = BACKGROUNDS.map(b => [b, (OL_GECMIS[b] || {}).tr || '']), z = tv.recent.find(r => r.mine);
   return {
+    bol, s: bol === 'puan' ? null : karBolum(c, bol),
     ad: c.name, alt: `${int(c.level)}. seviye ${[deger(c.species), deger(c.cls)].filter(Boolean).join(' ')}`.trim(), bos: !deger(c.species) && !deger(c.cls), hazir: xpDurum(c).hazir, resim: /^(data:image\/|masa\/)/.test(c.portrait) ? c.portrait : '',
     gecmis: k || g, gecmisler: g && !k && !BACKGROUNDS.includes(g) ? [[g, ''], ...adlar] : adlar,
     puan: ABIL.map(a => ({ k: a.k, en: a.en, tr: a.tr, ip: a.hint, s: int(c.abilities[a.k]), m: sign(mod(a.k)), kz: sign(saveBonus(a.k)), kl: saveYetkin(a.k) ? 1 : 0, koto: saveYetkin(a.k) && !c.saves[a.k] })),
@@ -6940,12 +6970,12 @@ function karAc(sek) {                                                 // aynı s
   if (tv.busy) { tvFlush(); if (mode === 'table') drawThrow(tv.recent[0], false); }   // havadaki zar arkada kalmasın
   esyaBagla(ownChar()); ses('kagit-ac'); document.body.classList.add('karakter-acik'); if (A3.s) A3.s.calis(false);
   if (kalkanda(ownChar()) && solDolu(ownChar())) notify('Kalkanın kolunda ama sol elin de dolu', 'İkisi birden olmaz. Çanta\'dan birini bırak.');   // eski kayıtlarda olabilir
-  KARAKTER.ac($('#karakterKat'), { veri: karVeri, detay: karDetay, defter: defterAyar, uc: karUc, kalite, azalt: () => reduceMotion.matches,
+  KARAKTER.ac($('#karakterKat'), { veri: karVeri, detay: karDetay, defter: defterAyar, uc: karUc, kalite, azalt: () => reduceMotion.matches, oku: yol => getPath(ownChar(), yol), secKapa: () => { const a = !$('#secPop').hidden; if (a) secKapa(); return a; },
     dar: () => matchMedia('(max-width:1199px),(max-aspect-ratio:1/1),(max-height:520px)').matches,
     is: (ne, i, x) => {
-      if (ne === 'ayrinti') { if (mode !== 'sheet') ACTIONS['mode-sheet'](); return; }
-      if (ne === 'olustur') { setMode('sheet'); measureTablebar(); ACTIONS['ol-ac'](); return; }
-      const yaz = (yol, v) => { setPath(C, yol, v); setInput(yol); changed(); };   // Kâğıdım: ayrıntılı kâğıttaki kutu da değişir
+      if (ne === 'cevir') { ses('kagit-ac'); return; }
+      if (ne === 'olustur') { setMode('sheet'); measureTablebar(); if (!OL) ACTIONS['ol-ac'](); return; }
+      const yaz = (yol, v) => { setPath(C, yol, v); setInput(yol); changed(); };
       if (ne === 'ad') { yaz('name', short(i, KAGIDIM.AD_EN)); renderChars(); return; }
       if (ne === 'gecmis') { yaz('background', short(i, 40)); return; }
       if (ne === 'puan') { if (ABIL.some(a => a.k === i)) yaz('abilities.' + i, clamp(int(C.abilities[i]) + x, 1, 30)); return; }
@@ -6957,12 +6987,12 @@ function karAc(sek) {                                                 // aynı s
       if (ne === 'el') { const j = x === 'ikisi' && int(it.qty) < 2 ? karIkiz(C, n) : -1; if (j >= 0) { const g = elResim(C); elKoy(n, 'sag', g); elKoy(j, 'sol', g); } else elKoy(n, x); }
       else if (ne === 'giy') { it.eq = !!x; if (zirhCoz(it)) zirhKusan(i, it.eq); else if (C.acOto) zirhUygula(C); ownYenile(C); }
     },
-    kapandi: () => { ses('kagit-kapa'); document.body.classList.remove('karakter-acik'); if (A3.s) A3.s.calis(true); tavKick(); } }, sek);
+    kapandi: () => { secKapa(); fillInputs(); renderLists(); ses('kagit-kapa'); document.body.classList.remove('karakter-acik'); if (A3.s) A3.s.calis(true); tavKick(); } }, sek);
 }
 Object.assign(ACTIONS, {
   defter: () => karAc('defter'),
   karakter: () => karAc('canta'),
-  kagidim: () => { if (store.net.role === 'dm' || !window.KARAKTER) ACTIONS['mode-sheet'](); else karAc('kagit'); },
+  kagidim: () => ACTIONS['mode-sheet'](),
   'defter-dm': b => {
     const p = net.players.get(b.dataset.pid); if (!window.DEFTER || store.net.role !== 'dm' || !p || !p.char) return;
     const bak = () => { const o = net.players.get(p.pid); return o && o.char ? DEFTER.paylas(o.char.defter) : DEFTER.bos(); };
@@ -7219,7 +7249,7 @@ function olAc() {
   olCiz(); olUst();
 }
 const olUst = () => { $('#sheet').scrollTop = 0; toTop(); };            // kağıt masada kendi içinde kayar
-function olKapa() { OL = null; document.body.classList.remove('olusturuyor'); $('#olustur').hidden = true; olUst(); }
+function olKapa() { OL = null; document.body.classList.remove('olusturuyor'); $('#olustur').hidden = true; olUst(); if (defterli() && mode === 'sheet') setMode('table'); }   // oyuncuda arkada eski kâğıt yok: masaya dönülür
 function olSinifSec(k) {                                               // sınıf değişince ona bağlı seçimler sıfırlanır
   if (OL.sinif === k) return;
   OL.sinif = k; OL.dizi = Object.assign({}, OL_SINIF[k].dizi); OL.beceri = []; olBonusOner();
@@ -7435,12 +7465,13 @@ function olBitir() {
   const c = olKur(), ad = c.name;
   olKapa(); store.welcomed = true;
   adopt(c);
+  if (defterli()) { karAc('kagit'); notify(`${ad} hazır`, 'Defterin açıldı. Sayılara basınca zar atılır, sağdaki ayraçlar öbür sayfaları açar.'); return; }
   notify(`${ad} hazır`, 'Sayılara basınca zar atılır. Kağıt Sade görünümde; her şeyi görmek için üstte "Tam".');
 }
 Object.assign(ACTIONS, {
   'ol-ac': () => olAc(),
   'ol-kapat': () => olKapa(),
-  'ol-bos': () => { olKapa(); store.welcomed = true; const c = blankChar(); c.view = 'tam'; adopt(c); $('.name-input').focus(); },
+  'ol-bos': () => { olKapa(); store.welcomed = true; const c = blankChar(); c.view = 'tam'; adopt(c); if (defterli()) { karAc('kagit'); $('.kg-ad').focus(); } else $('.name-input').focus(); },
   'ol-hazir': b => olHazir(b.dataset.k),
   'ol-kendim': () => { OL.adim = 1; OL.hepsi = false; olCiz(); },
   'ol-hepsi': () => { OL.hepsi = true; olCiz(); },
@@ -7913,7 +7944,7 @@ document.addEventListener('keydown', e => {                           // kağıt
   if (j < 0 || j >= C.items.length) return;
   const sira = C.items.map((_, n) => n); sira[i] = j; sira[j] = i;
   siralaUygula('items', sira);
-  const b = $(`#items [data-i="${j}"] .it-tut`); if (b) b.focus();
+  setTimeout(() => { const b = $(`${karAcik() ? '.kg-es' : '#items'} [data-i="${j}"] .it-tut`); if (b) b.focus(); }, 60);   // Kâğıdım bir sonraki karede yeniden çizilir
 });
 // ── Eşyaya ad verme (2026-12-22) ──
 // esyaBagla: eski kayıtlarda silahlara id verir, saldırı satırlarını aynı silahın satırına bağlar (a.iid).
@@ -8589,9 +8620,9 @@ function byCamSek(c) {                                                 // "Büy�
   }).join('');
   // 2026-12-22 (kullanıcının arkadaşı Ray of Sickness'ı bulamadı): kitapta olup hazırlanmamış büyüler camda görünmez; bunu söyle
   const hazirsiz = c.spells.filter(s => String(s.name || '').trim() && int(s.lvl) > 0 && !s.prep && s.kay !== 'hep');
-  const hzYazi = hazirsiz.length ? `<p class="mc-bos">Hazırlanmamış ${hazirsiz.length} büyün var (${esc(hazirsiz.slice(0, 3).map(s => s.name).join(', '))}${hazirsiz.length > 3 ? '…' : ''}): burada görünmez. <b>Kâğıdım</b> → Ayrıntılı kâğıt → Büyüler → "Büyü seç" → <b>Hazırla</b>.</p>` : '';
+  const hzYazi = hazirsiz.length ? `<p class="mc-bos">Hazırlanmamış ${hazirsiz.length} büyün var (${esc(hazirsiz.slice(0, 3).map(s => s.name).join(', '))}${hazirsiz.length > 3 ? '…' : ''}): burada görünmez. <b>Kâğıdım</b> → Büyüler → "Büyü seç" → <b>Hazırla</b>.</p>` : '';
   return `<section class="mc-sek" aria-label="Büyüler"><h3>Büyüler<em>Yap: yuva harcanır · hasar ve iyileştirme zarları yanında</em></h3>${ust}
-    ${satir ? `<ul class="mc-by">${satir}</ul>` : '<p class="mc-bos">Hazır büyün yok. <b>Kâğıdım</b> → Ayrıntılı kâğıt → Büyüler → "Büyü seç".</p>'}${hzYazi}</section>`;
+    ${satir ? `<ul class="mc-by">${satir}</ul>` : '<p class="mc-bos">Hazır büyün yok. <b>Kâğıdım</b> → Büyüler → "Büyü seç".</p>'}${hzYazi}</section>`;
 }
 Object.assign(ACTIONS, {
   'by-yap': b => { const li = b.closest('li'), sel = li && $('select.mc-yuva', li); byYap(int(b.dataset.i), sel ? int(sel.value) : 0); },
@@ -10016,7 +10047,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.b
 function setMode(m, pid) {
   const p = m === 'peek' ? net.players.get(pid) : null;
   if (m === 'peek' && !(p && p.char)) m = 'dm';
-  if (m !== 'sheet' && m !== 'table' && store.net.role !== 'dm') m = 'sheet';   // masa görünümü herkese açık (masada değilsen tek başına oturursun)
+  if (m !== 'sheet' && m !== 'table' && store.net.role !== 'dm') m = 'table';   // masa görünümü herkese açık (masada değilsen tek başına oturursun)
   clearTimeout(KAGIT.t);                                             // kamera yaklaşırken başka ekrana geçildiyse bekleyen açılış iptal
   if (mode === 'table' && m !== 'table') ses('kagit-ac');            // masadan kağıda (ya da DM ekranına): açılır; masaya dönünce kapanır
   else if (kagitUstte && m === 'table') ses('kagit-kapa');
@@ -10270,7 +10301,7 @@ Object.assign(ACTIONS, {
     store.net.code = newCode(); await startDM(); setMode('dm');
   },
   'mode-dm': () => { openTable(false); if (mode === 'table') kagitAc('dm'); else setMode('dm'); },
-  'mode-sheet': () => kagitAc(),
+  'mode-sheet': () => (defterli() ? karAc('kagit') : kagitAc()),
   'ust-sabit': () => { store.ustSabit = !store.ustSabit; save(); ustUI(); measureTablebar(); },
   'ust-ac': () => ustAc(!document.body.classList.contains('ust-acik')),
   'mode-table': () => { openTable(false); kagitUstte ? kagitKapa() : setMode('table'); },
@@ -16290,7 +16321,7 @@ const MENU = {
   sesKoy(k, v) { const a = sesAyar(); a[k] = clamp(v, 0, 1); if (!a.on) { a.on = true; sesBaslat(); } sesSeviye(0.2); save(); sesUI(); },
   kalite: kaliteNo, kaliteKoy, hud: hudOlcek, hudKoy(v) { store.hud = v; hudUygula(); save(); },
   aktarVar: () => !!aktarAl(), aktarSil: () => aktarKaydet(null),
-  yapimcilar: () => $$('#foot .emek').map(e => (e.tagName === 'DETAILS' ? `<details>${e.innerHTML}</details>` : `<div>${e.innerHTML}</div>`)).join(''),
+  yapimcilar: () => $$('#foot>*').map(e => (e.tagName === 'DETAILS' ? `<details>${e.innerHTML}</details>` : `<div>${e.innerHTML}</div>`)).join(''),
   satirlar() {
     const c = ownChar(), rol = store.net.role, ad = c.name.trim(), sub = [deger(c.species), deger(c.cls)].filter(Boolean).join(' ');
     const alt = rol === 'dm' ? `Masan açık: ${prettyCode(store.net.code)}` : `${ad || 'Adsız karakter'}, ${c.level}. seviye${sub ? ' ' + sub : ''}${rol ? `. Masa ${prettyCode(store.net.code)}` : ''}`;

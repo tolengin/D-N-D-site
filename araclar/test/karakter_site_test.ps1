@@ -1,4 +1,9 @@
-# Karakter ekraninin sitedeki denemesi: dort parca ayni anda (davranis, eller, ekran boylari, Kagidim). Tek parca: karakter_site_test.ps1 el
-$isler = $(if ($args) { $args } else { 'is', 'el', 'boy', 'kagit' }) | ForEach-Object { Start-Process node -ArgumentList "`"$PSScriptRoot\karakter_site_test.mjs`"", $_ -NoNewWindow -PassThru }
-$isler | ForEach-Object { $null = $_.Handle }; $isler | Wait-Process
-if ($isler | Where-Object { $_.ExitCode -ne 0 }) { exit 1 }
+# Karakter ekraninin sitedeki denemesi: yedi parca, iki takimda (her takim ayni anda; bilgisayar dolmasin diye hepsi birden degil). Tek parca: karakter_site_test.ps1 el
+$hata = 0
+$takimlar = $(if ($args) { , @($args) } else { @('is', 'el', 'boy', 'kagit'), @('bolum', 'buyu', 'bolboy') })
+foreach ($t in $takimlar) {
+  $isler = $t | ForEach-Object { Start-Process node -ArgumentList "`"$PSScriptRoot\karakter_site_test.mjs`"", $_ -NoNewWindow -PassThru }
+  $isler | ForEach-Object { $null = $_.Handle }; $isler | Wait-Process
+  if ($isler | Where-Object { $_.ExitCode -ne 0 }) { $hata = 1 }
+}
+exit $hata

@@ -76,7 +76,7 @@
 .mn-kutucuk input{display:block;width:min(100%,17em);margin-top:.35em;padding:.55em .7em;background:rgba(11,18,14,.8);border:1px solid #4a5f53;user-select:text}
 .mn .mn-kutucuk input:focus{border-color:var(--mum);box-shadow:none}.mn-kutucuk input::placeholder{color:#8d9a92}.mn-kutucuk .kod{letter-spacing:.14em;text-transform:uppercase}
 .mn-hata{font-size:max(1.1em,14px);color:#f0b9ae;min-height:1.5em}
-.mn-kayan{max-height:calc(var(--e)*20);overflow:auto;padding-right:1em;font-size:max(1.1em,14px);line-height:1.6;color:var(--tas);user-select:text;scrollbar-color:#4a5f53 transparent}
+.mn-kayan{max-height:calc(var(--e)*20);overflow-wrap:anywhere;overflow:auto;padding-right:1em;font-size:max(1.1em,14px);line-height:1.6;color:var(--tas);user-select:text;scrollbar-color:#4a5f53 transparent}
 .mn-kayan a{color:var(--gumus)}.mn-kayan b{display:block;color:var(--gumus)}.mn-kayan ul{padding-left:1.1em}.mn-kayan>*+*{margin-top:.8em}.mn-kayan summary{cursor:pointer;color:var(--gumus)}.mn-kayan p+p{margin-top:.8em}.mn-kayan li{margin-top:.35em}
 /* yükleme ekranı */
 .mn-yuk{position:absolute;inset:0;z-index:4;background:var(--gece);display:grid;align-content:end;padding:0 calc(var(--e)*8) calc(var(--e)*6);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
