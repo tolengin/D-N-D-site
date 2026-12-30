@@ -147,7 +147,7 @@ function kutular() {
 const TEK_SAYFA = '(max-width:999px),(max-height:599px),(max-aspect-ratio:1/1)';
 function kopya(x) {
   const g = $('.kg-sy.' + x), e = g.cloneNode(true); e._kay = [];
-  [...g.children].forEach((b, i) => { const y = e.children[i]; if (b.hidden) { y.dataset.sil = 1; return; } e._kay.push([y, b.scrollTop]); const s = y.querySelectorAll('select'); b.querySelectorAll('select').forEach((q, n) => { s[n].value = q.value; }); });
+  [...g.children].forEach((b, i) => { const y = e.children[i]; if (b.hidden) { y.dataset.sil = 1; return; } e._kay.push([y, b.scrollTop]); b.querySelectorAll(':scope>.kg-li').forEach((q, n) => e._kay.push([y.querySelectorAll(':scope>.kg-li')[n], q.scrollTop])); const s = y.querySelectorAll('select'); b.querySelectorAll('select').forEach((q, n) => { s[n].value = q.value; }); });
   e.querySelectorAll('[data-sil]').forEach(b => b.remove()); e.querySelectorAll('[id]').forEach(b => b.removeAttribute('id'));
   return e;
 }
@@ -160,7 +160,7 @@ function bolAc(k, syf) {
   if (S.bol === k) return ciz();
   cevirBit();
   const sira = kok.KAGIDIM.SIRA, fark = sira.indexOf(k) - sira.indexOf(S.bol), ileri = fark > 0, tek = kok.matchMedia(TEK_SAYFA).matches, azalt = S.a.azalt && S.a.azalt(), eski = tek || azalt ? null : [kopya('a'), kopya('b')];
-  S.bol = k; S.duz = ''; S.ip = kagitIp.son = ''; ciz(); $('.kg-ic').scrollTop = 0; for (const b of S.kok.querySelectorAll('.kg-bl:not([hidden])')) b.scrollTop = 0;
+  S.bol = k; S.duz = ''; S.ip = kagitIp.son = ''; ciz(); $('.kg-ic').scrollTop = 0; for (const b of S.kok.querySelectorAll('.kg-bl:not([hidden]),.kg-bl:not([hidden])>.kg-li')) b.scrollTop = 0;
   const sec = $(`.kg-sk [data-k="${k}"][data-ke=bol]`) || $('.kg-sk button'); if (tek) sec.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (document.activeElement === document.body) $('.kg').focus({ preventScroll: true });   // odaktaki kutu eski sayfada kaldıysa
   S.a.is('cevir'); if (azalt) return;

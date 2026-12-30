@@ -6869,7 +6869,7 @@ function karBolum(c, k) {                                             // açık 
   if (k === 'buyu') {
     const cl = findClass(), sa = c.spellAbility;
     return { yet: sa, dc: sa ? 8 + pb() + mod(sa) : 0, sald: sa ? sign(pb() + mod(sa)) : '', ozet: $('#byOzet').innerHTML, doldur: cl && cl.cast ? `${cl.name}, ${int(c.level)}. seviye tablosuna göre` : '', yuva: c.slots.map(y => ({ t: int(y.t), u: int(y.u) })),
-      liste: c.spells.map((s, i) => { const b = buyuBul(s); return { i, lvl: int(s.lvl), ad: deger(s.name), tr: b ? b.t : deger(s.note), kisa: [deger(s.range), s.c ? 'konsantrasyon' : ''].filter(Boolean).join(', '), hep: s.kay === 'hep', prep: !!s.prep, c: !!s.c, r: !!s.r, m: !!s.m, acik: bySatirAcik(s) }; }).sort((a, b) => a.lvl - b.lvl || a.i - b.i) };
+      liste: c.spells.map((s, i) => { const b = buyuBul(s); return { i, lvl: int(s.lvl), ad: deger(s.name), tr: b ? b.t : deger(s.note), kisa: [deger(s.range), s.c ? 'konsantrasyon' : ''].filter(Boolean).join(', '), hep: s.kay === 'hep', prep: !!s.prep, c: !!s.c, r: !!s.r, m: !!s.m, acik: bySatirAcik(s).replace(' data-act="sp-acik" title="Tamamını göster / kısalt"', '') }; }).sort((a, b) => a.lvl - b.lvl || a.i - b.i) };
   }
   if (k === 'envanter') {
     const gp = int(c.coins.cp) / 100 + int(c.coins.sp) / 10 + int(c.coins.ep) / 2 + int(c.coins.gp) + int(c.coins.pp) * 10;
