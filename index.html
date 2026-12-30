@@ -3546,6 +3546,7 @@ body.tv-full #tableView{height:100dvh}
   </div>
 </div>
 
+<script>if (/[?&]deneme=/.test(location.search)) document.write('<script src="deneme/yolcular.js"><\/script><script src="deneme/deneme.js"><\/script>');</script><!-- DENEME MASASI: DM-DENE.html ya da ?deneme=dm; sahte yolcular, ayrı kayıt (deneme/deneme.js) -->
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
@@ -5133,6 +5134,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
    localStorage adlı küçük hafızasına yazılır.
    ═══════════════════════════════════════════════════════════════════ */
 const STORE_KEY = 'dort-element-v1';
+const kayitDepo = () => (window.DENEME ? DENEME.depo : localStorage);   // deneme masası gerçek kayıtlara dokunmaz (deneme/deneme.js)
 const LEGACY_KEY = 'dnd_character_sheet';   // önceki sitenin kayıt anahtarı
 
 function blankChar() {
@@ -5207,7 +5209,7 @@ function addChar(c) { store.chars[c.id] = c; store.order.push(c.id); return c; }
 
 function load() {
   let raw = null;
-  try { raw = localStorage.getItem(STORE_KEY); } catch (e) { /* hafıza kapalı olabilir */ }
+  try { raw = kayitDepo().getItem(STORE_KEY); } catch (e) { /* hafıza kapalı olabilir */ }
   if (raw) { try { const s = JSON.parse(raw); if (s && typeof s.chars === 'object') Object.assign(store, s); } catch (e) { /* bozuk kayıt: boş başla */ } }
   if (!store.chars || typeof store.chars !== 'object') store.chars = {};
   for (const id in store.chars) { store.chars[id] = normalize(store.chars[id]); store.chars[id].id = id; }
@@ -5233,7 +5235,7 @@ function flush() {
   clearTimeout(saveTimer);
   const el = $('#saveState');
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    kayitDepo().setItem(STORE_KEY, JSON.stringify(store));
     el.dataset.s = 'ok';
     el.textContent = 'Kaydedildi ' + new Date().toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
     el.parentNode.title = 'Her değişiklik kendiliğinden kaydedilir. Basınca hemen kaydeder.';
@@ -11293,7 +11295,7 @@ function hrAcikMi(id) {                                                   // oyu
 let hrDbP = null;
 function hrDb() {
   return hrDbP || (hrDbP = new Promise((ok, fail) => {
-    const r = indexedDB.open('kervansaray', 1);
+    const r = indexedDB.open(window.DENEME ? DENEME.db : 'kervansaray', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('harita');
     r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error);
   }));
@@ -15987,6 +15989,7 @@ const perdeKalk = () => document.documentElement.classList.remove('perde');
 function menuGoster() {
   MENU.p = window.KMENU ? KMENU.kur($('#menu'), MENU) : null;
   if (ACILIS.hep || !MENU.p) { MENU.p = null; acilisGoster(); perdeKalk(); return; }  // eski açılış (fragman için) ya da menu/ klasörü eksik
+  if (window.DENEME) { iceride(true); MENU.girdi = true; perdeKalk(); return; }           // deneme masası: menüye uğramadan masada
   const nav = performance.getEntriesByType('navigation')[0];
   if (iceride() && nav && nav.type === 'reload') { MENU.girdi = true; perdeKalk(); return; }   // oyun sırasında yenilendi: menü çıkmaz
   iceride(false); SES.menu = true; SES.kis = 0;
@@ -16299,6 +16302,7 @@ setTab(store.tab);
 showChar();
 $('#welcome').hidden = !!store.welcomed;
 measureTopbar();
+if (window.DENEME) DENEME.baslat({ store, normalize, calc, mod, pb, die, zrTanim, zrBonus, hasarDus, notify, kod: newCode });
 resumeTable();
 setMode('table');                       // ana ekran masadır (masada değilsen tek başına oturursun)
 menuGoster();                           // önce ana menü; masa ve 3D arkada yüklenir (BÖLÜM 11d)

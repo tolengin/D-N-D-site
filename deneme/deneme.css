@@ -1,0 +1,14 @@
+/* Deneme masasının kumandası (deneme.js). Oyunun parçası değil: köşede durur, küçülür. Bütün ekranların üstündedir. */
+#denemeKutu{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:95;width:max-content;max-width:min(560px,96vw);max-height:80vh;overflow:auto;background:#0b120ef5;color:#cdd6e0;font:500 14px/1.4 Figtree,sans-serif;box-shadow:0 0 0 1px #cdd6e02e,0 -8px 40px #000a}
+#denemeKutu button{font:inherit;color:inherit;background:#cdd6e014;border:0;border-radius:0;min-height:34px;padding:6px 12px;cursor:pointer;text-align:left}
+#denemeKutu button:hover{background:#e9bd7c26;color:#e9bd7c}#denemeKutu button:disabled{opacity:.45;cursor:default}
+#denemeKutu :focus-visible{outline:2px solid #e9bd7c;outline-offset:-2px}
+#denemeKutu .dn-bas{display:flex;justify-content:space-between;gap:24px;width:100%;background:none;position:sticky;top:0;background:#0b120e}
+#denemeKutu .dn-bas b{color:#e9bd7c}#denemeKutu .dn-bas span{color:#b2aa9c}
+#denemeKutu p{margin:0;padding:2px 12px 8px;color:#b2aa9c}
+#denemeKutu h3{margin:0;padding:10px 12px 6px;font:600 14px/1.3 Figtree,sans-serif;color:#cdd6e0;text-transform:none;letter-spacing:0}
+#denemeKutu ul{list-style:none;margin:0;padding:0 12px;display:grid;gap:4px}
+#denemeKutu li{display:flex;align-items:center;justify-content:space-between;gap:16px}#denemeKutu li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b2aa9c}#denemeKutu li b{color:#cdd6e0;margin-right:6px}#denemeKutu li button{flex:none}
+#denemeKutu .dn-is{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;padding:0 12px}
+#denemeKutu .dn-alt{display:flex;gap:4px;padding:16px 12px 12px}
+@media print{#denemeKutu{display:none}}
