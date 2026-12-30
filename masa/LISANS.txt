@@ -117,3 +117,12 @@ savas/doku/ ve savas/doku.js
             weathered_planks, rubble. https://polyhaven.com/license
   Lisans  : CC0 (atif sart degil)
   Degisiklik: araclar/savas_doku.py ile kucultuldu, renkleri kisildi. zindan-golge.webp bize ait.
+
+menu/ (pencere.webp, pencere-sonuk.webp, on.webp, bugu.webp, geyik-*.webp, kus-*.webp, veri.js)
+  Ne icin : Ana menunun sahnesi: hanin penceresi, karli orman, geyik ve kizilgerdan (2026-12-30)
+  Kaynak  : tas, ahsap ve kar dokulari, fener modeli: Poly Haven: rock_wall_08, rock_boulder_dry, rough_wood,
+            snow_02, wooden_lantern_01. https://polyhaven.com/license
+            geyik: Stag - Quaternius, https://poly.pizza/m/tQdzbZ1Cmw
+            sahnenin kurulusu, agaclar, mumlar ve kizilgerdan bize ait (araclar/menu/)
+  Lisans  : CC0 (atif sart degil)
+  Degisiklik: geyik yeniden bicimlendi, tuylendi, renklendi; hepsi Blender'da resim olarak cizildi.
