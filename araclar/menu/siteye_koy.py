@@ -14,7 +14,7 @@ for ad, c in hay['geyik'].items():
 h = D / 'menu-2.html'; s = h.read_text('utf-8')
 for ad, v in (('YER', json.dumps(yer)), ('HAY', json.dumps(hay))): s = re.sub(rf'/\*{ad}\*/.*?/\*{ad}\*/', lambda m: f'/*{ad}*/{v}/*{ad}*/', s)
 h.write_text(s, 'utf-8', newline='\n')
-for a, b in (('a', 'pencere'), ('a-sonuk', 'pencere-sonuk'), ('on', 'on'), ('bugu', 'bugu')): shutil.copyfile(D / f'sahne/{a}.webp', C / f'{b}.webp')
+for a, b in (('b', 'pencere'), ('b-sonuk', 'pencere-sonuk'), ('on', 'on'), ('bugu', 'bugu')): shutil.copyfile(D / f'sahne/{a}.webp', C / f'{b}.webp')
 for k, kl in hay.items():
     for ad, c in kl.items(): shutil.copyfile(D / k / c['file'], C / f'{k}-{ad}.webp'); c['file'] = f'{k}-{ad}.webp'
 (C / 'veri.js').write_text('// araclar/menu/siteye_koy.py yazar, elle değiştirme: pencerenin ekrandaki yeri, hayvanların kare sayfaları\nwindow.MENU_VERI = ' + json.dumps(dict(yer=yer, hayvan=hay)) + ';\n', 'utf-8', newline='\n')

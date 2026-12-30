@@ -1,5 +1,5 @@
 # Menü sahnesi, gerçekçi sürüm: hanın penceresi, dışarıda karlı köknar ormanı (yalnızca kamera a)
-#   python araclar/agir.py blender araclar/menu/pencere2.py -- <genişlik> <örnek> a a-      ('-' = mumlar sönük; k=x0,x1,y0,y1 yalnızca o parçayı çizer)
+#   python araclar/agir.py blender araclar/menu/pencere2.py -- <genişlik> <örnek> a a-      ('-' = mumlar sönük; k=x0,x1,y0,y1 yalnızca o parçayı çizer; ust=1 resmin üstüne eklenecek şeridi çizer)
 # Kamera, pencere ölçüleri, yuk() ve patika() pencere.py ile birebir aynıdır (geyik / kuş katmanları buna hizalı); değiştirme.
 import bpy, bmesh, math, random, sys, pathlib, time
 import numpy as np
@@ -420,6 +420,8 @@ S.camera = kam('a', (-.25, -3.6, 1.72), 34, -.115, .055)
 c = S.cycles; S.render.engine = 'CYCLES'; c = S.cycles; c.device = 'CPU'; c.samples = ORNEK; c.use_denoising = True; c.max_bounces = 5; c.diffuse_bounces = 3; c.transparent_max_bounces = 10; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 30; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; S.render.use_persistent_data = True
 S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.view_settings.exposure = .55
 S.render.resolution_x, S.render.resolution_y = W, W * 9 // 16; S.render.image_settings.file_format = 'PNG'
+UST = any(k.startswith('ust=') for k in ek)                       # kemerin tepesi 16:9 kadrajın dışında kalıyordu (2026-12-30): aynı kamera, yalnızca yukarıdaki 162 piksel (+20 piksel bindirme). sahne_hazirla.py ekler
+if UST: S.render.resolution_y = round(W * 182 / 1920); S.camera.data.shift_y += 611 / 1920
 if KES: S.render.use_border = S.render.use_crop_to_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = map(float, KES.split(','))
 if KAM == ['on']:                                                # camın önünde kalanlar (doğrama, camdaki kar ve buz) saydam zeminde: hayvanlar bunun arkasında çizilir
     for o in S.objects:
@@ -430,4 +432,4 @@ for k0 in KAM:
     for o in S.objects:
         if o.name.startswith('alev'): o.hide_render = son
         if o.name.startswith('mumI'): o.data.energy = 0 if son else MUMG
-    S.render.filepath = str(D / f'ham-{k0[0]}{"-sonuk" if son else ""}-{W}{"-kes" if KES else ""}.png'); bpy.ops.render.render(write_still=True); de('cizildi', k0)
+    S.render.filepath = str(D / f'ham-{k0[0]}{"-sonuk" if son else ""}-{W}{"-kes" if KES else ""}{"-ust" if UST else ""}.png'); bpy.ops.render.render(write_still=True); de('cizildi', k0)

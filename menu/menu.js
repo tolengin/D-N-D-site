@@ -232,6 +232,7 @@
       clearTimeout(kapan); basladi = false; s.className = 'mn'; s.hidden = false; s.dataset.yuz = 'menu'; s.style.setProperty('--boy', a.tercih('boy', 1)); $('.mn-oku').textContent = yazi.join(' '); kilitle(true);
       basla.onclick = () => baslat(tikla);
       await indir(); if (s.hidden) return;
+      s.classList.add('var');                                            // resimler indi: sahne koyuluktan yumuşakça belirir
       if (!calis) { calis = true; onceki = performance.now(); if (azalt()) karCiz(0, 0); requestAnimationFrame(dongu); }
       for (const h of Object.values(hayvanlar)) { clearTimeout(h.z); h.git(); } hayvanlar.geyik.gel();
       if (bugu) { buguKur(yazi); basla.focus({ preventScroll: true, focusVisible: false }); } else { basladi = true; bx.clearRect(0, 0, 1600, 900); s.classList.add('acik'); yuz('menu'); hayvanlar.kus.don(7); }

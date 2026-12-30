@@ -8,13 +8,18 @@
 .mn button,.mn input{font:inherit;color:inherit}
 .mn button{background:none;border:0;cursor:pointer}
 .mn :focus-visible{outline:2px solid var(--mum);outline-offset:4px}
-/* sahne: resmin boyu hep ekranın boyu kadardır; pencerenin eşiği (kupa, kitap, mumlar) hiçbir ekranda alttan kesilmez.
-   Geniş ekranda sağa yaslanır, solda kalan boşluğu duvarın aynadaki hâli doldurur; dar ekranda soldaki duvar kırpılır. */
-.mn{--W:177.7778vh}
-.mn-sahne{position:absolute;width:var(--W);height:calc(var(--W)*.5625);left:calc(100vw - var(--W));top:0}
-.mn-sahne>.mn-ayna{inset:auto;left:-100%;top:0;margin-left:1px;transform:scaleX(-1);background:url(../masa/menu/pencere-sonuk.webp) 0 0/100% 100%}
-.mn-sahne>.mn-ayna.mn-yanik{background-image:url(../masa/menu/pencere.webp)}
-.mn-sahne>.mn-karart{left:-100%;width:200%}
+/* sahne: 16:9'luk çizimin üstünde kemerin tepesi için %15'lik bir pay daha var (pencere resimleri 1920x1242). Resmin tamamı ekranın boyuna sığar:
+   kemerin tepesi de eşikteki kupa, kitap ve mumlar da hiçbir ekranda kesilmez. Sağa yaslanır; solda kalan boşluğu duvarın kendisi doldurur
+   (.mn-ayna: çizimin soldaki %38'i, bir aynadaki hâli bir düzü). */
+.mn{--W:calc(177.7778vh/1.15)}
+.mn-sahne{position:absolute;width:var(--W);height:calc(var(--W)*.5625);left:calc(100vw - var(--W));top:calc(var(--W)*.5625*.15)}
+.mn-sahne{opacity:0;transition:opacity .7s}.mn.var .mn-sahne{opacity:1}
+.mn-sahne>img,.mn-sahne>.mn-ayna{top:-15%;height:115%}
+.mn-sahne>.mn-ayna{left:-76%;width:76%}
+.mn-ayna::before,.mn-ayna::after{content:"";position:absolute;top:0;bottom:0;width:calc(50% + 1px);background:url(../masa/menu/pencere-sonuk.webp) 0 0/263.158% 100%}
+.mn-ayna::before{left:0}.mn-ayna::after{right:-1px;transform:scaleX(-1)}
+.mn-ayna.mn-yanik::before,.mn-ayna.mn-yanik::after{background-image:url(../masa/menu/pencere.webp)}
+.mn-sahne>.mn-karart{left:-76%;width:176%;top:-15%;height:115%}
 .mn-sahne>*{position:absolute;inset:0;width:100%;height:100%}
 .mn-sahne canvas,.mn-titrek,.mn-karart,.mn-golge{pointer-events:none}
 .mn-yanik{opacity:0;transition:opacity 2.8s var(--akis)}.mn.acik .mn-yanik{opacity:1}
@@ -44,19 +49,22 @@
 .mn-katil,.mn-kur{overflow:auto;scrollbar-color:#4a5f53 transparent}
 .mn-aktar{font-size:max(1.1em,14px);line-height:1.5;color:var(--tas);margin-bottom:1em;max-width:46ch}.mn-aktar summary{cursor:pointer;color:var(--gumus);padding:.3em 0}.mn-aktar p{margin:.4em 0 .8em}.mn-aktar .mn-kutucuk{font-size:1em}.mn .mn-aktar button{text-decoration:underline;padding:.3em 0}
 .mn-yuz h2{font:600 2.5em/1.1 Eczar,serif;color:#e6ebef;margin-bottom:.6em}
-/* ayarlar: sürgünün dolu kısmı mum ışığı; tutamak küçük bir mum, üstünde durulan satırınki yanar (menüdeki alev gibi) */
+/* ayarlar: sürgünün dolu kısmı mum ışığı; satırın üstüne gelince çizgi kalınlaşır, tutamak büyür ve parlar */
 .mn-ayar{overflow:auto;scrollbar-color:#4a5f53 transparent;padding-right:4px}
 .mn-sekme{display:flex;gap:1.5em;font-size:max(1.35em,15px);margin-bottom:.7em}
 .mn-sekme button,.mn-sec3 button{padding:.35em 0;color:var(--tas);background:linear-gradient(var(--mum),var(--mum)) 0 100%/0 2px no-repeat;transition:color .2s,background-size .35s var(--akis)}
 .mn-sekme button:hover,.mn-sec3 button:hover{color:var(--gumus)}.mn-sekme [aria-pressed=true],.mn-sec3 [aria-pressed=true]{color:var(--mum);background-size:100% 2px}
-.mn-satir{--alev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 30'%3E%3Cpath fill='%23cdd6e0' d='M5 8h4v14H5z'/%3E%3C/svg%3E");display:grid;grid-template-columns:7.6em minmax(0,1fr) 2.9em;gap:1em;align-items:center;font-size:max(1.25em,14px);min-height:2.8em;transition:color .2s}
-.mn-satir:is(:hover,:focus-within){--alev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 30'%3E%3Cpath fill='%23e6ebef' d='M5 12h4v13H5z'/%3E%3Cg transform='translate(3.4 0) scale(.6)'%3E%3Cpath fill='%23e9bd7c' d='M6.6 0C7.4 4.2 11.6 7.4 11.6 12.9A5.6 5.8 0 0 1 .4 13C.4 9.8 2.2 8.6 2.7 5.6 3.9 6.6 4.5 7.7 4.6 9 6.2 6.8 7 3.6 6.6 0z'/%3E%3C/g%3E%3C/svg%3E");color:#f1f4f7}
+.mn-satir{display:grid;grid-template-columns:7.6em minmax(0,1fr) 2.9em;gap:1em;align-items:center;font-size:max(1.25em,14px);min-height:2.8em;transition:color .2s}
+.mn-satir:is(:hover,:focus-within){color:#f1f4f7}
 .mn-satir output{font:600 1.15em/1 Eczar,serif;font-variant-numeric:lining-nums tabular-nums;text-align:right;color:var(--gumus);transition:color .2s}.mn-satir:is(:hover,:focus-within) output{color:var(--mum)}
-.mn .mn-satir input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;padding:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;
-  background:linear-gradient(var(--mum),var(--mum)) 0 50%/calc(7px + var(--v,0)*(100% - 14px)) 3px no-repeat,linear-gradient(#56685d,#56685d) 0 50%/100% 3px no-repeat}
+.mn .mn-satir input[type=range]{--k:3px;-webkit-appearance:none;appearance:none;width:100%;height:30px;padding:0;border:0;border-radius:0;box-shadow:none;cursor:pointer;
+  background:linear-gradient(var(--mum),var(--mum)) 0 50%/calc(3px + var(--v,0)*(100% - 6px)) var(--k) no-repeat,linear-gradient(#56685d,#56685d) 0 50%/100% var(--k) no-repeat}
 .mn .mn-satir input::-webkit-slider-runnable-track{height:30px;background:none;border:0;box-shadow:none}.mn .mn-satir input::-moz-range-track{height:30px;background:none;border:0;box-shadow:none}
-.mn .mn-satir input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:30px;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--alev) 0 0/100% 100% no-repeat}
-.mn .mn-satir input::-moz-range-thumb{width:14px;height:30px;border:0;border-radius:0;box-shadow:none;background:var(--alev) 0 0/100% 100% no-repeat}
+.mn .mn-satir input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:6px;height:18px;margin:6px 0 0;border:0;border-radius:0;box-shadow:none;background:var(--gumus);transition:transform .2s var(--akis),background-color .2s}
+.mn .mn-satir input::-moz-range-thumb{width:6px;height:18px;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--gumus);transition:transform .2s var(--akis),background-color .2s}
+.mn .mn-satir:is(:hover,:focus-within) input[type=range]{--k:5px}
+.mn .mn-satir:is(:hover,:focus-within) input::-webkit-slider-thumb{background:#fff3dc;transform:scale(1.5)}.mn .mn-satir:is(:hover,:focus-within) input::-moz-range-thumb{background:#fff3dc;transform:scale(1.5)}
+.mn .mn-satir input:active::-webkit-slider-thumb{transform:scale(1.7)}.mn .mn-satir input:active::-moz-range-thumb{transform:scale(1.7)}
 .mn-sec3{grid-column:2/4;display:flex;gap:1.5em}
 .mn-not{font-size:max(1.05em,13px);line-height:1.45;min-height:2.9em;margin:-.2em 0 .5em;color:var(--tas);max-width:44ch}
 .mn-ayar .mn-geri{margin-top:.5em}
@@ -87,7 +95,7 @@
 }
 /* dik ya da kare pencere, telefon: pencere üstte bütün görünür, menü altında. --B: pencere resminin boyu (menüden artan yer) */
 @media (max-aspect-ratio:5/4){
-  .mn{--e:10px;--B:min(97vw,max(100vh - 390px,43vw));--W:calc(var(--B)*1.7778)}
+  .mn{--e:10px;--B:min(110vw,max(100vh - 390px,43vw));--W:calc(var(--B)*1.7778/1.15)}
   .mn-sahne{left:calc(100vw - var(--W))}
   .mn-golge{background:linear-gradient(transparent calc(var(--B)*.955),var(--gece) var(--B))}
   .mn-kutu{top:min(var(--B) + 10px,100vh - 380px);bottom:12px;height:auto;display:grid;grid-template-rows:auto minmax(0,1fr);padding:0 24px}

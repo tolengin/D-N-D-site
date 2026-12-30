@@ -16,6 +16,14 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
 <link rel="stylesheet" href="menu/menu.css"><!-- ana menü (BÖLÜM 11d) -->
+<style>
+/* Açılış perdesi (2026-12-30): sayfa inerken alttaki kâğıt ve masa bir an görünüyordu. Menü çizilene kadar ekran menünün koyu renginde durur;
+   html'deki "perde" sınıfını perdeKalk() (BÖLÜM 11d) kaldırır. Betik hiç çalışmazsa 12 sn sonra kendiliğinden kalkar. */
+html.perde{background:#0b120e}
+html.perde body::before{content:"";position:fixed;inset:0;z-index:199;background:#0b120e;animation:perdeKalk .3s 12s forwards}   /* menü (200) üstünde açılır */
+@keyframes perdeKalk{to{visibility:hidden}}
+</style>
+<script>document.documentElement.classList.add('perde');</script>
 <link rel="stylesheet" href="savas/savas.css"><!-- 3D savaş alanı (BÖLÜM 10k) -->
 <!-- Kütüphaneler (2026-11-10'dan beri sitenin kendi klasöründe: kutuphaneler/, MIT lisansları yanında; dışarıdan çekilmez):
      three.js 0.170.0 (NPR taverna, BÖLÜM 11b; yalnızca masa görünümü açılınca indirilir), PeerJS 1.5.5 (masa, BÖLÜM 10), cannon-es 0.20.0 (zar fiziği).
@@ -16057,14 +16065,16 @@ const MENU = {
     await new Promise(r => { const t = setTimeout(r, 1500); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); }))); });
   },
 };
+const perdeKalk = () => document.documentElement.classList.remove('perde');
 function menuGoster() {
   MENU.p = window.KMENU ? KMENU.kur($('#menu'), MENU) : null;
-  if (ACILIS.hep || !MENU.p) { MENU.p = null; acilisGoster(); return; }  // eski açılış (fragman için) ya da menu/ klasörü eksik
+  if (ACILIS.hep || !MENU.p) { MENU.p = null; acilisGoster(); perdeKalk(); return; }  // eski açılış (fragman için) ya da menu/ klasörü eksik
   const nav = performance.getEntriesByType('navigation')[0];
-  if (iceride() && nav && nav.type === 'reload') { MENU.girdi = true; return; }   // oyun sırasında yenilendi: menü çıkmaz
+  if (iceride() && nav && nav.type === 'reload') { MENU.girdi = true; perdeKalk(); return; }   // oyun sırasında yenilendi: menü çıkmaz
   iceride(false); SES.menu = true; SES.kis = 0;
   if (/[#&]masa=/.test(location.hash)) MENU.p.ac({ yazi: ['Katılmak', 'için tıkla'], tikla: () => MENU.gir(ownChar().name.trim() || store.net.name || 'Masaya hoş geldin', () => {}) });
   else MENU.p.ac();
+  perdeKalk();                                                         // menü artık her şeyin üstünde; kendi zemini de aynı renk
 }
 ACTIONS['ana-menu'] = () => {
   if (!MENU.p || MENU.p.acik()) return;
