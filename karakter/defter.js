@@ -83,7 +83,7 @@ function panoya(notlar, silinen, kim, d, tut) {
 }
 
 /* ───────── Ekran ─────────
-   ac(kök, a): a = { defter() veri, gun() bugün, ad kimin defteri, oku (DM: yalnızca okur), masada() DM var mı, degisti() kaydet, kapandi() } */
+   ac(kök, a): a = { defter() veri, gun() bugün, ad kimin defteri, oku (DM: yalnızca okur), masada() DM var mı, degisti(kilit) kaydet, kapandi() } */
 const S = { kok: null, a: null, n: 0, sec: '', duz: '', cev: false, yeni: '', donus: null };
 const h = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), ic = k => `<svg class="ic" aria-hidden="true"><use href="#${k}"/></svg>`;
 const KIL = { '': ['i-kilit', 'Yalnızca ben'], dm: ['i-eye', 'DM görür'], masa: ['i-users', 'Masa görür'] };
@@ -129,17 +129,17 @@ function ciz() {
   else if (od && od.ad) { const e = k.querySelector(`[name=${od.ad}]`); if (e) { e.value = od.v; e.focus(); e.setSelectionRange(od.b, od.s); } }
   else if (od) (od.q && k.querySelector(od.q) || k.querySelector('.df-kapa')).focus({ preventScroll: true });
 }
-function kaydet() { S.a.degisti(); ciz(); }
+function kaydet(kilit) { S.a.degisti(!!kilit); ciz(); }              // kilit: bir satır görünmez oldu, DM'e hemen bildirilsin
 const sona = () => { const o = S.kok.querySelector('ol'); if (o) o.scrollTop = o.scrollHeight; };
 function git(n) { if (n === S.n) return; S.n = n; S.sec = S.duz = ''; S.cev = true; ciz(); const o = S.kok.querySelector('ol'); if (o) o.scrollTop = 0; }
 const IS = {
   kapa: () => kapat(),
   gun: b => git(+b.dataset.n),
   sec: b => { S.sec = S.sec === b.dataset.id ? '' : b.dataset.id; S.duz = ''; ciz(); const a = S.kok.querySelector('li.acik'); if (a) a.scrollIntoView({ block: 'nearest' }); },
-  kil: b => { const once = S.sec; if (!gorunur(S.a.defter(), once, b.dataset.g)) { if (S.a.uyar) S.a.uyar(`Masaya en çok ${MASA_EN} satır açabilirsin`, 'Yeni birini açmadan önce eskilerden birini kilitle.'); return; } S.sec = ''; kaydet(); const g = S.kok.querySelector(`[data-df=sec][data-id="${once}"]`); if (g) g.focus(); },
-  hepsi: b => { hepsi(S.a.defter(), b.dataset.g); S.sec = ''; kaydet(); const y = S.kok.querySelector('[data-df=hepsi]'); if (y) y.focus(); },
+  kil: b => { const once = S.sec; if (!gorunur(S.a.defter(), once, b.dataset.g)) { if (S.a.uyar) S.a.uyar(`Masaya en çok ${MASA_EN} satır açabilirsin`, 'Yeni birini açmadan önce eskilerden birini kilitle.'); return; } S.sec = ''; kaydet(b.dataset.g !== 'masa'); const g = S.kok.querySelector(`[data-df=sec][data-id="${once}"]`); if (g) g.focus(); },
+  hepsi: b => { hepsi(S.a.defter(), b.dataset.g); S.sec = ''; kaydet(!b.dataset.g); const y = S.kok.querySelector('[data-df=hepsi]'); if (y) y.focus(); },
   duz: () => { S.duz = S.sec; S.sec = ''; ciz(); },
-  sil: () => { const d = S.a.defter(), id = S.sec, g = d.g.find(x => x.l.some(s => s.id === id)); if (!g) return; const i = g.l.findIndex(s => s.id === id), s = g.l[i]; sil(d, id); S.sec = ''; kaydet(); S.kok.querySelector('ol').focus(); if (S.a.uyar) S.a.uyar('Satır silindi', s.m.slice(0, 60), () => { if (d.v !== 'dm') s.g = ''; g.l.splice(i, 0, s); S.a && S.a.defter() === d ? kaydet() : S.son && S.son(); }); },
+  sil: () => { const d = S.a.defter(), id = S.sec, g = d.g.find(x => x.l.some(s => s.id === id)); if (!g) return; const i = g.l.findIndex(s => s.id === id), s = g.l[i]; sil(d, id); S.sec = ''; kaydet(s.g); S.kok.querySelector('ol').focus(); if (S.a.uyar) S.a.uyar('Satır silindi', s.m.slice(0, 60), () => { if (d.v !== 'dm') s.g = ''; g.l.splice(i, 0, s); S.a && S.a.defter() === d ? kaydet() : S.son && S.son(); }); },
   resim: () => { const g = gun(S.a.defter(), S.n), l = [...Object.keys(RESIM), '']; g.c = l[(l.indexOf(g.c) + 1) % l.length]; kaydet(); },
 };
 function tikla(e) { const b = e.target.closest('[data-df]'); if (b && b.tagName !== 'FORM' && IS[b.dataset.df]) IS[b.dataset.df](b); }

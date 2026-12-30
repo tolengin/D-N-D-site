@@ -5,7 +5,7 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'),
 // Sitenin geçici kopyası: içerideki işlevlere DT ile ulaşılır (test-*.html GitHub'a gitmez)
 const kopya = path.join(KOK, `araclar/test/test-defter-${PARCA}.html`); let src = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8').replace('<head>', '<head>\n<base href="../../">');
 const son = src.lastIndexOf('})();');
-src = src.slice(0, son) + `window.DT={store,net,ACTIONS,setMode,ownChar,pushSheet,save,dmReceive,playerReceive,showRoll,rollD20,siraAl,defterVaris,normalize,NOT,notCiz,LV,lvUygula,lvGeriAl,lvAc,esyaAl,flush,renderParty,get mode(){return mode}};
+src = src.slice(0, son) + `window.DT={store,net,ACTIONS,setMode,ownChar,pushSheet,save,dmReceive,playerReceive,importChar,exportChar,showRoll,rollD20,siraAl,defterVaris,normalize,NOT,notCiz,LV,lvUygula,lvGeriAl,lvAc,esyaAl,flush,renderParty,get mode(){return mode}};
 document.querySelector('#acilis').hidden=true;MENU.girdi=true;if(MENU.p){MENU.p.kapat();document.querySelector('#menu').hidden=true}SES.menu=false;iceride(true);store.welcomed=true;` + src.slice(son);
 fs.writeFileSync(kopya, src);
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-defter-')), sunucu = spawn('python', [path.join(KOK, 'araclar/test/sunucu.py'), String(SUN)], { stdio: 'ignore' });
@@ -60,7 +60,13 @@ try {
   ok('oyunun yazdıkları da kilitli', !/Doğal 20|Yere düştüm|Dagger × 2 çanta/.test(await J(sonPaket)));
   await J(`DT.ownChar().gun=1;DT.ownChar().defter.g.length;DEFTER.oto(DT.ownChar().defter,2,'i-moon','İyice dinlendim. Yeni bir gün başlıyor.');DEFTER.ciz()`); await bas('.df-ayrac [data-n="2"]'); await uyu(900); ok('ikinci güne geçilir', await J(`${df('h2')}.textContent.trim().startsWith('2. gün')&&!${df('.df-cev')}`));
   await bas('[data-df=hepsi]'); ok('hepsini kilitle', !/DMSATIR|MASASATIR/.test(await J(sonPaket)));
+  // Kilit DM'e beklemeden gider; bağlantı yoksa oyuncuya söylenir (2026-12-30 güvenlik incelemesi)
+  await J(`DEFTER.hepsi(DT.ownChar().defter,'dm');DEFTER.ciz();G.length=0;0`); await bas('[data-df=hepsi]'); ok('kilit hemen gider', await J(`G.filter(m=>m.t==='sheet').length===1&&!JSON.stringify(G).includes('DMSATIR')`), await J(`JSON.stringify(G).slice(0,200)`));
+  await J(`DEFTER.hepsi(DT.ownChar().defter,'dm');DEFTER.ciz();DT.net.conn.open=false;0`); await bas('[data-df=hepsi]'); ok('bağlantı yokken uyarır', await J(`document.querySelector('#toast').innerText.includes('henüz ulaşmadı')`)); await J(`DT.net.conn.open=true;0`);
   await bas('.df-ayrac [data-n="1"]'); await uyu(900); await tus('Escape'); ok('Esc kapatır', await J(`document.querySelector('#defterKat').hidden&&DT.mode==='table'`));
+  ok('seviye geri alınınca notlar ve izin geri dönmez', await J(`(()=>{const c=DT.ownChar();c.notDm=true;DT.LV.geri={id:c.id,json:JSON.stringify(c),l:2};c.notDm=false;c.notes='YENINOT';DT.lvGeriAl();return !DT.ownChar().notDm&&DT.ownChar().notes==='YENINOT'})()`));
+  await J(`DT.exportChar()`); ok('dışa aktarınca uyarır', await J(`document.querySelector('#toast').innerText.includes('kilitli defterin')`));
+  ok('içe aktarılan defter kilitli', await J(`(async()=>{const c=JSON.parse(JSON.stringify(DT.ownChar()));c.notDm=true;c.defter.v='dm';c.defter.g[0].l.forEach(s=>s.g='dm');const e=DT.store.order.length;DT.importChar(new File([JSON.stringify({character:c})],'a.json'));await new Promise(r=>setTimeout(r,500));const y=DT.ownChar();return DT.store.order.length===e+1&&!y.notDm&&y.defter.v===''&&DEFTER.sayim(y.defter).dm===0&&DEFTER.sayim(y.defter).hepsi>3})()`));
   await J(`DT.flush()`); ok('kayıtta defter durur', await J(`Object.keys(localStorage).some(k=>localStorage[k].includes('GIZLIYENI'))`));
   }
 

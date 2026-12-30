@@ -4456,7 +4456,7 @@ function lvUygula() {
 function lvGeriAl() {
   const g = LV.geri;
   if (!g || g.id !== C.id || mode === 'peek') return;
-  const eski = JSON.parse(g.json); eski.defter = C.defter;            // o arada yazılanlar kalsın, yalnızca seviye satırı gider
+  const eski = JSON.parse(g.json); eski.defter = C.defter; eski.notes = C.notes; eski.notDm = C.notDm;   // o arada yazılanlar ve kilitler kalsın, yalnızca seviye satırı gider
   if (g.def && window.DEFTER) DEFTER.sil(eski.defter, g.def);
   Object.keys(C).forEach(k => { delete C[k]; }); Object.assign(C, eski);
   LV.geri = null;
@@ -6286,7 +6286,7 @@ function exportChar() {
   a.download = (C.name.trim() || 'karakter').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  notify('Karakter dosyaya kaydedildi', 'İndirilenler klasörüne bak: ' + a.download);
+  notify('Karakter dosyaya kaydedildi', `İndirilenler klasörüne bak: ${a.download}.${String(C.notes).trim() || (window.DEFTER && DEFTER.sayim(C.defter).hepsi) ? ' İçinde kilitli defterin ve notların da var: başkasına verirsen okur.' : ''}`);
 }
 function importChar(file) {
   const fr = new FileReader();
@@ -6296,7 +6296,8 @@ function importChar(file) {
       const raw = data && data.character ? data.character : data;
       const old = convertLegacy(raw);                                 // eski sitenin kayıt biçimi de kabul edilir
       if (!old && (!raw || typeof raw !== 'object' || typeof raw.abilities !== 'object')) throw new Error('biçim');
-      adopt(old || normalize(clone(raw)));
+      const yeni = old || normalize(clone(raw)); yeni.notDm = false; if (window.DEFTER) DEFTER.hepsi(yeni.defter, '');   // dosyadan gelen defter kilitli başlar
+      adopt(yeni);
       openDrawer(false); toTop();
       notify('Karakter içe aktarıldı', C.name || 'İsimsiz karakter');
     } catch (e) { notify('Bu dosya okunamadı', 'Bu siteden “Dışa aktar” ile kaydedilmiş bir .json dosyası seç.'); }
@@ -6813,13 +6814,18 @@ function defterDm(p) {                                                // DM: oyu
   notDegisti(); if (l.length > once) { if (!panoAcik('not')) NOT.yeni += l.length - once; uyandir($('#tvNot')); notCiz(); }
   if (DEF.pid === p.pid) DEFTER.ciz();
 }
+function defterDegisti(kilit) {                                       // kilitlenen ya da silinen satır DM'den hemen kalkar; bağlantı yoksa oyuncu bilsin
+  save(); if (!kilit || store.net.role !== 'player') return;
+  if (net.conn && net.conn.open) { clearTimeout(net.timers.push); pushSheet(); }
+  else notify('Kilitlendi, ama DM\'e henüz ulaşmadı', 'Masayla bağlantın yok. DM daha önce açtığın hâli görebilir; yeniden bağlanınca onda da kalkar.');
+}
 const defterKapandi = () => { DEF.pid = ''; document.body.classList.remove('defter-acik'); };
 Object.assign(ACTIONS, {
   defter: () => {
     if (!window.DEFTER || mode === 'peek') return;
     if (DEFTER.acik()) { DEFTER.kapat(); return; }
     if (store.net.role === 'dm') { notify('Defter oyuncunundur', 'Oyuncuların sana açtığı satırlar DM ekranındaki kartlarında "Defteri" düğmesinde.'); return; }
-    ses('kagit-ac'); DEFTER.ac($('#defterKat'), { ad: 'Defterim', oku: false, defter: () => ownChar().defter, gun: () => defterGun(ownChar()), masada: () => store.net.role === 'player', degisti: () => save(), uyar: (a, b, geri) => notify(a, b, geri), kapandi: () => { ses('kagit-kapa'); defterKapandi(); } });
+    ses('kagit-ac'); DEFTER.ac($('#defterKat'), { ad: 'Defterim', oku: false, defter: () => ownChar().defter, gun: () => defterGun(ownChar()), masada: () => store.net.role === 'player', degisti: defterDegisti, uyar: (a, b, geri) => notify(a, b, geri), kapandi: () => { ses('kagit-kapa'); defterKapandi(); } });
     document.body.classList.add('defter-acik');
   },
   'defter-dm': b => {
