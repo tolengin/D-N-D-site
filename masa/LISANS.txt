@@ -127,8 +127,8 @@ menu/ (pencere.webp, pencere-sonuk.webp, on.webp, bugu.webp, geyik-*.webp, kus-*
   Lisans  : CC0 (atif sart degil)
   Degisiklik: geyik yeniden bicimlendi, tuylendi, renklendi; hepsi Blender'da resim olarak cizildi.
 
-defter/ (tek.webp, sekme-*.webp, e-*.webp)
-  Ne icin : Oyuncunun defteri: deri kapli sayfa, gun ayraclari, murekkep eskizler (2026-12-30)
+defter/ (tek.webp, acik.webp, masa.webp, sekme-*.webp, e-*.webp)
+  Ne icin : Oyuncunun defteri ve karakter kagidi: deri kapli sayfa, acik defter, masa, gun ayraclari, murekkep eskizler (2026-12-30)
   Kaynak  : Defter ve eskizler bize ait (Blender; eskizler kendi modellerimizin resimlerinden).
             Dokular: Poly Haven brown_leather, rough_linen, rough_wood (https://polyhaven.com/license);
             ambientCG Paper001, Paper003 (https://docs.ambientcg.com/license/)
