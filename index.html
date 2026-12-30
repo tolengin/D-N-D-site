@@ -3907,7 +3907,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
-<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
+<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ekran.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -4323,8 +4323,13 @@ const OZ_BOON = ['Epic Boon', 'Destansı nimet', 'Bir Epic Boon hüneri ya da ba
    o seviyede gelen sınıf ve alt sınıf özellikleri (SINIF_OZ; Özellikler'e yazılır), havuzlardaki değişiklikler, yetenek artışı
    (+2 / +1 +1 / hüner), 19'da Epic Boon. 3. seviyede alt sınıf boşsa SRD'deki alt sınıf yazılır. Sorcerer'ın ejder dayanıklılığı
    ve 20. seviyede Barbarian / Monk'un +4'leri kendiliğinden. Atılan can zarı pencere kapansa da o seviye için saklanır (LV.kayit:
-   yeniden atılıp beğenilen seçilemesin). "Geri al": son seviye atlamadan önceki kağıt (yalnızca bu oturumda). */
-const LV = { l: 0, can: null, ayrinti: '', asi: { tur: 'iki', a: 'str', a1: 'str', b1: 'dex' }, kayit: null, geri: null };
+   yeniden atılıp beğenilen seçilemesin; geri alınca da aynı zar kalır). "Geri al": son seviye atlamadan önceki kağıt (yalnızca bu oturumda).
+   2026-12-30: oyuncu seviyeyi kahraman ekranında atlar (karakter/seviye.js; köprü lvVeri, lvIs). Buradaki pencere yalnızca DM'in kendi kağıtlarında
+   açılır; ikisi aynı hesabı kullanır (lvIsle). LV.p: artılarla dağıtılan puanlar, LV.huner: puan yerine alınan hüner, LV.sec: o seviyenin seçimleri.
+   CON bonusu artarsa önceki her seviye için de 1 can gelir (SRD 5.2.1). */
+const LV = { id: '', l: 0, zar: null, ekran: false, p: {}, hunerMi: false, huner: '', sec: {}, asi: { tur: 'iki', a: 'str', a1: 'str', b1: 'dex' }, kayit: null, geri: null };
+const LV_ANA = { Barbarian: 'STR, sonra CON', Bard: 'CHA, sonra DEX', Cleric: 'WIS, sonra CON', Druid: 'WIS, sonra CON', Fighter: 'STR ya da DEX, sonra CON', Monk: 'DEX, sonra WIS', Paladin: 'STR, sonra CHA', Ranger: 'DEX, sonra WIS',
+  Rogue: 'DEX, sonra CON', Sorcerer: 'CHA, sonra CON', Warlock: 'CHA, sonra CON', Wizard: 'INT, sonra CON' };   // yeni başlayana öneri
 const HIZ_ARTIS = { Barbarian: { 5: 10 }, Monk: { 2: 10, 6: 5, 10: 5, 14: 5, 18: 5 }, Ranger: { 6: 10 } };   // Fast / Unarmored Movement, Roving: seviye atlayınca hıza eklenir
 function lvBilgi(l) {
   const cl = findClass(), ad = cl ? cl.name : '', v = SINIF_OZ[ad] || null;
@@ -4347,30 +4352,44 @@ function lvBilgi(l) {
   return { hiz, cl, ad, v, altAd, altBaska, oz, alt, altVarmi: altHepsi.length > 0, asi, altSec, ejder, kay };
 }
 function lvHd() { const cl = findClass(); return cl ? cl.hd : C.hitDie; }
+function lvBaslat(ekran) {                                            // seviye atlanabiliyorsa LV'yi hazırlar; yarım kalan seçimler aynı karakterde durur
+  if (mode === 'peek') return false;
+  if (int(C.level) >= 20) { notify('Zaten 20. seviyedesin', 'Daha yukarısı yok.'); return false; }
+  const xd = xpDurum(); if (!xd.hazir) { notify('XP yetmiyor', `${xd.ust - xd.xp} XP daha gerekiyor. XP'yi DM verir.`); return false; }
+  const l = int(C.level) + 1;
+  if (LV.id !== C.id || LV.l !== l) { LV.p = {}; LV.hunerMi = false; LV.huner = ''; LV.sec = {}; }
+  LV.id = C.id; LV.l = l; LV.ekran = ekran;
+  LV.zar = LV.kayit && LV.kayit.id === C.id && LV.kayit.l === l ? LV.kayit : null;   // bu seviye için zaten atılmış can
+  return true;
+}
 function lvAc() {
-  if (mode === 'peek') return;
-  if (int(C.level) >= 20) { notify('Zaten 20. seviyedesin', 'Daha yukarısı yok.'); return; }
-  const xd = xpDurum(); if (!xd.hazir) { notify('XP yetmiyor', `${xd.ust - xd.xp} XP daha gerekiyor. XP'yi DM verir.`); return; }
-  LV.l = int(C.level) + 1;
-  const k = LV.kayit && LV.kayit.id === C.id && LV.kayit.l === LV.l ? LV.kayit : null;   // bu seviye için zaten atılmış can
-  LV.can = k ? k.can : null; LV.ayrinti = k ? k.ayrinti : '';
+  if (defterli()) { lvEkranAc(); return; }                            // oyuncu: kahraman ekranı (BÖLÜM 8f)
+  if (!lvBaslat(false)) return;
   const enAz = ABIL.map(a => a.k).filter(x => int(C.abilities[x]) < 20);
   LV.asi = { tur: 'iki', a: enAz[0] || 'str', a1: enAz[0] || 'str', b1: enAz[1] || 'dex' };
   $('#lvModal').hidden = false; lvCiz();
   const ilk = $('#lvIc button'); if (ilk) ilk.focus();
 }
 function lvKapa() { $('#lvModal').hidden = true; }
-function lvCan(zar) {
-  if (LV.can !== null) return;
-  const hd = lvHd(), con = mod('con'), b = lvBilgi(LV.l);
-  let t;
-  if (zar) { t = rollExpr('1' + hd, `Seviye atlama: can zarı (${LV.l}. seviye)`, { hedefsiz: true }); if (t === null) return; }
-  else t = SABIT_CAN[hd] || 5;
-  const cuce = turKey() === 'Dwarf' ? 1 : 0;                          // Dwarven Toughness: her seviyede +1 can (2026-11-12)
-  LV.can = Math.max(1, t + con) + b.ejder + cuce;
-  LV.ayrinti = `${zar ? 'zar' : 'sabit'} ${t} ${con < 0 ? '−' : '+'} ${Math.abs(con)} CON${b.ejder ? ` + ${b.ejder} ejder dayanıklılığı` : ''}${cuce ? ' + 1 cüce dayanıklılığı' : ''}`;
-  LV.kayit = { id: C.id, l: LV.l, can: LV.can, ayrinti: LV.ayrinti };
-  lvCiz();
+function lvCan(zar) {                                                  // atılan zar kesindir; sabit alan sonradan zar atabilir
+  if (LV.zar && (LV.zar.zar || !zar)) return;
+  const hd = lvHd(), t = zar ? rollExpr('1' + hd, `Seviye atlama: can zarı (${LV.l}. seviye)`, { hedefsiz: true }) : SABIT_CAN[hd] || 5;
+  if (t === null) return;
+  LV.zar = LV.kayit = { id: C.id, l: LV.l, t, zar: !!zar };
+  if (!LV.ekran) lvCiz();
+}
+// Seviyeden sonraki ana puanlar: dağıtılanlar, 20. seviyede Barbarian ve Monk'un +4'leri
+function lvAbil(b, deg) {
+  const a = Object.assign({}, C.abilities);
+  Object.entries(deg || {}).forEach(([k, n]) => { a[k] = int(a[k]) + n; });
+  if (LV.l === 20 && (b.ad === 'Barbarian' || b.ad === 'Monk')) (b.ad === 'Barbarian' ? ['str', 'con'] : ['dex', 'wis']).forEach(k => { a[k] = Math.max(int(a[k]), Math.min(25, int(a[k]) + 4)); });
+  return a;
+}
+// Kazanılan can: { can (belirlenmediyse null), gec: artan CON'un önceki seviyelere getirdiği, ayrinti }
+function lvCanHesap(b, deg) {
+  const con = Math.floor((int(lvAbil(b, deg).con) - 10) / 2), gec = (con - mod('con')) * (LV.l - 1), cuce = turKey() === 'Dwarf' ? 1 : 0;   // Dwarven Toughness: her seviyede +1 can
+  if (!LV.zar) return { can: null, gec, con, ayrinti: '' };
+  return { can: Math.max(1, LV.zar.t + con) + b.ejder + cuce + gec, gec, con, ayrinti: `${LV.zar.zar ? 'zar' : 'sabit'} ${LV.zar.t} ${con < 0 ? '−' : '+'} ${Math.abs(con)} CON${b.ejder ? ` + ${b.ejder} ejder dayanıklılığı` : ''}${cuce ? ' + 1 cüce dayanıklılığı' : ''}${gec ? ` + ${gec} önceki seviyelerin için` : ''}` };
 }
 function lvAsiHtml() {
   const sec = ABIL.map(a => `<option value="${a.k}">${a.k.toUpperCase()} · ${esc(a.tr)} (${int(C.abilities[a.k])})</option>`).join('');
@@ -4381,12 +4400,12 @@ function lvAsiHtml() {
     <p class="lv-uyari" id="lvAsiUyari" hidden></p></section>`;
 }
 function lvCiz() {
-  const l = LV.l, b = lvBilgi(l), hd = lvHd(), con = mod('con');
+  const l = LV.l, b = lvBilgi(l), hd = lvHd(), con = mod('con'), zar = LV.zar;
   $('#lvBaslik').innerHTML = `${l}. seviyeye çıkıyorsun<small>${esc([deger(C.name), b.ad].filter(Boolean).join(' · '))}</small>`;
   const h = [];
   h.push(`<section class="lv-sek"><h3>Can</h3><p class="lv-not">Can zarın ${hd}. Ya zarı at ya da sabit değeri al; ikisine de CON bonusun (${sign(con)}) eklenir, sonuç en az 1.${b.ejder ? ` Ejder dayanıklılığından +${b.ejder}.` : ''} Zar masaya yuvarlanır, DM de görür.</p>
-    ${LV.can === null ? `<div class="lv-dug"><button class="btn accent" data-act="lv-zar">${hd} at</button><button class="btn" data-act="lv-sabit">Sabit al: ${SABIT_CAN[hd] || 5}</button></div>`
-      : `<p class="lv-sonuc"><b>+${LV.can}</b> en çok can<small>${esc(LV.ayrinti)}</small></p>`}</section>`);
+    ${!zar ? `<div class="lv-dug"><button class="btn accent" data-act="lv-zar">${hd} at</button><button class="btn" data-act="lv-sabit">Sabit al: ${SABIT_CAN[hd] || 5}</button></div>`
+      : '<p class="lv-sonuc" id="lvCanYaz"></p>'}</section>`);
   const pb0 = 2 + Math.floor((l - 2) / 4), pb1 = 2 + Math.floor((l - 1) / 4);
   if (pb1 !== pb0) h.push(`<p class="lv-pb">Yetkinlik bonusu: <b>+${pb1}</b><small>önce +${pb0}</small></p>`);
   const liste = [];
@@ -4408,51 +4427,93 @@ function lvCiz() {
   }
   lvGecerli();
 }
-// Yetenek artışı uygun mu (20'yi geçmez, iki farklı yetenek)? Uygunsa yapılacak değişiklik, değilse uyarı
-function lvAsiHesap() {
+/* Bu seviyede dağıtılacak puan (kahraman ekranı): { h: hüner adı ('' henüz seçilmedi, 'yok' kendisi yazacak), hu, n: kaç puan, ab: hangi yeteneklere, en: en çok kaç }.
+   4, 8, 12, 16'da (Fighter ve Rogue'da birkaç kez daha) 2 puan ya da bir hüner; 19'da destansı lütuf (çoğu 1 puan verir, sınır 30). */
+function lvHak(b) {
+  const lutuf = LV.l === 19; if (!b.cl || !(b.asi || lutuf)) return null;
+  const h = lutuf || LV.hunerMi ? LV.huner : 'Ability Score Improvement', hu = HUNERLER.find(x => x[1] === h);
+  let n = 0, ab = ABIL.map(a => a.k), en = 20;
+  if (h === 'Ability Score Improvement') n = 2;
+  else if (h === 'Grappler') { n = 1; ab = ['str', 'dex']; }
+  else if (hu && hu[0] === 'boon') { n = 1; en = 30; if (h === 'Boon of Irresistible Offense') ab = ['str', 'dex']; else if (h === 'Boon of Spell Recall') ab = ['int', 'wis', 'cha']; }
+  n = Math.min(n, ab.reduce((t, k) => t + Math.max(0, en - int(C.abilities[k])), 0));   // hepsi sınırdaysa dağıtılacak puan kalmaz
+  return { lutuf, h, hu, n, ab, en };
+}
+// Alınabilecek hünerler: [grup adı, [hüner…]]; alınmış olan ve ön koşulu tutmayan yok
+function lvHunerler(b) {
+  const alinan = new Set(C.feats.map(f => (hunerBul(f.name) || [])[1]).filter(Boolean)), ab = k => int(C.abilities[k]);
+  const uy = h => (h[5] || !alinan.has(h[1])) && (h[1] !== 'Grappler' || ab('str') >= 13 || ab('dex') >= 13) && (h[1] !== 'Boon of Spell Recall' || !!b.cl.cast) && (h[1] !== 'Ability Score Improvement' || LV.l === 19);
+  return (LV.l === 19 ? ['boon', 'genel', 'koken'] : ['genel', 'koken']).map(g => [{ boon: 'Destansı lütuflar', genel: 'Genel hünerler', koken: 'Başlangıç hünerleri' }[g], HUNERLER.filter(h => h[0] === g && uy(h))]).filter(([, l]) => l.length);
+}
+// Yetenek artışı uygun mu (sınırı geçmez)? { ok, uyari, deg: yetenek → kaç, metin, kalan }
+function lvAsiHesap(b = lvBilgi(LV.l)) {
   const a = LV.asi, ab = k => int(C.abilities[k]), ad = k => k.toUpperCase();
+  if (LV.ekran) {
+    const h = lvHak(b), deg = {}; if (!h) return { ok: true, deg, metin: '', kalan: 0 };
+    if (!h.h) return { ok: false, deg, kalan: 0, uyari: h.lutuf ? 'Lütfunu seç' : 'Hünerini seç' };
+    let kalan = h.n; h.ab.forEach(k => { const n = clamp(int(LV.p[k]), 0, Math.min(kalan, Math.max(0, h.en - ab(k)))); if (n) { deg[k] = n; kalan -= n; } });
+    return { ok: !kalan, deg, kalan, uyari: kalan ? `${kalan} puanını dağıt` : '', metin: Object.keys(deg).map(k => `${ad(k)} +${deg[k]} (${ab(k)} → ${ab(k) + deg[k]})`).join(', ') };
+  }
+  if (!b.asi) return { ok: true, deg: {}, metin: '' };
   if (a.tur === 'huner') return { ok: true, deg: {}, metin: 'Bunun yerine bir hüner seçildi (Özellikler\'e yaz).' };
-  if (a.tur === 'iki') return ab(a.a) + 2 > 20 ? { ok: false, uyari: `${ad(a.a)} ${ab(a.a)}: +2 ile 20'yi geçer. Başka bir yetenek seç ya da +1 +1 yap.` }
+  if (a.tur === 'iki') return ab(a.a) + 2 > 20 ? { ok: false, deg: {}, uyari: `${ad(a.a)} ${ab(a.a)}: +2 ile 20'yi geçer. Başka bir yetenek seç ya da +1 +1 yap.` }
     : { ok: true, deg: { [a.a]: 2 }, metin: `${ad(a.a)} +2 (${ab(a.a)} → ${ab(a.a) + 2})` };
-  if (a.a1 === a.b1) return { ok: false, uyari: 'İki farklı yetenek seç.' };
+  if (a.a1 === a.b1) return { ok: false, deg: {}, uyari: 'İki farklı yetenek seç.' };
   const fazla = [a.a1, a.b1].find(k => ab(k) + 1 > 20);
-  return fazla ? { ok: false, uyari: `${ad(fazla)} zaten 20.` } : { ok: true, deg: { [a.a1]: 1, [a.b1]: 1 }, metin: `${ad(a.a1)} +1, ${ad(a.b1)} +1` };
+  return fazla ? { ok: false, deg: {}, uyari: `${ad(fazla)} zaten 20.` } : { ok: true, deg: { [a.a1]: 1, [a.b1]: 1 }, metin: `${ad(a.a1)} +1, ${ad(a.b1)} +1` };
 }
 function lvGecerli() {
-  const b = lvBilgi(LV.l), asi = b.asi ? lvAsiHesap() : { ok: true }, u = $('#lvAsiUyari');
+  const b = lvBilgi(LV.l), asi = lvAsiHesap(b), ok = !!LV.zar && asi.ok; if (LV.ekran) return ok;
+  const u = $('#lvAsiUyari'), y = $('#lvCanYaz'), btn = $('#lvUygula');
   if (u) { u.hidden = asi.ok; u.textContent = asi.uyari || ''; }
-  const ok = LV.can !== null && asi.ok, btn = $('#lvUygula');
+  if (y) { const c = lvCanHesap(b, asi.deg); y.innerHTML = `<b>+${c.can}</b> en çok can<small>${esc(c.ayrinti)}</small>`; }
   btn.disabled = !ok;
-  btn.title = LV.can === null ? 'Önce canını belirle: zar at ya da sabit al' : asi.ok ? '' : asi.uyari;
+  btn.title = !LV.zar ? 'Önce canını belirle: zar at ya da sabit al' : asi.ok ? '' : asi.uyari;
   return ok;
 }
-function lvUygula() {
-  if (!lvGecerli()) return;
-  const l = LV.l, b = lvBilgi(l), can = LV.can, asi = b.asi ? lvAsiHesap() : null;
-  LV.geri = { id: C.id, json: JSON.stringify(C), l };
+/* Seviyeyi C'ye işler. Kahraman ekranı aynı işi bir kopyada yapıp yeni hâli onaydan önce gösterir (lvOnizle), o yüzden burada kayıt, ses ve bildirim yok */
+function lvIsle() {
+  const l = LV.l, b = lvBilgi(l), asi = lvAsiHesap(b), can = lvCanHesap(b, asi.deg), n = can.can === null ? can.gec : can.can, hak = LV.ekran ? lvHak(b) : null;
+  const p0 = 2 + Math.floor((l - 2) / 4), p1 = 2 + Math.floor((l - 1) / 4);
   C.level = l; if (b.cl) C.hitDie = b.cl.hd;
-  LV.geri.def = (defterOto('i-star', `${l}. seviyeye çıktım: +${can} can.`, { on: true, hep: true }) || {}).id;
-  C.hp.max = int(C.hp.max) + can; C.hp.cur = int(C.hp.cur) + can;
-  if (asi) Object.entries(asi.deg).forEach(([k, n]) => { C.abilities[k] = Math.min(20, int(C.abilities[k]) + n); });
-  if (l === 20 && (b.ad === 'Barbarian' || b.ad === 'Monk')) (b.ad === 'Barbarian' ? ['str', 'con'] : ['dex', 'wis']).forEach(k => { C.abilities[k] = Math.min(25, int(C.abilities[k]) + 4); });
+  const eskiAb = C.abilities; C.abilities = lvAbil(b, asi.deg); hasarYenile(C, eskiAb);
+  C.hp.max = int(C.hp.max) + n; C.hp.cur = int(C.hp.cur) + n;
   if (b.v && l >= 3 && !deger(C.subclass)) C.subclass = b.altAd;
   if (b.hiz) C.speed = int(C.speed) + b.hiz;
-  const p0 = 2 + Math.floor((l - 2) / 4), p1 = 2 + Math.floor((l - 1) / 4);
   if (p1 !== p0 && int(C.initBonus) === p0 && C.feats.some(f => /^Alert\b/i.test(f.name))) C.initBonus = p1;   // Alert: inisiyatife yetkinlik bonusu
-  if (b.cl && b.cl.cast) {                                             // büyü yuvaları yeni seviyenin tablosuna; büyü değiştirme hakkı (BÖLÜM 8e)
+  if (b.cl && b.cl.cast) {                                             // büyü yuvaları yeni seviyenin tablosuna
     slotsFor(b.cl, l).forEach((t, i) => { C.slots[i].t = t; C.slots[i].u = clamp(C.slots[i].u, 0, t); });
     if (!C.spellAbility && b.cl.sp) C.spellAbility = b.cl.sp;
-    byHakVer('seviye');
   }
+  if (LV.ekran) Object.entries(LV.sec).forEach(([yol, v]) => {        // o seviyenin seçimleri: "Weapon Mastery@1|3"
+    const [key, i] = yol.split('|'), arr = Array.from((C.secim || {})[key] || [], x => x || ''); while (arr.length <= +i) arr.push('');
+    arr[+i] = v; C.secim = Object.assign({}, C.secim, { [key]: arr });
+  });
   const ekle = (en, tr, acik) => {                                     // aynı özellik daha önce geldiyse altına yeni satır
     const ad = `${en} (${tr})`, satir = `${b.ad ? b.ad + ' ' : ''}${l}. seviye: ${acik}`, f = C.feats.find(x => x.name === ad);
     if (f) f.desc = (f.desc ? f.desc + '\n' : '') + satir; else C.feats.push({ name: ad, desc: satir });
   };
-  if (asi) ekle(OZ_ASI[0], OZ_ASI[1], asi.metin);
-  if (l === 19 && b.cl) ekle(...OZ_BOON);
-  LV.kayit = null; lvKapa();
+  if (hak && hak.hu && hak.h !== 'Ability Score Improvement') {
+    C.feats.push({ name: hunerAd(hak.hu), desc: `${l}. seviyede alındı${asi.metin ? ': ' + asi.metin : ''}. ${hak.hu[4]}` });
+    if (hak.h === 'Alert' && !int(C.initBonus)) C.initBonus = p1;
+  } else if (hak && hak.lutuf && hak.h !== 'Ability Score Improvement') ekle(...OZ_BOON);
+  else if (b.asi || hak) ekle(OZ_ASI[0], OZ_ASI[1], asi.metin || 'Bunun yerine bir hüner alındı (Hünerler\'e yaz).');
+  if (!hak && l === 19 && b.cl) ekle(...OZ_BOON);
+  if (C.acOto) zirhUygula(C);
+  return { b, asi, can, hak };
+}
+function lvUygula() {
+  if (!lvGecerli() || int(C.level) !== LV.l - 1 || LV.id !== C.id) return;
+  const l = LV.l, geri = { id: C.id, json: JSON.stringify(C), l };
+  const { b, asi, can, hak } = lvIsle();
+  LV.geri = geri;
+  const puan = Object.keys(asi.deg).map(k => `${k.toUpperCase()} ${int(C.abilities[k])}`), usta = LV.ekran ? Object.entries(LV.sec).filter(([k, v]) => v && k.startsWith('Weapon Mastery@')).map(([, v]) => v) : [];
+  geri.def = (defterOto('i-star', `${l}. seviyeye çıktım: ${puan.length ? puan.join(', ') + ', ' : ''}+${can.can} can.${usta.length ? ` ${usta.join(', ')} ustası oldum.` : ''}${hak && hak.hu && hak.h !== 'Ability Score Improvement' ? ` Yeni hünerim: ${hak.h}.` : ''}`, { on: true, hep: true }) || {}).id;
+  if (b.cl && b.cl.cast) byHakVer('seviye');                           // büyü değiştirme hakkı (BÖLÜM 8e)
+  LV.p = {}; LV.sec = {}; LV.huner = ''; LV.hunerMi = false; lvKapa();
   showChar(); changed(); renderChars();
-  notify(`${l}. seviyeye çıktın!`, `+${can} en çok can.${b.oz.length + b.alt.length ? ' Yeni özelliklerin Özellikler sekmesinde, sınıf özelliklerinin arasında.' : ''}`);
+  if (LV.ekran) { lvBitti(l, b, can.can); return; }
+  notify(`${l}. seviyeye çıktın!`, `+${can.can} en çok can.${b.oz.length + b.alt.length ? ' Yeni özelliklerin Özellikler sekmesinde, sınıf özelliklerinin arasında.' : ''}`);
 }
 function lvGeriAl() {
   const g = LV.geri;
@@ -5731,11 +5792,11 @@ function pushHistory(r) {
   renderHistory();
 }
 // geriAl: verilirse bildirimde "Geri al" düğmesi çıkar (ör. silinen satır); basınca çağrılır ve bildirim kapanır
-function notify(text, sub, geriAl, geriAd) {
+function notify(text, sub, geriAl, geriAd, geriIc = 'i-geri') {
   const t = $('#toast');
   t.className = 'toast show';
   t.innerHTML = `<div class="toast-body" style="padding-left:6px"><strong>${esc(text)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`
-    + (geriAl ? '<button class="btn sm" data-act="toast-geri"><svg class="ic"><use href="#i-geri"/></svg>' + esc(geriAd || 'Geri al') + '</button>' : '');
+    + (geriAl ? '<button class="btn sm" data-act="toast-geri"><svg class="ic"><use href="#' + geriIc + '"/></svg>' + esc(geriAd || 'Geri al') + '</button>' : '');
   notify.geri = geriAl || null;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.classList.remove('show'); notify.geri = null; }, geriAd ? 12000 : geriAl ? 7000 : 5000);
@@ -6896,8 +6957,76 @@ function karKagit(c) {
     zar: z ? { no: `${z.ts}:${z.label}:${z.total}`, ne: String(z.label).replace(/ \([^)]*\)/g, ''), top: z.total, nasil: z.detail || z.note || '' } : null,
   };
 }
+/* Seviye atlama (karakter/seviye.js): ekranın sol yanı seviyeden sonraki hâli gösterir (Elden Ring gibi: kazandığını onaydan önce görürsün). Hesap BÖLÜM 8c'de */
+const lvAcikMi = c => karAcik() && KARAKTER.sekme() === 'seviye' && LV.ekran && LV.id === c.id && LV.l === int(c.level) + 1;
+function lvOnizle(c) { const o = JSON.parse(JSON.stringify(Object.assign({}, c, { portrait: '', defter: { v: '', g: [] } }))); calc(o, lvIsle); return o; }
+const LV_SECIM_AD = { 'Weapon Mastery': ['Bir silahta daha ustalaş', 'Ustası olduğun silahla vurunca silahın özel etkisi de çalışır.'] };
+const ilkCumle = s => { const m = /^.*?[.!?](?=\s|$)/.exec(String(s).replace(/(\d)\. (?=[a-zçğıöşü])/g, '$1.\u00a0')); return m && m[0].length < s.length ? [m[0], s.slice(m[0].length).trim()] : [s, '']; };
+function lvSecimler(b) {                                               // bu seviyede gelen ya da sayısı artan seçimler (dövüş stili, silah ustalığı, çağrılar…)
+  if (!b.v) return [];
+  const l = LV.l, hepsi = b.v.oz.concat(b.altBaska ? [] : b.v.altOz).filter(o => o[0] <= l && OZ_SECIM[o[1]]), out = [];
+  hepsi.forEach(o => {
+    const s = OZ_SECIM[o[1]](b.ad, l), n0 = o[0] < l ? OZ_SECIM[o[1]](b.ad, l - 1).n : 0, key = `${o[1]}@${o[0]}`, liste = SECENEK[s.set], eski = (C.secim || {})[key] || [];
+    const ayni = hepsi.filter(x => OZ_SECIM[x[1]](b.ad, l).set.slice(0, 4) === s.set.slice(0, 4)).map(x => `${x[1]}@${x[0]}`);   // iki dövüş stili, iki metabüyü: aynısı seçilemez
+    const alinan = yol => ayni.flatMap(k => Array.from((C.secim || {})[k] || [], (v, i) => (LV.sec[`${k}|${i}`] === undefined && `${k}|${i}` !== yol ? v : '')).concat(Object.entries(LV.sec).filter(([y]) => y !== yol && y.startsWith(k + '|')).map(([, v]) => v))).filter(Boolean);
+    for (let i = n0; i < s.n; i++) {
+      const yol = `${key}|${i}`, v = LV.sec[yol] !== undefined ? LV.sec[yol] : eski[i] || '', al = alinan(yol), z = liste.find(x => x[0] === v), silah = s.set === 'silah';
+      const kap = x => { const k = x[3] || {}; return x[0] !== v && ((!k.tekrar && al.includes(x[0])) || (!!k.sv && l < k.sv) || (!!k.on && !al.includes(k.on)) || (silah && b.ad === 'Barbarian' && /M$/.test(ESYA[x[0]].alt))); };
+      const uygun = liste.filter(x => !kap(x)), sahip = silah ? [...new Set(C.items.map(esyaBul).filter(e => silahMi(e)).map(e => e.k))].filter(k => uygun.some(x => x[0] === k)) : [];
+      const y = x => (silah ? { k: x[0], ad: x[0], tr: x[1].split(' · ')[0], ic: 'e-' + ESYA[x[0]].ic } : { k: x[0], ad: x[0], tr: x[1], d: x[2] });
+      out.push({ yol, bas: LV_SECIM_AD[o[1]] ? LV_SECIM_AD[o[1]][0] : `${o[1]}`, tr: LV_SECIM_AD[o[1]] ? '' : o[2], acik: LV_SECIM_AD[o[1]] ? LV_SECIM_AD[o[1]][1] : ilkCumle(o[3])[0], sira: s.n - n0 > 1 ? `${i - n0 + 1} / ${s.n - n0}` : '', v, d: z ? (silah ? `${USTALIK[ESYA[v].silah.u][0]}: ${USTALIK[ESYA[v].silah.u][1]}` : z[2]) : '',
+        dug: silah ? uygun.filter(x => sahip.includes(x[0]) || x[0] === v).map(y) : uygun.length <= 6 ? uygun.map(y) : [], liste: silah || uygun.length > 6 ? uygun.map(y) : [], silah });
+    }
+  });
+  return out;
+}
+function lvVeri(o, c) {                                                // o: şimdiki karakter (C), c: seviyeden sonraki hâli
+  const l = LV.l, b = lvBilgi(l), asi = lvAsiHesap(b), can = lvCanHesap(b, asi.deg), hak = lvHak(b), hd = lvHd(), sec = lvSecimler(b), etki = [], el = karEller(o).sag;
+  const m = (x, k) => Math.floor((int(x.abilities[k]) - 10) / 2), bol = s => { const i = s.indexOf(':'); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1).trim()]; };
+  Object.keys(asi.deg).forEach(k => { const f = m(c, k) - m(o, k); etki.push(`${k.toUpperCase()} ${int(o.abilities[k])} yerine ${int(c.abilities[k])}: ${f ? `bonusun ${sign(m(c, k))} oldu` : 'bonus aynı kaldı, çift sayıda artar'}.`); });
+  if (etki.length) {
+    const once = el >= 0 ? karVur(el) : null, son = el >= 0 ? calc(c, () => karVur(el)) : null;
+    if (once && (once.b !== son.b || once.a !== son.a)) etki.push(`${o.attacks[el].name} artık ${son.b} vuruyor${once.a !== son.a ? `, hasarı ${son.a}` : ''}.`);
+    if (int(c.ac) !== int(o.ac)) etki.push(`Zırh sınıfın ${int(c.ac)} oldu.`);
+    if (can.gec) etki.push(`Dayanıklılığın önceki seviyelerine de işler: +${can.gec} can.`);
+    if (c.spellAbility && m(c, c.spellAbility) !== m(o, c.spellAbility)) etki.push(`Büyü zorluğun ${calc(c, () => 8 + pb() + mod(c.spellAbility))} oldu.`);
+  }
+  const kay = b.kay.map(k => { const [ad, s] = bol(k.s); return { ad, s, once: k.once }; }), p0 = 2 + Math.floor((l - 2) / 4), p1 = 2 + Math.floor((l - 1) / 4);
+  if (p1 !== p0) kay.unshift({ ad: 'Yetkinlik bonusu', s: '+' + p1, once: '+' + p0 });
+  const oz = b.oz.concat(b.alt.map(x => x.concat(b.altAd))).filter(x => !sec.some(y => y.yol.startsWith(`${x[1]}@${x[0]}|`))).map(x => { const [ilk, son] = ilkCumle(x[3]); return { en: x[1], tr: x[2], ilk, son, alt: x[4] || '' }; });
+  if (b.altSec) oz.unshift({ en: b.altAd, tr: 'Alt sınıfın', ilk: `Sınıfının içinde seçtiğin yol. Bu sitede ${b.ad} için bu yol var; kâğıdına yazılır.`, son: '', alt: '' });
+  if (b.altBaska && b.altVarmi) oz.push({ en: deger(C.subclass), tr: 'Alt sınıfın', ilk: 'Bu yol sitede yok: bu seviyede verdiğini Kâğıdım\'daki Özellikler\'e kendin yaz.', son: '', alt: '' });
+  const say = BUYU_SAY[b.ad], yb = !say ? '' : [say.c && say.c[l - 1] > say.c[l - 2] ? `${say.c[l - 1] - say.c[l - 2]} yeni cantrip` : '', say.p[l - 1] > say.p[l - 2] ? `${say.p[l - 1] - say.p[l - 2]} yeni büyü` : ''].filter(Boolean).join(' ve ');
+  const eksik = [asi.uyari, LV.zar ? '' : 'canını belirle'].filter(Boolean).join(', ');
+  return {
+    l, sinif: !!b.cl, etki, sec, oz, kay, hd, con: sign(can.con), sabit: SABIT_CAN[hd] || 5, can: can.can === null ? null : { n: can.can, d: can.ayrinti, zar: LV.zar.zar },
+    puan: hak && { lutuf: hak.lutuf, huner: hak.lutuf || LV.hunerMi, h: hak.h, d: hak.hu && hak.h !== 'Ability Score Improvement' ? hak.hu[4] : hak.h === 'yok' ? 'Seviyeyi aldıktan sonra Kâğıdım\'daki Özellikler\'e yaz; puan veriyorsa Puanlar sayfasından ekle.' : '', n: hak.n, kalan: asi.kalan, dar: hak.n && hak.ab.length < 6 ? hak.ab.map(k => k.toUpperCase()).join(', ') : '',
+      ab: hak.n ? Object.fromEntries(ABIL.map(({ k }) => [k, { n: asi.deg[k] || 0, once: int(o.abilities[k]), art: asi.kalan > 0 && hak.ab.includes(k) && int(c.abilities[k]) < hak.en }])) : null,
+      gruplar: hak.lutuf || LV.hunerMi ? lvHunerler(b).map(([g, hl]) => [g, hl.map(x => ({ k: x[1], ad: hunerAd(x) }))]) : [], oneri: LV_ANA[b.ad] ? `${b.ad} için çoğunlukla ${LV_ANA[b.ad]} işe yarar.` : '' },
+    buyu: yb, eksik: eksik ? eksik[0].toLocaleUpperCase('tr') + eksik.slice(1) + '.' : '', bos: !eksik && sec.some(s => !s.v), tamam: !eksik,
+  };
+}
+function lvEkranAc() {                                                 // "Seviye atla": kahraman ekranı kapalıysa açılır
+  if (!lvBaslat(true)) return;
+  if (KARAKTER.acik()) KARAKTER.sekmeAc('seviye'); else karAc('seviye');
+}
+function lvBitti(l, b, can) {                                          // seviye alındı: yeni büyüsü varsa büyü sayfasına, yoksa deftere yazılan satıra
+  const say = BUYU_SAY[b.ad], yb = say && (say.p[l - 1] > say.p[l - 2] || (say.c && say.c[l - 1] > say.c[l - 2]));
+  ses('ilham'); if (yb) { KARAKTER.bolAc('buyu'); KARAKTER.sekmeAc('kagit'); } else KARAKTER.sekmeAc('defter');
+  KARAKTER.parla();
+  notify(`${l}. seviyeye çıktın!`, `En çok canın ${can} arttı.${yb ? ' Yeni büyülerini "Büyü seç" ile seç.' : ''}`, lvGeriAl);
+}
+const LV_IS = {                                                        // seviye.js'teki düğmeler
+  ac: () => lvEkranAc(),
+  puan: (k, n) => { const h = lvHak(lvBilgi(LV.l)); if (!h || !h.ab.includes(k)) return; const a = lvAsiHesap(); if (n > 0 ? a.kalan > 0 && int(C.abilities[k]) + int(a.deg[k]) < h.en : a.deg[k]) { LV.p = Object.assign({}, a.deg, { [k]: int(a.deg[k]) + n }); } },
+  yol: v => { if (LV.hunerMi !== (v === 'huner')) { LV.hunerMi = v === 'huner'; LV.p = {}; } },
+  huner: v => { LV.huner = v === 'yok' || HUNERLER.some(h => h[1] === v) ? v : ''; LV.p = {}; },
+  can: v => lvCan(v === 'zar'),
+  sec: (yol, v) => { const s = lvSecimler(lvBilgi(LV.l)).find(x => x.yol === yol); if (s && (!v || s.dug.concat(s.liste).some(x => x.k === v))) LV.sec = Object.assign({}, LV.sec, { [yol]: LV.sec[yol] === v ? '' : v }); },
+  bitir: () => lvUygula(),
+};
 function karVeri() {
-  const c = ownChar();
+  const o = ownChar(), sv = lvAcikMi(o), c = sv ? calc(o, () => lvOnizle(o)) : o;
   return calc(c, () => {
     const el = karEller(c), cl = findClass(), yer = {}, esyaI = a => c.items.findIndex(it => it.id && it.id === a.iid);
     const elde = i => { const a = c.attacks[i], n = esyaI(a), e = atkSilah(a); return Object.assign({ i: n, ad: a.name || 'Silah', ic: e ? 'e-' + e.ic : 'i-hancer' }, karVur(i)); };
@@ -6917,7 +7046,8 @@ function karVeri() {
     if (!yer.gogus && c.acOto) yer.gogus = { bos: zirhsizYaz(c), b: String(acHesap(c) - (c.shield ? 2 + zirhDurum(c).kArti : 0) - korumaEk(c).ac), a: 'AC' };   // zırhsız: AC yine de bir yerden gelir
     const kg = c.items.reduce((t, it) => t + Math.max(0, num(it.qty)) * Math.max(0, num(it.wt)), 0), cap = int(c.abilities.str) * 15 * (c.size === 'Large' ? 2 : 1) * (turKey() === 'Goliath' ? 2 : 1);
     return {
-      kagit, ad: c.name.trim() || 'İsimsiz karakter', alt: `${int(c.level)}. seviye ${[deger(c.species), deger(c.cls)].filter(Boolean).join(' ')}`.trim(), sinif: !!cl,
+      kagit, hazir: !sv && xpDurum(o).hazir, lv: sv ? calc(o, () => lvVeri(o, c)) : null, fark: sv ? { max: int(c.hp.max) !== int(o.hp.max) ? int(o.hp.max) : '', ac: int(c.ac) !== int(o.ac) ? int(o.ac) : '', sag: el.sag >= 0 && calc(o, () => karVur(el.sag).b) !== karVur(el.sag).b, sol: el.sol >= 0 && calc(o, () => karVur(el.sol).b) !== karVur(el.sol).b } : {},
+      ad: c.name.trim() || 'İsimsiz karakter', alt: `${int(c.level)}. seviye ${[deger(c.species), deger(c.cls)].filter(Boolean).join(' ')}`.trim(), sinif: !!cl,
       can: Math.max(0, int(c.hp.cur)), max: Math.max(0, int(c.hp.max)), gecici: int(c.hp.temp), ac: int(c.ac), acNot: acNotu() || 'Sana vurmak için tutturulması gereken sayı.',
       ab: ABIL.map(a => ({ k: a.k, ad: a.k.toUpperCase(), en: a.en, tr: a.tr, m: sign(mod(a.k)), s: int(c.abilities[a.k]) })), yuva: yer, model: karModel(c, el), canta,
       yuk: `${tr(kg)} / ${tr(cap)} lb`, agir: kg > cap, kese: `Kesende ${PARA_AD.filter(([k]) => int(c.coins[k])).map(([k, ad]) => `${int(c.coins[k])} ${ad}`).join(', ') || 'para yok'}`,
@@ -6975,10 +7105,11 @@ function karAc(sek) {                                                 // aynı s
     is: (ne, i, x) => {
       if (ne === 'cevir') { ses('kagit-ac'); return; }
       if (ne === 'olustur') { setMode('sheet'); measureTablebar(); if (!OL) ACTIONS['ol-ac'](); return; }
+      if (ne === 'lv') { if (LV_IS[i] && (i === 'ac' || lvAcikMi(C))) { LV_IS[i](...x); karCiz(); } return; }
       const yaz = (yol, v) => { setPath(C, yol, v); setInput(yol); changed(); };
       if (ne === 'ad') { yaz('name', short(i, KAGIDIM.AD_EN)); renderChars(); return; }
       if (ne === 'gecmis') { yaz('background', short(i, 40)); return; }
-      if (ne === 'puan') { if (ABIL.some(a => a.k === i)) yaz('abilities.' + i, clamp(int(C.abilities[i]) + x, 1, 30)); return; }
+      if (ne === 'puan') { if (ABIL.some(a => a.k === i)) { const eski = Object.assign({}, C.abilities); setPath(C, 'abilities.' + i, clamp(int(C.abilities[i]) + x, 1, 30)); hasarYenile(C, eski); setInput('abilities.' + i); changed(); } return; }
       if (ne === 'encan') { yaz('hp.max', clamp(int(C.hp.max) + i, 1, 999)); if (int(C.hp.cur) > int(C.hp.max)) yaz('hp.cur', int(C.hp.max)); return; }
       const it = C.items[i]; if (!it) return;
       const n = karSilah(C, it), sl = silahMi(esyaBul(it)); if (sl && n < 0) return;   // yedek silah
@@ -7592,6 +7723,15 @@ function elKoy(i, yeni, geri = elResim(C)) {                                    
 // Great Weapon Fighting: iki elle tutulan yakın dövüş silahının hasar zarında 1 ve 2, 3 sayılır
 const gwfVar = a => { const e = atkSilah(a), oz = silahOzSet(e); return !!e && !e.silah.menzilli && (oz.has('ikiel') || a.el === 'iki') && secimVar(C, 'Great Weapon Fighting'); };
 const atkHasar = a => zarEkle(elHasar(a), ofkeHasar(a.ab));
+/* Yetenek puanı değişince silahın yazılı hasarı da değişir (1d8+3 → 1d8+4). Yalnızca katalogdaki silahlarda ve bonus zaten yazılıysa:
+   oyuncunun bonussuz ya da kendi yazdığı hasara dokunulmaz. once: puanların değişmeden önceki hâli */
+function hasarYenile(c, once) {
+  c.attacks.forEach(a => {
+    const m0 = Math.floor((int(once[a.ab]) - 10) / 2), f = kMod(c, a.ab) - m0, p = f && atkSilah(a) ? /^(\s*\d+(?:d\d+)?)\s*(?:([+\-−])\s*(\d+))?(?!\s*[+\-−d\d])(.*)$/.exec(String(a.dmg)) : null;
+    if (!p || (!p[2] && m0)) return;
+    const n = (p[2] ? (p[2] === '+' ? 1 : -1) * int(p[3]) : 0) + f; a.dmg = p[1] + (n ? (n > 0 ? '+' : '') + n : '') + p[4];
+  });
+}
 function elHasar(a) {                                                 // Versatile silah iki elle: büyük zar
   const e = atkSilah(a), c = e && a.el === 'iki' ? e.silah.oz.find(o => o[0] === 'cift') : null;
   return c && c[1] ? String(a.dmg).replace(e.silah.zar, c[1]) : String(a.dmg);
@@ -9949,7 +10089,7 @@ function playerReceive(conn, msg) {
       const once = xpDurum(own).hazir;
       own.xp = Math.min(999999, Math.max(int(own.xp), XP_ESIK[int(own.level) - 1] || 0) + n); changed(); if (C === own) setInput('xp');
       const d = xpDurum(own);
-      notify(`${net.dmName || 'DM'} sana ${n} XP verdi`, d.hazir ? 'XP\'n doldu: kağıdındaki "Seviye atla"ya basabilirsin!' : d.ust ? `${d.ust - d.xp} XP sonra ${d.l + 1}. seviye.` : '');
+      notify(`${net.dmName || 'DM'} sana ${n} XP verdi`, d.hazir ? (defterli() ? 'XP\'n doldu, seviye atlayabilirsin.' : 'XP\'n doldu: kağıdındaki "Seviye atla"ya basabilirsin!') : d.ust ? `${d.ust - d.xp} XP sonra ${d.l + 1}. seviye.` : '', d.hazir && defterli() && C === own ? lvAc : null, 'Seviye atla', 'i-star');
       if (d.hazir && !once) ses('ilham');
       if (mode === 'table') renderMe();
     }
@@ -13521,6 +13661,7 @@ function renderMe() {
       <button class="btn${sek === 'envanter' ? ' on' : ''}" data-act="me-sek" data-k="envanter" aria-expanded="${sek === 'envanter'}" title="Envanterin: eşyalar ve paralar"><svg class="ic"><use href="#i-canta"/></svg>Envanter</button>
       <button class="btn${sek === 'dinlen' ? ' on' : ''}" data-act="me-sek" data-k="dinlen" aria-expanded="${sek === 'dinlen'}" title="Kısa ve uzun dinlenme"><svg class="ic"><use href="#i-moon"/></svg>Dinlen</button>
       <button class="btn" data-act="kagidim" title="Kâğıdın: puanların, kurtarma zarların ve yeteneklerin (K)"><svg class="ic"><use href="#i-scroll"/></svg>Kâğıdım</button>
+      ${defterli() && calc(c, () => xpDurum(c).hazir) ? `<button class="btn accent" data-act="seviye-atla" title="XP'n doldu: ${int(c.level) + 1}. seviyeye çık"><svg class="ic"><use href="#i-star"/></svg>Seviye atla</button>` : ''}
       <button class="btn" data-act="karakter" title="Karakterin: üstündekiler, çantan ve hakların (C)"><svg class="ic"><use href="#i-kalkan"/></svg>Karakterim</button>
       <button class="btn" data-act="defter" title="Şahsi defterin: kilitli, istediğin satırı DM'e ya da masaya açarsın (J)"><svg class="ic"><use href="#i-book"/></svg>Defter</button>
       <button class="btn icon" data-act="me-min" aria-expanded="${!min}" title="${min ? 'Ayrıntıları aç: kurtarma zarları, can, inisiyatif' : 'Ayrıntıları kapat'}" aria-label="${min ? 'Ayrıntıları aç' : 'Ayrıntıları kapat'}"><svg class="ic"><use href="#i-yukari"/></svg></button></div>

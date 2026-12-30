@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════
    KERVANSARAY — KARAKTER EKRANI (2026-12-30): solda 3D karakter ve üstündekiler, sağda Çanta, Haklar, Defter
    Oyunu tanımaz: sayıları index.html'deki köprü (BÖLÜM 8f, karVeri) hazır verir; defter defter.js'ten, 3D karakter govde.js'ten, Kâğıdım (bütün ekranı kaplayan açık defter, sekme 'kagit') kagit.js'ten.
-     KARAKTER.ac(kök, a, sekme): a = { veri(), detay(i), is(ad, ...): el, giy, tak(i, yer), cikar(i, yer), ayrinti, olustur, ad(yazı), gecmis(ad), puan(k, n), encan(n); defter() → DEFTER.ac'ın ayarı, uc() → { T, ac(ad) } sözü, kalite(), azalt(), kapandi() }
+     KARAKTER.ac(kök, a, sekme): a = { veri(), detay(i), is(ad, ...): el, giy, tak(i, yer), cikar(i, yer), lv(iş, [değerler]), olustur, ad(yazı), gecmis(ad), puan(k, n), encan(n); defter() → DEFTER.ac'ın ayarı, uc() → { T, ac(ad) } sözü, kalite(), azalt(), kapandi() }
+   Seviye atlama (sekme 'seviye') seviye.js'te çizilir; açıkken veri() seviyeden sonraki hâli verir, artan sayılar mum rengindedir (v.fark).
    Geniş ekranda karakter ve sekme yan yana; dar ekranda (dar()) karakterin kendisi de bir sekmedir.
    Eşya çantadan ya da yuvadan sürüklenip karakterin eline, yuvaya ya da çantaya bırakılır (dokunmatikte yana çekerek; yukarı aşağı çekmek listeyi kaydırır); düğmelerle de olur.
    data-act taşıyan düğmeleri sitenin kendi tıklama dağıtıcısı çalıştırır (hak kullanmak, zar atmak); data-ke olanlar buradadır.
@@ -32,7 +33,7 @@ function tutus(sinif, { sag = '', sol = '', iki = false, kalkan = false } = {}) 
 /* ───────── Ekran ───────── */
 const S = { kok: null, a: null, sek: '', sec: -1, ara: '', tur: '', g3: null, model: '', durum: '', sondu: '', donus: null, no: 0, dar: null, v: null, sur: null, tikYok: false, ip: '', zar: '', zar0: '', syf: 'a', bol: 'puan', duz: '', odak: '' };
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), ic = k => `<svg class="ic" aria-hidden="true"><use href="#${k}"/></svg>`, $ = q => S.kok.querySelector(q);
-const SEK = { ben: 'Karakter', canta: 'Çanta', hak: 'Haklar', defter: 'Defter', kagit: 'Kâğıdım' };
+const SEK = { ben: 'Karakter', canta: 'Çanta', hak: 'Haklar', defter: 'Defter', kagit: 'Kâğıdım', seviye: 'Seviye' }, SEKMESIZ = ['kagit', 'seviye'];   // seviye: "Seviye atla"ya basınca sağ yanı kaplar (seviye.js)
 const YUVA = { sol: [['kask', 'Kask'], ['kolye', 'Kolye'], ['gogus', 'Zırh'], ['sag', 'Sağ el'], ['eldiven', 'Eldiven']], sag: [['pelerin', 'Pelerin'], ['sol', 'Sol el'], ['yuzuk', 'Yüzük'], ['cizme', 'Çizme']] };
 const KALKAN = '<svg viewBox="0 0 88 100" aria-hidden="true"><path d="M44 4 82 17v31c0 24-15 39-38 48C21 87 6 72 6 48V17z"/></svg>';
 const ALEV = '<svg viewBox="0 0 24 44" aria-hidden="true"><circle class="hl" cx="12" cy="9" r="11"/><path class="gv" d="M6 19q6-3 12 0v21H6z"/><path class="fi" d="M12 18v-4"/><path class="al" d="M12 1q5 7 3.4 10.6a3.6 3.6 0 0 1-6.8 0Q7 8 12 1z"/><path class="dm" d="M12 13q-4-4 0-7t0-6"/></svg>';
@@ -42,7 +43,7 @@ const mumlar = (ad, max, kalan, yap) => `<div class="ke-mum" role="group" aria-l
 // Değişmeyen parçaya dokunulmaz; değişende odak ve kaydırma yeri korunur
 function koy(q, html) {
   const el = $(q); if (!el || el._h === html) return;
-  const o = document.activeElement, ici = o && el.contains(o) && o !== el, ad = ici ? ['ke', 'act', 'roll', 'f', 'k', 'i', 'v', 'd', 'n', 'yer'].filter(x => o.dataset[x] !== undefined).map(x => `[data-${x}="${o.dataset[x]}"]`).join('') || (o.classList[0] ? '.' + o.classList[0] : '') : '', deg = ici && o.tagName === 'INPUT' ? o.value : null, kay = el.scrollTop;
+  const o = document.activeElement, ici = o && el.contains(o) && o !== el, ad = ici ? ['ke', 'act', 'roll', 'f', 'k', 'i', 'v', 'd', 'n', 'yer', 'kd', 'yol'].filter(x => o.dataset[x] !== undefined).map(x => `[data-${x}="${o.dataset[x]}"]`).join('') || (o.classList[0] ? '.' + o.classList[0] : '') : '', deg = ici && o.tagName === 'INPUT' ? o.value : null, kay = el.scrollTop;
   el._h = html; el.innerHTML = html; el.scrollTop = kay;
   if (!ici) return;
   const y = (ad && el.querySelector(ad)) || el.querySelector('button:not([disabled])') || (S.sek === 'kagit' ? $('.kg') : $('[role=tab][aria-selected=true]'));
@@ -52,19 +53,21 @@ function koy(q, html) {
 }
 function kimCiz(v) {
   const p = v.max ? Math.max(0, Math.min(100, v.can / v.max * 100)) : 0;
-  koy('.ke-kim', `<h1>${h(v.ad)}</h1><p>${h(v.alt)}</p><div class="ke-hal"><div class="ke-can"><b>${v.can}</b><span>/ ${v.max} can${v.gecici ? ` <em>+${v.gecici} geçici</em>` : ''}</span></div>
-    <div class="ke-ac" role="img" title="${h(v.acNot)}" aria-label="Zırh sınıfı ${v.ac}. ${h(v.acNot)}">${KALKAN}<div><b>${v.ac}</b><small>AC</small></div></div><div class="ke-cub"><i style="width:${p}%" class="${p > 50 ? '' : p > 25 ? 'orta' : 'az'}"></i></div></div>`);
+  const f = v.fark, on = x => (x !== '' && x !== undefined ? ` class="art" title="önce ${x}"` : '');
+  koy('.ke-kim', `<h1>${h(v.ad)}</h1><p>${h(v.alt)}</p>${v.hazir ? `<button class="atla" data-ke="atla">${ic('i-star')}Seviye atla</button>` : ''}<div class="ke-hal"><div class="ke-can"><b${on(f.max)}>${v.can}</b><span${on(f.max)}>/ ${v.max} can${v.gecici ? ` <em>+${v.gecici} geçici</em>` : ''}</span></div>
+    <div class="ke-ac" role="img" title="${h(v.acNot)}" aria-label="Zırh sınıfı ${v.ac}. ${h(v.acNot)}">${KALKAN}<div><b${on(f.ac)}>${v.ac}</b><small>AC</small></div></div><div class="ke-cub"><i style="width:${p}%" class="${p > 50 ? '' : p > 25 ? 'orta' : 'az'}"></i></div></div>`);
 }
 const yuva = (v, [k, ad]) => {
   const y = v.yuva[k];
   if (!y) return `<div class="ke-yv bos" data-yer="${k}"><span>${ad}<small>boş</small></span></div>`;
   if (y.bos) return `<div class="ke-yv bos ${y.b ? 'zs' : 'el'}" data-yer="${k}"><span>${ad}<small>${h(y.bos)}</small></span>${y.b ? `<span class="deg">${h(y.b)}<small>${h(y.a)}</small></span>` : ''}</div>`;
-  return `<button class="ke-yv dolu${y.i >= 0 && S.sec === y.i && S.sek === 'canta' ? ' sec' : ''}" data-ke="esya" data-i="${y.i}" data-yer="${k}">${ic(y.ic)}<span><small>${ad}</small><strong>${h(y.ad)}</strong></span>${y.b ? `<span class="deg">${h(y.b)}<small>${h(y.a)}</small></span>` : ''}</button>`;
+  return `<button class="ke-yv dolu${y.i >= 0 && S.sec === y.i && S.sek === 'canta' ? ' sec' : ''}" data-ke="esya" data-i="${y.i}" data-yer="${k}">${ic(y.ic)}<span><small>${ad}</small><strong>${h(y.ad)}</strong></span>${y.b ? `<span class="deg${v.fark[k] === true ? ' art' : ''}">${h(y.b)}<small>${h(y.a)}</small></span>` : ''}</button>`;
 };
 function solCiz(v) {
   kimCiz(v);
   koy('.ke-yuva.sol', YUVA.sol.map(y => yuva(v, y)).join('')); koy('.ke-yuva.sag', YUVA.sag.map(y => yuva(v, y)).join(''));
-  koy('.ke-alti', v.ab.map(a => `<button data-act="roll" data-roll="ability" data-k="${a.k}" title="${h(a.en)} (${h(a.tr)}) zarı at" aria-label="${h(a.tr)} ${a.m}, zar at"><small>${h(a.ad)}</small><b>${a.m}</b><small>${a.s}</small></button>`).join(''));
+  $('.ke-alti').classList.toggle('puan', !!v.lv);
+  koy('.ke-alti', v.lv ? kok.SEVIYE.puanlar(v) : v.ab.map(a => `<button data-act="roll" data-roll="ability" data-k="${a.k}" title="${h(a.en)} (${h(a.tr)}) zarı at" aria-label="${h(a.tr)} ${a.m}, zar at"><small>${h(a.ad)}</small><b>${a.m}</b><small>${a.s}</small></button>`).join(''));
   koy('.ke-son', v.son.length ? `<h2>Masada</h2>${v.son.map((s, i) => `<p${i === v.son.length - 1 ? ' class="son"' : ''}><b>${h(s.kim)}</b> ${h(s.ne)} <strong>${h(s.top)}</strong></p>`).join('')}` : '');
 }
 /* Çanta */
@@ -94,8 +97,8 @@ function hakCiz(v) {
     <li class="ke-hak tek"><div class="ke-dg"><button class="ik" data-act="kisa-dinlen">Kısa dinlenme</button><button class="ik" data-act="longrest">Uzun dinlenme</button><small>DM "dinlenebilirsiniz" deyince</small></div></li>`);
 }
 function sekmeler() {
-  const l = Object.keys(SEK).filter(k => k !== 'kagit' && (k !== 'ben' || S.dar));
-  koy('.ke-sk', `<div role="tablist" aria-label="Karakter ekranı">${l.map(k => `<button role="tab" id="keS-${k}" data-ke="sek" data-k="${k}" aria-selected="${S.sek === k}" aria-controls="keGov" tabindex="${S.sek === k ? 0 : -1}">${SEK[k]}</button>`).join('')}</div><button data-ke="kagit" title="Puanların ve yeteneklerin (K)">Kâğıdım</button><button class="kapa" data-ke="kapa" title="Masaya dön (Esc)" aria-label="Karakter ekranını kapat">${ic('i-x')}</button>`);
+  const l = Object.keys(SEK).filter(k => !SEKMESIZ.includes(k) && (k !== 'ben' || S.dar));
+  koy('.ke-sk', `<div role="tablist" aria-label="Karakter ekranı">${l.map(k => `<button role="tab" id="keS-${k}" data-ke="sek" data-k="${k}" aria-selected="${S.sek === k}" aria-controls="keGov" tabindex="${S.sek === k || (S.sek === 'seviye' && k === l[0]) ? 0 : -1}">${SEK[k]}</button>`).join('')}</div><button data-ke="kagit" title="Puanların ve yeteneklerin (K)">Kâğıdım</button><button class="kapa" data-ke="kapa" title="Masaya dön (Esc)" aria-label="Karakter ekranını kapat">${ic('i-x')}</button>`);
 }
 function ciz() {
   if (!S.a) return;
@@ -104,17 +107,26 @@ function ciz() {
   document.body.classList.toggle('kagidim-acik', S.sek === 'kagit');
   const k = S.kok.firstElementChild; k.className = `ke${dar ? ' dar' : ''} s-${S.sek}${S.ilk ? ' ilk' : ''}${S.sur && S.sur.ac ? ' surk' : ''}`;
   if (S.sek === 'kagit') { S.sondu = ''; return kagitCiz(v.kagit); }
+  if (S.sek === 'seviye' && !v.lv) return sekmeAc('canta');              // seviye başka yoldan değişti ya da karakter değişti
   sekmeler(); solCiz(v);
-  if (S.sek === 'canta') cantaCiz(v); else if (S.sek === 'hak') hakCiz(v);
-  koy('.ke-alt', S.sek === 'defter' || S.sek === 'ben' ? '' : `<span>${h(v.kese)}</span>${S.sek === 'canta' && !dar && v.canta.some(e => e.yer.length) ? '<span class="ip">Eşyayı karakterine sürükleyebilirsin</span>' : ''}`);
+  koy('.ke-atl', dar && v.hazir && ['canta', 'hak'].includes(S.sek) ? `<button class="atla" data-ke="atla">${ic('i-star')}Seviye atla</button>` : '');   // dar ekranda adın yanındaki düğme görünmez
+  if (S.sek === 'canta') cantaCiz(v); else if (S.sek === 'hak') hakCiz(v); else if (S.sek === 'seviye') seviyeCiz(v, dar);
+  koy('.ke-alt', ['defter', 'ben', 'seviye'].includes(S.sek) ? '' : `<span>${h(v.kese)}</span>${S.sek === 'canta' && !dar && v.canta.some(e => e.yer.length) ? '<span class="ip">Eşyayı karakterine sürükleyebilirsin</span>' : ''}`);
   S.sondu = ''; modelVer(v.model); if (S.g3) S.g3.kirlet(); surIsaret();
+}
+function seviyeCiz(v, dar) {
+  for (const [q, y] of Object.entries(kok.SEVIYE.parca(v, dar))) { const e = $('.ke-lv ' + q); if (q === '.lv-ek') { if (e.innerHTML !== y) e.innerHTML = y; e.classList.toggle('hazir', v.lv.tamam); } else koy('.ke-lv ' + q, y); }
+}
+function parla() {                                                     // seviye alındı: karakterin arkasında bir kez mum ışığı yükselir
+  const e = S.a && $('.ke-isik'); if (!e || (S.a.azalt && S.a.azalt())) return;
+  e.animate([{ opacity: 0, transform: 'translateY(18%) scale(.7)' }, { opacity: 1, offset: 0.28 }, { opacity: 0, transform: 'translateY(-6%) scale(1.15)' }], { duration: 1900, easing: 'cubic-bezier(.2,.7,.3,1)' });
 }
 function sekmeAc(k) {
   if (!S.a || !SEK[k]) return;
   if (S.sek === 'defter' && k !== 'defter' && kok.DEFTER) kok.DEFTER.kapat();
   const yeni = S.sek !== k; S.sek = k; if (S.sur) surBit(); if (yeni) cevirBit(); if (k === 'kagit' && yeni) { S.ip = ''; S.duz = ''; S.syf = 'a'; } if (S.g3) S.g3.calis(k !== 'kagit'); ciz();
   if (k === 'kagit') return;
-  $('#keGov').setAttribute('aria-labelledby', 'keS-' + k);
+  const g = $('#keGov'); if (k === 'seviye') { g.removeAttribute('aria-labelledby'); g.setAttribute('aria-label', 'Seviye atlama'); if (yeni) { $('.lv-govde').scrollTop = 0; $('.lv-bas h1').focus({ preventScroll: true }); } } else g.setAttribute('aria-labelledby', 'keS-' + k);
   if (k === 'defter' && yeni) kok.DEFTER.ac($('.ke-df'), Object.assign(S.a.defter(), { gomulu: true }));
 }
 /* ───────── Kâğıdım ─────────
@@ -257,7 +269,7 @@ function surAc() {
   if (S.g3) { haleler(); S.g3.kirlet(); } surGit(s.x, s.y);
 }
 function surBasla(x) {
-  if (!S.a || S.sur || x.button || !x.isPrimary) return;
+  if (!S.a || S.sur || S.sek === 'seviye' || x.button || !x.isPrimary) return;
   const b = x.target.closest('.ke-ls button[data-i],.ke-yv.dolu[data-i]'), e = b && S.v.canta.find(q => q.i === +b.dataset.i); if (!e || !e.yer.length || getComputedStyle($('.ke-tuval')).visibility === 'hidden') return;   // telefonda dik: karakter başka sekmede, düğmeler var
   S.sur = { e, yer: b.dataset.yer || '', x: x.clientX, y: x.clientY, x0: x.clientX, y0: x.clientY, id: x.pointerId, fare: x.pointerType !== 'touch', ac: false, h: '' };
 }
@@ -287,6 +299,9 @@ const IS = {
   gunluk: () => { sekmeAc('defter'); $('#keS-defter').focus({ preventScroll: true }); },
   olustur: () => { const a = S.a; kapat(); a.is('olustur'); },
   puan: b => S.a.is('puan', b.dataset.k, +b.dataset.n),
+  atla: () => S.a.is('lv', 'ac', []),
+  lv: b => { if (b.getAttribute('aria-disabled') === 'true') return; const d = b.dataset; S.a.is('lv', d.f, d.f === 'puan' ? [d.k, +d.n] : d.f === 'sec' ? [d.yer, d.k] : [d.k]); },
+  lvgeri: () => { sekmeAc('canta'); $('#keS-canta').focus({ preventScroll: true }); },
   encan: b => S.a.is('encan', +b.dataset.n),
   tur: b => { S.tur = b.dataset.k; ciz(); $('.ke-ls').scrollTop = 0; },
   esya: b => { const i = +b.dataset.i, yer = b.closest('.ke-yv'); if (i < 0) return; S.sec = i; if (yer) { S.ara = S.tur = ''; $('.ke-ara').value = ''; if (S.sek !== 'canta') sekmeAc('canta'); } ciz(); if (yer) { const e = $(`.ke-ls [data-i="${i}"]`); if (e) e.scrollIntoView({ block: 'nearest' }); } },
@@ -314,14 +329,14 @@ function tus(e) {
 }
 let tutulan = null;
 function kur(k) {
-  k.innerHTML = `<div class="ke"><div class="ke-arka"></div><i class="ke-orta"></i>
+  k.innerHTML = `<div class="ke"><div class="ke-arka"></div><i class="ke-isik" aria-hidden="true"></i><i class="ke-orta"></i>
     <svg class="ke-cizgi" aria-hidden="true">${['gogus', 'sag', 'sol'].map(y => `<g data-c="${y}" style="display:none"><path/><circle r="3.4"/></g>`).join('')}</svg>
     ${[['gogus', 'Üstüne'], ['sag', 'Sağ el'], ['sol', 'Sol el']].map(([y, ad]) => `<i class="ke-hale" data-hal="${y}" aria-hidden="true" hidden><span>${ad}</span></i>`).join('')}
     <p class="ke-yok" role="status"></p><p class="ke-not3" hidden>Bu sınıfın kendi modeli henüz yapılmadı. Eline aldıkların figürde değişmez.</p>
     <div class="ke-kim"></div><div class="ke-yuva sol"></div><div class="ke-yuva sag"></div><div class="ke-alti" role="group" aria-label="Yetenek zarları"></div><div class="ke-son" aria-live="polite"></div>
     <section class="ke-pn"><div class="ke-sk"></div><div id="keGov" class="ke-gov" role="tabpanel">
       <div class="ke-canta"><input class="ke-ara" type="search" placeholder="Çantada ara" aria-label="Çantada ara" autocomplete="off"><div class="ke-suz" role="group" aria-label="Eşya türü"></div><ul class="ke-ls"></ul><div class="ke-dt"></div></div>
-      <ul class="ke-hk"></ul><div class="ke-df"></div></div><div class="ke-alt"></div></section><div class="ke-sur" aria-hidden="true" hidden></div>${kok.KAGIDIM.iskelet()}</div>`;
+      <div class="ke-atl"></div><ul class="ke-hk"></ul><div class="ke-df"></div>${kok.SEVIYE.iskelet()}</div><div class="ke-alt"></div></section><div class="ke-sur" aria-hidden="true" hidden></div>${kok.KAGIDIM.iskelet()}</div>`;
   const e = k.firstElementChild; let t = S.tuval;
   if (!t) {                                                            // tuval bir kez kurulur, ekran kapanınca saklanır
     t = S.tuval = Object.assign(document.createElement('canvas'), { className: 'ke-tuval', tabIndex: 0 });
@@ -335,7 +350,7 @@ function kur(k) {
   e.querySelector('.kg-ad').addEventListener('keydown', x => { if (x.key === 'Enter') x.target.blur(); });
   if (S.hazir) return; S.hazir = true;
   k.addEventListener('pointerover', x => { if (x.pointerType === 'mouse') kagitIp(x); }); k.addEventListener('focusin', kagitIp);
-  k.addEventListener('change', x => { if (x.target.dataset.ke === 'gecmis' && S.a) S.a.is('gecmis', x.target.value); });
+  k.addEventListener('change', x => { const d = x.target.dataset; if (!S.a) return; if (d.ke === 'gecmis') S.a.is('gecmis', x.target.value); else if (d.kd) S.a.is('lv', d.kd, d.kd === 'sec' ? [d.yol, x.target.value] : [x.target.value]); });
   k.addEventListener('focusout', x => { if (S.a && S.sek === 'kagit' && x.target.matches('.kg input,.kg textarea')) setTimeout(() => { if (S.basili) S.bekler = true; else if (S.a && S.sek === 'kagit') ciz(); }, 0); });   // yazarken bekletilen parçalar yenilensin
   k.addEventListener('pointerdown', () => { S.basili = true; }, true); for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, () => setTimeout(() => { S.basili = false; if (S.bekler) { S.bekler = false; if (S.a) ciz(); } }, 0));   // kutudan düğmeye basarken düğme yenilenip kaybolmasın
   k.addEventListener('click', tikla, true); k.addEventListener('keydown', tus);
@@ -349,7 +364,7 @@ function ac(k, a, sek) {
   if (S.a) kapat(); S.bol = 'puan'; S.duz = S.odak = '';
   S.kok = k; S.a = a; S.sek = ''; S.model = ''; S.dar = null; S.ara = S.tur = ''; S.donus = document.activeElement; S.ilk = true; S.zar = null; S.ip = ''; kagitIp.son = '';
   k.hidden = false; kur(k); sekmeAc(sek || 'canta'); S.ilk = false;
-  $(S.sek === 'kagit' ? '.kg' : '[role=tab][aria-selected=true]').focus({ preventScroll: true });
+  $(S.sek === 'kagit' ? '.kg' : S.sek === 'seviye' ? '.lv-bas h1' : '[role=tab][aria-selected=true]').focus({ preventScroll: true });
 }
 function kapat() {
   if (!S.a) return; surBit(); cevirBit(); const a = S.a, o = S.donus;
@@ -357,5 +372,5 @@ function kapat() {
   S.a = null; S.no++; if (S.g3) S.g3.calis(false);                     // 3D karakter bellekte kalır: yeniden açınca beklemesin
   document.body.classList.remove('kagidim-acik'); S.kok.hidden = true; S.kok.innerHTML = ''; if (a.kapandi) a.kapandi(); if (o && o.isConnected) o.focus({ preventScroll: true });
 }
-kok.KARAKTER = { tutus, SIL, ac, kapat, ciz, sekmeAc, acik: () => !!S.a, sekme: () => S.sek, bolum: () => S.bol, bolAc, durum: () => S.durum, uc3: () => S.g3, kalite: () => { if (S.g3) S.g3.boyut(); } };
+kok.KARAKTER = { tutus, SIL, ac, kapat, ciz, sekmeAc, parla, acik: () => !!S.a, sekme: () => S.sek, bolum: () => S.bol, bolAc, durum: () => S.durum, uc3: () => S.g3, kalite: () => { if (S.g3) S.g3.boyut(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

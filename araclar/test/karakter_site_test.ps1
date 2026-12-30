@@ -1,6 +1,6 @@
-# Karakter ekraninin sitedeki denemesi: yedi parca, iki takimda (her takim ayni anda; bilgisayar dolmasin diye hepsi birden degil). Tek parca: karakter_site_test.ps1 el
+# Karakter ekraninin sitedeki denemesi: dokuz parca, iki takimda (her takim ayni anda; bilgisayar dolmasin diye hepsi birden degil). Tek parca: karakter_site_test.ps1 el
 $hata = 0
-$takimlar = $(if ($args) { , @($args) } else { @('is', 'el', 'boy', 'kagit'), @('bolum', 'buyu', 'bolboy') })
+$takimlar = $(if ($args) { , @($args) } else { @('is', 'el', 'boy', 'kagit'), @('bolum', 'buyu', 'bolboy'), @('seviye', 'svboy') })
 foreach ($t in $takimlar) {
   $isler = $t | ForEach-Object { Start-Process node -ArgumentList "`"$PSScriptRoot\karakter_site_test.mjs`"", $_ -NoNewWindow -PassThru }
   $isler | ForEach-Object { $null = $_.Handle }; $isler | Wait-Process
