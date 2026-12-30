@@ -293,7 +293,7 @@ body.karakter-acik.kagidim-acik .toast{left:50%}
 .kg-hn p{margin:0 0 .6em;line-height:1.45}.kg-hs2{display:flex;align-items:baseline;gap:1.2em}.kg-hs2 select{flex:1}
 /* Hikâye */
 .kg-ki{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}.kg-gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em 1em}
-.kg-sv{display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.6em}.kg-sv>div:first-child{display:flex;align-items:center;gap:.4em}.kg-sv .xp{flex:1;min-width:9em}.kg-sv .xp i{display:block;height:.45em;border:1px solid var(--koyu);padding:1px}.kg-sv .xp b{display:block;height:100%;background:var(--kizil)}.kg-sv .dg:empty{display:none}.kg-sv p{flex-basis:100%}
+.kg-sv{display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.6em}.kg-sv>div:first-child{display:flex;align-items:center;gap:.4em}.kg-sv .xp{flex:1;min-width:9em}.kg-sv .xp i{display:block;height:.45em;border:1px solid var(--koyu);padding:1px}.kg-sv .xp b{display:block;height:100%;background:var(--kizil)}.kg-sv .dg{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1.4em}.kg-sv .dg:empty{display:none}.kg-sv p{flex-basis:100%}
 .kg-ps>div{display:flex;flex-wrap:wrap;gap:.45em;margin-top:.5em}.ke .kg-ps>div button{width:3.65em;height:4.3em;outline-offset:2px}.kg-ps img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) sepia(.5) brightness(1.5);mix-blend-mode:multiply}.kg-ps [aria-pressed=true]{box-shadow:0 0 0 2px var(--kizil)}
 .kg-yn>div{display:grid;grid-template-columns:repeat(3,1fr);gap:0 .6em}.ke .kg-yn button{min-height:2.2em;color:var(--soluk);text-align:left}.ke .kg-yn [aria-pressed=true]{color:var(--kizil);font-weight:700;text-decoration:underline;text-underline-offset:.28em}
 /* Notlar */

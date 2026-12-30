@@ -105,7 +105,7 @@ const BOL = {
     parca(s) {
       return {
         '.kg-sv': `<div data-ip="Seviye|Seviyeni oyunda XP yükseltir. Bu düğmeler elle düzeltmek içindir."><span>Seviye</span>${adim('lvl', '', s.seviye, 'Seviye', 1, 20)}</div><div class="xp"><span>${h(s.xpYazi)}</span><i><b style="width:${s.pct}%"></b></i></div>
-          <div class="dg">${s.hazir ? dug('Seviye atla', 'data-act="seviye-atla"') : ''}${s.geri ? dug('Son seviyeyi geri al', 'data-act="lv-geri"') : ''}</div>${s.oneri ? `<p>${h(s.oneri)} ${dug('Uygula', 'data-act="apply-class"')}</p>` : ''}`,
+          <div class="dg">${s.hazir ? '<button class="kg-dug" data-act="seviye-atla">Seviye atla</button>' : ''}${s.geri ? dug('Son seviyeyi geri al', 'data-act="lv-geri"') : ''}</div>${s.oneri ? `<p>${h(s.oneri)} ${dug('Uygula', 'data-act="apply-class"')}</p>` : ''}`,
         '.kg-ps': `${bas('Portren', `<span>${dug('Dosyadan seç', 'data-act="portre-dosya"')}${s.resim ? dug('Kaldır', 'data-act="portrait-remove"') : ''}</span>`)}<div>${s.portre.map(p => `<button data-act="portre-sec" data-k="${h(p.k)}" aria-pressed="${p.on}" aria-label="${h(p.ad)}" title="${h(p.ad)}"><img src="${h(p.src)}" alt="" loading="lazy"></button>`).join('')}</div>`,
         '.kg-yn': `<div>${s.yon.map(y => `<button data-act="align" data-k="${h(y.k)}" aria-pressed="${y.on}" data-ip="${h(`${y.tr}|${y.d}`)}">${h(y.tr)}</button>`).join('')}</div>`,
       };
