@@ -16,6 +16,7 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
 <link rel="stylesheet" href="menu/menu.css"><!-- ana menü (BÖLÜM 11d) -->
+<link rel="stylesheet" href="karakter/karakter.css"><!-- defter (BÖLÜM 8f) -->
 <style>
 /* Açılış perdesi (2026-12-30): sayfa inerken alttaki kâğıt ve masa bir an görünüyordu. Menü çizilene kadar ekran menünün koyu renginde durur;
    html'deki "perde" sınıfını perdeKalk() (BÖLÜM 11d) kaldırır. Betik hiç çalışmazsa 12 sn sonra kendiliğinden kalkar. */
@@ -2077,6 +2078,8 @@ button.mz-sec:hover{background:var(--lit)}
 .emo-i .ic{width:34px;height:34px;stroke-width:1.6}
 .emo-i:hover,.emo-i:focus-visible{background:color-mix(in srgb,var(--accent) 24%,var(--surface));outline:none}
 .emo-pop .gif-alt{justify-content:flex-start}
+/* Kağıttaki Notlar: deftere geçiş ve DM izni (BÖLÜM 8f) */
+.not-kilit{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:12px}.not-kilit[hidden]{display:none}
 /* Ortak notlar (2026-11-26, R4 madde 28; kullanıcı: "sol altta ortak not / ipucu panosu, grup notları"). Sohbetle aynı koyu cam;
    varsayılan yeri sol alt köşe (yakınlaştırma düğmelerinin yanı), başlığından taşınır. Her not yazanın camıyla boyanmış satır: üstte
    küçük ad ve saat, altında not. DM'in ipucu yaptığı notlar en üstte, yıldızlı ve accent kenarlı. Yazı kutusu altta. */
@@ -2756,6 +2759,7 @@ body.tv-full #tableView{height:100dvh}
 
 <!-- ═════════ ANA MENÜ (menu/menu.js doldurur; BÖLÜM 11d) ═════════ -->
 <div id="menu" role="dialog" aria-label="Ana menü" hidden></div>
+<div id="defterKat" class="df-kat" hidden></div><!-- defter (karakter/defter.js) -->
 
 <!-- ═════════ ESKİ AÇILIŞ: hanın kapısı ve uçuş. Yalnızca ?acilis=1 ile (Behance fragmanı çekilene kadar duruyor) ═════════ -->
 <div class="acilis" id="acilis" role="dialog" aria-label="Hanın kapısı" hidden>
@@ -3708,6 +3712,9 @@ body.tv-full #tableView{height:100dvh}
 
         <!-- Notlar -->
         <div class="panel" data-panel="notes">
+          <p class="hint always" id="notGizli" hidden>Oyuncunun şahsi notları sana gelmez. İsterse kendisi açar.</p>
+          <div class="not-kilit"><button class="btn" type="button" data-act="defter"><svg class="ic"><use href="#i-book"/></svg>Defterini aç</button>
+            <label class="check"><input type="checkbox" data-bind="notDm"> DM bu notları okuyabilsin</label></div>
           <label class="f"><span class="f-l">Notes<i>Oyun notları</i></span>
             <textarea data-bind="notes" style="min-height:360px" placeholder="Oturum notları, tanıştığın kişiler, görevler, ipuçları…"></textarea></label>
         </div>
@@ -3732,7 +3739,7 @@ body.tv-full #tableView{height:100dvh}
       Ana menünün sahnesi: dokular ve fener <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, geyik <a href="https://poly.pizza/m/tQdzbZ1Cmw" target="_blank" rel="noopener">Quaternius</a> (CC0).
       Ses efektleri: <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a> kullanıcıları, CC0.
       Müzik: <a href="https://www.scottbuckley.com.au/library/snowfall/" target="_blank" rel="noopener">“Snowfall”</a>, <a href="https://www.scottbuckley.com.au/library/what-we-dont-say/" target="_blank" rel="noopener">“What We Don’t Say”</a>, <a href="https://www.scottbuckley.com.au/library/hiraeth/" target="_blank" rel="noopener">“Hiraeth”</a>, <a href="https://www.scottbuckley.com.au/library/golden-hour/" target="_blank" rel="noopener">“Golden Hour”</a>, <a href="https://www.scottbuckley.com.au/library/the-long-dark/" target="_blank" rel="noopener">“The Long Dark”</a>, <a href="https://www.scottbuckley.com.au/library/annas/" target="_blank" rel="noopener">“Anna’s Theme”</a>, <a href="https://www.scottbuckley.com.au/library/echoes/" target="_blank" rel="noopener">“Echoes”</a>, <a href="https://www.scottbuckley.com.au/library/this-too-shall-pass/" target="_blank" rel="noopener">“This Too Shall Pass”</a>, Scott Buckley, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">“Night Vigil”</a>, Kevin MacLeod (incompetech.com), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Ses yüksekliği eşitlendi, dosyalar küçültüldü.
-      Yazı tipleri: Eczar (Rosetta Type), Figtree (Erik Kennedy), SIL Open Font License 1.1. Kütüphaneler: three.js, PeerJS, cannon-es (MIT; lisansları kutuphaneler/ içinde).
+      Yazı tipleri: Eczar (Rosetta Type), Figtree (Erik Kennedy), Caveat (Pablo Impallari), SIL Open Font License 1.1. Kütüphaneler: three.js, PeerJS, cannon-es (MIT; lisansları kutuphaneler/ içinde).
       Sohbetteki GIF'ler: Powered by <a href="https://klipy.com" target="_blank" rel="noopener">KLIPY</a>. GIF panelini açınca arama KLIPY'ye gider, GIF'ler KLIPY'nin sunucusundan yüklenir.</p>
     <!-- Yalnızca sitede bugün kullanılan modeller (masa/LISANS.txt ile aynı). Atıf zorunlu (CC BY 4.0): bir model kendi modelimizle
          değişince satırı ikisinden de silinir, yeni bir model gelince ikisine de eklenir -->
@@ -3899,6 +3906,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
+<script src="karakter/defter.js"></script><!-- oyuncunun şahsi defteri (window.DEFTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -4422,6 +4430,7 @@ function lvUygula() {
   const l = LV.l, b = lvBilgi(l), can = LV.can, asi = b.asi ? lvAsiHesap() : null;
   LV.geri = { id: C.id, json: JSON.stringify(C), l };
   C.level = l; if (b.cl) C.hitDie = b.cl.hd;
+  LV.geri.def = (defterOto('i-star', `${l}. seviyeye çıktım: +${can} can.`, { on: true, hep: true }) || {}).id;
   C.hp.max = int(C.hp.max) + can; C.hp.cur = int(C.hp.cur) + can;
   if (asi) Object.entries(asi.deg).forEach(([k, n]) => { C.abilities[k] = Math.min(20, int(C.abilities[k]) + n); });
   if (l === 20 && (b.ad === 'Barbarian' || b.ad === 'Monk')) (b.ad === 'Barbarian' ? ['str', 'con'] : ['dex', 'wis']).forEach(k => { C.abilities[k] = Math.min(25, int(C.abilities[k]) + 4); });
@@ -4447,7 +4456,8 @@ function lvUygula() {
 function lvGeriAl() {
   const g = LV.geri;
   if (!g || g.id !== C.id || mode === 'peek') return;
-  const eski = JSON.parse(g.json);
+  const eski = JSON.parse(g.json); eski.defter = C.defter;            // o arada yazılanlar kalsın, yalnızca seviye satırı gider
+  if (g.def && window.DEFTER) DEFTER.sil(eski.defter, g.def);
   Object.keys(C).forEach(k => { delete C[k]; }); Object.assign(C, eski);
   LV.geri = null;
   showChar(); changed(); renderChars();
@@ -5436,7 +5446,8 @@ function blankChar() {
     coins:{ cp:0, sp:0, ep:0, gp:0, pp:0 }, attune:['','',''], equipmentNotes:'',
     features:'', traits:'', personality:'', ideals:'', bonds:'', flaws:'', backstory:'',
     age:'', size:'Medium', height:'', weight:'', eyes:'', hair:'', appearance:'', alignment:'', look:'',
-    notes:'',
+    notes:'', notDm:false,                                          // Oyun notları; notDm: DM de okuyabilsin (kapalıyken DM'e hiç gitmez)
+    defter:{ v:'', g:[] },                                          // şahsi defter (karakter/defter.js, BÖLÜM 8f)
     profs:{ light:false, medium:false, heavy:false, shields:false, weapons:'', tools:'', languages:'' },
     portrait:'',
     view:'sade',                                                    // Sade / Tam görünüm (gorunumUI); eski kayıtlarda yoksa Tam
@@ -5465,6 +5476,7 @@ function normalize(c) {
     else if (typeof d !== typeof v) c[k] = typeof d === 'number' ? num(v) : typeof d === 'boolean' ? !!v : String(v);
   }
   if (!c.id) c.id = uid();
+  if (window.DEFTER) c.defter = DEFTER.temiz(c.defter);
   c.level = clamp(int(c.level) || 1, 1, 20);
   c.xp = Math.max(int(c.xp), XP_ESIK[c.level - 1]);                     // XP en az seviyenin alt sınırı (XP'siz eski kayıtlar)
   if (!c.hak || typeof c.hak !== 'object' || Array.isArray(c.hak)) c.hak = {};
@@ -5511,7 +5523,7 @@ function load() {
 }
 
 let saveTimer = 0;
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 350); queueSheet(); }   // yazmayı bitirince bir kez kaydet, masadaysan DM'e de yolla
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 350); queueSheet(); defterCan(); }   // yazmayı bitirince bir kez kaydet, masadaysan DM'e de yolla
 function flush() {
   clearTimeout(saveTimer);
   const el = $('#saveState');
@@ -5697,7 +5709,7 @@ let critRow = -1;          // doğal 20 atılan saldırı satırı: bir sonraki 
 /* r.dice = [{ s: zarın yüz sayısı, v: gelen sayı, x: 1 ise hesaba katılmayan zar }]
    Bu liste yalnızca masa görünümündeki zar çizimi içindir; sonucu etkilemez. */
 function showRoll(r, opt = {}) {
-  if (!opt.remote && !opt.gizliIstek) zarHedefle(r);        // masadaysan: kimin adına, kime, hasar mı (BÖLÜM 10b)
+  if (!opt.remote && !opt.gizliIstek) { zarHedefle(r); defterZar(r); }   // masadaysan: kimin adına, kime, hasar mı (BÖLÜM 10b); defterdeki zar sayısı (8f)
   if (mode !== 'table') {                // masa görünümünde sonucu zar yere inince masa söyler; bildirim kutusu erken söylemesin
     const t = $('#toast');
     t.className = 'toast show' + (r.flag ? ' ' + r.flag : '');
@@ -6591,7 +6603,8 @@ const ACTIONS = {
     if (mode === 'peek') return;
     if (!await confirmBox((int(C.hp.cur) <= 0 ? 'Canın 0: kurala göre dinlenmeye başlamak için en az 1 can gerekir (DM izin veriyorsa devam et). ' : '') + 'Uzun dinlenme yapılsın mı? Canın, can zarların, büyü yuvaların ve sınıf hakların yenilenir, geçici can ve ölüm zarı işaretleri sıfırlanır, bitkinlik bir kademe azalır.', 'Dinlen')) return;
     C.hp.cur = Math.max(0, int(C.hp.max)); C.hp.temp = 0; C.hdUsed = 0; C.ds = { s:0, f:0 };
-    C.gun = int(C.gun) + 1;                                           // oyun günü: kitap okuma (BÖLÜM 8d)
+    C.gun = int(C.gun) + 1;                                           // oyun günü: kitap okuma (BÖLÜM 8d), defterin sayfası (BÖLÜM 8f)
+    defterOto('i-moon', 'İyice dinlendim. Yeni bir gün başlıyor.');
     C.slots.forEach(s => { s.u = 0; }); C.kons = ''; KONS.id = '';                  // uyuyunca konsantrasyon da biter (BÖLÜM 8e)
     C.exh = Math.max(0, int(C.exh) - 1);
     const hak = hakDinlen('uzun');
@@ -6752,6 +6765,75 @@ document.addEventListener('keydown', e => {
   else toggleTray(false);
 });
 window.addEventListener('pagehide', flush);
+
+/* ═══════════════════════════════════════════════════════════════════
+   BÖLÜM 8f — DEFTER (2026-12-30, kullanıcı: "Benim şahsi bölgem"): karakter/defter.js ile oyun arasındaki köprü
+   • Satırlar kilitli doğar. Oyuncu bir satırı DM'e ya da masaya açar, istediği an yeniden kilitler; "Hepsini DM'e aç / kilitle" de var.
+   • DM'e yalnızca açık satırlar gider (pushSheet → DEFTER.paylas). Ayrı ağ mesajı yok: bağlantı kopup gelse de son hâl geçerlidir.
+   • 'masa' satırları DM'de Ortak notlar panosuna girer (defterDm), kilitlenince kalkar. DM'in panodan sildiği store.defSil'de tutulur.
+   • Oyun kendisi de yazar: varış, savaş, doğal 20, seviye, eşya, düşüp kalkma, uzun dinlenme (yeni sayfa). DM'in kendi oyununda yazmaz.
+   ═══════════════════════════════════════════════════════════════════ */
+const DEF = { can: null, kim: '', t: 0 };
+const defterGun = c => Math.max(1, int(c.gun) + 1);
+const defterSil = () => { if (!store.defSil || typeof store.defSil !== 'object' || Array.isArray(store.defSil)) store.defSil = {}; return store.defSil; };
+const defterAcik = c => { const s = window.DEFTER ? DEFTER.sayim(c.defter) : null; return s ? s.dm + s.masa : 0; };
+const saveYerel = () => { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 350); };   // DM'i ilgilendirmeyen değişiklik (zar sayısı): kağıt yeniden yollanmaz
+function defterOto(i, m, o) {                                         // oyunun yazdığı satır; kaydetmek çağırana kalır
+  if (!window.DEFTER || store.net.role === 'dm') return null;
+  const c = ownChar(), s = DEFTER.oto(c.defter, defterGun(c), i, m, o); if (s) DEFTER.ciz();
+  return s;
+}
+function defterZar(r) {                                               // attığım her zar sayılır, doğal 20 yazılır (masada zar yere indikten sonra)
+  if (!window.DEFTER || store.net.role === 'dm' || !r.dice || !r.dice.length) return;
+  const c = ownChar(), g = DEFTER.gun(c.defter, defterGun(c)), yirmi = !r.hasar && r.flag === 'crit-hit' && r.dice.some(d => d.s === 20 && d.v === 20 && !d.x);
+  g.z++; if (yirmi) g.k++; saveYerel();
+  if (yirmi) setTimeout(() => { if (ownChar() === c && defterOto('i-d20', `Doğal 20! ${r.label}: ${r.total}.`, { on: true, hep: true })) save(); }, mode === 'table' ? 2600 : 0);
+}
+function defterCan() {                                                // düşme ve kalkma (yalnızca masada). save() her değişiklikte çağırır; can kutusuna yazılırken geçen 0 sayılmasın diye biraz bekler
+  if (store.net.role !== 'player') return;
+  const c = ownChar(); if (DEF.kim !== c.id) { DEF.kim = c.id; DEF.can = null; }
+  if (DEF.can === null) { DEF.can = int(c.hp.cur) > 0; return; }
+  if (DEF.can === int(c.hp.cur) > 0) return;
+  clearTimeout(DEF.t); DEF.t = setTimeout(() => {
+    const o = ownChar(), ayakta = int(o.hp.cur) > 0; if (o.id !== DEF.kim || ayakta === DEF.can) return;
+    DEF.can = ayakta; if (defterOto(ayakta ? 'e-sifaci' : 'i-flame', ayakta ? 'Yeniden ayaktayım.' : 'Yere düştüm. Gözlerim kararıyor.', { on: !ayakta, hep: true })) save();
+  }, 1500);
+}
+function defterVaris() {                                              // masaya bağlandım: ilk kez geliyorsam ilk satır
+  if (!window.DEFTER) return; const c = ownChar(); defterCan();
+  if (c.defter.g.some(g => g.l.length)) return;
+  const l = net.roster.filter(o => o.id && o.id !== net.mySeat).map(o => (o.char || o.name || '').trim()).filter(Boolean).slice(0, 5), g = DEFTER.gun(c.defter, defterGun(c));
+  if (!g.y) g.y = 'Kervansaray';
+  defterOto('i-kapi', `Kervansaray'a vardım.${l.length ? ` Masada ${l.length > 1 ? l.slice(0, -1).join(', ') + ' ve ' + l[l.length - 1] : l[0]} oturuyordu.` : ' Masa henüz boştu.'}`); save();
+}
+function defterDm(p) {                                                // DM: oyuncunun masaya açtığı satırlar panoya
+  if (!window.DEFTER || !p.char) return;
+  const l = notlarY(), once = l.length;
+  if (!DEFTER.panoya(l, defterSil(), { pid: p.pid, seat: p.seat, ad: short(p.char.name.trim() || p.name, 40) }, p.char.defter, NOT.tut)) { if (DEF.pid === p.pid) DEFTER.ciz(); return; }
+  notDegisti(); if (l.length > once) { if (!panoAcik('not')) NOT.yeni += l.length - once; uyandir($('#tvNot')); notCiz(); }
+  if (DEF.pid === p.pid) DEFTER.ciz();
+}
+const defterKapandi = () => { DEF.pid = ''; document.body.classList.remove('defter-acik'); };
+Object.assign(ACTIONS, {
+  defter: () => {
+    if (!window.DEFTER || mode === 'peek') return;
+    if (DEFTER.acik()) { DEFTER.kapat(); return; }
+    if (store.net.role === 'dm') { notify('Defter oyuncunundur', 'Oyuncuların sana açtığı satırlar DM ekranındaki kartlarında "Defteri" düğmesinde.'); return; }
+    ses('kagit-ac'); DEFTER.ac($('#defterKat'), { ad: 'Defterim', oku: false, defter: () => ownChar().defter, gun: () => defterGun(ownChar()), masada: () => store.net.role === 'player', degisti: () => save(), uyar: (a, b, geri) => notify(a, b, geri), kapandi: () => { ses('kagit-kapa'); defterKapandi(); } });
+    document.body.classList.add('defter-acik');
+  },
+  'defter-dm': b => {
+    const p = net.players.get(b.dataset.pid); if (!window.DEFTER || store.net.role !== 'dm' || !p || !p.char) return;
+    const bak = () => { const o = net.players.get(p.pid); return o && o.char ? DEFTER.paylas(o.char.defter) : DEFTER.bos(); };
+    ses('kagit-ac'); DEFTER.ac($('#defterKat'), { ad: `Defter: ${p.char.name.trim() || p.name}`, oku: true, defter: bak, gun: () => 0, masada: () => true, degisti: () => {}, kapandi: defterKapandi });
+    DEF.pid = p.pid; document.body.classList.add('defter-acik');
+  },
+});
+document.addEventListener('keydown', e => {                           // J: defter (yazı yazarken ve başka pencere açıkken değil)
+  if (e.key.toLowerCase() !== 'j' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (!$('#menu').hidden || $('.modal:not([hidden])') || (mode !== 'table' && !DEFTER.acik()) || store.net.role === 'dm') return;
+  e.preventDefault(); ACTIONS.defter();
+});
 
 /* ═══════════════════════════════════════════════════════════════════
    BÖLÜM 8b — KARAKTER OLUŞTURMA (yol haritası 31–32, 2026-10-20)
@@ -7781,6 +7863,7 @@ function esyaAl(msg) {                                                // oyuncu:
     else own.items.push(Object.assign(NEW_ROW.items(), { qty: n, name: o.name, wt: o.wt, eq: false, d: o.d, buyu: o.buyu, uyum: o.uyum, cp: o.cp }));
     ad = o.name;
   }
+  defterOto('e-sandik', `${ad}${n > 1 ? ' × ' + n : ''} çantama girdi.`, { hep: true });
   ownYenile(own); ses('kupa');
   notify(`${net.dmName || 'DM'} sana ${ad}${n > 1 ? ' × ' + n : ''} verdi`, 'Çantanda: masadaki Envanter ya da kağıdın.');
 }
@@ -8656,6 +8739,7 @@ function pzOk(msg) {                                                   // DM ona
   const n = clamp(int(msg.n) || 1, 1, 20), cp = clamp(int(msg.cp), 0, 10000000) * n, own = ownChar(), once = Object.assign({}, own.coins);
   if (!paraOde(own, cp)) { notify('Paran yetmedi', `${e.k}: ${fiyatYaz(cp)}.`); pzYenile(); return; }
   esyaKoy(own, k, n);
+  defterOto('e-kese', `${k}${n > 1 ? ' × ' + n : ''} aldım, ${fiyatYaz(cp)} ödedim.`, { hep: true });
   ownYenile(own);
   ses('kupa');
   notify(`${e.tr} çantanda`, `${fiyatYaz(cp)}: ${paraFark(once, own.coins)}.${e.silah ? ' Saldırılarına da eklendi.' : e.kitap ? ' Kağıdında Envanter → Kitapların.' : ''}`);
@@ -9487,6 +9571,7 @@ function dmReceive(pid, conn, msg) {
     const eskiCan = p.char && int(p.char.hp.max) > 0 ? int(p.char.hp.cur) : null;
     p.char = c;
     if (eskiCan !== null && (eskiCan > 0) !== (int(c.hp.cur) > 0)) olayYay(eskiCan > 0 ? 'dus' : 'kalk', '', p.seat);   // savaş alanındaki askeri (BÖLÜM 10k)
+    defterDm(p);                                                      // defterinden masaya açtığı satırlar ortak notlara (BÖLÜM 8f)
     updateFace(p);                                                    // portre değiştiyse küçük kopyasını öbürlerine yolla
     if (renamed) broadcastRoster();
     if (mode === 'peek' && peekPid === pid) { C = c; showChar(); applyReadonly(); }
@@ -9645,7 +9730,8 @@ function playerReceive(conn, msg) {
     if (!net.welcomed) {
       net.welcomed = true;
       if (net.dropped) { net.dropped = false; notify('Masaya yeniden bağlandın'); }
-      else notify('Masaya bağlandın', `${net.dmName || 'DM'} artık kağıdını ve zarlarını görüyor.`);
+      else notify('Masaya bağlandın', `${net.dmName || 'DM'} artık kağıdını ve zarlarını görüyor. Defterin kilitli kalır, istediğin satırı sen açarsın.`);
+      defterVaris();
     }
     renderNetUI();
   }
@@ -9710,10 +9796,11 @@ function playerReceive(conn, msg) {
 }
 
 // Kağıdı DM'e yollar. Portre büyük olduğu için yalnızca değiştiğinde eklenir.
+// Kilitli olan bu bilgisayardan çıkmaz: defterin yalnızca açık satırları, Oyun notları da yalnızca izin varsa gider (2026-12-30).
 function pushSheet() {
   if (store.net.role !== 'player' || !net.conn || !net.conn.open) return;
   const own = ownChar();
-  const msg = { t:'sheet', char: Object.assign({}, own, { portrait:'' }) };
+  const msg = { t:'sheet', char: Object.assign({}, own, { portrait:'', notes: own.notDm ? own.notes : '', defter: window.DEFTER ? DEFTER.paylas(own.defter) : null }) };
   if (net.sentPortrait !== own.portrait) { msg.portrait = own.portrait; net.sentPortrait = own.portrait; }
   send(net.conn, msg);
 }
@@ -9782,7 +9869,7 @@ function setMode(m, pid) {
   ustUI();                                                           // masa ekranında üst çubuklar kayar (madde 9)
   window.scrollTo({ top: 0 });
 }
-function applyReadonly() { const ro = mode === 'peek'; $$('#sheet input, #sheet select, #sheet textarea').forEach(el => { el.disabled = ro; }); }
+function applyReadonly() { const ro = mode === 'peek'; $('#notGizli').hidden = !ro || !!C.notes; $('#notGizli').nextElementSibling.hidden = ro; $$('#sheet input, #sheet select, #sheet textarea').forEach(el => { el.disabled = ro; }); }
 
 const dotClass = () => (net.status === 'open' ? 'dot on' : net.status === 'error' ? 'dot err' : net.status === 'off' ? 'dot' : 'dot wait');
 const hhmm = ts => new Date(ts).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
@@ -9878,7 +9965,7 @@ function renderTableDrawer() {
       <button class="btn bad" data-act="table-close">Masayı kapat</button>`;
   } else {
     body.innerHTML = `
-      <p class="hint always" style="margin:0">Birlikte oynamak için biriniz DM olarak masa kurar, diğerleri onun verdiği kodla katılır. DM herkesin kağıdını ve zarlarını canlı görür. Oyuncular birbirinin kağıdını göremez.</p>
+      <p class="hint always" style="margin:0">Birlikte oynamak için biriniz DM olarak masa kurar, diğerleri onun verdiği kodla katılır. DM herkesin kağıdını ve zarlarını canlı görür; defterler kilitlidir, yalnızca açılan satırlar okunur. Oyuncular birbirinin kağıdını göremez.</p>
       ${net.status === 'error' ? status : ''}
       <label class="f"><span class="f-l">Adın<i>masada böyle görünürsün</i></span><input id="netName" maxlength="30" autocomplete="off" placeholder="Örnek: Aylin" value="${esc(store.net.name)}"></label>
       <div class="choice">
@@ -9951,7 +10038,7 @@ function pcCard(p) {
       <div class="pc-saves" title="Kurtarma zarı bonusları. Renkli olanlarda yetkin.">${ABIL.map(a => `<span class="${saveYetkin(a.k) ? 'p' : ''}">${a.k.toUpperCase()} <b>${sign(saveBonus(a.k))}</b></span>`).join('')}</div>
       ${tags ? `<div class="tags">${tags}</div>` : ''}
       ${p.lastRoll ? `<p class="pc-last">Son zar: ${esc(p.lastRoll.label)} <b>${esc(p.lastRoll.total)}</b></p>` : ''}
-      <footer class="pc-act"><button class="btn sm" data-act="peek" data-pid="${esc(p.pid)}"><svg class="ic"><use href="#i-scroll"/></svg>Kağıdı</button><button class="btn sm" data-act="give-insp" data-pid="${esc(p.pid)}" title="Heroic Inspiration: oyuncu bir d20 zarını yeniden atabilir">${c.insp ? 'İlhamı geri al' : 'İlham ver'}</button><button class="btn sm" data-act="esya-ver-ac" data-pid="${esc(p.pid)}" title="Çantasına eşya koy: katalogdan ya da kendi yazdığın (büyülü olabilir)">Eşya ver</button><button class="btn sm bad" data-act="kick" data-pid="${esc(p.pid)}">Çıkar</button></footer>
+      <footer class="pc-act"><button class="btn sm" data-act="peek" data-pid="${esc(p.pid)}"><svg class="ic"><use href="#i-scroll"/></svg>Kağıdı</button>${defterAcik(c) ? `<button class="btn sm" data-act="defter-dm" data-pid="${esc(p.pid)}" title="Defterinden sana açtığı satırlar"><svg class="ic"><use href="#i-book"/></svg>Defteri (${defterAcik(c)})</button>` : ''}<button class="btn sm" data-act="give-insp" data-pid="${esc(p.pid)}" title="Heroic Inspiration: oyuncu bir d20 zarını yeniden atabilir">${c.insp ? 'İlhamı geri al' : 'İlham ver'}</button><button class="btn sm" data-act="esya-ver-ac" data-pid="${esc(p.pid)}" title="Çantasına eşya koy: katalogdan ya da kendi yazdığın (büyülü olabilir)">Eşya ver</button><button class="btn sm bad" data-act="kick" data-pid="${esc(p.pid)}">Çıkar</button></footer>
     </article>`;
   });
 }
@@ -10576,11 +10663,12 @@ function siraAl(gelen, savas) {
     else notify('DM seni savaştan çıkardı', 'Savaş bitene kadar tavernadasın.');
   }
   else if (d && !onceD) {                                            // savaş başladı (ya da savaş sürerken masaya geldim)
+    if (d === 'katil' && defterOto('e-uzunkilic', 'Kılıçlar çekildi, savaş başladı.')) save();
     if (d === 'katil') { notify('Savaş başladı!', 'İnisiyatif zarını at: sıra şeridindeki "İnisiyatif at" düğmesine bas.'); ses('dogal-1'); }
     else if (d === 'izle') notify('Masada bir savaş başladı', 'Bu savaşta yoksun ama izleyebilirsin.');
     else notify('Masada bir savaş başladı', 'Bu savaşta yoksun. DM seni savaşa alırsa haber gelir.');
   }
-  else if (!d && onceD) { notify('Savaş bitti'); hedefBirak(); if (ofkeBit(ownChar())) { changed(); renderMe(); } }
+  else if (!d && onceD) { if (onceD === 'katil' && int(ownChar().hp.cur) > 0 && defterOto('i-kalkan', 'Savaş bitti. Hâlâ ayaktayım.')) save(); notify('Savaş bitti'); hedefBirak(); if (ofkeBit(ownChar())) { changed(); renderMe(); } }
   if (s && me && d === 'katil' && s.simdi === me && (!once || once.simdi !== me)) { const own = ownChar(); if (own.pervasiz) { own.pervasiz = false; changed(); renderMe(); } notify('Sıra sende!', 'Hamleni yap; bitince DM sıradakine geçer.'); ses('katildi'); }
 }
 function koltukGorsel(id) {                                          // sıra şeridindeki oyuncu resmi
@@ -12183,7 +12271,7 @@ const NOT = { uzun: 400, tut: 60, duz: '', yeni: 0 };
 const notTemiz = v => String(v ?? '').replace(/\r\n?/g, '\n').split('\n').map(sozTemiz).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, NOT.uzun);   // satır satır sohbetteki gibi temizlenir
 const notlarY = () => { if (!Array.isArray(store.notlar)) store.notlar = []; return store.notlar; };
 const notGorunen = () => store.net.role === 'dm' ? notlarY() : (net.notlar || []);
-const notKayit = n => ({ id: String(n.id || '').replace(/[^a-z0-9]/g, '').slice(0, 12), kim: cleanSeat(n.kim), ad: short(n.ad, 40), m: notTemiz(n.m), ts: int(n.ts) || Date.now(), ipucu: !!n.ipucu });
+const notKayit = n => ({ id: String(n.id || '').replace(/[^a-z0-9]/g, '').slice(0, 12), kim: cleanSeat(n.kim), ad: short(n.ad, 40), m: notTemiz(n.m), ts: int(n.ts) || Date.now(), ipucu: !!n.ipucu, df: String(n.df || '').replace(/[^a-z0-9]/g, '').slice(0, 12) });   // df: bir oyuncunun defterinden gelen satır
 const notSirali = () => { const l = notGorunen(); return l.filter(n => n.ipucu).concat(l.filter(n => !n.ipucu)); };
 function notZaman(ts) {                                               // bugünse saat, değilse gün ve saat
   const d = new Date(ts), b = new Date();
@@ -12191,7 +12279,7 @@ function notZaman(ts) {                                               // bugüns
 }
 function notYay(p) {
   if (store.net.role !== 'dm') return;
-  const m = { t: 'notlar', l: notlarY().map(n => ({ id: n.id, kim: n.kim, ad: n.ad, m: n.m, ts: n.ts, ipucu: n.ipucu ? 1 : 0 })) };
+  const m = { t: 'notlar', l: notlarY().map(n => ({ id: n.id, kim: n.kim, ad: n.ad, m: n.m, ts: n.ts, ipucu: n.ipucu ? 1 : 0, df: n.def ? n.def.split(':')[1] : '' })) };
   if (p) send(p.conn, m); else net.players.forEach(o => send(o.conn, m));
 }
 function notDegisti() { save(); notYay(); notCiz(); }
@@ -12204,8 +12292,8 @@ function notIs(kim, ad, is, id, m) {                                  // DM uygu
     return true;
   }
   if (!n || (!dm && n.kim !== kim)) return false;                     // oyuncu yalnızca kendi notunu
-  if (is === 'duz') { m = notTemiz(m); if (!m) return false; n.m = m; return true; }
-  if (is === 'sil') { l.splice(l.indexOf(n), 1); return true; }
+  if (is === 'duz') { m = notTemiz(m); if (!m || n.def) return false; n.m = m; return true; }   // defterden gelen satır yalnızca defterde düzelir
+  if (is === 'sil') { if (n.def) defterSil()[n.def] = 1; l.splice(l.indexOf(n), 1); return true; }
   if (is === 'ipucu' && dm) { n.ipucu = !n.ipucu; return true; }
   return false;
 }
@@ -12242,8 +12330,8 @@ function notCiz() {
   const l = notSirali(), ben = meSeat(), dm = role === 'dm', ol = $('#notListe'), kay = ol.scrollTop;
   ol.innerHTML = l.length ? l.map(n => {
     const benim = n.kim === ben, is = (dm ? `<button class="icon-btn${n.ipucu ? ' on' : ''}" type="button" data-act="not-ipucu" data-id="${n.id}" aria-pressed="${n.ipucu}" title="${n.ipucu ? 'İpucu olmaktan çıkar' : 'İpucu yap: en üstte, yıldızlı'}" aria-label="${n.ipucu ? 'İpucu olmaktan çıkar' : 'İpucu yap'}"><svg class="ic"><use href="#i-star"/></svg></button>` : '')
-      + (benim || dm ? `<button class="icon-btn" type="button" data-act="not-duz" data-id="${n.id}" title="Düzelt" aria-label="Notu düzelt"><svg class="ic"><use href="#i-pencil"/></svg></button>
-        <button class="icon-btn" type="button" data-act="not-sil" data-id="${n.id}" title="Sil" aria-label="Notu sil"><svg class="ic"><use href="#i-x"/></svg></button>` : '');
+      + (benim || dm ? `${n.def || n.df ? '' : `<button class="icon-btn" type="button" data-act="not-duz" data-id="${n.id}" title="Düzelt" aria-label="Notu düzelt"><svg class="ic"><use href="#i-pencil"/></svg></button>`}
+        <button class="icon-btn" type="button" data-act="not-sil" data-id="${n.id}" title="${n.df && benim ? 'Panodan kaldır: defterinde kalır, kilitlenir' : 'Sil'}" aria-label="${n.df && benim ? 'Panodan kaldır' : 'Notu sil'}"><svg class="ic"><use href="#i-x"/></svg></button>` : '');
     return `<li class="${n.ipucu ? 'ipucu' : ''}${NOT.duz === n.id ? ' duz' : ''}" style="--g:${camOf(n.kim)}"><small>${n.ipucu ? '<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>İpucu · ' : ''}<b>${esc(sozAd(n.kim, n.ad))}</b>· ${notZaman(n.ts)}</small>${esc(n.m)}${is ? `<span class="not-is">${is}</span>` : ''}</li>`;
   }).join('') : `<li class="bos">Grubun ortak notları: ipuçları, adlar, yerler. Herkes yazar, herkes görür.${dm ? ' Bir notu yıldızla ipucu yap: en üste çıkar.' : ''}</li>`;
   ol.scrollTop = kay;
@@ -12258,6 +12346,8 @@ Object.assign(ACTIONS, {
   'not-duz': b => { const n = notGorunen().find(x => x.id === b.dataset.id); if (!n) return; NOT.duz = n.id; notCiz(); const inp = $('#notIn'); inp.value = n.m; inp.focus(); },
   'not-sil': b => {
     const id = b.dataset.id; if (NOT.duz === id) { NOT.duz = ''; $('#notIn').value = ''; }
+    const n = store.net.role === 'player' && notGorunen().find(x => x.id === id);
+    if (n && n.df && n.kim === meSeat()) { const own = ownChar(); if (DEFTER.gorunur(own.defter, n.df, '')) { save(); DEFTER.ciz(); } }   // defterimden: satırı kilitle, DM panodan kaldırır
     if (store.net.role === 'player') send(net.conn, { t: 'not', is: 'sil', id });
     else if (notIs('dm', myName(), 'sil', id)) notDegisti();
     notCiz();
@@ -13224,6 +13314,7 @@ function renderMe() {
       <button class="btn${sek === 'envanter' ? ' on' : ''}" data-act="me-sek" data-k="envanter" aria-expanded="${sek === 'envanter'}" title="Envanterin: eşyalar ve paralar"><svg class="ic"><use href="#i-canta"/></svg>Envanter</button>
       <button class="btn${sek === 'dinlen' ? ' on' : ''}" data-act="me-sek" data-k="dinlen" aria-expanded="${sek === 'dinlen'}" title="Kısa ve uzun dinlenme"><svg class="ic"><use href="#i-moon"/></svg>Dinlen</button>
       <button class="btn" data-act="mode-sheet" title="Karakter kağıdının tamamı"><svg class="ic"><use href="#i-scroll"/></svg>Kağıdım</button>
+      <button class="btn" data-act="defter" title="Şahsi defterin: kilitli, istediğin satırı DM'e ya da masaya açarsın (J)"><svg class="ic"><use href="#i-book"/></svg>Defter</button>
       <button class="btn icon" data-act="me-min" aria-expanded="${!min}" title="${min ? 'Ayrıntıları aç: kurtarma zarları, can, inisiyatif' : 'Ayrıntıları kapat'}" aria-label="${min ? 'Ayrıntıları aç' : 'Ayrıntıları kapat'}"><svg class="ic"><use href="#i-yukari"/></svg></button></div>
     <div class="mc-hud${ikiSira ? ' iki' : ''}">
       <button class="mc-por" data-act="me-min" title="${min ? 'Ayrıntıları aç: kurtarma zarları, can işlemleri, inisiyatif' : 'Ayrıntıları kapat'}" aria-label="${esc(c.name.trim() || 'Karakterim')}: ${min ? 'ayrıntıları aç' : 'ayrıntıları kapat'}">
@@ -13881,7 +13972,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#duzen
 
 // Esc: açık çekmece, pencere ya da zar tepsisi yoksa kağıdı kapatır (onları kapatan Esc'den önce bakılır)
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !kagitUstte || !$('#modal').hidden || !$('#lvModal').hidden || $('.drawer.open') || $('#tray').classList.contains('open')) return;
+  if (e.key !== 'Escape' || !kagitUstte || !$('#modal').hidden || !$('#lvModal').hidden || $('.drawer.open') || $('#tray').classList.contains('open') || !$('#defterKat').hidden) return;
   kagitKapa();
 }, true);
 

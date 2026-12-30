@@ -126,3 +126,11 @@ menu/ (pencere.webp, pencere-sonuk.webp, on.webp, bugu.webp, geyik-*.webp, kus-*
             sahnenin kurulusu, agaclar, mumlar ve kizilgerdan bize ait (araclar/menu/)
   Lisans  : CC0 (atif sart degil)
   Degisiklik: geyik yeniden bicimlendi, tuylendi, renklendi; hepsi Blender'da resim olarak cizildi.
+
+defter/ (tek.webp, sekme-*.webp, e-*.webp)
+  Ne icin : Oyuncunun defteri: deri kapli sayfa, gun ayraclari, murekkep eskizler (2026-12-30)
+  Kaynak  : Defter ve eskizler bize ait (Blender; eskizler kendi modellerimizin resimlerinden).
+            Dokular: Poly Haven brown_leather, rough_linen, rough_wood (https://polyhaven.com/license);
+            ambientCG Paper001, Paper003 (https://docs.ambientcg.com/license/)
+  Lisans  : CC0 (atif sart degil)
+  Yazi    : Caveat, SIL Open Font License 1.1 (yazitipleri/OFL-Caveat.txt)
