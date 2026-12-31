@@ -13,7 +13,7 @@ const sayi = v => { const n = parseFloat(String(v).replace(',', '.')); return Nu
 const OLCU = { sira: [23.9, 36.8], ter: { ayak: { e: 262, b: 453, mil: [131, 88.4] }, kol: { e: 910, b: 61, orta: [455, 32.5], sag: [892, 38.8] }, kefe: { e: 368, b: 296, tepe: [184, 7.1], zemin: 263.3 } } };
 
 let K = null, kap = null, S = null, zam = {};
-const $ = s => kap.querySelector(s), yeniS = () => ({ d: '', sec: '', bak: '', tan: '', sekme: '', mod: 'gez', yol: 'persuasion', al: {}, ver: {}, soz: null, kim: 'ben', para: false, zar: null, ara: '', kat: '', gizKoy: true, sil: '', pid: '', karsi: null, oldu: '' });
+const $ = s => kap.querySelector(s), yeniS = () => ({ d: '', sec: '', bak: '', tan: '', sekme: '', mod: 'gez', yol: 'persuasion', al: {}, ver: {}, soz: null, kim: 'ben', para: false, zar: null, ara: '', kat: '', prt: '1', gizKoy: true, sil: '', pid: '', karsi: null, oldu: '' });
 const D = () => (K ? K.dukkanlar().find(d => d.id === S.d) : null), dm = () => K.dm(), malBul = (d, k) => d && d.mallar.find(m => m.k === k), CN = () => K.canta(), cBul = ad => CN().find(x => x.ad === ad);
 const rs = (e, ek = '') => { const r = P.resim(e); return r ? `<img class="rs" src="${KLASOR}e-${r}.webp" alt="" draggable="false" ${ek}>` : `<svg class="rs cizik" aria-hidden="true" ${ek}><use href="#e-${esc((e && e.ic) || 'kese')}"/></svg>`; };
 const kisiAd = d => d.satici || P.adi(d), ilkAd = d => kisiAd(d), tavir = d => (dm() ? d.tavir : d.zar ? (d.zar.ok ? 'hosnut' : 'kirgin') : d.tavir);
@@ -58,7 +58,7 @@ function terCiz(d) {
   const h = hes(d), geri = !dm() && !h.bekle, pr = S.para || dm() || h.bekle;
   [['al', h.al], ['ver', h.ver]].forEach(([k, l]) => {
     const parali = pr && (k === 'ver' ? h.net > 0 : h.net < 0), kg = k === 'ver' ? h.net - (h.eksik || 0) : -h.net - (h.mEksik || 0);
-    $(`#pz-k-${k} .yuk`).innerHTML = l.map(x => { const e = x.k ? K.esya(x.k) : { ic: 'kese' }, ad = x.ad || e.ad; return `<${geri ? 'button' : 'span'} class="kf" ${geri ? `data-geri="${k}:${esc(k === 'al' ? x.k : x.ad)}" aria-label="${esc(ad)}, geri al"` : ''} title="${esc(ad)}${x.n > 1 ? ' × ' + x.n : ''}${geri ? ': geri al' : ''}">${rs(e)}${x.n > 1 ? `<i>${x.n}</i>` : ''}</${geri ? 'button' : 'span'}>`; }).join('') + (parali ? yigin(kg) : '');
+    $(`#pz-k-${k} .yuk`).innerHTML = l.map(x => { const e = x.k ? K.esya(x.k) : { ic: 'kese' }, ad = x.gor || x.ad || e.ad; return `<${geri ? 'button' : 'span'} class="kf" ${geri ? `data-geri="${k}:${esc(k === 'al' ? x.k : x.ad)}" aria-label="${esc(ad)}, geri al"` : ''} title="${esc(ad)}${x.n > 1 ? ' × ' + x.n : ''}${geri ? ': geri al' : ''}">${rs(e)}${x.n > 1 ? `<i>${x.n}</i>` : ''}</${geri ? 'button' : 'span'}>`; }).join('') + (parali ? yigin(kg) : '');
   });
   const t = pr ? (h.net > 0 ? h.eksik || 0 : -(h.mEksik || 0)) : h.net, top = [...h.al, ...h.ver].reduce((a, x) => a + x.cp * x.n, 0);
   $('#pz-ter').style.setProperty('--pza', (top ? Math.max(-1, Math.min(1, t / Math.max(300, top * .5))) * (t ? 6.5 : 0) + (t ? Math.sign(t) * 2 : 0) : 0) + 'deg');
@@ -72,7 +72,7 @@ function hesCiz(d) {
     if (!b) { el.innerHTML = `<div class="tutar">Bekleyen hesap yok</div><div class="alt">${d.kimler.length ? esc(d.kimler.map(x => x.ad).join(', ')) + ' tezgâhta.' : 'Biri el sıkışınca burada görürsün.'}</div>`; return; }
     const kim = l.length > 1 ? `<span class="secim">${l.map(x => `<button data-pid="${esc(x.pid)}" aria-pressed="${x === b}">${esc(x.kimAd)}</button>`).join('')}</span>` : '';
     if (b.karsi !== undefined) { el.innerHTML = `${kim}<div class="tutar">${b.karsi >= 0 ? para(b.karsi) + ' istedin' : para(b.karsi) + ' verdin'}</div><div class="alt">${esc(b.kimAd)} düşünüyor.</div>`; return; }
-    const f = b.net - b.liste, dgz = b.ver.filter(x => !x.cp).map(x => x.ad), tur = !b.net && dgz.length ? `${esc(b.kimAd)} fiyat bekliyor` : b.net >= 0 ? `${esc(b.kimAd)} ${para(b.net)} veriyor` : `${esc(b.kimAd)} ${para(b.net)} istiyor`;
+    const f = b.net - b.liste, dgz = b.ver.filter(x => !x.cp).map(x => x.gor), tur = !b.net && dgz.length ? `${esc(b.kimAd)} fiyat bekliyor` : b.net >= 0 ? `${esc(b.kimAd)} ${para(b.net)} veriyor` : `${esc(b.kimAd)} ${para(b.net)} istiyor`;
     el.innerHTML = S.mod === 'karsi' ? `${kim}<div class="tutar kc">${tur}</div><div class="yaz"><label>${b.liste < 0 || !b.al.length ? 'Vereceğin' : 'İstediğin'} <input id="pz-kr" inputmode="decimal" value="${Math.abs(b.liste) / 100}"> altın</label></div><div class="sr"><button class="dg" data-i="gez">Vazgeç</button><button class="dg ana" data-i="karsi-de">Bunu söyle</button></div>`
       : `${kim}<div class="tutar">${tur}</div><div class="alt">${dgz.length ? `${esc(dgz.join(', '))}: fiyatı yok, sen söyle. ` : ''}${b.kim === 'parti' ? 'Parti kesesinden' : 'Kendi kesesinden'}${f ? `, etiketi ${para(b.liste)}` : ', etiket fiyatı'}</div><div class="sr"><button class="dg" data-i="red">Geri çevir</button><button class="dg" data-i="karsi">Fiyat söyle</button><button class="dg ana" data-i="ok">Onayla</button></div>`;
     return;
@@ -137,7 +137,7 @@ function sagCiz(d) {
   } else if (S.sekme === 'canta') {
     ic = `<ul class="lst">${CN().map(c => { const e = c.k ? K.esya(c.k) : { ic: 'kese' }, n = S.ver[c.ad] || 0, k = c.n - n; return `<li><button class="ek" data-sat="${esc(c.ad)}"${k > 0 ? '' : ' aria-disabled="true"'}>${rs(e)}<b>${esc(c.gor)}<small>${[c.n > 1 ? (k ? k + ' tane' : 'hepsi kefede') : n ? 'kefede' : '', c.not].filter(Boolean).join(', ')}</small></b><span>${c.birim ? para(c.birim) : '<small>fiyatını satıcı söyler</small>'}</span></button>${adet('ver', c.ad, c.gor, n)}</li>`; }).join('') || '<li class="bos">Çantanda satacak bir şey yok.</li>'}</ul>`;
   } else if (S.sekme === 'kese') {
-    ic = `<div class="kur"><p><b>Kesen</b> ${para(K.kese())}</p><p><b>Parti kesesi</b> ${para(K.parti())}</p><div class="yaz"><label><input id="pz-prt" inputmode="decimal" value="1" aria-label="Miktar, altın"> altın</label><button class="dg" data-i="parti-koy">Partiye koy</button><button class="dg" data-i="parti-al">Partiden al</button></div><p class="eh">Parti kesesi herkesindir. Koyan da alan da masada görünür.</p></div>`;
+    ic = `<div class="kur"><p><b>Kesen</b> ${para(K.kese())}</p><p><b>Parti kesesi</b> ${para(K.parti())}</p><div class="yaz"><label><input id="pz-prt" inputmode="decimal" value="${esc(S.prt)}" aria-label="Miktar, altın"> altın</label><button class="dg" data-i="parti-koy">Partiye koy</button><button class="dg" data-i="parti-al">Partiden al</button></div><p class="eh">Parti kesesi herkesindir. Koyan da alan da masada görünür.</p></div>`;
   } else if (S.sekme === 'koy') {
     const q = S.ara.trim().toLocaleLowerCase('tr'), kt = S.kat || { silah: 'silah', zirh: 'zirh', iksir: 'macera', kutuphane: 'kitap', buyu: 'buyu' }[d.tur] || 'macera', var_ = new Set(d.mallar.map(m => m.k)), l = K.katalog().filter(e => !var_.has(e.k) && (q ? `${e.k} ${e.ad}`.toLocaleLowerCase('tr').includes(q) : e.kat === kt)).slice(0, 120);
     ic = `<div class="koy"><div class="yaz"><input type="search" id="pz-ara" placeholder="Mal ara" aria-label="Mal ara" value="${esc(S.ara)}" autocomplete="off"><select id="pz-kat" aria-label="Türü"${q ? ' disabled' : ''}>${K.turler().map(([k, a]) => `<option value="${k}"${k === kt ? ' selected' : ''}>${a}</option>`).join('')}</select></div><div class="secim"><button data-gk="1" aria-pressed="${S.gizKoy}">Gizli koy</button><button data-gk="0" aria-pressed="${!S.gizKoy}">Koyunca tanıt</button></div><ul class="lst">${l.map(e => `<li><button class="ek" data-koy="${esc(e.k)}">${rs(e)}<b>${esc(e.ad)}</b><span>${para(e.cp)}</span></button></li>`).join('') || '<li class="bos">Bulunamadı.</li>'}</ul></div>`;
@@ -213,7 +213,7 @@ function bas(e) {
 }
 function girdi(e) {                                                    // yazarken
   const t = e.target, d = K && D(); if (!d) return;
-  if (t.id === 'pz-ara') { S.ara = t.value; ciz(); } else if (t.id === 'pz-yz') { t.closest('.alan').querySelector('output').textContent = '%' + t.value; }
+  if (t.id === 'pz-prt') S.prt = t.value; else if (t.id === 'pz-ara') { S.ara = t.value; ciz(); } else if (t.id === 'pz-yz') { t.closest('.alan').querySelector('output').textContent = '%' + t.value; }
   else if (t.id === 'pz-sur' || t.id === 'pz-soz') {
     const h = hes(d); S.soz = t.id === 'pz-sur' ? Math.round(h.liste - (h.liste - h.en) * t.value / 100) : Math.round(sayi(t.value) * 100) * (h.liste < 0 ? -1 : 1); const y = hes(d);
     if (t.id === 'pz-sur') { if (Math.abs(y.net) >= 1000) { S.soz = Math.max(h.en, Math.round(S.soz / 10) * 10); } $('#pz-soz').value = Math.abs(hes(d).net) / 100; } else $('#pz-sur').value = h.liste === h.en ? 0 : Math.round((h.liste - y.net) / (h.liste - h.en) * 100); hesCiz(d); terCiz(d);

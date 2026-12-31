@@ -6717,10 +6717,10 @@ function pzZarAl(p, msg) {                                             // oyuncu
 }
 
 // ── Hesap: DM'in tarafı ──
-const HS = { gelen: [], benim: null, parti: 0, t: 0 };                 // DM'e gelen hesaplar; oyuncunun bekleyen hesabı; istediği parti parası
+const HS = { gelen: [], benim: null, iptal: null, parti: new Map(), partiT: 0 };   // DM'e gelen hesaplar; oyuncunun bekleyen hesabı, az önce geri çektiği; cevabını beklediği parti parası (id → cp)
 const hsYolla = (h, m) => { const p = net.players.get(h.pid); return !!(p && send(p.conn, Object.assign({ id: h.id }, m))); };
 function hsRed(h, neden) { HS.gelen = HS.gelen.filter(x => x !== h); hsYolla(h, { t: 'hesap-red', neden }); pzYenile(); }
-const hsYazi = h => [h.al.length ? 'alıyor: ' + h.al.map(x => ESYA[x.k].tr + (x.n > 1 ? ' × ' + x.n : '')).join(', ') : '', h.ver.length ? 'satıyor: ' + h.ver.map(x => x.ad + (x.n > 1 ? ' × ' + x.n : '')).join(', ') : ''].filter(Boolean).join(' · ');
+const hsYazi = h => [h.al.length ? 'alıyor: ' + h.al.map(x => ESYA[x.k].tr + (x.n > 1 ? ' × ' + x.n : '')).join(', ') : '', h.ver.length ? 'satıyor: ' + h.ver.map(x => x.gor + (x.n > 1 ? ' × ' + x.n : '')).join(', ') : ''].filter(Boolean).join(' · ');
 function hsBak(h, net_) {                                              // hâlâ olur mu? olmazsa nedeni
   const d = dkBulDm(h.d), p = net.players.get(h.pid); if (!d || !d.acik) return 'Tezgâh kapandı.'; if (!p || !p.char) return 'Kâğıdın DM’e ulaşmadı, birazdan yeniden dene.';
   for (const x of h.al) { const m = d.esya[x.k]; if (!m || m.giz) return `${ESYA[x.k].tr} artık satışta değil.`; if (m.stok !== null && m.stok < x.n) return m.stok ? `${ESYA[x.k].tr}: yalnızca ${m.stok} tane kaldı.` : `${ESYA[x.k].tr} tükendi.`; }
@@ -6730,17 +6730,17 @@ function hsBak(h, net_) {                                              // hâlâ
 }
 function hsAl(p, msg) {
   const id = hrTemiz(msg.id), eski = HS.gelen.find(h => h.pid === p.pid);
-  if (msg.t === 'hesap-iptal') { if (!eski || eski.id !== id) return; HS.gelen = HS.gelen.filter(h => h !== eski); return pzYenile(); }
+  if (msg.t === 'hesap-iptal') { if (!eski || eski.id !== id) return; HS.gelen = HS.gelen.filter(h => h !== eski); p.pzGeri = Date.now(); return pzYenile(); }
   if (msg.t === 'hesap-cevap') { if (!eski || eski.id !== id || eski.karsi === undefined) return; if (msg.evet) { eski.net = eski.karsi; delete eski.karsi; hsOnay(eski); } else { HS.gelen = HS.gelen.filter(h => h !== eski); pzYenile(); notify(`${eski.kimAd} fiyatını kabul etmedi`); } return; }
   const red = neden => send(p.conn, { t: 'hesap-red', id, neden }), d = dkBulDm(hrTemiz(msg.d)); if (!id) return; if (eski) return red('Önceki hesabın bekliyor.'); if (!d || !d.acik) return red('Tezgâh kapandı.'); if (!p.char) return red('Kâğıdın DM’e ulaşmadı, birazdan yeniden dene.');
   const z = dkZar(d, p.pid), topla = l => { const m = new Map(); (Array.isArray(l) ? l : []).slice(0, 60).forEach(x => { if (Array.isArray(x)) { const k = short(x[0], 90), n = clamp(int(x[1]), 0, 999); if (k && n) m.set(k, Math.min(999, (m.get(k) || 0) + n)); } }); return [...m]; };
   const al = topla(msg.al).filter(([k]) => hrVar(ESYA, k) && hrVar(d.esya, k) && !d.esya[k].giz).map(([k, n]) => ({ k, n, cp: PVERI.etiket(d, d.esya[k].cp, !!z && !z.ok) }));
-  const ver = topla(msg.ver).map(([ad, n]) => { const it = p.char.items.find(i => i.name === ad && int(i.qty) >= n), e = it && esyaBul(it); return it && { ad, n, k: e ? e.k : '', cp: satBirim(it), bitti: !!(it.okuma && it.okuma.bitti) }; }).filter(Boolean);
+  const ver = topla(msg.ver).map(([ad, n]) => { const it = p.char.items.find(i => i.name === ad && int(i.qty) >= n), e = it && esyaBul(it); return it && { ad, gor: !e ? ad : ad === e.k || ad === e.tr ? e.tr : `${ad} (${e.tr})`, n, k: e ? e.k : '', cp: satBirim(it), bitti: !!(it.okuma && it.okuma.bitti) }; }).filter(Boolean);
   if (!al.length && !ver.length) return red('Kefede bir şey kalmamış.');
   if (al.length !== topla(msg.al).length || ver.length !== topla(msg.ver).length) { dkYay(p); return red('Kefedekilerden biri artık yok.'); }
   const t = l => l.reduce((s, x) => s + x.cp * x.n, 0), H = PVERI.hesap(t(al), t(ver), z && z.ok && !z.bitti ? z.yuz : 0), istek = int(msg.net);
   if (istek < H.en) { dkYay(p); return red('Fiyatlar değişti, yeniden bak.'); }
-  const h = { id, pid: p.pid, kimAd: ziAd(p), d: d.id, al, ver, net: Math.min(istek, H.net), liste: H.net, kim: msg.kim === 'parti' ? 'parti' : 'ben' }, n = hsBak(h, h.net); if (n) { dkYay(p); return red(n); }
+  const h = { id, pid: p.pid, kimAd: ziAd(p), d: d.id, al, ver, net: Math.min(istek, H.net), liste: H.net, kim: msg.kim === 'parti' ? 'parti' : 'ben', taze: Date.now() - (p.pzGeri || 0) < 3000 ? Date.now() : 0 }, n = hsBak(h, h.net); if (n) { dkYay(p); return red(n); }
   HS.gelen.push(h); ses('tik'); pzYenile(); if (!pzAcik() || PAZAR.bakilan() !== d.id) notify(`${h.kimAd} el sıkışmak istiyor`, `${dkSatici(d) || PVERI.adi(d)}: ${hsYazi(h)}`);
 }
 function hsOnay(h) {                                                   // DM onayladı (ya da oyuncu DM'in fiyatını kabul etti): stok, satıcının ve partinin kesesi
@@ -6749,19 +6749,20 @@ function hsOnay(h) {                                                   // DM ona
   if (!hsYolla(h, { t: 'hesap-ok', net: h.net })) { pzYenile(); return notify(`${h.kimAd} bağlı değil`, 'Hesap yapılamadı.'); }
   h.al.forEach(x => { const m = d.esya[x.k]; if (m.stok !== null) m.stok -= x.n; });
   h.ver.forEach(x => { if (!x.k || x.bitti) return; const m = d.esya[x.k], a = Math.max(1, Math.round(x.n / esyaAdet(ESYA[x.k]))); if (m) { if (m.stok !== null) m.stok = Math.min(9999, m.stok + a); } else if (Object.keys(d.esya).length < PZ_SINIR) d.esya[x.k] = { cp: esyaFiyat(ESYA[x.k]), stok: a }; });
-  if (d.kese !== null) d.kese = clamp(d.kese + h.net, 0, 1e9); if (h.kim === 'parti') store.partiKese = clamp(partiKese() - h.net, 0, 1e9);
+  if (d.kese !== null) d.kese = clamp(d.kese + h.net, 0, 1e9); if (h.kim === 'parti') store.partiKese = clamp(partiKese() - h.net, 0, 1e9); else if (h.net > 0) paraOde(p.char, h.net); else paraEkle(p.char, -h.net);   // kâğıdın DM'deki hâli hemen güncel olsun
   const z = dkZar(d, p.pid); if (z && z.ok && h.net < h.liste) z.bitti = true;
   dkDegisti(); notify(`${h.kimAd} ile el sıkışıldı`, `${hsYazi(h)} · ${h.net >= 0 ? paraYaz(h.net) + ' verdi' : paraYaz(-h.net) + ' aldı'}`);
 }
 function hsKarar(pid, ne, cp) {
   const h = HS.gelen.find(x => x.pid === pid); if (!h || h.karsi !== undefined) return;
+  if (ne === 'ok' && h.taze && Date.now() - h.taze < 1200) return notify(`${h.kimAd} hesabı değiştirdi`, 'Bir daha bak, sonra onayla.');   // geri çekip yenisini yollayan: eskisi sanılıp onaylanmasın
   if (ne === 'ok') return hsOnay(h); if (ne === 'red') return hsRed(h, 'Satıcı bu hesabı kabul etmedi.');
   const v = clamp(int(cp), -1e8, 1e8); if (hsYolla(h, { t: 'hesap-karsi', net: v })) h.karsi = v; else notify(`${h.kimAd} bağlı değil`); pzYenile();
 }
 function partiAl(p, msg) {                                             // oyuncu parti kesesine koydu ya da ondan aldı
-  const cp = clamp(int(msg.cp), 0, 1e8), now = Date.now(); if (!cp || now - (p.ptT || 0) < 250) return; p.ptT = now;
-  if (msg.t === 'parti-koy') { if (!p.char || paraToplam(p.char) < cp) return dkYay(p); store.partiKese = clamp(partiKese() + cp, 0, 1e9); send(p.conn, { t: 'parti-ok', cp: -cp }); }
-  else { if (partiKese() < cp) return dkYay(p); store.partiKese = partiKese() - cp; send(p.conn, { t: 'parti-ok', cp }); }
+  const cp = clamp(int(msg.cp), 0, 1e8), id = hrTemiz(msg.id), koy = msg.t === 'parti-koy', de = n => send(p.conn, { t: 'parti-ok', id, cp: n });
+  if (!id || !cp || !p.char || (koy ? paraToplam(p.char) : partiKese()) < cp) { de(0); return dkYay(p); }
+  store.partiKese = clamp(partiKese() + (koy ? cp : -cp), 0, 1e9); if (koy) paraOde(p.char, cp); else paraEkle(p.char, cp); de(koy ? -cp : cp);
   save(); dkYay(); pzYenile(); const y = msg.t === 'parti-koy' ? `parti kesesine ${paraYaz(cp)} koydu` : `parti kesesinden ${paraYaz(cp)} aldı`;
   notify(`${ziAd(p)} ${y}`); net.players.forEach(o => { if (o !== p) send(o.conn, { t: 'parti-haber', ad: ziAd(p), koy: msg.t === 'parti-koy', cp }); });
 }
@@ -6787,9 +6788,10 @@ function hsOyuncuAl(msg) {
   if (msg.t === 'dukkan-tanit') { const d = (net.dukkan || []).find(x => x.id === hrTemiz(msg.d)), k = String(msg.k || ''); if (!d || !d.esya.some(x => x[0] === k)) return; ses('kupa'); if (!PAZAR.tanit(d.id, k)) notify(`${d.satici || PVERI.adi(d)} yeni bir mal gösteriyor: ${ESYA[k].tr}`, 'Çubuğundaki "Pazar"a bas (P).'); return; }
   if (msg.t === 'parti-haber') { const cp = clamp(int(msg.cp), 0, 1e8); return notify(`${short(msg.ad, 40)} ${msg.koy ? `parti kesesine ${paraYaz(cp)} koydu` : `parti kesesinden ${paraYaz(cp)} aldı`}`); }
   if (msg.t === 'parti-ok') {                                          // yalnızca benim istediğim miktar
-    const cp = clamp(int(msg.cp), -1e8, 1e8), own = ownChar(); if (!cp || cp !== HS.parti) return; HS.parti = 0; if (cp > 0) paraEkle(own, cp); else paraOde(own, -cp); ownYenile(own); ses('kupa'); return pzYenile();
+    const cp = clamp(int(msg.cp), -1e8, 1e8), own = ownChar(), id = hrTemiz(msg.id), istek = HS.parti.get(id); HS.parti.delete(id); if (!cp || cp !== istek) return; if (cp > 0) paraEkle(own, cp); else paraOde(own, -cp); ownYenile(own); ses('kupa'); return pzYenile();
   }
-  const b = HS.benim; if (!b || b.id !== hrTemiz(msg.id)) return;
+  if (msg.t === 'hesap-ok' && !HS.benim && HS.iptal && HS.iptal.id === hrTemiz(msg.id)) HS.benim = HS.iptal;   // geri çekerken DM onaylamış: hesap olmuştur
+  HS.iptal = null; const b = HS.benim; if (!b || b.id !== hrTemiz(msg.id)) return;
   if (msg.t === 'hesap-karsi') { b.karsi = clamp(int(msg.net), -1e8, 1e8); pzYenile(); if (!pzAcik()) notify('Satıcı başka bir fiyat söyledi', b.karsi >= 0 ? `${paraYaz(b.karsi)} istiyor.` : `${paraYaz(-b.karsi)} veriyor.`); return; }
   HS.benim = null;
   if (msg.t === 'hesap-red') { const n = short(msg.neden, 90); PAZAR.red(b.d, n); pzYenile(); if (!pzAcik() || PAZAR.bakilan() !== b.d) notify('Hesap olmadı', n); return; }
@@ -6811,7 +6813,10 @@ function ownYenile(own) {                                              // kendi 
   changed();
   if (mode === 'table') renderMe();
 }
-function hsBirak() { if (HS.benim) { send(net.conn, { t: 'hesap-iptal', id: HS.benim.id }); HS.benim = null; } pzYenile(); }
+function hsParti(t, cp) {                                              // cevabı gelmeden ikincisi gitmez: çift basınca para çoğalmasın
+  if (Date.now() - HS.partiT < (HS.parti.size ? 3000 : 600)) return; const id = newCode().toLowerCase(); if (send(net.conn, { t, id, cp })) { HS.parti.set(id, t === 'parti-koy' ? -cp : cp); HS.partiT = Date.now(); }
+}
+function hsBirak() { if (HS.benim) { send(net.conn, { t: 'hesap-iptal', id: HS.benim.id }); HS.iptal = HS.benim; HS.benim = null; } pzYenile(); }
 function hsCevap(evet) { const b = HS.benim; if (!b || b.karsi === undefined) return; if (evet && b.karsi > (b.kim === 'parti' ? partiKese() : paraToplam(ownChar()))) return; send(net.conn, { t: 'hesap-cevap', id: b.id, evet: !!evet }); if (evet) { b.net = b.karsi; delete b.karsi; } else HS.benim = null; pzYenile(); }
 
 // ── Köprü: ekranın sorduğu her şey ──
@@ -6832,7 +6837,7 @@ const PZK = {
     clearTimeout(net.timers.push); pushSheet(); if (!send(net.conn, { t: 'hesap', id: h.id, d: h.d, al: h.al, ver: h.ver, net: h.net, kim: h.kim })) return notify('DM’e ulaşılamadı', 'Bağlantın kopmuş olabilir.'); HS.benim = h; hsKart();
   },
   geriCek: hsBirak, cevap: hsCevap,
-  partiKoy: cp => { if (cp <= 0) return; if (paraToplam(ownChar()) < cp) return notify('Kesende bu kadar para yok'); clearTimeout(net.timers.push); pushSheet(); HS.parti = -cp; if (!send(net.conn, { t: 'parti-koy', cp })) HS.parti = 0; }, partiAl: cp => { if (cp <= 0) return; if (partiKese() < cp) return notify('Parti kesesinde bu kadar para yok'); HS.parti = cp; if (!send(net.conn, { t: 'parti-al', cp })) HS.parti = 0; },
+  partiKoy: cp => { if (cp > 0) { if (paraToplam(ownChar()) < cp) return notify('Kesende bu kadar para yok'); clearTimeout(net.timers.push); pushSheet(); hsParti('parti-koy', cp); } }, partiAl: cp => { if (cp > 0) { if (partiKese() < cp) return notify('Parti kesesinde bu kadar para yok'); hsParti('parti-al', cp); } },
   // DM
   ayar: dkAyar, mal: dkMal, tanit: dkTanit, yeni: dkYeni, karar: hsKarar, partiYaz: cp => { store.partiKese = clamp(int(cp), 0, 1e9); dkDegisti(); },
   hepsi: (id, giz) => { const d = dkBulDm(id); if (!d) return; Object.values(d.esya).forEach(x => { if (giz) x.giz = 1; else delete x.giz; }); dkDegisti(); }, diz: id => { const d = dkBulDm(id); if (!d) return; d.esya = PVERI.kur(d.tur, d.cins, ESYA).esya; dkDegisti(); notify(`${d.ad} baştan dizildi`, 'Mallar, fiyatlar ve adetler ilk hâline döndü.'); },
@@ -6842,7 +6847,7 @@ const PZK = {
 const pzKim = l => (pzDm() ? seated().map(o => ({ s: o.seat, ad: ziAd(o) })) : net.roster.filter(r => r.id).map(r => ({ s: r.id, ad: r.char || r.name }))).filter(o => l.includes(o.s)).map(o => ({ ad: o.ad, renk: hrRenk(o.s) }));
 function pzAc(id) { if (pzAcik() || (!pzDm() && !(net.dukkan || []).length)) return; if (!$('#katModal').hidden) katKapa(); hrKat(true); PAZAR.ac(PZK, $('#pazarKat'), id || ''); document.body.classList.add('pazar-acik'); ses('tik'); pzDugme(); hsKart(); }
 function pzKapa() { if (!pzAcik()) return; PAZAR.kapat(); document.body.classList.remove('pazar-acik'); if (!HEKRAN.tam()) hrKat(false); pzDugme(); hsKart(); if (pzDm()) dbYenile(); }
-function pzSifirla() { HS.gelen = []; HS.benim = null; HS.parti = 0; net.dukkan = null; net.partiKese = 0; if (pzAcik()) pzKapa(); hsKart(); }   // masadan ayrılınca; DM'inkiler store'da kalır
+function pzSifirla() { HS.gelen = []; HS.benim = null; HS.iptal = null; HS.parti.clear(); HS.partiT = 0; net.dukkan = null; net.partiKese = 0; if (pzAcik()) pzKapa(); hsKart(); }   // masadan ayrılınca; DM'inkiler store'da kalır
 
 // ── Pazar kapalıyken bekleyen hesap (sol altta) ──
 function hsKart() {
