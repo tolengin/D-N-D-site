@@ -951,7 +951,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       }
       isinla(e); if (olay.tasinir) tuval.style.cursor = tasinir(kimVar()) ? 'grab' : '';
       if (!gezi) return; const k = yerde(); if (k === ustunde) return; ustunde = k; kYol.material.color.set('#dfe8ff');
-      { const s = soz && k && gezi.has(k) ? soz(k) : null; yolEt.hidden = !s; if (s) { yolEt.innerHTML = '<b></b><small></small>'; yolEt.firstChild.textContent = s.ad; yolEt.lastChild.textContent = s.alt || ''; yolEt.classList.toggle('kt', !!s.kt); yolEt.yer = HX.konum(k); } }
+      { const s = soz && k && gezi.has(k) ? soz(k) : null; yolEt.hidden = !s; if (s) { yolEt.innerHTML = '<b></b><small></small>'; yolEt.firstChild.textContent = s.ad; yolEt.lastChild.textContent = s.alt || ''; yolEt.classList.toggle('uyar', !!s.kt); yolEt.yer = HX.konum(k); } }
       koyGeo(kYol, dolgu(k && gezi.has(k) ? HX.yol(gezi, k) : [], 0.04, 0.36)); kirli = true;
     });
     tuval.addEventListener('pointercancel', () => { if (bas && bas.kim) bas.kim.tut = null; bas = null; koyGeo(kYol, geo([])); kirli = true; });

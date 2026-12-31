@@ -38,10 +38,10 @@
     const g = gorduk(A, bilgi, id), yer = yerBul(A.yer), kr = [...g].filter(x => bilgi[x].taraf === 'oyuncu' && !bilgi[x].baygin).map(x => A.kisi[x]);
     return new Set(Object.keys(A.kisi).filter(x => varMi(bilgi, x) && bilgi[x].taraf === 'dusman' && (!g.has(x) || (!!yer && !!yer.karanlik && !H.isikta(kr, A.kisi[x])))));
   }
-  /* Oyuncuya giden hâl. Görmediği ve gizli düşman hiç yazılmaz; sıra onlardan birindeyse tur da yazılmaz. geri ve n yalnızca kendisininki. */
+  /* er: erişimi 5 ft'ten uzun olanlar (tanınmayanınki gitmez). Oyuncuya giden hâl. Görmediği ve gizli düşman hiç yazılmaz; sıra onlardan birindeyse tur da yazılmaz. geri ve n yalnızca kendisininki. */
   function paket(A, bilgi, id) {
-    const g = gorduk(A, bilgi, id);
-    return { yer: A.yer, gorus: A.gorus, kisi: Object.fromEntries(Object.entries(A.kisi).filter(([x]) => g.has(x))), tur: A.tur && g.has(A.tur.id) ? A.tur : null,
+    const g = gorduk(A, bilgi, id), ty = taninmaz(A, bilgi, id);
+    return { yer: A.yer, gorus: A.gorus, er: Object.fromEntries([...g].filter(x => !ty.has(x) && bilgi[x].erisim > 5).map(x => [x, bilgi[x].erisim])), kisi: Object.fromEntries(Object.entries(A.kisi).filter(([x]) => g.has(x))), tur: A.tur && g.has(A.tur.id) ? A.tur : null,
       geri: !!A.geri && A.geri.id === id, n: A.n[id] || 0 };
   }
   /* Oyuncunun yürüme isteği: { ok, neden, alan, yol, ft, kesen, gordu }. n isteğin numarasıdır: eski ya da çift gelen işlenmez ('eski').
@@ -67,6 +67,20 @@
     if (H.dizil(yerBul(A.yer), [{ id, taraf: bilgi[id].taraf }], { [id]: k })[id] !== k) return null;   // duvar, sütun ya da haritanın dışı
     return { ...A, kisi, geri: A.geri && A.geri.id === id ? null : A.geri };
   }
+  /* Tur hakkı harcar (HAKEM.hakHarca): yalnızca sırası gelen. { ok, neden, alan } */
+  function hak(A, id, ne, ek) {
+    if (!A.tur || A.tur.id !== id) return { ok: false, neden: 'sira', alan: A };
+    const h = H.hakHarca(A.tur, ne, ek);
+    return { ok: h.ok, neden: h.neden, alan: h.ok ? { ...A, tur: h.tur } : A };
+  }
+  /* Son yürüyüşü geri alır (DM izin verince): yeri boşsa döner, yürüme hakkı geri gelir. Olmazsa null */
+  function geriAl(A, bilgi, id) {
+    const g = A.geri; if (!g || g.id !== id || !A.tur || A.tur.id !== id) return null;
+    const B = koy(A, bilgi, id, g.yer);
+    return B && { ...B, geri: null, tur: { ...A.tur, yur: Math.max(0, A.tur.yur - g.bedel) } };
+  }
+  /* Bu yürüyüşte kimler fırsat saldırısı yapabilir (hakem gözüyle, gizliler dahil): [{ id, once }]. A: yürümeden önceki kayıt */
+  const firsat = (A, bilgi, id, yol) => H.firsat(durum(A, bilgi), id, yol, { hepsi: true, ayril: !!(A.tur && A.tur.id === id && A.tur.ayril) });
   /* Olay kime nasıl gider: { ne, id, hedef } ya da null; vuruşta { kritik, iska, silah } da olabilir (silah yalnızca vuran görünüyorsa). Oyuncunun görmediği taraf boş yazılır ("bir yerden vuruldun"). */
   const NE = ['vur', 'hasar', 'dus', 'kalk'];
   function olay(A, bilgi, seat, o) {
@@ -82,7 +96,8 @@
     if (!yer) return null;
     const zemin = new Set(yer.zemin), kisi = {}, t = v.tur;
     Object.entries(v.kisi && typeof v.kisi === 'object' ? v.kisi : {}).slice(0, EN_COK).forEach(([id, k]) => { if (kimlik(id) && HX.coz(k) && zemin.has(k)) kisi[id] = k; });
-    return { yer: v.yer, gorus: GORUS.includes(v.gorus) ? v.gorus : 'kendi', kisi, geri: v.geri === true, n: tam(v.n, 0, 1e9),
+    const er = {}; Object.entries(v.er && typeof v.er === 'object' ? v.er : {}).slice(0, EN_COK).forEach(([id, x]) => { if (varMi(kisi, id)) er[id] = tam(x, 5, 60); });
+    return { yer: v.yer, gorus: GORUS.includes(v.gorus) ? v.gorus : 'kendi', er, kisi, geri: v.geri === true, n: tam(v.n, 0, 1e9),
       tur: t && typeof t === 'object' && varMi(kisi, t.id) ? { id: t.id, hiz: tam(t.hiz, 0, 500), yur: tam(t.yur, 0, 5000), eylem: tam(t.eylem, 0, 9), surge: tam(t.surge, 0, 9), surgeOldu: t.surgeOldu === true,
         vurus: tam(t.vurus, 0, 9), bonus: tam(t.bonus, 0, 9), dash: tam(t.dash, 0, 5000), ayril: t.ayril === true } : null };
   }
@@ -95,5 +110,5 @@
     return { yer: a.yer, gorus: a.gorus, kisi: a.kisi, tur: a.tur, tk: typeof v.tk === 'string' ? v.tk.slice(0, 20) : '', geri, n };
   }
 
-  kok.ALAN = { kur, esitle, gorduk, taninmaz, paket, yuru, koy, olay, olayOku, oku, kayitOku };
+  kok.ALAN = { kur, esitle, gorduk, taninmaz, paket, yuru, koy, hak, geriAl, firsat, durum, olay, olayOku, oku, kayitOku };
 })(typeof window !== 'undefined' ? window : globalThis);

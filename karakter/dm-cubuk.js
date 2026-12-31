@@ -29,26 +29,29 @@ const esyalar = acik => `<div class="cb-gr cb-tr db-es">${ESYA.map(([act, g, ad,
 
 /* Savaşta ortadaki kişi. o: { tur: 'bekle' | 'oyuncu' | 'dusman' | 'dost', … } */
 function adim(o) {                                                     // düşmanın hamlesi: vur → sonuç → hasar → bitti
-  const sirada = (ana, ent) => bas('Sıradaki', 'sira-ileri', { ana, ent }), yine = bas('Bir daha vur', 'npc-vur', { d: id(o.id) });
+  const sirada = (ana, ent) => (o.tepki ? bas('Tepki bitti', 'tepki-bit', { ana, ent }) : bas('Sıradaki', 'sira-ileri', { ana, ent })), yine = bas('Bir daha vur', 'npc-vur', { d: id(o.id) });
   if (o.adim === 'bek') return '<p class="bek">Zar yuvarlanıyor</p>';
   if (o.adim === 'hasarbek') return '<p class="bek">Hasar zarı yuvarlanıyor</p>';
   if (o.adim === 'hasar') return `<div class="db-hs" data-hb="${h(o.hb.id)}"><span>${h(o.hb.ad)}</span><button type="button" class="db-kk" data-act="hb-ayar" data-d="-1" aria-label="Hasarı bir azalt">${ic('i-minus')}</button><input type="number" class="hb-n" id="dbHasar" min="0" max="9999" value="${o.hb.miktar}" aria-label="Vurulacak hasar"><button type="button" class="db-kk" data-act="hb-ayar" data-d="1" aria-label="Hasarı bir artır">${ic('i-plus')}</button>${bas('Yarısı', 'hb-yari')}${bas('Hasarı vur', 'hb-vur', { ana: 1, ent: 1 })}${bas('Vazgeç', 'hb-iptal')}${o.hb.gec ? `<label><input type="checkbox" class="hb-dogrudan"${o.hb.dog ? ' checked' : ''}>Geçici canı atla</label>` : ''}</div>`;
   if (o.adim === 'bitti') return `<p>${h(o.soz)}</p>${sirada(1, 1)}${yine}`;
   if (o.adim === 'sonuc') {
-    const z = o.z, p = `<p><b>${h(z.top)}</b> <span class="${z.d === true ? 'iy' : z.d === false ? 'kt' : ''}">${z.krit ? 'kritik vuruş' : z.d === true ? 'değdi' : z.d === false ? 'ıska' : 'değdi mi, sen söyle'}</span>${z.kime ? `<small>${h(z.kime)}${z.ac ? `, AC ${z.ac}` : ''}</small>` : ''}</p>`;
+    const z = o.z, p = `<p><b>${h(z.top)}</b> <span class="${z.d === true ? 'iy' : z.d === false ? 'kt' : ''}">${z.krit ? 'kritik vuruş' : z.d === true ? 'değdi' : z.d === false ? 'ıska' : 'değdi mi, sen söyle'}</span>${z.kime ? `<small>${h(z.kime)}${z.ac ? `, AC ${z.ac}${z.siper ? ` + ${z.siper} siper` : ''}` : ''}</small>` : ''}</p>`;
     const hs = ana => bas(`${ana ? '' : 'Yine de h'}${ana ? 'H' : ''}asar at ${h(o.hasar)}`, 'npc-hasar', { ana, ent: ana, d: id(o.id) });
     return z.d === false ? p + sirada(1, 1) + hs(0) : p + hs(1) + sirada(0);
   }
   if (!o.hasar) return `<p>Silahı yazılı değil.</p>${bas('Silahını yaz', 'db-duz', { ana: 1, d: id(o.id) })}${sirada(0)}`;
   return `${bas(`${h(o.silah || 'Saldır')}${o.silah ? ' ile vur' : ''} ${h(o.vur)}`, 'npc-vur', { ana: 1, ent: 1, dis: !o.hedef, d: id(o.id), ip: o.hedef ? '' : 'Önce kime vurduğunu seç' })}${sirada(0, !o.hedef)}`;
 }
-function orta(v) {
+/* Çubuğun üstünde bekleyen kararlar: oyuncunun sorusu, fırsat saldırısı. l: [{ yazi, alt, dug: [{ ad, act, d, ana }] }] */
+const serit = l => (l && l.length ? `<div class="db-serit" aria-live="polite">${l.map(x => `<div><p>${h(x.yazi)}${x.alt ? `<small>${h(x.alt)}</small>` : ''}</p>${x.dug.map(d => bas(h(d.ad), d.act, { d: d.d, ana: d.ana })).join('')}</div>`).join('')}</div>` : '');
+function orta(v) { return serit(v.serit) + ortaIc(v); }
+function ortaIc(v) {
   if (!v.sav) return esyalar(v.acik);
   const o = v.o, biten = o.bitti ? `<div class="db-yap"><p>Ayakta düşman kalmadı.</p>${bas('Savaşı bitir', 'savas', { ana: 1, ent: 1 })}${bas('Sıradaki', 'sira-ileri')}</div>` : '';
   if (o.tur === 'bekle') return `<div class="db-sr tek"><div><h2>Savaş başladı</h2><p>${o.bek.length ? `İnisiyatif zarı beklenen: ${h(o.bek.join(', '))}` : 'Herkes inisiyatifini attı.'}</p><div class="db-yap">${bas('Sırayı başlat', 'sira-ileri', { ana: 1, ent: 1 })}${bas('Savaşı bitir', 'savas')}</div></div></div>`;
   const can = o.max > 0 ? `<div class="db-cs"><b>${Math.max(0, o.can)}</b><span>/ ${o.max} can</span>${canCb(o)}${o.tur === 'oyuncu' ? '' : `<button type="button" class="db-kk" data-act="db-can" data-d="-1"${id(o.id)} aria-label="Canı bir azalt">${ic('i-minus')}</button><button type="button" class="db-kk" data-act="db-can" data-d="1"${id(o.id)} aria-label="Canı bir artır">${ic('i-plus')}</button>`}</div>` : '';
-  const kime = o.tur === 'oyuncu' || o.bitti ? '' : `<div class="db-kime" role="group" aria-label="Kime vuruyor"><span>Kime?</span>${o.kime.map(k => `<button type="button" data-act="hedef-yap"${id(k.id)} aria-pressed="${!!k.sec}">${h(k.ad)}</button>`).join('') || '<em>Karşısında kimse yok</em>'}${o.kime.length > 1 ? `<button type="button" class="cok" data-act="hedef-cok" aria-pressed="${!!o.cok}" title="Alan saldırısı: birden çok kişi seç">Birden çok</button>` : ''}</div>`;
-  return `<div class="db-sr"><button type="button" class="db-rs" data-act="kisi-ac"${id(o.id)} title="${h(o.ad)}: neler yapabilirsin">${yuz(o)}</button><div><h2>${h(o.ad)}<small>${[o.tur === 'dost' ? 'dost' : '', o.ac ? `AC ${o.ac}` : '', o.gizli ? 'oyuncular görmüyor' : '', ...(o.durum || [])].filter(Boolean).map(h).join(', ')}</small></h2>${can}${kime}${biten || `<div class="db-yap">${o.tur === 'oyuncu' ? `<p>${h(o.oy)} oynuyor, sen bekliyorsun.</p>${bas('Sıradaki', 'sira-ileri', { ent: 1 })}` : o.dustu ? `<p>Yerde yatıyor.</p>${bas('Sıradaki', 'sira-ileri', { ana: 1, ent: 1 })}` : adim(o)}</div>`}</div></div>`;
+  const kime = o.tur === 'oyuncu' || o.bitti ? '' : `<div class="db-kime" role="group" aria-label="Kime vuruyor"><span>Kime?</span>${o.kime.map(k => `<button type="button" data-act="hedef-yap"${id(k.id)} aria-pressed="${!!k.sec}">${h(k.ad)}${k.uz ? `<small${k.uk ? ' class="uzk"' : ''}>${h(k.uz)}</small>` : ''}</button>`).join('') || '<em>Karşısında kimse yok</em>'}${o.kime.length > 1 ? `<button type="button" class="cok" data-act="hedef-cok" aria-pressed="${!!o.cok}" title="Alan saldırısı: birden çok kişi seç">Birden çok</button>` : ''}</div>`;
+  return `<div class="db-sr"><button type="button" class="db-rs" data-act="kisi-ac"${id(o.id)} title="${h(o.ad)}: neler yapabilirsin">${yuz(o)}</button><div><h2>${h(o.ad)}<small>${[o.tur === 'dost' ? 'dost' : '', o.ac ? `AC ${o.ac}` : '', o.tepki ? 'fırsat saldırısı' : '', o.gizli ? 'oyuncular görmüyor' : '', o.yuru || '', ...(o.durum || [])].filter(Boolean).map(h).join(', ')}</small></h2>${can}${kime}${biten || `<div class="db-yap">${o.tur === 'oyuncu' ? `<p>${h(o.oy)} oynuyor, sen bekliyorsun.${o.hak ? `<small>${h(o.hak)}</small>` : ''}</p>${bas('Sıradaki', 'sira-ileri', { ent: 1 })}` : o.dustu ? `<p>Yerde yatıyor.</p>${bas('Sıradaki', 'sira-ileri', { ana: 1, ent: 1 })}` : adim(o)}</div>`}</div></div>`;
 }
 
 const nav = v => [...(v.sav ? [['zi-ac', 'i-d20', 'Zar iste', 'Z', 'Oyunculardan zar iste', '', v.acik['zi-ac']], ['db-pan', 'i-hancer', 'Savaş', 'S', 'Düşman ekle ya da düzenle, kim katılıyor, savaşı bitir', 'savas', v.acik.savas], ['hr-ac', 'i-harita', 'Harita', 'H', 'Haritayı aç ya da kur', '', v.acik['hr-ac']]] : []),
