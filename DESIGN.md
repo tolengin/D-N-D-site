@@ -254,11 +254,11 @@ Dört element teması (Ateş, Su, Toprak, Hava), metal arma çerçeveler, hap d�
 
 ## Layout
 
-**Masa (Oyna yüzü):** sahne ekranın tamamıdır. Üst çubuk masa ekranında yukarı kayar (aşağıda: Kayan Üst Çubuklar); üst ortada sıra pencereleri asılı durur. Solda dik bir kurşun şerit içinde yalnız ikonlu kare camlar (görünüm araçları), sol altta yakınlaştırma. Sağ üstte yüzen bir sütun: Son atışlar, altında Düşmanlar. Alt ortada kendi camın, üstünde rehber satırı; sağ altta "Zar at". Masa içi ölçüler **birim** (`--u`) ile verilir: ekrana sığan en büyük 16:9 kutunun genişliğinin %1'i. Ekran genişleyince camlar büyümez, tavernanın daha çok yeri görünür.
+**Masa (Oyna yüzü):** sahne ekranın tamamıdır. Üst menü yoktur (2026-12-31); üst ortada sıra pencereleri asılı durur. Solda dik bir kurşun şerit içinde yalnız ikonlu kare camlar (görünüm araçları), sol altta yakınlaştırma. Sağ üstte yüzen bir sütun: Son atışlar, altında Düşmanlar. Alt ortada kendi camın, üstünde rehber satırı; sağ altta "Zar at". Masa içi ölçüler **birim** (`--u`) ile verilir: ekrana sığan en büyük 16:9 kutunun genişliğinin %1'i. Ekran genişleyince camlar büyümez, tavernanın daha çok yeri görünür.
 
 **Kağıt (Kur yüzü):** en çok 1320px genişliğinde ortalanmış tek sütun (yanlarda 20px). Karakter başlığının altında altı yetenek camı, sonra iki sütun: solda 336px sabit sütun (kurtarma zarları, beceriler, pasifler), sağda esnek alan (savaş değerleri, sekmeler). Camlar arası 16px, cam içi 20px 22px.
 
-Kırılma noktaları: 1180px'te başlığın yan kutuları alta iner; 980px'te tek sütun, yetenekler üçlü; 820px'te can kutusu tek sütun; 640px dik telefonda masa büyütülür ve camlar sahnenin altına sıralanır, kendi camın "Zar at"ın üstünde tam genişlikte sabitlenir; 560px telefon düzenidir (üst çubukta yazılar gizlenir, ikon kalır).
+Kırılma noktaları: 1180px'te başlığın yan kutuları alta iner; 980px'te tek sütun, yetenekler üçlü; 820px'te can kutusu tek sütun; 640px dik telefonda masa büyütülür ve camlar sahnenin altına sıralanır, kendi camın "Zar at"ın üstünde tam genişlikte sabitlenir; 560px telefon düzenidir.
 
 ### Named Rules
 **The Stage Owns The Screen Rule.** Masada sahne ekranın tamamıdır; camlar kenarlara yaslanır ve oyun masasının ortasını asla kapatmaz.
@@ -339,7 +339,6 @@ Tek dil, her yerde aynı: **boş eşkenar dörtgen** = yok; **dolu** = var (yetk
 Köşesiz, kuyu zemini, kalın İngilizce ad + soluk Türkçe karşılık. Durum çiplerinde seçili hâl Yara Kırmızısı ile dolar. Karakter oluşturmadaki beceri çipleri seçilince senin rengine %18 boyanır.
 
 ### Navigation
-- **Üst çubuk:** Kurşun Çubuk zemini, altında 3px kurşun. Solda logo (kare küçük revzen camı, senin camının renginde) + "Kervansaray" Eczar 24px ve alt başlık; sağda kayıt durumu, Açıklamalar, Karakterler, Masa, raptiye, ses.
 - **Sekmeler:** alt çizgili; seçili sekme senin renginde yazı ve 2px alt çizgi. Dar ekranda yatay kayar.
 - **Masa araç şeridi:** sol kenarda dik kurşun şerit, içinde 44px yalnız ikonlu kare camlar; adları `title` ve ekran okuyucu yazısıyla. Açık olan ışık alır.
 
@@ -445,7 +444,7 @@ Masa görünümünde bağlıyken üstte şerit yok (masa kodu ve durum Masa dü�
 
 ### DM'in Çubuğu (2026-12-31)
 DM her işi masadan çıkmadan yapar; ayrı bir DM ekranı yoktur. Dil oyuncunun çubuğuyla aynı (`karakter/cubuk.css`), DM'e özel olan `karakter/dm-cubuk.css`.
-- **Handa:** solda yolcular (dörde kadar resim, sonra iki sütun satır; can çubuğu ve pasif algı, savaşta AC), ortada "Ne olsun?" kutusu ve altı 3D eşya (Zar iste, Kişiler, Savaş, Harita, Eşya, Müzik), sağda ekranlar (Yolcular, Fısılda, Notlar, Zar at, Masa).
+- **Handa:** solda yolcular (dörde kadar resim, sonra iki sütun satır; can çubuğu ve pasif algı, savaşta AC), ortada "Ne olsun?" kutusu ve altı 3D eşya (Zar iste, Kişiler, Savaş, Harita, Eşya, Müzik), sağda ekranlar (Yolcular, Fısılda, Notlar, Zar at, Masa, Ayarlar).
 - **Savaşta** orta, sırası gelenin olur: kim, canı, kime vuracağı, vuruş, hasar, sıradaki. Sıradaki doğru iş hep tek mum rengi düğmedir ve Enter ona basar.
 - **Kişiye basınca liste.** Çubuktaki resim, isimlik, savaş kartı ve asker aynı listeyi açar. Tek kural: kime ne yapacaksan ona bas.
 - **Zar düğmesi:** ad üstte, açıklama hemen altında, ikisi de sola yaslı. Açıklama sağa yaslanmaz; yandaki sütunun zarıyla karışır.
@@ -459,7 +458,9 @@ Ortak stil `karakter/pencere.css`. Masada açılan her pencere çubuğun diliyle
 - **Saat** sağ üstte, küçük ve hep açık; DM ve oyuncular aynısını görür. Yalnızca DM'inkine basılır, vakit oradan ya da Masa panelinden ilerler. Sağdaki öbür camlar saatin altından başlar.
 - **Kişiler** çubuğun panelidir: solda herkes, basınca konuşma, dükkân, resim ve silme.
 - **Müzik** çubuğun panelidir: çalan parça, ses, liste ve bağlantı kutusu. Oyuncuda aynı renklerle küçük cam.
-- **Ayarlar** (Boyut ve grafik) çubuğun üstünde, ortada açılır; dar ekranda tek sütun.
+- **Ayarlar** masanın menüsüdür (üst menünün yerine). Çubuğun en sağındaki dişli ya da hiçbir şey açık değilken Esc açar; Esc ya da dışına basmak kapatır. Solda büyük Eczar yazıyla türler (Ses, Görüntü, Pencereler, Kayıt ve yardım; seçili olanın altı mum rengi), ince çizginin altında gidilecek yerler (Karakterler, oyuncuda Masa, Ana menüye dön). Sağda seçilen türün ayarları. Tür değişince pencere boy değiştirmez. Dar ekranda türler üstte yan yana; dik telefonda alttan açılan sayfa.
+- **Simgeler karışmasın:** dişli yalnızca Ayarlar'dır; Masa'nın simgesi masadır. Aynı ya da benzer simge iki işe verilmez.
+- **Durum şeridi** yalnızca bağlantı yokken, sahnenin üst ortasında; saatin üstüne binmez.
 
 ### Sade / Tam Görünüm (kalktı, 2026-12-31)
 Eski tek sayfalık kağıtla birlikte kalktı. Bütün kağıtlar (oyuncunun ve DM'in) Kâğıdım'da açılır: `karakter/kagit.js`, `bolumler.js`, `karakter.css`.
@@ -483,9 +484,7 @@ Seçili hedef "Zar at"ın hemen üstünde, senin renginde 1px kenarlı köşesiz
 ### Kağıt Masada
 Masadan kağıda geçince kağıt ayrı bir sayfa olmaz: kamera koltuğun arkasından ve yukarısından göz hizasına iner (0,9 sn, yumuşak başlayıp yumuşak durur; figürler ve POV paneli bu sırada çekilir), kağıt aşağıdan kalkar (0,42 sn, hafif büyüyerek), arkada taverna kararır ve bulanıklaşır. Üstte **kağıdın şeridi**: kağıtla aynı genişlikte, yapışkan, Kurşun Çubuk zeminli; solda karakterin adı (Eczar 20px) ve soluk "1. seviye Dwarf Paladin", sağda Sade/Tam ve "Masaya dön" (Esc de kapatır). Kapatınca kağıt iner, kamera 0,7 sn'de yükselir. Yasal yazı kağıdın içinde en altta, kararmış taverna üstünde açık renk. Telefonda ve hareket azaltmada kamera kımıldamaz.
 
-### Kayan Üst Çubuklar, Raptiye ve Büyütme Tutamakları
-- **Masa ekranında üst çubuk ve durum çubuğu yukarı kayar**, sahne bütün ekranı kaplar. Üst ortada asılı küçük "Menü" tutamağı (Kurşun Çubuk zemini, kurşun kenar); en üst kenara gelince ya da tutamağa basınca çubuklar iner. Telefonda ve tam ekranda yok.
-- **Menüyü sabitle (raptiye):** üst çubukta aç/kapa ikon düğme; basılıyken çubuklar kaymaz. Yalnız çubukların kaydığı yerde görünür.
+### Büyütme Tutamakları
 - **Büyütme tutamağı:** köşede 22px kurşun kare, iki çapraz soluk çizgi; üstüne gelince belirginleşir. POV panelinin sağ altında, sağ sütunun sol altında. **Yandaki tutamak:** kenarın ortasında 12×56px kurşun çubuk, iki dik çizgi; yalnız yatayda genişletir. Büyüklük tarayıcıda hatırlanır. Telefonda yok.
 - **POV** (2026-11-10'a kadar "Yalnız POV"; yarım açılan yan panel ve onun "POV" düğmesi kalktı): araç şeridinde tek aç/kapa. Açıkken POV bütün sahneyi kaplar, eğik görünüm ve isimlikler çizilmez; karakter adı sol altta. Son atışlar, düşmanlar ve kendi camın yerinde kalır. Telefonda yok.
 

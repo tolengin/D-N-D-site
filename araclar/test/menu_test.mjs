@@ -20,11 +20,11 @@ try {
   const git = async u => { await C('Page.navigate', { url: 'about:blank' }); await C('Page.navigate', { url: u }); await bekle('document.readyState==="complete"'); };
   const URL_ = `http://127.0.0.1:${SUN}/index.html`, buguda = 'document.activeElement.className==="mn-basla"&&!document.querySelector("#menu").hidden', icerde = 'document.querySelector("#menu").hidden', satir = '[...document.querySelectorAll(".mn-menu button")].map(b=>b.dataset.k).join()';
   await C('Runtime.enable'); await C('Page.enable'); await C('Network.enable'); await C('Network.setCacheDisabled', { cacheDisabled: true }); await boy(1600, 900);
-  await C('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__k=[];(function f(){const e=document.body&&document.elementFromPoint(innerWidth*.6,innerHeight*.5),h=document.documentElement;if(document.body&&(document.querySelector(".topbar")||document.querySelector("#sheet")))__k.push(h.classList.contains("perde")||!!(e&&e.closest("#menu")));if(__k.length<400)requestAnimationFrame(f)})();const A0=window.Audio;window.__s=[];window.Audio=function(u){const a=new A0(u);__s.push(a);return a}' });
+  await C('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__k=[];(function f(){const e=document.body&&document.elementFromPoint(innerWidth*.6,innerHeight*.5),h=document.documentElement;if(document.body&&(document.querySelector(".app")))__k.push(h.classList.contains("perde")||!!(e&&e.closest("#menu")));if(__k.length<400)requestAnimationFrame(f)})();const A0=window.Audio;window.__s=[];window.Audio=function(u){const a=new A0(u);__s.push(a);return a}' });
   const calan = '__s.filter(a=>a.src.includes("/m-")&&!a.paused).map(a=>a.src.split("/").pop()).join()';
 
   if (PARCA === 'akis') {
-  await git(URL_); ok('ilk açılış buğulu cam', await bekle(buguda)); ok('açılırken kâğıt bir an bile görünmez', await J('__k.length>0&&__k.every(Boolean)'), await J('__k.length+" kare, "+__k.filter(x=>!x).length+" açık"')); ok('arkadaki sayfa kilitli', await J('document.querySelector(".topbar").inert')); ok('tıklamadan müzik yok', await J(calan) === '');
+  await git(URL_); ok('ilk açılış buğulu cam', await bekle(buguda)); ok('açılırken kâğıt bir an bile görünmez', await J('__k.length>0&&__k.every(Boolean)'), await J('__k.length+" kare, "+__k.filter(x=>!x).length+" açık"')); ok('arkadaki sayfa kilitli', await J('document.querySelector(".app").inert')); ok('tıklamadan müzik yok', await J(calan) === '');
   await tus('Enter'); await J('document.querySelector(".mn-basla").click()'); await uyu(1600);
   ok('karaktersizken "Devam et" yok', await J(satir) === 'yeni,katil,kur,ayar,yapim', await J(satir)); const m1 = await J(calan); ok('menüde müzik çalar', /^m-/.test(m1), m1);
   await tik(500, 860); await tus('ArrowDown'); await tus('ArrowDown'); ok('boş yere basınca da ok tuşu satır seçer', await J('document.querySelector(".mn-menu .sec").dataset.k') === 'kur');
@@ -38,11 +38,11 @@ try {
   await J('window.DE_PEER_OPTIONS={config:{iceServers:[]}};document.querySelector(".mn-kur").ap.value="de:neme";document.querySelector(".mn-kur").requestSubmit()'); await uyu(700);      // boş liste: sahte bilgi Metered'a gitmesin
   ok('aktarıcı kaydedilir', await J('localStorage.getItem("kervansaray-aktarici")') === '{"u":"deneme","p":"de:neme"}');
   ok('yükleme ekranı', await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masa kuruldu, kodu önünde', await bekle(icerde + '&&!!document.querySelector("#dbPan .db-kod strong")', 25)); await uyu(1800);
-  const m2 = await J(calan); ok('handa başka parça', /^m-/.test(m2) && m2 !== m1, [m1, m2]); ok('kilit kalktı', !await J('document.querySelector(".topbar").inert')); await foto('dm');
+  const m2 = await J(calan); ok('handa başka parça', /^m-/.test(m2) && m2 !== m1, [m1, m2]); ok('kilit kalktı', !await J('document.querySelector(".app").inert')); await foto('dm');
   await J('document.querySelector("[data-act=ana-menu]").click()'); await uyu(1500);
   ok('menüye dönünce masa açık', (await J('document.querySelector(".mn-menu").innerText')).includes('Masan açık') && await J(satir) === 'devam,yeni,ayar,yapim', await J(satir)); await foto('donus');
   await J('document.querySelector("[data-k=devam]").click()'); await uyu(400); ok('dönüşte yükleme ekranı yok', !await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masaya döndü', await bekle(icerde, 4));
-  await J('localStorage.removeItem("kervansaray-aktarici")'); await C('Page.reload'); await uyu(2500); ok('yenileyince menü çıkmaz', await J(icerde)); ok('yenileyince masa açık', await J('!document.querySelector(".topbar").inert'));
+  await J('localStorage.removeItem("kervansaray-aktarici")'); await C('Page.reload'); await uyu(2500); ok('yenileyince menü çıkmaz', await J(icerde)); ok('yenileyince masa açık', await J('!document.querySelector(".app").inert'));
 
   await J('localStorage.clear();sessionStorage.clear();window.addEventListener("pagehide",()=>localStorage.clear())'); await git(URL_ + '#masa=ABC-123'); ok('davet linki buğulu cam', await bekle(buguda)); ok('davet yazısı', await J('document.querySelector(".mn-oku").textContent') === 'Katılmak için tıkla');
   await foto('davet'); await tik(1100, 400); await tik(200, 850); await uyu(1300); await tik(800, 450); ok('davet menüye uğramaz', await J('document.querySelector("#menu").classList.contains("yukle")&&!document.querySelector("#menu").classList.contains("acik")'));

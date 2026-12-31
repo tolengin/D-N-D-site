@@ -36,7 +36,7 @@ try {
     // Gözünden bak: ikinci pencere
     await D.J(kum('goz:1')); let p; for (let i = 0; i < 40 && !p; i++) { await uyu(200); p = (await liste()).find(q => q.url.includes('deneme=oyuncu')); } ok(O('oyuncu penceresi açılır'), !!p);
     if (p) {
-      const P = await bagla(p); ok(O('masaya oyuncu olarak bağlanır'), await P.kadar(`!!window.DENEME&&DENEME.rol==='oyuncu'&&/Elvan/.test(document.querySelector('#tableView').innerText)&&document.querySelector('#tableDot').className==='dot on'`, 20000), await P.J(`document.querySelector('#tableDot').className`));
+      const P = await bagla(p); ok(O('masaya oyuncu olarak bağlanır'), await P.kadar(`!!window.DENEME&&DENEME.rol==='oyuncu'&&/Elvan/.test(document.querySelector('#tableView').innerText)&&document.querySelector('#ayMasa').title.startsWith('bağlı.')`, 20000), await P.J(`document.querySelector('#ayMasa').title`));
       ok(O('DM’de o yolcu artık sende'), await D.kadar(`/sende/.test(document.querySelector('#denemeKutu').innerText)`)); ok(O('canı DM’deki gibi (17)'), await P.J(`DENEME.depo.getItem()&&/17/.test(document.querySelector('#tableView').innerText)`));
       await D.J(`document.querySelector('#tvMe [data-act=zi-ac]').click()`); await uyu(150); await D.J(`document.querySelector('[data-z="skill:arcana"]').click()`); await uyu(80); await D.J(`document.querySelector('[data-act=zi-gonder]').click()`);
       ok(O('zar isteği oyuncu penceresine düşer'), await P.kadar(`/Arcana/.test(document.querySelector('#tableView').innerText)`, 4000)); if (nasil === 'sunucu' && FOTO) { await uyu(6000); await P.foto('oyuncu'); }
