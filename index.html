@@ -9410,7 +9410,7 @@ function hrPaket(o) {                                                     // DM 
     y.h[id] = { ad: m.ad, ust: id === k.id ? '' : m.ust, tur: m.tur, p, yer: HVERI.oyuncuYer(m).map(q => ({ ...q, ic: HR.hav.has(q.ic) ? q.ic : '' })), not: b.not.filter(n => n.h === id).map(n => ({ id: n.id, s: hrKol(n.pid) || 'yok', x: n.x, y: n.y, m: n.m })) };
   });
   hrUnut(o, y.h);
-  y.yol = b.yol.map(q => { const yer = k.yer.find(z => z.id === q.yer); return { id: q.id, kim: q.kim.map(hrKol).filter(Boolean), p: hrOrtulu(k, q.p), gun: q.gun, t: q.t, f: q.f, kip: q.kip, yerE: yer && !HVERI.gorunur(k, yer) ? 'yeni bir yere' : q.yerE }; });
+  y.yol = b.yol.map(q => { const yer = k.yer.find(z => z.id === q.yer); return { id: q.id, kim: q.kim.map(hrKol).filter(Boolean), p: hrOrtulu(k, q.p), gun: q.gun, t: q.t, f: q.f, kip: q.kip, son: q.kip === 'saat' ? q.son : 0, yerE: yer && !HVERI.gorunur(k, yer) ? 'yeni bir yere' : q.yerE }; });
   const i = HR.istek.find(r => r.pid === o.pid); if (i) y.ist = { yerE: i.yerE };
   return { t: 'harita', y };
 }
@@ -9477,9 +9477,11 @@ function hrKarar(id, ok) {
   if (p) send(p.conn, { t: 'hr-cevap', ok: ok ? 1 : 0, gun: r.gun, yerE: r.yerE }); if (!ok) { hrYay(); return hrCiz(); }
   const b = hrB(k.id).p, a = r.p[0], yakin = o => hrVar(b, o.pid) && Math.hypot(b[o.pid][0] - a[0], b[o.pid][1] - a[1]) < 90; hrYolaCik(r, r.hepsi ? seated().filter(o => o.pid === r.pid || yakin(o)).map(o => o.pid) : [r.pid]);
 }
-function hrYolKomut(id, k) {
+function hrYolKomut(id, k, s, ad) {                                      // s: kaçıncı yürüyüş saati ('saat', 'olay', 'olay-sil')
   const m = hrMasa(), b = m && hrB(m.id), y = b && b.yol.find(o => o.id === id); if (!y) return;
-  if (k === 'gun' || k === 'hep') { if (y.kip === 'dur') y.dun = saatY().gun; y.kip = k; hrYuru(); } else if (k === 'dur') y.kip = 'dur'; else if (k === 'az' || k === 'cok') HYOL.gunDegis(y, k === 'cok' ? 1 : -1); else if (k === 'kal') b.yol = b.yol.filter(o => o !== y);
+  if (k === 'gun' || k === 'hep' || k === 'saat') { const z = saatY(); if (k === 'saat') y.son = clamp(num(s) / HYOL.SAAT, y.t, y.gun); y.z = z.gun * 1440 + z.dk; y.zT = 0; y.kip = k; hrYuru(); }
+  else if (k === 'olay') HYOL.olayKoy(y, num(s), HVERI.yaz(ad, 60).trim()); else if (k === 'olay-sil') HYOL.olayKoy(y, num(s), null);
+  else if (k === 'dur') y.kip = 'dur'; else if (k === 'az' || k === 'cok') HYOL.gunDegis(y, k === 'cok' ? 1 : -1); else if (k === 'kal') b.yol = b.yol.filter(o => o !== y);
   save(); hrYay(); hrCiz();
 }
 /* Yürüyüş: DM'de asıl hesap, oyuncuda aynı hesabın görüntüsü (DM durunca doğrusunu yollar) */
@@ -9491,9 +9493,12 @@ function hrAdim() {
   l.slice().forEach(y => {
     if (y.kip === 'dur') return; const s = HYOL.adim(y, dt); if (!dm) return; const q = HYOL.yerde(y), son = HR.yolSon.get(y.id); y.kim.forEach(pid => { b.p[pid] = [q.x, q.y]; });
     if (y.ac && (!son || s.gun || s.vardi || Math.hypot(son.x - q.x, son.y - q.y) > 18)) { HR.yolSon.set(y.id, q); if (HKARE.sisAc(k, q.x, q.y, 130, 1)) hrDegisti(k); }
-    if (s.gun) { const g = int(y.dun || saatY().gun) + s.gun; saatDegis(z => Math.max(z, g * 1440 + z % 1440)); y.dun = Math.max(g, saatY().gun); }   // yalnızca gün değişir, saat aynı kalır
+    if (!(y.z > 0)) y.z = saatY().gun * 1440 + saatY().dk;
+    if (s.gece) y.z = HYOL.sabah(y.z); y.z += s.dk;                       // oyunun saati yürüdükçe ilerler; iki grup birden yürürse saat iki kez ilerlemez
+    if (y.kip === 'dur' || Math.abs(t - (y.zT || 0)) > 200) { y.zT = t; if (y.z > saatY().gun * 1440 + saatY().dk) saatDegis(z => Math.max(z, y.z)); }
+    if (s.olay && !s.vardi) { ses('tik'); if (!HR.acik || HEKRAN.kenarda()) notify(s.olay.ad || 'Yolda bir olay', 'Yolcular durdu. Anlatınca haritadan (H) devam ettir.'); }
     if (s.vardi) { b.yol = b.yol.filter(o => o !== y); HR.yolSon.delete(y.id); ses('tik'); notify(`${y.kim.map(pid => net.players.get(pid)).filter(Boolean).map(ziAd).join(', ') || 'Yolcular'} vardı`, `${y.gun} günde, ${y.yerE}.`); }
-    if (s.gun || s.vardi || y.kip === 'dur') d = true;
+    if (s.gun || s.gece || s.vardi || y.kip === 'dur') d = true;
   });
   if (d) { save(); hrYay(); hrCiz(); } else { if (!HR.masaZ || t - HR.masaZ > 250) { HR.masaZ = t; if (!ustAcik()) tavHarita(); } HEKRAN.uyan(); }
 }
@@ -9605,7 +9610,7 @@ const HRA = {                                                             // HEK
     if (hrDM()) { const pid = hrPid(s), k = hrKokM(m); if (!pid) return; const b = hrB(k.id); if (m === k) { hrYoldanAl(b, [pid]); b.p[pid] = [x, y]; } else (b.pc[id] = hrVar(b.pc, id) ? b.pc[id] : {})[pid] = [x, y]; if (son) { if (m === k && HKARE.sisAc(m, x, y, 120, 1)) hrDegisti(m); save(); hrYay(); hrCiz(); } return HEKRAN.uyan(); }
     if (m.tur !== 'sehir' || !send(net.conn, { t: 'piyon', h: id, x: x / HRW, y: y / HRH })) return; (net.harita.p[id] = net.harita.p[id] || {})[hrBenim()] = [x / HRW, y / HRH]; hrCiz();   // hemen görünsün; DM herkese yayar
   },
-  istekler: () => HR.istek, istekDegis: (id, o) => { const r = HR.istek.find(q => q.id === id); if (!r) return; if ('ac' in o) r.ac = o.ac; if (o.fark) r.gun = clamp(r.gun + o.fark, 1, HYOL.GUN_EN); }, karar: hrKarar, yolKomut: hrYolKomut,
+  istekler: () => HR.istek, istekDegis: (id, o) => { const r = HR.istek.find(q => q.id === id); if (!r) return; if ('ac' in o) r.ac = o.ac; if (o.fark) r.gun = clamp(r.gun + o.fark, 1, HYOL.GUN_EN); }, karar: hrKarar, yolKomut: hrYolKomut, simdi: () => { const s = saatY(); return s ? s.gun * 1440 + s.dk : 0; },
   dmRota: (o, kim) => { const m = hrMasa(), r = m && hrRota(m, hrPid(kim[0]), o, o.ad ? o : null); return r && { ...r, yer: o.id || '' }; }, yolaCik: r => hrYolaCik(r, r.kim.map(hrPid)),
   yon: (id, q, yer) => { const m = hrMasa(), y = m && hrB(m.id).yol.find(o => o.id === id), r = y && hrRota(m, y.kim[0], q, yer && yer.ad ? yer : null); if (!r) return HEKRAN.de('Zaten oradalar.'); hrYolaCik({ ...r, yer: yer ? yer.id : '', ac: y.ac }, y.kim.slice()); if (r.deniz) HEKRAN.de('Arada deniz var, gemi gerekir.'); },
   istegim: () => (net.harita && net.harita.ist ? { ...HR.ben, ...net.harita.ist } : null), sor: (q, yer) => { if (net.harita.yol.some(y => y.kim.includes(hrBenim()))) return HEKRAN.de('Zaten yoldasın. Yönü değiştirmek için DM’e söyle.'); if (HRA.istegim()) return HEKRAN.de('Önceki isteğin cevap bekliyor.'); const o = yer || q; HR.sordu = send(net.conn, { t: 'hr-tah', x: o.x, y: o.y }); if (!HR.sordu) HEKRAN.de('Masaya bağlı değilsin.'); },
@@ -13756,16 +13761,17 @@ function zarKutu(box) {
    ═══════════════════════════════════════════════════════════════════ */
 const SES = {
   yol: 'ses/',
-  varsayilan: { on: true, ana: 0.5, muzik: 0.35, ortam: 0.5, efekt: 0.8, parca: -1 },   // ana: hepsinin çarpanı; parca: sıradaki müzik (listedeki yeri)
+  varsayilan: { on: true, ana: 0.5, muzik: 0.35, ortam: 0.5, efekt: 0.8, parca: '' },   // ana: hepsinin çarpanı; parca: oyunda son çalan (yeniden açılınca aynısıyla başlamasın)
   // Efektlerin kendi aralarındaki dengesi (dosyalar aynı güçte hazırlandı; burada kulağa göre ayarlanır)
   vol: { 'zar-salla': 0.55, 'zar-yuvarlan': 0.9, 'kagit-ac': 0.7, 'kagit-kapa': 0.6, kupa: 0.6, tik: 0.3, 'dogal-20': 0.7, 'dogal-1': 0.8,
          ilham: 0.6, katildi: 0.5, gecis: 0.6, 'kapi-ac': 0.8, adim: 0.7, soz: 0.5 },
   secenek: { 'zar-yuvarlan': ['zar-yuvarlan-1', 'zar-yuvarlan-2', 'zar-yuvarlan-3'] },   // her seferinde biri, tekrar gibi durmasın
   degis: new Set(['zar-salla', 'zar-yuvarlan', 'tik', 'kupa']),        // bunların perdesi her çalışta biraz oynar (yine tekrar duyulmasın)
   dongu: { ortam: ['ambiyans', 'ates'], muzik: ['muzik'], gece: ['gece'] },   // kanal → birlikte çalan döngüler ('muzik': aşağıdaki liste)
-  // Müzik (2026-12-30, kullanıcının seçimi): parçalar sırayla çalar, bitince öbürüne geçer; her girişte kaldığı yerden bir sonraki.
+  // Müzik (kullanıcının seçimi): menüde hep menuParca, yalnızca orada çalar; oyunda ötekiler karışık sırayla, hepsi çalmadan hiçbiri tekrar etmez.
   // Dosyalar ses/m-<ad>.mp3 (araclar/ses_hazirla.py). Atıf zorunlu (CC BY 4.0): ses/LISANS.txt ve sayfanın altı.
   parcalar: ['snowfall', 'what-we-dont-say', 'hiraeth', 'golden-hour', 'night-vigil', 'the-long-dark', 'annas-theme', 'echoes', 'this-too-shall-pass'],
+  menuParca: 'snowfall', torba: [], gecis: { cik: 2, gir: 4 },         // gecis: menüyle oyun arasında müziğin kısılma ve açılma süresi (sn)
   muzikKat: 1.78,                                                    // parçalar -23 LUFS; eski şarkının yüksekliğine (-18) getirir
   dongVol: { ambiyans: 0.22, ates: 0.35, muzik: 1, gece: 0.8 },    // ortam, müziğin belirgin altında kalır (kullanıcı, 2026-12-30: han çok gürültülü açılıyordu)
   // Kapının neresindesin? (açılışta, BÖLÜM 11d) hz: içerinin sesi bu frekansın üstünü kaybeder (boğuk duyulur),
@@ -13816,17 +13822,35 @@ function sesBaslat() {
   }
   sesDongu();
 }
-const muzikYol = () => SES.yol + 'm-' + SES.parcalar[sesAyar().parca % SES.parcalar.length] + '.mp3';
-function muzikSonraki() {                                            // sıradaki parçaya geçer (parça bitince; menüden hana girince)
-  const a = sesAyar(), c = SES.calan.get('muzik');
-  a.parca = (a.parca + 1) % SES.parcalar.length; save();
-  if (c) { c.el.src = muzikYol(); sesSeviye(); }                     // sesSeviye duyulacaksa çalmaya başlatır
+const muzikYol = () => SES.yol + 'm-' + (SES.menu ? SES.menuParca : sesAyar().parca || muzikSec()) + '.mp3';
+function muzikSec() {                                                // oyunun sıradaki parçası: karışık torbadan
+  const a = sesAyar();
+  if (!SES.torba.length) {
+    const l = SES.torba = SES.parcalar.filter(p => p !== SES.menuParca);
+    for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    if (l[l.length - 1] === a.parca) l.unshift(l.pop());             // az önce çalan, yeni karışımın sonuna
+  }
+  a.parca = SES.torba.pop(); save(); return a.parca;
+}
+function muzikSonraki() {                                            // parça bitince ya da yer değişince: menüde yine menünün parçası
+  if (!SES.menu) muzikSec();
+  const c = SES.calan.get('muzik'); if (c) { c.el.src = muzikYol(); sesSeviye(); }   // sesSeviye duyulacaksa çalmaya başlatır
+}
+/* Menüyle oyun arasında: çalan yavaşça söner, öbür yerin müziği yavaşça girer */
+function muzikGec(menu) {
+  clearTimeout(SES.gecT); SES.kis = 0; if (menu) SES.menu = true; sesSeviye(SES.gecis.cik);
+  SES.gecT = setTimeout(() => { SES.menu = menu; muzikSonraki(); SES.kis = 1; sesSeviye(SES.gecis.gir); }, SES.gecis.cik * 1000 + 150);
+}
+// Dosyadan açılınca (Web Audio yok) sesi elle kaydırır
+function sesKay(el, v, sure) {
+  clearInterval(el.kayT); const a = el.volume, t0 = performance.now(); if (Math.abs(a - v) < 0.005) { el.volume = v; return; }
+  el.kayT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / Math.max(50, sure * 1000)); el.volume = clamp(a + (v - a) * k, 0, 1); if (k === 1) clearInterval(el.kayT); }, 40);
 }
 function sesDongu() {                                                // ortam ve müzik döngülerini başlatır (zaten çalıyorsa dokunmaz)
   for (const [kanal, adlar] of Object.entries(SES.dongu)) for (const ad of adlar) {
     if (SES.calan.has(ad) || (kanal === 'gece' && !SES.dis.gece)) continue;   // gece yalnızca kapının dışındayken gerekir
     if (!SES.web || ad === 'muzik') {                                // müzik uzun: belleğe açılmaz, <audio> ile akar
-      const el = new Audio(ad === 'muzik' ? muzikYol() : SES.yol + ad + '.mp3'); el.loop = ad !== 'muzik'; el.preload = 'auto';
+      const el = new Audio(ad === 'muzik' ? muzikYol() : SES.yol + ad + '.mp3'); el.loop = ad !== 'muzik'; el.preload = 'auto'; if (!SES.web) el.volume = 0;
       if (ad === 'muzik') {
         let hata = 0;                                                // dosya açılmazsa sıradakini dener; hepsi açılmazsa durur
         el.addEventListener('ended', () => muzikSonraki());
@@ -13861,9 +13885,10 @@ function sesSeviye(sure = 0.75) {
   SES.calan.forEach(({ el, kanal }, ad) => {
     if (!el) return;
     const v = duy ? (SES.ctx ? 1 : clamp(sev[kanal] * (SES.dongVol[ad] ?? 1), 0, 1)) : 0;   // Web Audio'da sesi kanal ayarlar
-    if (!SES.ctx) el.volume = v;
+    if (!SES.ctx) sesKay(el, v, sure);
+    clearTimeout(el.durT);
     if (v > 0 && (SES.ctx ? sev[kanal] > 0 : true)) { if (el.paused) el.play().catch(() => {}); }
-    else if (!el.paused) el.pause();
+    else if (!el.paused) el.durT = setTimeout(() => el.pause(), sure * 1000 + 100);   // önce söner, sonra durur (hemen durdurulursa birden kesilir)
   });
   mzSesUygula();                                                     // YouTube'un sesi de ana ses ve açık / kapalıya uyar
 }
@@ -14019,10 +14044,8 @@ const MENU = {
   },
   gir(kim, is) {
     iceride(true);
-    if (MENU.girdi) { SES.menu = false; sesSeviye(1.5); is(); MENU.p.kapat(); tavKick(); return; }
+    muzikGec(false); if (MENU.girdi) { is(); MENU.p.kapat(); tavKick(); return; }
     MENU.girdi = true; MENU.acildi = performance.now();
-    SES.kis = 0; sesSeviye(1.2);                                         // menünün müziği kısılır, handa başka parça girer
-    setTimeout(() => { muzikSonraki(); SES.kis = 1; SES.menu = false; sesSeviye(2.5); }, 1300);
     MENU.p.yukle(kim, IPUCU[Math.floor(Math.random() * IPUCU.length)], is);
   },
   ilerleme() {                                                          // yükleme çizgisi: han → karakterler → avlu. Karakter ya da avlu inmezse en çok 12 sn beklenir
@@ -14052,7 +14075,7 @@ function menuGoster() {
 ACTIONS['ana-menu'] = () => {
   if (!MENU.p || MENU.p.acik()) return;
   openTable(false); openDrawer(false); iceride(false); MENU.ciz = false; MENU.girdi = true;
-  SES.menu = true; sesSeviye(1.5); MENU.p.ac({ bugu: false });
+  muzikGec(true); MENU.p.ac({ bugu: false });
 };
 const ACILIS = {
   an: { adim: 6, kapiAc: [108, 152], kapi: 106, iceri: 187, adimIc: 178, vinc: 236 },   // uçuşun anları (kare, 30 kare/sn)
@@ -14345,7 +14368,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#acilis
    BÖLÜM 12 — BAŞLANGIÇ
    ═══════════════════════════════════════════════════════════════════ */
 load();
-sesAyar().parca = (sesAyar().parca + 1) % SES.parcalar.length;         // her girişte başka parçayla başlar
+muzikSec();                                                          // her girişte başka parçayla başlar
 sesAyar().ana = 0.5;                    // ana ses her girişte %50'den başlar (kullanıcının isteği, 2026-10-27); diğer kanallar hatırlanır
 renderHistory();
 setGuide(store.guide);

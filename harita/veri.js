@@ -78,9 +78,9 @@ const gorunur = (m, o) => !o.gizli && acikMi(m, o);
 const oyuncuYer = m => m.yer.filter(o => gorunur(m, o)).map(o => ({ id: o.id, x: Math.round(o.x), y: Math.round(o.y), ad: o.ad, tur: o.tur, ic: o.ic && o.acik ? o.ic : '' }));
 const ozet = s => { let a = 0xdeadbeef ^ s.length, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return ((a ^ a >>> 16) ^ Math.imul(b ^ b >>> 13, 3266489909)) >>> 0; };
 const kareGecerli = k => !!k && typeof k === 'object' && Number.isInteger(k.i) && k.i >= 0 && k.i < KN && Number.isInteger(k.v) && typeof k.d === 'string' && k.d.length <= KARE_EN && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(k.d);
-const kipler = ['dur', 'gun', 'hep'];
+const kipler = ['dur', 'saat', 'gun', 'hep'];
 const koltuk = v => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
-const yolTemiz = l => liste(l, 12, y => { const p = (Array.isArray(y.p) ? y.p : []).slice(0, 600).filter(Array.isArray).map(q => [X(q[0]), Y(q[1])]); return p.length > 1 ? { id: kod(y.id), kim: (Array.isArray(y.kim) ? y.kim : []).slice(0, 12).map(koltuk).filter(Boolean), p, gun: say(y.gun, 1, 99, 1) | 0, t: say(y.t, 0, 99), f: say(y.f, 0, 1), kip: kipler.includes(y.kip) ? y.kip : 'dur', yerE: yaz(y.yerE, 60) } : null; });
+const yolTemiz = l => liste(l, 12, y => { const p = (Array.isArray(y.p) ? y.p : []).slice(0, 600).filter(Array.isArray).map(q => [X(q[0]), Y(q[1])]); return p.length > 1 ? { id: kod(y.id), kim: (Array.isArray(y.kim) ? y.kim : []).slice(0, 12).map(koltuk).filter(Boolean), p, gun: say(y.gun, 1, 99, 1) | 0, t: say(y.t, 0, 99), f: say(y.f, 0, 1), kip: kipler.includes(y.kip) ? y.kip : 'dur', son: say(y.son, 0, 99), yerE: yaz(y.yerE, 60) } : null; });
 const notTemiz = l => liste(l, 400, n => { const m = yaz(n.m, NOT_YAZI).trim(); return m ? { id: kod(n.id), s: koltuk(n.s), x: say(n.x, 0, W), y: say(n.y, 0, H), m } : null; });
 const piyonTemiz = o => { const p = {}; Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 12).forEach(([s, q]) => { if (koltuk(s) && Array.isArray(q)) p[koltuk(s)] = [say(q[0], 0, 1), say(q[1], 0, 1)]; }); return p; };
 function temiz(msg) {                                                  // oyuncu: DM'den gelen harita paketi

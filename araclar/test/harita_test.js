@@ -70,6 +70,17 @@ if (!PARCA || PARCA === 'veri') {
     yuru(); assert.equal(g, 1); assert.equal(y.t, 1); assert.ok(Math.abs(Y.yerde(y).x - 100) < 1e-6); Y.gunDegis(y, 2); assert.equal(y.gun, 5); assert.ok(Math.abs(Y.yerde(y).x - 100) < 1e-6); assert.deepEqual(json(Y.gunler(y).map(q => [q[0], Math.round(q[1])])), [[2, 150], [3, 200], [4, 250], [5, 300]]);
     Y.gunDegis(y, -9); assert.equal(y.gun, 2); Y.gunDegis(y, 2); y.kip = 'hep'; yuru(); assert.equal(g, 4); assert.equal(y.f, 1); assert.equal(Y.yerde(y).x, 300); assert.equal(y.kip, 'dur');
   });
+  dene('yolculuk saatle: 3 saat, sonra 5 saat; gece geçer; olayda durur', () => {
+    const y = { p: [[0, 0], [160, 0]], gun: 2, t: 0, f: 0, kip: 'dur' }; let dk = 1440 + 480, gece = 0, olay = null, vardi = false;
+    const yuru = (kip, s) => { if (s) y.son = s / 8; y.kip = kip; for (let i = 0; i < 4000 && y.kip !== 'dur'; i++) { const r = Y.adim(y, .04); if (r.gece) { gece++; dk = Y.sabah(dk); } dk += r.dk; olay = r.olay || olay; vardi = r.vardi; } };
+    assert.equal(Y.saatDk(y, 3, dk), 1440 + 660); assert.equal(Y.saatDk(y, 11, dk), 2880 + 660);
+    yuru('saat', 3); assert.equal(dk, 1440 + 660); assert.equal(Math.round(Y.yerde(y).x), 30); yuru('saat', 8); assert.equal(dk, 1440 + 960); assert.equal(gece, 0);
+    assert.ok(Y.olayKoy(y, 11, 'Kurtlar')); assert.ok(!Y.olayKoy(y, 8, 'geçmiş')); assert.ok(!Y.olayKoy(y, 16, 'varış')); Y.gunDegis(y, -5); assert.equal(y.gun, 2);
+    yuru('hep'); assert.equal(olay.ad, 'Kurtlar'); assert.equal(y.oldu, 'Kurtlar'); assert.equal(y.olay.length, 0); assert.equal(gece, 1); assert.equal(dk, 2880 + 660); assert.ok(!vardi);
+    yuru('hep'); assert.ok(vardi); assert.equal(dk, 2880 + 960); assert.equal(y.oldu, '');
+  });
+  dene('gece: sabah sekiz; sabaha az kaldıysa sekiz saat dinlenirler', () => { assert.equal(Y.sabah(1440 + 960), 2880 + 480); assert.equal(Y.sabah(1440 + 60), 1440 + 480); assert.equal(Y.sabah(1440 + 360), 1440 + 840); });
+  dene('olay oyuncunun paketinden geçse bile atılır', () => assert.ok(!JSON.stringify(V.temiz({ y: { yol: [{ id: 'a', kim: ['s1'], p: [[0, 0], [9, 9]], gun: 2, t: 0, f: 0, kip: 'saat', son: .5, olay: [{ s: 3, ad: 'GIZLI' }], oldu: 'GIZLI' }] } })).includes('GIZLI')));
 }
 console.log(`harita ${PARCA || 'hepsi'}: ${gecen} geçti, ${kalan} kaldı`);
 process.exitCode = kalan ? 1 : 0;

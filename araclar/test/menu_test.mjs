@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'; import fs from 'node:fs'; import pat
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), PARCA = process.argv[2] || 'akis', NO = ['akis', 'boy1', 'boy2'].indexOf(PARCA), PORT = 9378 + NO, SUN = 8793 + NO, FOTO = process.env.MENU_FOTO, uyu = ms => new Promise(r => setTimeout(r, ms));
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-menu-')), sunucu = spawn('python', [path.join(KOK, 'araclar/test/sunucu.py'), String(SUN)], { stdio: 'ignore' });
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', `--user-data-dir=${prof}`, '--no-first-run', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', `--remote-debugging-port=${PORT}`, 'about:blank'], { stdio: 'ignore' });
-let gecti = 0, kaldi = 0; const ok = (ad, v, ek) => { v ? gecti++ : kaldi++; console.log(v ? 'geçti ' : 'KALDI ', ad, v ? '' : JSON.stringify(ek)); };
+let gecti = 0, kaldi = 0; const ok = (ad, v, ek) => { if (typeof v === 'string' && v.startsWith('HATA')) { ek = v; v = false; } v ? gecti++ : kaldi++; console.log(v ? 'geçti ' : 'KALDI ', ad, v ? '' : JSON.stringify(ek)); };
 try {
   let l; for (let i = 0; i < 60 && !l; i++) { await uyu(200); try { l = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(q => q.type === 'page'); } catch { /* açılıyor */ } }
   const ws = new WebSocket(l.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; }); let id = 0; const b = {}, hata = [];
@@ -26,7 +26,7 @@ try {
   if (PARCA === 'akis') {
   await git(URL_); ok('ilk açılış buğulu cam', await bekle(buguda)); ok('açılırken kâğıt bir an bile görünmez', await J('__k.length>0&&__k.every(Boolean)'), await J('__k.length+" kare, "+__k.filter(x=>!x).length+" açık"')); ok('arkadaki sayfa kilitli', await J('document.querySelector(".app").inert')); ok('tıklamadan müzik yok', await J(calan) === '');
   await tus('Enter'); await J('document.querySelector(".mn-basla").click()'); await uyu(1600);
-  ok('karaktersizken "Devam et" yok', await J(satir) === 'yeni,katil,kur,ayar,yapim', await J(satir)); const m1 = await J(calan); ok('menüde müzik çalar', /^m-/.test(m1), m1);
+  ok('karaktersizken "Devam et" yok', await J(satir) === 'yeni,katil,kur,ayar,yapim', await J(satir)); const m1 = await J(calan); ok('menüde hep aynı parça', m1 === 'm-snowfall.mp3', m1);
   await tik(500, 860); await tus('ArrowDown'); await tus('ArrowDown'); ok('boş yere basınca da ok tuşu satır seçer', await J('document.querySelector(".mn-menu .sec").dataset.k') === 'kur');
   await J('document.querySelector("[data-k=ayar]").click()'); await uyu(300);
   await J('{const i=document.querySelector("[data-ses=ortam]");i.value=20;i.dispatchEvent(new Event("input"))}'); ok('sürgünün yüzdesi', await J('document.querySelector("[data-ses=ortam]").nextElementSibling.textContent') === '%20');
@@ -38,10 +38,12 @@ try {
   await J('window.DE_PEER_OPTIONS={config:{iceServers:[]}};document.querySelector(".mn-kur").ap.value="de:neme";document.querySelector(".mn-kur").requestSubmit()'); await uyu(700);      // boş liste: sahte bilgi Metered'a gitmesin
   ok('aktarıcı kaydedilir', await J('localStorage.getItem("kervansaray-aktarici")') === '{"u":"deneme","p":"de:neme"}');
   ok('yükleme ekranı', await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masa kuruldu, kodu önünde', await bekle(icerde + '&&!!document.querySelector("#dbPan .db-kod strong")', 25)); await uyu(1800);
-  const m2 = await J(calan); ok('handa başka parça', /^m-/.test(m2) && m2 !== m1, [m1, m2]); ok('kilit kalktı', !await J('document.querySelector(".app").inert')); await foto('dm');
-  await J('document.querySelector("[data-act=ana-menu]").click()'); await uyu(1500);
+  const m2 = await J(calan); ok('handa başka parça', /^m-/.test(m2) && m2 !== m1, [m1, m2]);
+  const sira = await J(`(()=>{const a=__s.find(q=>q.src.includes('/m-')),l=[a.src];for(let i=0;i<23;i++){a.dispatchEvent(new Event('ended'));l.push(a.src)}return l.map(q=>q.split('/').pop())})()`);
+  ok('oyunda karışık: bir tur boyunca tekrar yok, menünün parçası hiç yok', Array.isArray(sira) && !sira.includes(m1) && [[0, 7], [7, 15], [15, 23]].every(([x, y]) => new Set(sira.slice(x, y)).size === y - x) && sira.every((p, i) => !i || p !== sira[i - 1]), sira); ok('kilit kalktı', !await J('document.querySelector(".app").inert')); await foto('dm');
+  await J('document.querySelector("[data-act=ana-menu]").click()'); await uyu(500); ok('oyunun müziği birden kesilmez', await J(calan) !== '' && await J(calan) !== m1); await uyu(2300); ok('dönünce yine menünün parçası', await J(calan) === m1, await J(calan));
   ok('menüye dönünce masa açık', (await J('document.querySelector(".mn-menu").innerText')).includes('Masan açık') && await J(satir) === 'devam,yeni,ayar,yapim', await J(satir)); await foto('donus');
-  await J('document.querySelector("[data-k=devam]").click()'); await uyu(400); ok('dönüşte yükleme ekranı yok', !await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masaya döndü', await bekle(icerde, 4));
+  await J('document.querySelector("[data-k=devam]").click()'); await uyu(400); ok('menünün müziği birden kesilmez', await J(calan) === m1, await J(calan)); ok('dönüşte yükleme ekranı yok', !await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masaya döndü', await bekle(icerde, 4));
   await J('localStorage.removeItem("kervansaray-aktarici")'); await C('Page.reload'); await uyu(2500); ok('yenileyince menü çıkmaz', await J(icerde)); ok('yenileyince masa açık', await J('!document.querySelector(".app").inert'));
 
   await J('localStorage.clear();sessionStorage.clear();window.addEventListener("pagehide",()=>localStorage.clear())'); await git(URL_ + '#masa=ABC-123'); ok('davet linki buğulu cam', await bekle(buguda)); ok('davet yazısı', await J('document.querySelector(".mn-oku").textContent') === 'Katılmak için tıkla');
@@ -67,7 +69,7 @@ try {
     }
   }
   }
-  if (PARCA === 'akis') { await boy(1600, 900); await git(pathToFileURL(path.join(KOK, 'index.html')).href); ok('dosyadan açılış', await bekle(buguda)); await J('document.querySelector(".mn-basla").click()'); await uyu(800); ok('dosyadan müzik', /^m-/.test(await J(calan)), await J(calan)); }
+  if (PARCA === 'akis') { await boy(1600, 900); await git(pathToFileURL(path.join(KOK, 'index.html')).href); ok('dosyadan açılış', await bekle(buguda)); await J('document.querySelector(".mn-basla").click()'); await uyu(800); ok('dosyadan müzik', /^m-/.test(await J(calan)), await J(calan)); { const ses = `__s.find(q=>q.src.includes('/m-')).volume`, v1 = await J(ses); await uyu(2600); const v2 = await J(ses); ok('dosyadan açılınca ses yavaşça girer', v1 > 0 && v1 < v2 * .7, [v1, v2]); } }
   ok('kod hatası yok', hata.length === 0, hata);
 } finally { edge.kill(); sunucu.kill(); }
 console.log(`${PARCA}: ${gecti} geçti, ${kaldi} kaldı`); process.exit(kaldi ? 1 : 0);
