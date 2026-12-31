@@ -5,6 +5,7 @@ import json, re, sys, pathlib
 D = pathlib.Path(__file__).parent
 B = json.load(open(sys.argv[1], encoding='utf-8'))
 T = json.load(open(D / 'buyu' / 'tr.json', encoding='utf-8'))
+AL = json.load(open(D / 'buyu' / 'alan.json', encoding='utf-8'))          # büyülerin alanı (2027-01-01): SRD metninden tek tek; [biçim, ft, çizgide genişlik]
 OKUL = {'Abjuration': 'abj', 'Conjuration': 'con', 'Divination': 'div', 'Enchantment': 'enc', 'Evocation': 'evo', 'Illusion': 'ill', 'Necromancy': 'nec', 'Transmutation': 'tra'}
 SINIF = {'Bard': 'B', 'Cleric': 'C', 'Druid': 'D', 'Paladin': 'P', 'Ranger': 'R', 'Sorcerer': 'S', 'Warlock': 'W', 'Wizard': 'Z'}
 AB = {'Strength': 'str', 'Dexterity': 'dex', 'Constitution': 'con', 'Intelligence': 'int', 'Wisdom': 'wis', 'Charisma': 'cha'}
@@ -79,6 +80,8 @@ for b in B:
         u = ust.group(2)
         m = re.search(r'increases? by (\d+d\d+) for (?:each|every) (?:spell )?slot level above', u)
         if m and b['sv'] > 0: o['up'] = '+' + m.group(1)
+    if ad in AL['alan']: o['al'] = AL['alan'][ad]
+    if ad in AL['sec']: o['sec'] = AL['sec'][ad]
     out.append(o)
 satir = ',\n'.join(json.dumps(o, ensure_ascii=False, separators=(',', ':')) for o in out)
 js = ('/* SRD 5.2.1 büyüleri (Wizards of the Coast, CC-BY-4.0; 2024 kuralları). 339 büyü.\n'
@@ -87,7 +90,9 @@ js = ('/* SRD 5.2.1 büyüleri (Wizards of the Coast, CC-BY-4.0; 2024 kuralları
       '   a: İngilizce ad · t: Türkçe ad · s: seviye (0 = cantrip) · o: okul · k: sınıflar (B Bard, C Cleric, D Druid, P Paladin,\n'
       '   R Ranger, S Sorcerer, W Warlock, Z Wizard) · sr: yapılış süresi · mz: menzil · b: bileşenler · d: süre · c: konsantrasyon\n'
       '   r: ritüel · m: malzeme (SRD metni) · mp: değerli ya da tükenen malzeme · x: açıklama · sv: kurtarma zarı · at: büyü saldırısı\n'
-      '   (y yakın, u menzilli) · h: hasar · iy: iyileştirme · up: üst yuvada seviye başına eklenen zar */\n'
+      '   (y yakın, u menzilli) · h: hasar · iy: iyileştirme · up: üst yuvada seviye başına eklenen zar\n'
+      '   al: alanı [biçim, ft, çizgide genişlik]; daire ve kare seçilen noktada, koni / cizgi / on (küp) senden çıkar, ben çevrende\n'
+      '   sec: içindekilerden yalnızca seçtiklerin etkilenir (1: sınırsız, 6: en çok altı kişi) */\n'
       'window.SRD_BUYU = [\n' + satir + '\n];\n')
 p = pathlib.Path(sys.argv[2])
 p.write_bytes(js.encode('utf-8'))

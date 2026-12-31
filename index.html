@@ -8389,7 +8389,7 @@ function a3Uzak(k, D) {                                                // çubuk
   const hl = hedefListe(); if (hl.length !== 1 || !net.alan) return null;
   const [t, x] = k.split(':'); let s = null;
   if (t === 'a') s = a3SilahOz(C.attacks[int(x)]); else if (t === 'yumruk') s = { erisim: 5 }; else if (t === 'cift') { const y = ekSaldiri(C); s = y && a3SilahOz(y.ana); } else if (t === 'f') s = { menzil: [20] };
-  else if (t === 'y') { const b = buyuBul(C.spells[int(x)] || {}), m = b && /^(\d+) ft/.exec(b.mz || ''); s = !b ? null : b.mz === 'Dokunma' ? { erisim: 5 } : m ? { menzil: [int(m[1])] } : null; }
+  else if (t === 'y') { const b = buyuBul(C.spells[int(x)] || {}), m = b && /^(\d+) ft/.exec(b.mz || ''); s = !b || b.al ? null : b.mz === 'Dokunma' ? { erisim: 5 } : m ? { menzil: [int(m[1])] } : null; }
   return a3Olc(D || a3Durum(), meSeat(), hl[0], s);
 }
 const a3Yaz = u => (!u ? null : u.durum === 'uzak' ? { uz: `${u.fazla} ft uzak`, uk: 1 } : u.durum === 'kapali' ? { uz: 'önü kapalı', uk: 1 } : u.dz.length ? { uz: u.dz[0] === 'uzun menzil' ? 'uzun menzil' : 'dibinde düşman', uk: 1 } : u.siper.ac ? { uz: `siper +${u.siper.ac}` } : { uz: 'yetişir' });
@@ -8433,6 +8433,41 @@ function sorCevapAl(msg) {                                             // oyuncu
   if (msg.izin !== true) return cbGoster(s.o, [], c => { c.p = 'DM bu sefer olmaz dedi.'; });
   if (s.k === 'geri') { cbKapat(); notify('Yürüyüşün geri alındı'); return; }
   notify('DM izin verdi'); if (s.k.startsWith('tur:')) a3Is(s.k.slice(4), true); else cbBas(s.k, s.yuva, true);
+}
+/* Büyünün alanını atmadan görmek (10. adım, 2027-01-01). Alanı yazılı büyüde (b.al) önce haritada yer seçilir, sonra "Yap".
+   İçindekiler hedef olur; sonraki hamlede eski hedef geri gelir. Görmediğin düşman sayılmaz, çünkü yeri bu ekrana hiç gelmez. */
+const a3AlBuyu = k => { const [t, x] = k.split(':'), b = t === 'y' ? buyuBul(C.spells[int(x)] || {}) : null; return b && b.al && !(b.s > 0 && !byYuvalar(b.s).length) ? b : null; };
+function a3NisanBit() { if (!A3.al) return; A3.al = null; if (A3.s) A3.s.nisan(); }
+function a3Nisan(b, k, yuva, izin) {
+  const me = meSeat(), mz = izin ? 0 : int((/^(\d+) ft/.exec(b.mz) || [])[1]), o = { img: CUBUK.cizim(b.a), ad: b.a };
+  const bak = h => {
+    const D = a3Durum(), r = D && D.kisi[me] ? HAKEM.alan(D, me, b.al, h, mz) : null; if (!r) return null;
+    const en = b.sec > 1 ? b.sec : 99, dus = r.kisi.filter(x => D.bilgi[x].taraf === 'dusman' && !D.bilgi[x].baygin).slice(0, en), dost = r.kisi.filter(x => D.bilgi[x].taraf !== 'dusman').slice(0, b.iy ? en : 99), ad = x => (x === me ? 'sen' : hedefAd(x));
+    return Object.assign(r, { hedef: b.iy ? dost : b.sec ? dus : dus.concat(dost), adlar: (b.iy ? dost : dus).map(ad), dost: b.iy || b.sec ? [] : dost.map(ad) });
+  };
+  const de = l => { const s = l.join(', '); return s[0].toLocaleUpperCase('tr') + s.slice(1); };
+  const goster = h => { const r = bak(h); return r && { k: r.k, ad: r.durum === 'uzak' ? `${r.fazla} ft fazla uzakta` : r.durum === 'kapali' ? 'Oranın önü kapalı' : r.adlar.length ? de(r.adlar) : b.iy ? 'İçinde kimse yok' : 'İçinde düşman yok', alt: r.dost.length ? `${de(r.dost)} de içinde` : '', kt: r.durum !== 'yeter' || r.dost.length > 0 }; };
+  const sec = h => {
+    const r = bak(h); if (!r) return;
+    if (r.durum !== 'yeter' && !izin) return a3Sor(o, r.durum === 'uzak' ? { ne: 'uzak', uzak: r.fazla, soz: `Orası ${r.fazla} ft fazla uzakta.` } : { ne: 'kapali', soz: 'Oranın önü tamamen kapalı.' }, k, yuva);
+    A3.al.yer = h; A3.s.nisan(goster, h);
+    cbGoster(o, [], c => {
+      c.p = `${r.adlar.length ? `İçinde: ${r.adlar.join(', ')}.` : b.iy ? 'İçinde kimse yok.' : 'İçinde gördüğün düşman yok.'}${r.dost.length ? ` Dikkat: ${r.dost.join(', ')} de içinde.` : ''}`;
+      c.dug = [{ ad: 'Yap', ana: 1, is: () => { a3NisanBit(); a3Hedefle(r.hedef.filter(x => x !== me)); cbBas(k, yuva, true, true); } }, ...(b.al[0] === 'ben' ? [] : [{ ad: 'Yerini değiştir', is: () => a3Nisan(b, k, yuva, izin) }]), { ad: 'Vazgeç', is: cbKapat }];
+    });
+  };
+  A3.al = { o, sec, yer: '' };
+  if (b.al[0] === 'ben') return sec(a3Alan().kisi[me]);
+  A3.s.nisan(goster);
+  cbGoster(o, [], c => { c.p = b.al[0] === 'daire' || b.al[0] === 'kare' ? 'Haritada büyünün gideceği yere bas.' : 'Haritada büyünün gideceği yöne bas.'; c.dug = [{ ad: 'Haritasız yap', is: () => { a3NisanBit(); cbBas(k, yuva, true, true); } }, { ad: 'Vazgeç', is: cbKapat }]; });
+}
+function a3Hedefle(l) {
+  if (!A3S.eski) A3S.eski = { cok: store.hedefCok, l: store.hedefler, h: store.hedef };
+  store.hedefCok = l.length > 1; store.hedefler = l.slice(0, HEDEF_EN); store.hedef = l[0] || ''; A3S.eski.an = JSON.stringify([store.hedefCok, store.hedefler, store.hedef]); save(); hedefUI(); renderTable();
+}
+function a3HedefGeri() {                                               // büyüden sonraki hamle: elle değiştirilmediyse önceki hedefine dön
+  const e = A3S.eski; A3S.eski = null; if (!e || e.an !== JSON.stringify([store.hedefCok, store.hedefler, store.hedef])) return;
+  store.hedefCok = e.cok; store.hedefler = e.l; store.hedef = e.h; save(); hedefUI();
 }
 const FIRSAT_IMG = () => CUBUK.cizim('o-yumruk');
 function firsatAl(id) {                                                // oyuncuda: düşman yanından uzaklaştı, tepkiyle vurabilirsin
@@ -8488,7 +8523,7 @@ function alanYuru(hedef) {                                            // oyuncud
    ASKER_3D: false yapılırsa herkes resimli piyon olur. */
 const ASKER_3D = true;
 const A3_YER = (() => { const k = new URLSearchParams(location.search).get('savas'); return window.ALAN && window.savasSahne && ALAN.kur(k || '') ? k : ''; })();
-const A3 = { s: null, hal: '', yer: '', no: 0, an: '', gezi: null };    // hal: '' / 'yukleniyor' / 'acik' / 'bozuk'
+const A3 = { s: null, hal: '', yer: '', no: 0, an: '', gezi: null, al: null };    // al: yeri seçilen büyü · hal: '' / 'yukleniyor' / 'acik' / 'bozuk'
 const a3Alan = () => (store.net.role === 'dm' ? store.alan || (hazirlikta() ? store.alanHz : null) : store.net.role === 'player' ? net.alan : null);
 /* DM'in hazırlığı (5. adım, 2027-01-01): savaş başlamadan önce yeri seçer, askerleri sürükleyip dizer. Dizilen hâl store.alanHz'de durur ve oyunculara
    HİÇ gitmez (store.alan'dan ayrı olmasının nedeni bu); savaş başlayınca store.alan olur. store.savasYer: '' ise haritasız, kartlı ekran. */
@@ -8507,7 +8542,7 @@ function a3Birak(id, k) {                                              // DM ask
 }
 const a3Olur = () => !!a3Alan() && !!window.savasSahne && A3.hal !== 'bozuk';
 const a3Renk = v => { const m = /^var\((--[a-z-]+)\)$/.exec(v); return (m && getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()) || '#4b7bec'; };
-function a3Kapat() { if (A3.s) A3.s.kapat(); A3.s = null; A3.hal = A3.yer = A3.an = ''; A3.gezi = null; A3.genel = false; A3.no++; $('#a3').hidden = true; $('#a3').innerHTML = ''; }
+function a3Kapat() { if (A3.s) A3.s.kapat(); A3.s = null; A3.hal = A3.yer = A3.an = ''; A3.gezi = A3.al = null; A3.genel = false; A3.no++; $('#a3').hidden = true; $('#a3').innerHTML = ''; }
 function a3Ciz() {                                                    // svRender'dan: true ise kartlar çizilmez
   if (!a3Olur()) { if (A3.yer && A3.hal !== 'bozuk') a3Kapat(); return false; }
   if (A3.yer !== a3Alan().yer) a3Ac(a3Alan().yer);
@@ -8554,6 +8589,7 @@ function a3Ver() {
   A3.an = an;
   const oy = liste.filter(x => !x.dusman && x.id.startsWith('s'));
   A3.s.gozler(dm || !a.gorus ? null : a.gorus === 'kendi' && a.kisi[me] ? [me] : oy.filter(x => !x.olu || x.id === me).map(x => x.id));
+  if (A3.al && (!tur || tur.id !== me)) cbKapat();                     // sıra geçti: büyünün yeri seçilmez
   // Sırası gelen: oyuncuda kendisi, DM'de düşman ya da dost. Mavi: gidebileceği yerler; kırmızı: karşı tarafın vurabildiği yerler
   const hazir = A3.s.kisiler(liste), y = tur && (dm ? tur.id.startsWith('n') : tur.id === me) ? tur.id : '', D = y ? a3Durum() : null, bilgi = D && D.bilgi;
   A3.gezi = D && bilgi[y] && !bilgi[y].baygin ? HAKEM.ulas(D, y, HAKEM.kalanFt(tur)) : null;
@@ -8567,7 +8603,7 @@ function a3Ver() {
   } });
   return hazir;
 }
-function a3Bas(k) { if (A3.gezi && A3.gezi.has(k) && A3.gezi.get(k).dur && A3.gezi.get(k).bedel > 0) { if (store.net.role === 'dm') dmYuru(k); else alanYuru(k); } }   // yere basıldı: sıra bendeyse oraya yürümek isterim
+function a3Bas(k) { if (A3.al) return A3.al.yer ? undefined : A3.al.sec(k); if (A3.gezi && A3.gezi.has(k) && A3.gezi.get(k).dur && A3.gezi.get(k).bedel > 0) { if (store.net.role === 'dm') dmYuru(k); else alanYuru(k); } }   // yere basıldı: sıra bendeyse oraya yürümek isterim
 
 /* ───────── İsimliğe basınca (yalnızca DM): o kişiyle neler yapabileceği açılır (kisiAc, BÖLÜM 11c-2) ───────── */
 function koltukAc(el, tag) { const s = el._s; if (s && store.net.role === 'dm' && !s.dm && !s.me) kisiAc(s.id, tag.getBoundingClientRect()); }
@@ -10766,13 +10802,14 @@ const cbRoll = (roll, i = -1, k = '') => doRoll({ dataset: { roll, k }, closest:
 /* Kartı açar. Zarlar masaya inene kadar "yuvarlanıyor" yazar; hepsi inince son(kart) sonucu yazar (addRecent → cbIndi). */
 function cbGoster(taban, zar, son) {
   const k = Object.assign({ dug: [] }, taban), kal = zar.filter(r => !CB.indi.has(r));
+  if (A3.al && A3.al.o !== taban) a3NisanBit();
   clearTimeout(CB.kapa); CB.kart = k; CB.hov = '';
   k.bit = () => { k.bek = false; son(k); if (CB.kart !== k) return; cbKartCiz(); if (!k.dug.length) { clearTimeout(CB.kapa); CB.kapa = setTimeout(() => { if (CB.kart === k) cbKapat(); }, 9000); } };
   if (kal.length) { k.bek = true; k.kal = new Set(kal); cbKartCiz(); } else k.bit();
   return k;
 }
 function cbIndi(r) { CB.indi.add(r); dbIndi(r); const k = CB.kart; if (k && k.kal && k.kal.delete(r) && !k.kal.size) { k.kal = null; k.bit(); } }
-function cbKapat() { clearTimeout(CB.kapa); CB.kart = null; CB.hov = ''; cbKartCiz(); }
+function cbKapat() { a3NisanBit(); clearTimeout(CB.kapa); CB.kart = null; CB.hov = ''; cbKartCiz(); }
 const cbTuttu = r => (r.krit ? true : r.iska ? false : CB.sonuc.has(r.vn) ? CB.sonuc.get(r.vn) : null);   // null: bilinmiyor, DM söyler
 function cbVurusAl(msg) { const n = clamp(int(msg.vn), 0, 1e6), k = CB.kart; if (typeof msg.tuttu !== 'boolean') return; CB.sonuc.set(n, msg.tuttu); if (CB.sonuc.size > 30) CB.sonuc.delete(CB.sonuc.keys().next().value); if (k && k.vur && !k.bek && k.vur.some(r => r.vn === n)) k.bit(); }
 const cbHedefli = r => (r && r.hedef ? hedefAd(r.hedef) : '');
@@ -10844,9 +10881,11 @@ function cbZar(z) {                                                    // yetene
   const t = zrTanim(z), y = cbYakala(() => zrAt(ownChar(), z)), r = y.zar[0]; if (!t || !r) return;
   cbGoster({ img: CUBUK.cizim(z.startsWith('save:') ? 'o-kurtarma' : 'o-beceri'), ad: t.en, alt: t.tr }, y.zar, k => { k.p = r.detail; k.z = { n: r.total, alt: r.krit || r.flag === 'crit-hit' ? 'Doğal 20' : r.flag === 'crit-miss' ? 'Doğal 1' : 'sonuç', cls: r.flag === 'crit-hit' ? 'iy' : r.flag === 'crit-miss' ? 'kt' : '' }; });
 }
-function cbBas(k, yuva, izin) {                                        // izin: DM izin verdi ya da tepki; hak ve uzaklık sorulmaz
+function cbBas(k, yuva, izin, yerli) {                                        // izin: DM izin verdi ya da tepki; hak ve uzaklık sorulmaz
+  if (!yerli) a3HedefGeri();
   const e = cbEsya(ownChar(), k); if (!e) return;
   const g = izin ? null : calc(ownChar(), () => a3Engel(k)); if (g) return a3Sor({ img: e.img, ad: e.ad }, g, k, yuva);
+  const alb = !yerli && a3Tur() && A3.s && A3.hal === 'acik' ? calc(ownChar(), () => a3AlBuyu(k)) : null; if (alb) return a3Nisan(alb, k, yuva, izin);
   const l = calc(ownChar(), () => a3Bedel(k)), iz = () => { const c = ownChar(); return JSON.stringify([c.slots, c.hak, c.items.map(x => x.qty), c.ofke]); }, t = k.split(':')[0], once = iz(); BY.son = null; A3.at = k;
   try { cbBas2(k, yuva); } finally { A3.at = ''; }
   if (['a', 'yumruk', 'cift'].includes(t) || once !== iz() || (t === 'y' && BY.son)) a3Harca(l);   // gerçekten yapıldıysa

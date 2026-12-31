@@ -119,5 +119,38 @@ dene('vuruş sesleri: sahnenin çaldığı her ses dosyası ses/ klasöründe', 
 dene('karanlık: meşale 20 ft; 4 altıgendeki düşman tanınır, 5 altıgendeki tanınmaz, en yakın kahraman sayılır', () => {
   assert.equal(HAKEM.isikta(['0,0'], '4,0'), true); assert.equal(HAKEM.isikta(['0,0'], '5,0'), false); assert.equal(HAKEM.isikta(['0,0', '4,0'], '5,0'), true); assert.equal(HAKEM.isikta([], '0,0'), false);
 });
+
+/* ───────── Büyünün alanı (10. adım) ───────── */
+const ALAN_YER = { k: 'dene', ad: 'Dene', zemin: [], duvarlar: [], esyalar: [], basla: { oyuncu: [], dusman: [] } };
+for (let q = -12; q <= 12; q++) for (let r = -12; r <= 12; r++) if (HX.uzak('0,0', q + ',' + r) <= 12) ALAN_YER.zemin.push(q + ',' + r);
+const alD = (kisi, yer = ALAN_YER) => ({ yer, gorus: '', kisi, bilgi: Object.fromEntries(Object.keys(kisi).map(k => [k, { taraf: k[0] === 's' ? 'oyuncu' : 'dusman', erisim: 5, hiz: 30, gizli: false, baygin: false, yerde: false }])) });
+const yonler = HX.komsu('0,0');
+dene('Fireball: 20 ft = merkezden 4 altıgen, 61 altıgen; atan da içindeyse yanar', () => {
+  const D = alD({ s1: '0,0', n1: '4,0', n2: '5,0' }), r = HAKEM.alan(D, 's1', ['daire', 20], '1,0', 150);
+  assert.equal(r.k.size, 61); assert.deepEqual(r.kisi.sort(), ['n1', 'n2', 's1']); assert.equal(r.durum, 'yeter');
+  assert.deepEqual(HAKEM.alan(D, 's1', ['daire', 20], '9,0', 150).kisi.sort(), ['n2']);
+});
+dene('Burning Hands: 15 ft koni altı yöne de aynı sayıda altıgen, atanı ve arkasını yakmaz', () => {
+  const b = yonler.map(y => HAKEM.alan(alD({ s1: '0,0' }), 's1', ['koni', 15], y));
+  assert.equal(new Set(b.map(x => x.k.size)).size, 1); assert.ok(b[0].k.size >= 6 && b[0].k.size <= 9, String(b[0].k.size));
+  b.forEach((x, i) => { assert.ok(x.k.has(yonler[i])); assert.ok(!x.k.has('0,0')); assert.ok(!x.k.has(yonler[(i + 3) % 6])); assert.ok([...x.k].every(k => HX.uzak('0,0', k) <= 3)); });
+});
+dene('Lightning Bolt: 100 ft düz çizgi, kopuksuz, tek sıra; Gust of Wind daha geniş', () => {
+  for (const h of ['3,0', '2,-1', '1,1', '-1,4']) { const r = HAKEM.alan(alD({ s1: '0,0' }), 's1', ['cizgi', 100], h), l = [...r.k].sort((a, b) => HX.uzak('0,0', a) - HX.uzak('0,0', b)); assert.equal(l.length, 12); l.forEach((k, i) => assert.equal(HX.uzak('0,0', k), i + 1)); }
+  assert.ok(HAKEM.alan(alD({ s1: '0,0' }), 's1', ['cizgi', 60, 10], '1,0').k.size > 12);
+});
+dene('Thunderwave: 15 ft küp atanın önünde; arkadakine değmez', () => {
+  const r = HAKEM.alan(alD({ s1: '0,0', n1: '1,0', n2: '-1,0', n3: '3,0', n4: '4,0' }), 's1', ['on', 15], '1,0'); assert.deepEqual(r.kisi.sort(), ['n1', 'n3']); assert.ok(r.k.size >= 8 && r.k.size <= 13, String(r.k.size));
+});
+dene('Web 20 ft kare: yaklaşık 16 karelik yer; Spirit Guardians 15 ft çevre, atanın kendisi sayılmaz', () => {
+  const w = HAKEM.alan(alD({ s1: '0,0' }), 's1', ['kare', 20], '5,0', 60).k.size; assert.ok(w >= 16 && w <= 25, String(w));
+  const g = HAKEM.alan(alD({ s1: '0,0', n1: '3,0', n2: '4,0' }), 's1', ['ben', 15], '0,0'); assert.equal(g.k.size, 36); assert.deepEqual(g.kisi, ['n1']);
+});
+dene('menzil dışı ve önü kapalı yer söylenir; duvarın arkasına alan girmez; yönsüz ya da bozuk yer null', () => {
+  const Y = { ...ALAN_YER, duvarlar: ALAN_YER.zemin.filter(k => k.split(',')[0] === '3') }, D = alD({ s1: '0,0', n1: '5,0' }, Y);
+  assert.deepEqual([HAKEM.alan(D, 's1', ['daire', 5], '-9,0', 30)].map(x => [x.durum, x.fazla])[0], ['uzak', 15]);
+  assert.equal(HAKEM.alan(D, 's1', ['daire', 5], '5,0', 150).durum, 'kapali'); assert.ok(!HAKEM.alan(D, 's1', ['daire', 20], '1,0', 150).kisi.includes('n1'));
+  assert.equal(HAKEM.alan(D, 's1', ['koni', 15], '0,0'), null); assert.equal(HAKEM.alan(D, 's1', ['koni', 15], 'x'), null); assert.equal(HAKEM.alan(D, 'yok', ['daire', 5], '1,0'), null);
+});
 console.log(`\n${gecen} geçti, ${kalan} kaldı`);
 process.exitCode = kalan ? 1 : 0;

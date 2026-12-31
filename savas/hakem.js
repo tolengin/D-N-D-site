@@ -122,6 +122,27 @@
     return { ft, durum: ft > son ? 'uzak' : s.ac === 9 ? 'kapali' : 'yeter', dz, siper: s };
   }
 
+  /* Büyünün alanı. al: [biçim, ft, genişlik] (masa/buyuler.js). daire, kare: hedef altıgeninde · koni, cizgi, on (küp): kim'den hedefe doğru ·
+     ben: kim'in çevresinde. Çıktığı noktadan önü duvarla kapanan yerlere girmez. mz: büyünün menzili (ft), yalnızca noktaya atılanlarda.
+     Dönen: { k: Set, kisi: [içindekiler], durum: 'yeter' / 'uzak' / 'kapali', fazla } ya da null (yön yok). Senden çıkan alan seni içine almaz. */
+  function alan(D, kim, al, hedef, mz) {
+    const y = bak(D.yer), ben = D.kisi[kim], [b, ft, gen] = al, n = ft / FT, noktada = b === 'daire' || b === 'kare', kok = noktada ? hedef : ben, bir = HX.konum('1,0')[0];
+    if (!ben || !HX.coz(kok) || (!noktada && b !== 'ben' && (!HX.coz(hedef) || hedef === ben))) return null;
+    const [ox, oz] = HX.konum(kok), [hx, hz] = HX.konum(hedef || kok), L = Math.hypot(hx - ox, hz - oz) || 1, dx = (hx - ox) / L, dz = (hz - oz) / L, E = 1e-6;
+    const cizgi = b === 'cizgi' && !gen ? new Set(HX.cizgi(ben, HX.bul(ox + dx * n * bir, oz + dz * n * bir)).slice(1)) : null;
+    const icinde = k => {
+      if (b === 'daire' || b === 'ben') return HX.uzak(kok, k) <= n;
+      const [x, z] = HX.konum(k), X = (x - ox) / bir, Z = (z - oz) / bir;
+      if (b === 'kare') return Math.abs(X) <= n / 2 + E && Math.abs(Z) <= n / 2 + E;
+      const ile = X * dx + Z * dz, yan = Math.abs(Z * dx - X * dz);     // ileri ve yana uzaklık (altıgen)
+      if (b === 'koni') return ile > E && HX.uzak(kok, k) <= n && yan <= ile / 2 + 0.25 + E;   // koninin eni, uzaklığı kadardır
+      if (b === 'on') return ile > E && ile <= n + E && yan <= n / 2 + E;
+      return cizgi ? cizgi.has(k) : ile > E && ile <= n + E && yan <= gen / FT / 2 + E;
+    };
+    const k = new Set([...y.zemin].filter(x => !y.duvar.has(x) && (noktada || x !== ben) && icinde(x) && (x === kok || acikMi(y, kok, x)))), u = noktada ? HX.uzak(ben, hedef) * FT : 0;
+    return { k, kisi: Object.keys(D.kisi).filter(x => k.has(D.kisi[x])), durum: mz && u > mz ? 'uzak' : noktada && hedef !== ben && !acikMi(y, ben, hedef) ? 'kapali' : 'yeter', fazla: mz ? Math.max(0, u - mz) : 0 };
+  }
+
   /* Tur hakları. eylem: olağan eylem · surge: Action Surge'ün verdiği eylem (büyüye harcanmaz) · vurus: başlamış saldırı eyleminde
      kalan vuruş · dash: eklenen yürüme · ayril: Disengage. */
   const hakAc = (id, hiz) => ({ id, hiz: Math.max(0, Number(hiz) || 0), yur: 0, eylem: 1, surge: 0, surgeOldu: false, vurus: 0, bonus: 1, dash: 0, ayril: false });
@@ -191,5 +212,5 @@
   };
   const VURUS = TURLER.map(x => x[0]);
 
-  kok.HAKEM = { FT, isikta, vurusTuru, VURUS, gorunur, gorus, ulas, yuru, firsat, siper, menzil, hakAc, hakHarca, kalanFt, dizil };
+  kok.HAKEM = { FT, isikta, vurusTuru, VURUS, gorunur, gorus, ulas, yuru, firsat, siper, menzil, alan, hakAc, hakHarca, kalanFt, dizil };
 })(typeof window !== 'undefined' ? window : globalThis);
