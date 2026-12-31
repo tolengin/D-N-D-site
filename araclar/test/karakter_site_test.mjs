@@ -86,12 +86,12 @@ try {
     // DM'in kendi karakterleri de Kâğıdım'da (8. adım): masadan, DM ekranından, listeden; oluşturma bitince geldiği ekrana döner
     await J(`DT.store.net.role='dm';DT.setMode('table');DT.ACTIONS['mode-sheet']()`); await uyu(300); ok('DM masadan kendi kâğıdını açar', await J(`KARAKTER.acik()&&KARAKTER.sekme()==='kagit'&&DT.mode==='table'`));
     await tus('k', 'KeyK'); await uyu(200); ok('DM: K açık kâğıdı kapatır, Yolcular açılmaz', await J(`!KARAKTER.acik()&&!BILDIRI.acik()`));
-    await J(`DT.setMode('dm');document.querySelector('#dmScreen [data-act=mode-sheet]').click()`); await uyu(300); ok('DM ekranından Kâğıdım', await J(`KARAKTER.acik()&&DT.mode==='dm'`));
-    ok('Kâğıdım DM ekranının üstünde', await J(`!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#karakterKat')`)); await foto('dm-kagit');
+    await J(`document.querySelector('#dbNmasa').click();document.querySelector('#dbPan [data-act=mode-sheet]').click()`); await uyu(300); ok('Masa panelinden Kâğıdım', await J(`KARAKTER.acik()&&DT.mode==='table'`));
+    ok('Kâğıdım masanın üstünde', await J(`!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#karakterKat')`)); await foto('dm-kagit');
     await J(`document.querySelector('.kg-ad').focus();document.querySelector('.kg-ad').value='Köy Ağası';document.querySelector('.kg-ad').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.kg-ad').dispatchEvent(new Event('change',{bubbles:true}))`); await uyu(200); ok('DM kâğıda yazabilir', await J(`DT.ownChar().name`) === 'Köy Ağası', await J(`DT.ownChar().name`));
-    await J(`document.activeElement.blur()`); await tus('Escape'); await uyu(300); ok('Esc yalnızca kâğıdı kapatır', await J(`!KARAKTER.acik()&&DT.mode==='dm'&&!document.querySelector('#dmScreen').hidden`));
-    await J(`DT.ACTIONS['char-yeni']()`); await uyu(300); ok('DM ekranından oluşturma', await J(`DT.mode==='olustur'&&document.querySelector('#dmScreen').hidden&&!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#olusturKat')`)); await foto('dm-olustur');
-    await J(`DT.ACTIONS['ol-kapat']()`); await uyu(300); ok('vazgeçince DM ekranına döner', await J(`DT.mode==='dm'&&!document.querySelector('#dmScreen').hidden`));
+    await J(`document.activeElement.blur()`); await tus('Escape'); await uyu(300); ok('Esc yalnızca kâğıdı kapatır', await J(`!KARAKTER.acik()&&DT.mode==='table'&&!!document.querySelector('#dbPar')`));
+    await J(`DT.ACTIONS['char-yeni']()`); await uyu(300); ok('DM masadan oluşturma', await J(`DT.mode==='olustur'&&!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#olusturKat')`)); await foto('dm-olustur');
+    await J(`DT.ACTIONS['ol-kapat']()`); await uyu(300); ok('vazgeçince masaya döner', await J(`DT.mode==='table'&&!document.querySelector('#tableView').hidden`));
     await J(`DT.ACTIONS['char-yeni']();DT.ACTIONS['ol-kendim']()`); await uyu(150); await J(`DT.ACTIONS['mode-table']()`); await uyu(600); await J(`DT.ACTIONS.karakter()`); await uyu(200); await J(`KARAKTER.kapat()`);
     ok('masaya dönünce oluşturma kapanır', await J(`DT.mode==='table'&&document.querySelector('#olusturKat').hidden`));
     await J(`DT.ACTIONS['chars-open']()`); await uyu(200); const once = await J(`DT.ownChar().id`); await J(`[...document.querySelectorAll('.char-pick')].find(b=>b.dataset.id!=='${once}').click()`); await uyu(300); ok('DM listeden seçince kâğıdı açılır', await J(`KARAKTER.acik()&&DT.ownChar().id!=='${once}'`)); await J(`KARAKTER.kapat()`);
@@ -381,9 +381,9 @@ try {
     // DM
     await git(); await C('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await J(`DT.store.net.role='dm';DT.store.net.code='ABCDEF';DT.net.status='open';window.K={p1:[],p2:[]};for(const[i,a]of[['p1','Tibo'],['p2','Elif']])DT.net.players.set(i,{pid:i,name:a,seat:'s'+i+'00',char:null,online:true,face:'',faceSrc:'',conn:{open:true,send:m=>K[i].push(m),close(){}}});DT.setMode('table');DT.renderNetUI()`); await uyu(400);
-    ok('DM\'in düğmesi', await J(`!document.querySelector('#tvFisBtn').hidden`)); await J(`DT.dmReceive('p2',DT.net.players.get('p2').conn,{t:'soz',m:'Anahtarı cebime attım',kim:'sp100',ad:'Sahte'})`).catch(() => 0); await uyu(100);
+    ok('DM\'in düğmesi', await J(`!!document.querySelector('#dbNfisilda')`)); await J(`DT.dmReceive('p2',DT.net.players.get('p2').conn,{t:'soz',m:'Anahtarı cebime attım',kim:'sp100',ad:'Sahte'})`).catch(() => 0); await uyu(100);
     for (let i = 0; i < 20 && !await toast(); i++) await uyu(100);   // sayfa yeni açıldı, ilk kareler ağır
-    ok('DM\'e haber ve sayı', /Elif sana fısıldadı/.test(await toast()) && await J(`document.querySelector('#tvFisBtn b').innerText`) === '1', [await toast(), await J(`document.querySelector('#tvFisBtn').innerText`)]);
+    ok('DM\'e haber ve sayı', /Elif sana fısıldadı/.test(await toast()) && await J(`document.querySelector('#dbNfisilda b')?.innerText`) === '1', [await toast(), await J(`document.querySelector('#dbNfisilda').innerText`)]);
     await J('K.p1.length=K.p2.length=0;document.activeElement.blur()'); await tus('f', 'KeyF'); await uyu(150); ok('fısıldayan seçili gelir', /Yalnızca Elif görür.*Anahtarı/.test(await pen()), await pen()); await yaz('Güzel. Kimse fark etmedi.'); await tus('Enter'); await uyu(80); await foto('fis-dm');
     ok('cevap yalnızca ona', await J(`K.p2.filter(m=>m.t==='soz').length===1&&!K.p1.some(m=>m.t==='soz')`), await J('JSON.stringify(K)')); await J(`[...document.querySelectorAll('#fisKim button')].find(b=>b.innerText.startsWith('Tibo')).click()`); ok('öbür oyuncunun penceresi boş', !/Anahtarı|fark etmedi/.test(await pen()), await pen());
     for (let i = 0; i < 8; i++) await J(`DT.dmReceive('p1',DT.net.players.get('p1').conn,{t:'soz',m:'söz ${i}'})`); ok('hızlı yazana sınır', await J(`K.p1.some(m=>m.t==='soz-yavas')`) && (await pen()).match(/söz \d/g)?.length === 6, await pen());

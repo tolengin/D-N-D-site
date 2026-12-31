@@ -5,7 +5,7 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'),
 // Sitenin geçici kopyası: içerideki işlevlere DT ile ulaşılır (test-*.html GitHub'a gitmez)
 const kopya = path.join(KOK, `araclar/test/test-defter-${PARCA}.html`); let src = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8').replace('<head>', '<head>\n<base href="../../">');
 const son = src.lastIndexOf('})();');
-src = src.slice(0, son) + `window.DT={store,net,ACTIONS,setMode,ownChar,pushSheet,save,dmReceive,playerReceive,importChar,exportChar,showRoll,rollD20,siraAl,defterVaris,normalize,NOT,notCiz,LV,lvUygula,lvGeriAl,lvAc:lvEkranAc,esyaAl,flush,renderParty,get mode(){return mode}};
+src = src.slice(0, son) + `window.DT={store,net,ACTIONS,setMode,ownChar,pushSheet,save,dmReceive,playerReceive,importChar,exportChar,showRoll,rollD20,siraAl,defterVaris,normalize,NOT,notCiz,LV,lvUygula,lvGeriAl,lvAc:lvEkranAc,esyaAl,flush,renderParty,renderNetUI,get mode(){return mode}};
 document.querySelector('#acilis').hidden=true;MENU.girdi=true;if(MENU.p){MENU.p.kapat();document.querySelector('#menu').hidden=true}SES.menu=false;iceride(true);store.welcomed=true;` + src.slice(son);
 fs.writeFileSync(kopya, src);
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-defter-')), sunucu = spawn('python', [path.join(KOK, 'araclar/test/sunucu.py'), String(SUN)], { stdio: 'ignore' });
@@ -94,10 +94,10 @@ try {
   // ── DM ──
   if (PARCA === 'dm') {
   const paket = ac => J(`(()=>{const c=DT.normalize({name:'Tibo',cls:'Fighter',hp:{cur:9,max:12,temp:0}});const[a,b,e]=['GIZLI','DMSATIR','MASASATIR'].map((m,i)=>{const s=DEFTER.yaz(c.defter,1,m);s.id='satir'+i;return s});if(${ac}){b.g='dm';e.g='masa'}c.defter=DEFTER.paylas(c.defter);return JSON.stringify({t:'sheet',char:c})})()`), acikPaket = await paket(true), kilitPaket = await paket(false);
-  await J(`DT.store.net.role='dm';DT.store.net.code='ABCDEF';DT.net.status='open';window.G=[];window.K={};const kn=()=>({open:true,send:m=>G.push(m),close(){}});for(const[i,a]of[['p1','Tibo'],['p2','Elif']])DT.net.players.set(i,{pid:i,name:a,seat:'s'+i,char:null,online:true,face:'',faceSrc:'',conn:K[i]=kn()});DT.setMode('dm')`);
+  await J(`DT.store.net.role='dm';DT.store.net.code='ABCDEF';DT.net.status='open';window.G=[];window.K={};const kn=()=>({open:true,send:m=>G.push(m),close(){}});for(const[i,a]of[['p1','Tibo'],['p2','Elif']])DT.net.players.set(i,{pid:i,name:a,seat:'s'+i,char:null,online:true,face:'',faceSrc:'',conn:K[i]=kn()});DT.setMode('table');DT.renderNetUI()`);
   await J(`DT.dmReceive('p1',K.p1,${acikPaket})`); await uyu(200);
-  const kart = `document.querySelector('[data-act=defter-dm][data-pid=p1]')`;
-  ok('DM kartında Defteri (2)', await J(`${kart}?.textContent==='Defteri (2)'`), await J(`document.querySelector('#party').innerText.slice(0,300)`));
+  const kart = `(document.querySelector('#koltukPop').hidden&&document.querySelector('.db-y[data-id=sp1]').click(),document.querySelector('#koltukPop [data-act=defter-dm][data-pid=p1]'))`;
+  ok('kişi listesinde Defterini oku (2)', await J(`${kart}?.textContent==='Defterini oku (2)'`), await J(`document.querySelector('#koltukPop').innerText`));
   ok('ortak notlarda yalnızca masa satırı', await J(`DT.store.notlar.length===1&&DT.store.notlar[0].m==='MASASATIR'&&DT.store.notlar[0].ad==='Tibo'`), await J(`JSON.stringify(DT.store.notlar)`));
   ok('öbür oyuncuya yalnızca masa satırı gider', await J(`(()=>{const s=JSON.stringify(G);return s.includes('MASASATIR')&&!s.includes('DMSATIR')&&!s.includes('p1:')})()`));
   await J(`${kart}.click()`); await uyu(600); ok('DM okur, yazamaz', await J(`${df('ol')}.innerText.includes('DMSATIR')&&!${df('form')}&&!${df('.df-kil')}`)); await foto('dm');

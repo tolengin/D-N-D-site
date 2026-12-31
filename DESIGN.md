@@ -278,7 +278,7 @@ Derinlik üç katmanla verilir: arkada taverna (ya da kurşun deseni), ortada ku
 ### Named Rules
 **The Backlight Rule.** Işık bir olaya cevaptır ve hale değil dolgudur: cam, kendi renginin açık tonuyla (`--lit`: vurgu %34 + cam) ya da tam koltuk rengiyle dolar. Sırası gelenin penceresi koltuk rengiyle dolar ve uzar; en yeni zar satırı atanın renginde ışık alıp 1,6 sn'de söner; zar atan sayı üstüne gelince senin renginle dolar. Hareket azaltma açıkken geçiş yoktur. Durağan bir düğme, çerçeve ya da logo ışık almaz.
 
-**The Sheet Over Tavern Rule.** Kağıt ve DM ekranı ayrı bir sayfa olmaz; kararmış ve bulanık tavernanın üstünde açılır (`filter: blur(7px) brightness(.45) saturate(.8)`).
+**The Sheet Over Tavern Rule.** Karakter oluşturma ayrı bir sayfa olmaz; kararmış ve bulanık tavernanın üstünde açılır (`filter: blur(7px) brightness(.45) saturate(.8)`).
 
 ## Shapes
 
@@ -441,7 +441,17 @@ Zar tepsisinin en üstünde "Hangisi?" kutusu (`#zarAraIn`, yer tutucu "Ne yapma
 Kağıtta can, geçici can, can zarı, ölüm zarları ve dinlenmeler tek panel: başlığın sağında **Kısa dinlenme** (alev) ve **Uzun dinlenme** (ay) yan yana; altında büyük can sayıları, can çubuğu, hasar / iyileşme; ince bir çizginin altında aynı panelde iki yarı: **Can zarı** (tür, "1 / 3 kaldı", Zar harca) ve **Ölüm zarları** (başarı / başarısızlık elmasları, Zar at). Ölüm zarları görünmezken (Sade'de can > 0 ve işaret yok) can zarı bütün satırı alır. Sınıf hakları ayrı kartta, Durumların solunda; sınıfın sayılan hakkı yoksa kart yok, Durumlar bütün satır.
 
 ### Masa Şeridi (2026-11-12)
-Masa görünümünde bağlıyken üstte şerit yok (masa kodu ve durum Masa düğmesinde). Bağlantı yoksa ya da koptuysa şerit görünür. DM'in masadan DM ekranına geçişi araç şeridindeki "DM ekranı" (kişiler ikonu, yalnızca DM'de).
+Masa görünümünde bağlıyken üstte şerit yok (masa kodu ve durum Masa düğmesinde). Bağlantı yoksa ya da koptuysa şerit görünür. DM'de araç şeridi yoktur; işi çubuğundadır (DM'in Çubuğu).
+
+### DM'in Çubuğu (2026-12-31)
+DM her işi masadan çıkmadan yapar; ayrı bir DM ekranı yoktur. Dil oyuncunun çubuğuyla aynı (`karakter/cubuk.css`), DM'e özel olan `karakter/dm-cubuk.css`.
+- **Handa:** solda yolcular (dörde kadar resim, sonra iki sütun satır; can çubuğu ve pasif algı, savaşta AC), ortada "Ne olsun?" kutusu ve altı 3D eşya (Zar iste, Kişiler, Savaş, Harita, Eşya, Müzik), sağda ekranlar (Yolcular, Fısılda, Notlar, Zar at, Masa).
+- **Savaşta** orta, sırası gelenin olur: kim, canı, kime vuracağı, vuruş, hasar, sıradaki. Sıradaki doğru iş hep tek mum rengi düğmedir ve Enter ona basar.
+- **Kişiye basınca liste.** Çubuktaki resim, isimlik, savaş kartı ve asker aynı listeyi açar. Tek kural: kime ne yapacaksan ona bas.
+- **Zar düğmesi:** ad üstte, açıklama hemen altında, ikisi de sola yaslı. Açıklama sağa yaslanmaz; yandaki sütunun zarıyla karışır.
+- **Paneller** çubuğun üstünde açılır, masanın yarısından fazlasını sürekli kapatan ekran yapılmaz. Aynı tuş açar ve kapatır, Esc hep kapatır.
+- Zorluk yalnızca DM'de görünür. Zar yere inmeden sonuç panelde ve listede yazmaz.
+- **Dar ekran:** dik tablette yolcular ve ekranlar üst sırada yan yana; telefonda üç sıra; yan telefonda panel çubuğun da üstünü kaplar. Tuş harfleri dokunmatikte görünmez.
 
 ### Sade / Tam Görünüm (kalktı, 2026-12-31)
 Eski tek sayfalık kağıtla birlikte kalktı. Bütün kağıtlar (oyuncunun ve DM'in) Kâğıdım'da açılır: `karakter/kagit.js`, `bolumler.js`, `karakter.css`.
@@ -463,7 +473,7 @@ Sol altta (masada üst ortada) Kurşun Çubuk zeminli bildirim: solda senin reng
 Seçili hedef "Zar at"ın hemen üstünde, senin renginde 1px kenarlı köşesiz etiket: hedef ikonu, "→ Goblin (5/7 can, AC 12)", kaldırma düğmesi. **Birden çok hedef** (2026-11-25): tepside hedef ikonlu aç/kapa "Birden çok"; açıkken kartlara basmak hedef ekler / çıkarır, etiket "→ Goblin, Goblin 2 (2 hedef)". DM bir düşman adına atıyorsa başta düşmanın adı. İsimliğe basınca DM'de açılan küçük cam (ad + "Hedef yap") aynı dili kullanır.
 
 ### Kağıt Masada
-Masadan kağıda geçince kağıt ayrı bir sayfa olmaz: kamera koltuğun arkasından ve yukarısından göz hizasına iner (0,9 sn, yumuşak başlayıp yumuşak durur; figürler ve POV paneli bu sırada çekilir), kağıt aşağıdan kalkar (0,42 sn, hafif büyüyerek), arkada taverna kararır ve bulanıklaşır. Üstte **kağıdın şeridi**: kağıtla aynı genişlikte, yapışkan, Kurşun Çubuk zeminli; solda karakterin adı (Eczar 20px) ve soluk "1. seviye Dwarf Paladin", sağda Sade/Tam ve "Masaya dön" (Esc de kapatır). DM ekranında aynı şerit. Kapatınca kağıt iner, kamera 0,7 sn'de yükselir. Yasal yazı kağıdın içinde en altta, kararmış taverna üstünde açık renk. Telefonda ve hareket azaltmada kamera kımıldamaz.
+Masadan kağıda geçince kağıt ayrı bir sayfa olmaz: kamera koltuğun arkasından ve yukarısından göz hizasına iner (0,9 sn, yumuşak başlayıp yumuşak durur; figürler ve POV paneli bu sırada çekilir), kağıt aşağıdan kalkar (0,42 sn, hafif büyüyerek), arkada taverna kararır ve bulanıklaşır. Üstte **kağıdın şeridi**: kağıtla aynı genişlikte, yapışkan, Kurşun Çubuk zeminli; solda karakterin adı (Eczar 20px) ve soluk "1. seviye Dwarf Paladin", sağda Sade/Tam ve "Masaya dön" (Esc de kapatır). Kapatınca kağıt iner, kamera 0,7 sn'de yükselir. Yasal yazı kağıdın içinde en altta, kararmış taverna üstünde açık renk. Telefonda ve hareket azaltmada kamera kımıldamaz.
 
 ### Kayan Üst Çubuklar, Raptiye ve Büyütme Tutamakları
 - **Masa ekranında üst çubuk ve durum çubuğu yukarı kayar**, sahne bütün ekranı kaplar. Üst ortada asılı küçük "Menü" tutamağı (Kurşun Çubuk zemini, kurşun kenar); en üst kenara gelince ya da tutamağa basınca çubuklar iner. Telefonda ve tam ekranda yok.
@@ -508,7 +518,7 @@ Savaş başlayınca taverna yerine 2D bir orman açıklığı gelir (0,8 sn, par
 - **Takım hedefi:** oyuncunun hedef listesinde "Düşmanlar"ın altında "Takım" grubu (can, AC). İyileştirme ("+can", El koyma) seçili hedefe, hedef yoksa sana; arkadaşa saldırı ve hasar da gider.
 - **Kullan:** Haklar listesinde her hakta "Kullan" (etkisi olan haklarda accent, öbürlerinde düz); havuzlarda yalnızca El koyma: "Kaç" kutusu + yeşil "Ver". Masada etkisi olan ilk üç hak yetenek kutusu (bkz. Kendi Camın).
 - **El etiketi, öbür el, sinsi saldırı, ilahi vuruş:** yetenek kutuları (bkz. Kendi Camın). İlahi vuruşun alt şeridi yuva seviyesini değiştirir ("1. sv yuva").
-- **DM'in düşmanları (masada):** Düşmanlar camında her düşmanın altında yüzey zeminli satır: silah adı, vuruş zarı, hasar zarı, ×. Altta "Ekle:" ile hazır düşmanlar ve "Diğer…" (DM ekranı). DM ekranındaki kartta Silah (katalog listesi), Vuruş, Hasar kutuları.
+- **DM'in düşmanları (2026-12-31'de kalktı, yerine DM'in Çubuğu):** Düşmanlar camında her düşmanın altında yüzey zeminli satır: silah adı, vuruş zarı, hasar zarı, ×. Altta "Ekle:" ile hazır düşmanlar ve "Diğer…" (DM ekranı). DM ekranındaki kartta Silah (katalog listesi), Vuruş, Hasar kutuları.
 
 ### Sosyal ve DM araçları (2026-11-26, R4)
 - **Şeffaf sohbet:** dokunulmayan sohbet camının zemini, kenarı ve başlığı yok olur; satırlar zeminsiz, yazılar koyu gölgeli (LoL'deki gibi tavernanın üstünde). Yeni mesaj 20 sn görünür, sonra söner. Yazı satırı %35 saydam. Üstüne gelince, içinde yazarken, GIF / emote camı açıkken ya da masada Enter'a basınca cam olağan hâline döner, eskiler de görünür. Düzen'de "Sohbet şeffaf olsun" (varsayılan açık). Telefonda yok.

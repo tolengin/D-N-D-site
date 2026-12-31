@@ -166,7 +166,7 @@ function ciz() {
   if (!kutu || ROL !== 'dm') return;
   const v = document.activeElement, odak = kutu.contains(v) ? v.dataset.d : '';
   kutu.innerHTML = `<button class="dn-bas" data-d="ac" aria-expanded="${acik}"><b>Deneme masası</b><span>${acik ? 'Küçült' : 'Aç'}</span></button>` + (acik ? `
-    <p>Yolcular sahte, DM ekranı gerçek. Kayıtlı karakterlerine ve masana dokunmaz.</p>
+    <p>Yolcular sahte, geri kalan her şey gerçek. Kayıtlı karakterlerine ve masana dokunmaz.</p>
     <h3>Oyuncunun gözünden bak</h3><ul>${masada().map(o => `<li><span><b>${esc(adi(o))}</b> ${o.pen ? 'sende' : o.koptu ? 'koptu' : esc(o.y.ad)}</span><button data-d="goz:${o.i}">${o.pen ? 'Pencereye geç' : 'Gözünden bak'}</button></li>`).join('')}</ul>
     <h3>Bir şey olsun</h3><div class="dn-is">${Object.entries(IS).filter(([, x]) => Array.isArray(x)).map(([k, [ad, ne]]) => `<button data-d="is:${k}" title="${ne}"${k === 'yeni' && dolu >= YOL.length ? ' disabled' : ''}>${k === 'kop' && masada().some(o => o.koptu) ? 'Kopan dönsün' : ad}</button>`).join('')}</div>
     <div class="dn-alt"><button data-d="bastan">Baştan başla</button><button data-d="cik">Denemeden çık</button></div>` : '');

@@ -37,7 +37,7 @@ try {
   ok('yarım aktarıcı bilgisi geri çevrilir', await J('document.querySelector(".mn-kur .mn-hata").textContent.length>10&&document.querySelector(".mn-kur .mn-aktar").open&&!localStorage.getItem("kervansaray-aktarici")'));
   await J('window.DE_PEER_OPTIONS={config:{iceServers:[]}};document.querySelector(".mn-kur").ap.value="de:neme";document.querySelector(".mn-kur").requestSubmit()'); await uyu(700);      // boş liste: sahte bilgi Metered'a gitmesin
   ok('aktarıcı kaydedilir', await J('localStorage.getItem("kervansaray-aktarici")') === '{"u":"deneme","p":"de:neme"}');
-  ok('yükleme ekranı', await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masa kuruldu, DM ekranı', await bekle(icerde + '&&!document.querySelector("#dmScreen").hidden', 25)); await uyu(1800);
+  ok('yükleme ekranı', await J('document.querySelector("#menu").classList.contains("yukle")')); ok('masa kuruldu, kodu önünde', await bekle(icerde + '&&!!document.querySelector("#dbPan .db-kod strong")', 25)); await uyu(1800);
   const m2 = await J(calan); ok('handa başka parça', /^m-/.test(m2) && m2 !== m1, [m1, m2]); ok('kilit kalktı', !await J('document.querySelector(".topbar").inert')); await foto('dm');
   await J('document.querySelector("[data-act=ana-menu]").click()'); await uyu(1500);
   ok('menüye dönünce masa açık', (await J('document.querySelector(".mn-menu").innerText')).includes('Masan açık') && await J(satir) === 'devam,yeni,ayar,yapim', await J(satir)); await foto('donus');
