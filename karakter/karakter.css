@@ -233,7 +233,7 @@ body.karakter-acik.kagidim-acik .toast{left:50%}
 .ke.s-kagit .kg{isolation:isolate;--h:min(98.5vh,97vw/1.766);--h:min(98.5dvh,97vw/1.766)}
 .kg small{font-size:max(.95em,12px)}
 /* Sitenin ortak renkleri kâğıtta mürekkebe döner: eski bölümlerden gelen parçalar (özellikler, kitaplar, silah listesi) da okunur */
-.kg-ic,.kg-ym{--text:var(--murekkep);--muted:var(--soluk);--accent:var(--kizil);--field:transparent;--line:var(--ince);--lit:rgba(74,44,24,.12);--surface:#d9c9a5;--surface2:#d9c9a5}
+.kg-ic,.kg-ym{--text:var(--murekkep);--muted:var(--soluk);--accent:var(--kizil);--on-accent:#fbf1da;--field:transparent;--line:var(--ince);--lit:rgba(74,44,24,.12);--surface:#d9c9a5;--surface-2:transparent}
 .kg-sy.b{bottom:calc(9.4% + 5.6em)}.kg-not{height:auto;max-height:2.7em;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .kg-kitap{margin-right:calc(var(--h)*.115)}
 .kg-ic{display:contents}.kg-bl[hidden]{display:none}.kg-bl.puan:not([hidden]){display:contents}
