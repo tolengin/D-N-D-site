@@ -106,9 +106,12 @@ body.tv-on:not(.kagit-ustte):has(.tv-wrap.has-me) :is(.fab,.hedef-chip){display:
 @container (max-width:30rem){.yt-a6{grid-template-columns:repeat(2,minmax(0,1fr))}.yt-k6{grid-template-columns:repeat(2,minmax(0,1fr))}.yt-dz{flex:1 0 100%}.cb .yt-dz button{flex:1;text-align:center}}
 @media (pointer:coarse){#fisIn{font-size:max(16px,1.05rem)}.fis .fis-kim button,.fis .fis-x{min-height:44px}.cb .yt button,.cb .yt-orn button{min-height:44px}.cb kbd{display:none}}
 @media (hover:none){#yetAck{display:none}}
+/* Savaşta sıradaki eşyaların yeri silahların: geniş ekranda harita H ile, dar ekranda bu düğmeyle açılır */
+.cb .cb-nav>[data-act=hr-ac]{display:none}.cb-dar .cb .cb-nav>[data-act=hr-ac]{display:grid}
 /* Telefon (dik): ekrana sabit, ekranların adı simgenin altında */
 @media (max-width:640px) and (orientation:portrait){
   .tv-me{position:fixed;left:0;z-index:38}.fis,.fis.dm{position:fixed;z-index:39;left:.6rem;right:.6rem;bottom:.6rem;width:auto;max-width:none}.cb-dar .cb{grid-template-columns:auto minmax(0,1fr);padding:0 .6rem .5rem}.cb-dar .cb-nav{grid-row:2;grid-column:1/-1;justify-content:space-between}.cb-dar .cb .cb-nav>button{flex:1;width:auto;grid-auto-flow:column;justify-content:center;align-items:center;gap:.35rem;font-size:max(.85rem,var(--kk));min-height:2.5rem}.cb-dar .cb-nav .ic{width:1.15rem;height:1.15rem}
+  .cb-dar .cb .cb-nav.alti>button{grid-auto-flow:row;gap:.1rem;min-width:0;padding-left:0;padding-right:0}
   .cb-dar .cb-kk{max-width:none}.cb-dar .cb-or{grid-row:3}.cb-zs{width:100%;justify-content:space-between}.cb .cb-yb{display:grid;justify-items:center;gap:.1rem;padding:.35rem .5rem}.cb .cb-hep{white-space:normal;max-width:4.5rem;text-align:center;font-size:max(.85rem,11.6px/var(--mek,1));padding:.2rem}
   .cb .cb-tr .cb-es{width:4.6rem}.cb-tr .cb-es img{width:3rem;height:3rem}.cb-tr .cb-es span{font-size:.92rem}.cb-kart{flex-wrap:wrap;gap:.7rem;padding:.8rem 1rem}.cb-kart>img{width:3rem;height:3rem}.cb-zr{min-width:0;max-width:none;flex:1 0 100%;display:flex;align-items:baseline;gap:.7rem;text-align:left}.cb-zr b{font-size:2.2rem}.cb .cb-kx{position:absolute;right:.4rem;top:.4rem;margin:0}
   .cb-ist{flex-wrap:wrap;gap:.6rem;padding:.7rem .9rem}.cb>.cb-pan{padding:.9rem 1rem}.cb-sr{font-size:1.1rem}

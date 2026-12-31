@@ -7,8 +7,8 @@
 (() => {
 'use strict';
 const HARITA = window.HARITA = { _bag: [] };
-let kule25, sur25, evCiz, kapiCiz, agacCiz, dagCiz, tepeCiz, tarlaCiz;   // sonraki dosyalardan
-window.HARITA._bag.push(H_ => { ({ kule25, sur25, evCiz, kapiCiz, agacCiz, dagCiz, tepeCiz, tarlaCiz } = H_); });
+let kule25, sur25, evCiz, kapiCiz, agacCiz, dagCiz, tepeCiz, tarlaCiz, cizR;   // sonraki dosyalardan
+window.HARITA._bag.push(H_ => { ({ kule25, sur25, evCiz, kapiCiz, agacCiz, dagCiz, tepeCiz, tarlaCiz, cizR } = H_); });
 const W = 1600, H = 1000, GX = 160, GY = 100, PN = 2, PW = W / PN, PH = H / PN;
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const kis = (x, a, b) => Math.max(a, Math.min(b, x)), kar = (a, b, t) => a + (b - a) * t, uz = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), titre = (r, k) => (r() - .5) * k;

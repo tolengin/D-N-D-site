@@ -25,6 +25,7 @@ html.perde body::before{content:"";position:fixed;inset:0;z-index:199;background
 @keyframes perdeKalk{to{visibility:hidden}}
 </style>
 <script>document.documentElement.classList.add('perde');</script>
+<link rel="stylesheet" href="harita/harita.css"><!-- harita ekranı (BÖLÜM 10d) -->
 <link rel="stylesheet" href="savas/savas.css"><!-- 3D savaş alanı (BÖLÜM 10k) -->
 <!-- Kütüphaneler (2026-11-10'dan beri sitenin kendi klasöründe: kutuphaneler/, MIT lisansları yanında; dışarıdan çekilmez):
      three.js 0.170.0 (NPR taverna, BÖLÜM 11b; yalnızca masa görünümü açılınca indirilir), PeerJS 1.5.5 (masa, BÖLÜM 10), cannon-es 0.20.0 (zar fiziği).
@@ -811,9 +812,6 @@ body:has(#katModal:not([hidden])) .tk-kartlar{left:auto;right:20px;bottom:96px;w
 .dk-kart small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
 .dk-is{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 #katAlt .btn .esya-ic{width:18px;height:18px;color:inherit}
-.hr-dk .esya-ic{width:30px;height:30px;padding:3px;box-sizing:border-box;background:var(--surface);border:2px solid var(--accent);color:var(--accent);filter:drop-shadow(0 1px 2px #000b)}
-.hr-dk.kapali .esya-ic{border-color:var(--muted);color:var(--muted)}
-.hr-dk.kapali span{color:var(--muted)}
 @media (max-width:560px){.dk-kart{grid-template-columns:34px minmax(0,1fr)}.dk-is{grid-column:1/-1;justify-content:flex-start}}
 .kat-sag{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 /* Pazar (2026-11-10, BÖLÜM 10g): DM'in satırında satışta / fiyat / adet; altta pazarın adı ve aç-kapa */
@@ -867,8 +865,8 @@ body:has(#katModal:not([hidden])) .tk-kartlar{left:auto;right:20px;bottom:96px;w
   body.kagit-ustte .kagit-ust.kagit-ust{flex-wrap:wrap}
   body .kagit-ust .ku-ad{flex:1 1 100%}                                  /* telefonda ad kendi satırında, düğmeler altında */
   body .kagit-ust .ku-sag{flex:1;justify-content:flex-end}
-  body :is(.tv-zoom,.hr-zoom) .btn{--h:34px}                          /* sahnenin köşesindeki düğmeler de küçük: sahne daha az örtülür */
-  body :is(.tv-zoom,.hr-zoom) .btn .ic{width:16px;height:16px}
+  body .tv-zoom .btn{--h:34px}                          /* sahnenin köşesindeki düğmeler de küçük: sahne daha az örtülür */
+  body .tv-zoom .btn .ic{width:16px;height:16px}
 
   .ac{width:76px;height:84px}
   .ac input{font-size:30px}
@@ -1000,9 +998,9 @@ body:not(.hud-yok) .hud-geri{display:none}
 .hud-geri kbd{margin-left:.5rem;font:inherit;color:#b9b1a4}
 @media (pointer:coarse){.hud-geri kbd{display:none}}
 .tv-zoom[hidden]{display:none}
-:is(.tv-zoom,.hr-zoom) .btn{--h:44px;width:var(--h);padding:0;border:0;background:var(--surface);color:var(--muted)}
-:is(.tv-zoom,.hr-zoom) .btn .ic{width:20px;height:20px}
-:is(.tv-zoom,.hr-zoom) .btn:hover{background:var(--lit);color:var(--text)}
+.tv-zoom .btn{--h:44px;width:var(--h);padding:0;border:0;background:var(--surface);color:var(--muted)}
+.tv-zoom .btn .ic{width:20px;height:20px}
+.tv-zoom .btn:hover{background:var(--lit);color:var(--text)}
 .tv-zoom .btn:is([aria-pressed="true"],[aria-expanded="true"]){background:var(--lit);color:var(--text)}
 .tv-zoom .btn[aria-pressed="true"] .ic{color:color-mix(in srgb,var(--accent) 55%,#fff)}
 .tv-zoom{position:absolute;z-index:9;left:calc(var(--povw) / var(--hud,1) + 12px);bottom:16px;display:flex;flex-direction:column;gap:var(--lw);padding:var(--lw);background:var(--lead)}
@@ -1399,7 +1397,6 @@ body.hud-yok .tv-konus{display:none}
 .tv-wrap.pov-tek .pov-name{top:auto;bottom:calc(.8 * var(--u))}      /* ad sol altta: sol üst araç çubuğunun */
 /* 2026-11-12 (kullanıcı: "POV'da harita büyümüyor"): POV paneli de 8. katta ve sayfada haritadan sonra geldiği için haritayı örtüyordu,
    büyütme düğmesine basılamıyordu. POV'da harita bir kat yukarıda; kendi camın yine onun üstünde (zar düğmeleri hep basılır). */
-.tv-wrap.pov-tek .hr-pano:not(.buyuk){z-index:9}
 .tv-wrap.pov-tek .tv-me{z-index:10}
 /* Savaş sahnesi (BÖLÜM 10c): savaş açıkken taverna yerine 2D orman açıklığı. Solda oyuncular, sağda düşmanlar; ayakta
    duran kare kart figürler. Zarlar iki tarafın arasına, havaya iner. Taverna arkada durur ama görünmez ve çizilmez. */
@@ -1530,88 +1527,23 @@ button.sv-kisi:focus-visible .sv-kart{outline:2px solid var(--accent);outline-of
 .cb-n em{font:800 13px var(--font-ui);font-style:normal;color:var(--text);padding:2px 5px;background:color-mix(in srgb,var(--text) 16%,var(--surface))}
 
 @media (prefers-reduced-motion:reduce){ .cb-iz,.cb-dol{transition:none} }
-/* Harita camı (BÖLÜM 10d, 2026-10-29): DM'in yüklediği ülke ve şehir haritaları, noktalar (kilitli / açık), piyonlar.
-   Başlığından sürüklenir, sağ alt köşesinden büyür; başlıktaki düğmeyle ekran boyunda açılır (.buyuk). Harita tekerlekle ve
-   sol alttaki + / − ile yakınlaşır, yakınken sürükleyip kaydırılır (.yakin). Kendi camının (alt ortada) altında kalır: zar
-   düğmelerin hep basılabilir. */
-.hr-pano{position:absolute;z-index:8;display:flex;flex-direction:column;min-width:260px;min-height:200px;background:var(--lead);
-  border:var(--lw) solid var(--lead);box-shadow:var(--shadow);color:var(--text)}
-.hr-pano[hidden]{display:none}
-.hr-pano.buyuk{position:fixed;inset:3vh 3vw;z-index:70}
-.hr-bas{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 12px;background:var(--surface);cursor:grab;user-select:none;touch-action:none}
-.hr-pano.buyuk .hr-bas{cursor:default}
-.hr-bas h2{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hr-bas h2 small{margin-left:8px;font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--muted)}
-.hr-dugmeler{display:flex;align-items:center;gap:4px;flex:none}
-.hr-dugmeler .btn.on{background:var(--accent);color:var(--on-accent)}
-.hr-dugmeler .btn.on .ic{color:var(--on-accent);stroke:var(--on-accent)}
-.hr-cep{display:flex;align-items:center;gap:8px;flex:none;font-size:12px;font-weight:700;color:var(--muted)}
-.hr-govde{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:#110c09;touch-action:none}
-.hr-sahne{position:absolute;left:0;top:0}                              /* yeri ve boyu hrSigdir'den (yakınlık + kayma) */
-.hr-pano.yakin .hr-sahne{cursor:grab}
-.hr-pano.kayiyor .hr-sahne{cursor:grabbing}
-.hr-pano.ekle .hr-sahne{cursor:crosshair}
-.hr-zoom{position:absolute;z-index:4;left:8px;bottom:8px;display:flex;flex-direction:column;gap:var(--lw);padding:var(--lw);background:var(--lead)}
-.hr-sahne>img{display:block;width:100%;height:100%;user-select:none;pointer-events:none}
-.hr-nokta{position:absolute;translate:-50% -100%;display:grid;justify-items:center;gap:1px;padding:0;border:0;background:none;color:var(--text);cursor:pointer;font:inherit}
-.hr-nokta .ic{width:28px;height:28px;fill:color-mix(in srgb,var(--accent) 75%,#000);stroke:#fff;stroke-width:1.4;filter:drop-shadow(0 1px 2px #000b)}
-.hr-nokta span{padding:1px 7px;background:var(--surface);border:1px solid var(--lead);font-size:12.5px;font-weight:700;white-space:nowrap}
-.hr-nokta.kilit .ic{fill:#4d4943}
-.hr-nokta.kilit span{color:var(--muted)}
-.hr-nokta.bos .ic{opacity:.75}
-.hr-nokta.sec span,.hr-nokta:hover span{background:var(--accent);color:var(--on-accent)}
-/* Piyon (2026-10-30, kullanıcı: "karakter şeklinde olsun, detaylı olması gerekmiyor"): oyuncunun cam renginde baş + gövde
-   silueti; ayakları haritadaki noktada durur. Senin piyonunun çizgisi beyaz. */
-.hr-piyon{position:absolute;translate:-50% -88%;display:block;width:26px;height:35px;touch-action:none;user-select:none;filter:drop-shadow(0 2px 2px #000c)}
-.hr-piyon svg{display:block;width:100%;height:100%;overflow:visible;fill:var(--g);stroke:#1a120d;stroke-width:1.6;paint-order:stroke}
-.hr-piyon.oyna{cursor:grab}
-.hr-piyon.ben svg{stroke:#fff}
-.hr-piyon.cep{position:relative;translate:none;width:22px;height:30px}
-.hr-piyon.kalkti{opacity:.3}
-.hr-piyon.tasiniyor{position:fixed;z-index:200;pointer-events:none;cursor:grabbing;translate:-50% -88%}
-.hr-menu,.hr-form{position:absolute;z-index:3;translate:-50% 10px;padding:8px;background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow)}
-.hr-menu{display:grid;gap:4px;min-width:210px}
-.hr-menu b{font-family:var(--font-display);font-size:15px}
-.hr-menu .btn{justify-content:flex-start}
-.hr-form{display:flex;gap:4px}
-.hr-form input{width:150px;min-width:0}
-/* İşaretler (2026-12-16, kullanıcının isteği): oyunlardaki ping gibi. Haritaya basan herkesin cam renginde kare dalgası, adı altında;
-   kendiliğinden silinir (HR_PING). DM'in işaretinde yazı olur; kalıcıysa raptiye gibi durur (.kalici), yalnızca DM basıp düzenler. */
+/* Masadaki haritada gösterilen yer (BÖLÜM 10d): herkesin cam renginde kare dalgası, adı altında; kendiliğinden silinir. Harita ekranının
+   stilleri harita/harita.css'te. */
 .hr-isaretler{position:absolute;inset:0;pointer-events:none}
 .hr-ping{position:absolute;width:0;height:0;animation:hrSon var(--sure) linear both;animation-delay:var(--yas)}
 #tvPing{z-index:6}
 #tvPing .hr-ping{scale:calc(1 / var(--vs,1))}                           /* tablo uzaklaşsa da okunur boyda kalır */
 .hr-ping i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;rotate:45deg;box-sizing:border-box;background:var(--g);border:3px solid var(--lead);outline:1.5px solid #fff}
 .hr-ping i+i{background:none;border:3px solid var(--g);outline:1.5px solid #000a;animation:hrDalga 1.3s ease-out infinite}
-.hr-ping span,.hr-isaret span{max-width:220px;padding:2px 8px;box-sizing:border-box;background:var(--surface);border:1px solid var(--lead);border-left:4px solid var(--g);color:var(--text);
+.hr-ping span{max-width:220px;padding:2px 8px;box-sizing:border-box;background:var(--surface);border:1px solid var(--lead);border-left:4px solid var(--g);color:var(--text);
   font-size:12.5px;font-weight:700;line-height:1.3;text-align:left;overflow-wrap:anywhere}
 .hr-ping span{position:absolute;left:0;top:18px;translate:-50% 0;width:max-content}
 .hr-ping.yukari span{top:auto;bottom:18px}
-:is(.hr-ping,.hr-isaret).sol span{translate:0 0}
-:is(.hr-ping,.hr-isaret).sag span{translate:-100% 0}
-.hr-isaret{position:absolute;width:0;height:0;padding:0;border:0;background:none;color:var(--text);font:inherit}
-.hr-isaret .ic{position:absolute;left:-12px;top:-23px;width:24px;height:24px;fill:var(--g);stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 1px 2px #000b)}
-.hr-isaret span{position:absolute;left:0;top:3px;translate:-50% 0;width:max-content}
-button.hr-isaret{pointer-events:auto;cursor:pointer}
-button.hr-isaret::before{content:"";position:absolute;left:-16px;top:-28px;width:32px;height:34px}
-button.hr-isaret:is(:hover,.sec) span{background:var(--accent);color:var(--on-accent)}
-.hr-form.hr-isform{display:grid;gap:6px;width:236px}
-.hr-isform input{width:100%;box-sizing:border-box}
-.hr-isform div{display:flex;gap:4px}
-.hr-isform div .btn{flex:1;justify-content:center}
-.hr-isform .btn.on{background:var(--accent);color:var(--on-accent)}
+.hr-ping.sol span{translate:0 0}
+.hr-ping.sag span{translate:-100% 0}
 @keyframes hrDalga{from{scale:1;opacity:1}to{scale:3.4;opacity:0}}
 @keyframes hrSon{0%,82%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.hr-ping i+i{animation:none;scale:1.7}}
-:is(.hr-menu,.hr-form).sol{translate:-12px 10px}
-:is(.hr-menu,.hr-form).sag{translate:calc(-100% + 12px) 10px}
-:is(.hr-menu,.hr-form).yukari{translate:-50% calc(-100% - 40px)}
-:is(.hr-menu,.hr-form).sol.yukari{translate:-12px calc(-100% - 40px)}
-:is(.hr-menu,.hr-form).sag.yukari{translate:calc(-100% + 12px) calc(-100% - 40px)}
-.hr-bos{display:grid;justify-items:center;gap:12px;max-width:420px;padding:20px;text-align:center}
-.hr-bos p{margin:0}
-.hr-boyut{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 52%,var(--accent) 52%)}
-.hr-pano.buyuk .hr-boyut{display:none}
 .mc-esya{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:0;padding:0;list-style:none;max-height:216px;overflow:auto}
 .mc-esya li{display:grid;grid-template-columns:18px minmax(0,1fr) auto 2.2em auto;   /* 2026-11-12: ikonun kendi sütunu (yoksa "+" alt satırın ikonuna kayıyordu) */
 align-items:center;gap:4px;min-height:36px;border-bottom:1px solid var(--line)}
@@ -1706,6 +1638,7 @@ body.tv-full #tableView{height:100dvh}
 <div id="karakterKat" class="ke-kat" role="dialog" aria-modal="true" aria-label="Karakterin" hidden></div><!-- karakter ekranı (karakter/ekran.js) -->
 <div class="sec-pop" id="secPop" role="listbox" hidden></div><!-- Tür / sınıf / geçmiş listesi (2026-11-12, secAc): hem kâğıtta hem Kâğıdım'da açılır; yazılı değer tam eşleşiyorsa hepsi görünür -->
 <div id="defterKat" class="df-kat" hidden></div><!-- DM'in okuduğu defter (karakter/defter.js) -->
+<div id="haritaKat" role="region" aria-label="Harita" hidden></div><!-- harita ekranı (harita/ekran.js; BÖLÜM 10d) -->
 <div id="bildiriKat" class="bl" role="dialog" aria-modal="true" aria-label="Yolcular" hidden></div><!-- DM'in bildirisi: Divan ve ferman (karakter/bildiri.js; BÖLÜM 8g) -->
 
 <!-- ═════════ ESKİ AÇILIŞ: hanın kapısı ve uçuş. Yalnızca ?acilis=1 ile (Behance fragmanı çekilene kadar duruyor) ═════════ -->
@@ -1936,8 +1869,6 @@ body.tv-full #tableView{height:100dvh}
         <ol id="fisListe" aria-live="polite" aria-relevant="additions"></ol>
         <form id="fisYaz" autocomplete="off"><input id="fisIn" maxlength="300" enterkeyhint="send" spellcheck="true" aria-label="Fısıltın"><button type="submit">Gönder</button></form>
       </aside>
-      <!-- Harita camı (BÖLÜM 10d; içini JS doldurur) ve DM'in harita resmi seçtiği gizli kutu -->
-      <section class="hr-pano" id="hrPano" aria-label="Harita" hidden></section>
       <div class="pn duzen-pop" id="duzenPop" role="dialog" aria-label="Ayarlar" hidden>
         <header><h2>Ayarlar</h2><p>Yalnızca senin ekranını değiştirir.</p><button type="button" class="pn-x" data-act="duzen-kapa">Kapat <kbd>Esc</kbd></button></header>
         <div class="ay"><nav class="ay-sol" aria-label="Ayarlar menüsü">
@@ -2005,11 +1936,12 @@ body.tv-full #tableView{height:100dvh}
           </section>
           <section id="ay-kayit" role="tabpanel" aria-labelledby="ayT-kayit">
             <div><h3>Kayıt<output id="saveState" role="status">Otomatik kayıt açık</output></h3><p id="saveNot"></p><button class="btn" type="button" data-act="kaydet">Şimdi kaydet</button></div>
+            <div id="ayDosya"><h3>Masanın dosyası</h3><p>Karakterlerin, haritaların, notların ve dükkânların tek dosyada durur. Başka bilgisayarda o dosyayı yükleyip kaldığın yerden sürdürürsün.</p><div class="hud-dug"><button class="btn" type="button" data-act="masa-dosya-al">Dosyaya kaydet</button><button class="btn" type="button" data-act="masa-dosya-yukle">Dosyadan yükle</button></div></div>
             <div><h3>Yardım</h3><label class="duzen-sec"><span>Açıklama yazıları</span><small>Karakter oluştururken ve zar atarken kutuların altındaki kısa açıklamalar.</small><span class="db-an"><input type="checkbox" id="guideBtn"><span></span></span></label></div>
           </section>
         </div></div>
       </div>
-      <input type="file" id="hrDosya" accept="image/*" hidden>
+      <input type="file" id="masaDosya" accept="application/json,.json" hidden>
       <input type="file" id="ksResimIn" accept="image/*" hidden>
       <!-- Konuşma (2026-11-26, R4 madde 30): DM bir NPC'yle konuşmayı başlatınca herkesin ekranında sol üstte (ksKartCiz) -->
       <div class="tv-konus" id="tvKonus" role="status" aria-live="polite" hidden></div>
@@ -2300,6 +2232,7 @@ body.tv-full #tableView{height:100dvh}
 </div>
 
 <script>if (/[?&]deneme=/.test(location.search)) document.write('<script src="deneme/yolcular.js"><\/script><script src="deneme/deneme.js"><\/script>');</script><!-- DENEME MASASI: DM-DENE.html ya da ?deneme=dm; sahte yolcular, ayrı kayıt (deneme/deneme.js) -->
+<script src="harita/cizim.js"></script><script src="harita/yapi.js"></script><script src="harita/doga.js"></script><script src="harita/dizgi.js"></script><script src="harita/veri.js"></script><script src="harita/yol.js"></script><script src="harita/kare.js"></script><script src="harita/ekran.js"></script><!-- harita (BÖLÜM 10d): çizim, kayıt, yolculuk, oyuncunun resmi, ekran; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
@@ -5115,7 +5048,7 @@ Object.assign(ACTIONS, {
    ═══════════════════════════════════════════════════════════════════ */
 const BLD = { gizli: false, son: null, raf: 0 };                       // gizli: fermandan zar atılırken; son: o zarın sonucu
 const bldAcik = () => !!window.BILDIRI && BILDIRI.acik();
-const ustAcik = () => karAcik() || bldAcik();                          // masayı örten ekran: arkada 3D çizilmez, zar yuvarlanmaz
+const ustAcik = () => karAcik() || bldAcik() || HEKRAN.tam();                          // masayı örten ekran: arkada 3D çizilmez, zar yuvarlanmaz
 const perdeArkasi = () => BLD.gizli || !!store.net.dmSecret;
 const DIL_TR = { common: 'Ortak dil', 'common sign language': 'İşaret dili', draconic: 'Ejderce', dwarvish: 'Cücece', elvish: 'Elfçe', giant: 'Devce', gnomish: 'Gnomca', goblin: 'Goblince', halfling: 'Buçuklukça', orc: 'Orkça', "thieves' cant": 'Hırsız ağzı' };
 const dilYaz = v => deger(v).split(/\s*[,;]\s*/).filter(Boolean).map(d => DIL_TR[d.trim().toLowerCase().replace('’', "'")] || d.trim()).join(', ');
@@ -6794,7 +6727,7 @@ const dkBul = id => dkGorunen().find(d => d.id === id);
 const dkIc = d => (DUKKAN_TUR[d.tur] || DUKKAN_TUR.pazar).ic;
 const dkSatista = d => Object.values(ESYA).filter(e => d.esya[e.k]);  // katalog sırasıyla (DM'de esya nesne, oyuncuda dizi değil: aşağıda)
 function dkPaket() {
-  return { t: 'dukkan', d: dkY().filter(d => d.acik).slice(0, 12).map(d => ({ id: d.id, tur: d.tur, ad: short(d.ad, 40), yer: d.yer, calisan: ksPaket(ksBul(d.calisan), true),
+  return { t: 'dukkan', d: dkY().filter(d => d.acik).slice(0, 12).map(d => ({ id: d.id, tur: d.tur, ad: short(d.ad, 40), yer: hrIgne(d.yer), calisan: ksPaket(ksBul(d.calisan), true),
     esya: Object.entries(d.esya).filter(([k]) => ESYA[k]).slice(0, PZ_SINIR).map(([k, x]) => [k, x.cp, x.stok]) })) };
 }
 function dkYay(p) { if (!pzDm()) return; const m = dkPaket(); if (p) send(p.conn, m); else net.players.forEach(o => send(o.conn, m)); }
@@ -6810,7 +6743,7 @@ function dkListeAc() {
   katAc('dukkanlar', null, {
     baslik: ['Dükkanlar', 'Pazar ve kütüphane kur. Yeni dükkan örnek eşyalar ve örnek fiyatlarla dolu gelir; istediğini çıkar, fiyatı değiştir, aç. Haritaya koyarsan oyuncular ikona basıp girer.'],
     ozelCiz: () => { const l = dkY();
-      return l.length ? `<div class="dk-kartlar">${l.map(d => { const n = Object.keys(d.esya).length, hr = d.yer && hrY().h[d.yer.h];
+      return l.length ? `<div class="dk-kartlar">${l.map(d => { const n = Object.keys(d.esya).length, hr = d.yer && (HR.m.get(d.yer.h) || { ad: 'yeri belli' });
         return `<div class="dk-kart${d.acik ? ' acik' : ''}">${ESYA_IC({ ic: dkIc(d) })}
           <div><b>${esc(d.ad)}</b><small>${DUKKAN_TUR[d.tur].ad} · ${n} eşya · ${d.acik ? 'açık: oyuncular görüyor' : 'kapalı'}${hr ? ` · haritada: ${esc(hr.ad)}` : ''}</small></div>
           <span class="dk-is"><button class="btn sm" data-act="dk-duzenle" data-id="${d.id}"><svg class="ic"><use href="#i-pencil"/></svg>Eşyalar</button>
@@ -7024,10 +6957,6 @@ function pzOk(msg) {                                                   // DM ona
   pzYenile();
 }
 function pzRed(msg) { PZ.bekle = ''; clearTimeout(PZ.zt); notify('Satın alınamadı', short(msg.neden, 80)); pzYenile(); }
-// Haritadaki dükkan ikonu (hrCiz çağırır): DM'de hepsi, oyuncuda açık olanlar
-const dkPinler = hid => dkGorunen().filter(d => d.yer && d.yer.h === hid).map(d => `<button class="hr-nokta hr-dk${d.acik === false ? ' kapali' : ''}" data-act="dk-pin" data-id="${d.id}"
-  style="left:${(d.yer.x * 100).toFixed(2)}%;top:${(d.yer.y * 100).toFixed(2)}%" title="${esc(d.ad)}${pzDm() ? (d.acik ? ' (açık): eşyalarını düzenle' : ' (kapalı): eşyalarını düzenle') : ': girmek için bas'}">${ESYA_IC({ ic: dkIc(d) })}<span>${esc(d.ad)}</span></button>`).join('');
-
 Object.assign(ACTIONS, {
   'pazar': () => { if (!$('#katModal').hidden && /^(pazar|dukkan)/.test(KAT.mod)) { katKapa(); return; } if (pzDm()) dkListeAc(); else dkSecAc(); },
   'dk-liste': () => dkListeAc(),
@@ -7055,9 +6984,8 @@ Object.assign(ACTIONS, {
   },
   'dk-harita': b => {
     const d = dkY().find(x => x.id === b.dataset.id); if (!d) return;
-    if (!hrY().kok) { notify('Önce bir harita yükle', 'Çubuktaki "Harita"dan ülke ya da şehir haritasını yükle, sonra dükkanı koy.'); return; }
+    if (!hrS().l.length) { notify('Önce bir harita kur', 'Çubuktaki "Harita"dan bir ülke kur, sonra dükkanı koy.'); return; }
     HR.dkKoy = d.id; katKapa(); hrAc(true);
-    notify(`${d.ad}: haritada yerine bas`, 'Hangi haritaya (ülke ya da şehir) koymak istiyorsan onu aç, sonra yere bas.');
   },
   'dk-haritadan': b => { const d = dkY().find(x => x.id === b.dataset.id); if (d) { d.yer = null; dkDegisti(); } },
   'dk-pin': b => { const id = b.dataset.id; if (pzDm()) pzDmAc(id); else pzOyuncuAc(id); },
@@ -7631,7 +7559,7 @@ function stopNet(clearRole = true) {
   if (peer) { try { peer.destroy(); } catch (e) { /* zaten kapalı */ } }
   net.players.clear(); net.feed = []; net.roster = []; net.dmName = ''; net.sentPortrait = null;
   net.mySeat = ''; net.faces.clear(); net.dropped = false; net.npcs = []; net.sira = null; net.savas = ''; net.saat = null;
-  HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null; HR.ping = []; HR.isForm = null; HR.isaretle = false;   // harita (BÖLÜM 10d); DM'inki kalıcı depoda durur
+  hrSifirla();                                                       // harita (BÖLÜM 10d); DM'inki depoda durur
   fisSifirla();                                                      // fısıltılar (BÖLÜM 10e): hiçbir yere kaydedilmez
   net.notlar = []; net.notIlk = false; NOT.duz = ''; NOT.yeni = 0;   // ortak notlar: DM'inkiler store.notlar'da kalır
   net.konus = null;                                                  // konuşulan NPC (DM'inki store.konus'ta)
@@ -7735,7 +7663,7 @@ function dmReceive(pid, conn, msg) {
     mzYay(p);                                                        // müzik: sıra ve çalan (BÖLÜM 10f)
     if (dkY().some(d => d.acik)) dkYay(p);                            // dükkanlar (BÖLÜM 10g)
   }
-  else if (msg.t === 'piyon' || msg.t === 'hresim-iste' || msg.t === 'hr-ping') hrDmAl(p, msg);
+  else if (/^(piyon|hr-(ping|tah|iste|vaz|not|not-sil))$/.test(msg.t)) hrDmAl(p, msg);   // harita (BÖLÜM 10d)
   else if (msg.t === 'soz') fisDmAl(p, msg);                         // fısıltı (BÖLÜM 10e)
   else if (msg.t === 'not') notDmAl(p, msg);                         // ortak notlar (BÖLÜM 10e-2)
   else if (msg.t === 'mz-ekle') mzDmEkle(p, msg);                    // müzik: oyuncu link ekledi / başlattı (BÖLÜM 10f)
@@ -7960,7 +7888,9 @@ function playerReceive(conn, msg) {
   }
   else if (msg.t === 'roll' && msg.roll && typeof msg.roll === 'object') showRemoteRoll(Object.assign(cleanRoll(msg.roll), { who: short(msg.who, 30), char: short(msg.char, 40), seat: cleanSeat(msg.seat), npc: cleanHedef(msg.npc), gizli: !!msg.gizli }));
   else if (msg.t === 'harita') hrAl(msg);                            // DM'in haritaları ve piyonlar (BÖLÜM 10d)
-  else if (msg.t === 'hresim') hrParcaAl(msg);
+  else if (msg.t === 'hr-kare') hrKareAl(msg);
+  else if (msg.t === 'hr-tah') hrTahAl(msg);
+  else if (msg.t === 'hr-cevap') hrCevapAl(msg);
   else if (msg.t === 'hr-ping') hrPingAl(msg);                       // haritada biri bir yeri gösterdi
   else if (msg.t === 'soz') fisEkle({ pid: '', dm: true, m: sozTemiz(msg.m), ts: int(msg.ts) || Date.now() });   // DM fısıldadı (BÖLÜM 10e)
   else if (msg.t === 'soz-gecmis') fisGecmisAl(msg);
@@ -9330,59 +9260,42 @@ if (window.ResizeObserver) new ResizeObserver(() => {
 }).observe($('#svSahne'));
 
 /* ═══════════════════════════════════════════════════════════════════
-   BÖLÜM 10d — HARİTA (2026-10-29, kullanıcının isteği)
-   • DM ülke haritasını yükler, masadaki herkes görür. Harita yüzen bir camdadır: ilk açılışta masanın üstünde, başlığından
-     tutup sağa sola (ve yukarı aşağı) sürüklenir, sağ alt köşesinden büyütülüp küçültülür (geniş ekranda haritayı bir yana
-     alıp zar atanları görmek için). Başlıktaki düğmeyle ekran boyunda açılır, yine düğmeyle (ya da Esc) yerine döner.
-     Harita tekerlekle ve sol alttaki + / − ile yakınlaşır (farenin altındaki yer yerinde kalır), yakınken sürükleyip
-     kaydırılır; başka haritaya geçince yakınlık sıfırlanır (2026-10-30; haritaya tıklayınca büyümesi kalktı).
-   • Masada (2026-10-30, tavHarita, BÖLÜM 11b): camda baktığın harita masanın ortasına serilir, piyonlar üstünde küçük figürler;
-     herkes kendi baktığını görür. Başlıktaki masa düğmesi yalnızca senin masandan kaldırır (store.hrMasa).
-   • DM "Şehir ekle" ile haritada bir yere nokta koyar, adını verir, noktaya şehrin haritasını yükler. Şehirler kilitli
-     başlar: oyuncu noktaya bassa da açılmaz; DM kilidi açınca oyuncular şehre girer. Kilitli şehrin resmi oyunculara hiç
-     gitmez (DM açmadan görülmesin). Şehirlerin içine de nokta konabilir (mahalle, zindan…).
-   • Her açık haritada her oyuncunun bir piyonu olur: başlıktaki piyonunu haritaya sürükleyip bırakır, sonra istediği yere
-     taşır. Başkasının piyonunu oynatamaz; DM herkesinkini taşıyabilir. Piyonun yeri DM'e gider, DM herkese yayar.
-   • DM'de resimler tarayıcının kalıcı deposunda (IndexedDB, "kervansaray" / "harita"), yapı ve piyonlar store.harita'da
-     (piyonlar oyuncunun gizli kimliğiyle; oyunculara koltuk kimliğiyle gider). Oyunculara resimler 60 bin karakterlik
-     parçalarla gider: katılınca, kilit açılınca, resim değişince (her oyuncunun hangi sürüme sahip olduğu bilinir).
-   • İşaretlemek (2026-12-16, kullanıcının isteği): haritanın boş yerine basan herkes orayı masadakilere gösterir (oyunlardaki
-     ping). 5 sn sonra kendiliğinden silinir ve oyuncuda aynı anda bir tane olur: yenisi eskisinin yerine geçer. DM "İşaret"
-     düğmesiyle yazılı işaret koyar: geçici (yazısı varsa 10 sn, silikleşip gider) ya da kalıcı (Y.h[id].i, kaydedilir; basınca düzenlenir).
-     Herkes herkesinkini görür: harita camında; cam kapalıysa masadaki haritanın üstünde (#tvPing, tavHarita); ülkeye bakarken
-     şehirde gösterilen yer o şehrin noktasında belirir. Hiçbirinde görünmüyorsa bildirim çıkar (hrPingGorunur).
-     Kilitli haritanın işaretleri oyunculara gitmez. Çizimi ayrı katmandadır (hrIsCiz): ping gelince cam baştan çizilmez.
+   BÖLÜM 10d — HARİTA: KÖPRÜ (2026-12-31, onaylı taslak; ilk hâli 2026-10-29)
+   • Çizim, kayıt, yolculuk ve ekran harita/ klasöründe (HARITA, HVERI, HYOL, HKARE, HEKRAN); hiçbiri oyunu ve ağı tanımaz. Burası onları
+     masaya bağlar: kayıt, ağ, piyonlar, işaretler, dükkânlar, saat ve hanın masasındaki kâğıt.
+   • DM istediği kadar harita kurar. Hangisini "Masaya aç" derse oyuncular onu görür. Haritaların kendisi IndexedDB'de ("kervansaray" / "harita"),
+     listesi store.harita'da: { s: 2, masada, son, l: [{ id, ad, t }], b: { [ülke]: { p: piyonlar, pc: { [şehir]: piyonlar }, yol, not } }, ad: { pid: ad } }.
+     Yerler 1600 x 1000 birimliktir; işaretler, dükkânlar ve ağdaki piyonlar 0–1.
+   • Oyuncuya haritanın verisi gitmez, çizilmiş resmi kare kare gider (HKARE): sisin altı ve gizli yerler pakette yoktur. Şehrin içi,
+     DM "İçi açık" deyince gider. DM'in gördüğü her şey HR.m'de; paylaşılanların kimlikleri HR.hav'da.
+   • Ülkede piyonu yolculuk ve DM yürütür: oyuncu gideceği yeri sorar (hr-tah, hr-iste), DM gününü ve yolunu onaylar. Her biten gün oyunun
+     saatini bir gün ilerletir. Şehirde oyuncu kendi piyonunu koyar (piyon).
+   • Oyuncunun "yalnızca ben" notu store.hrNot'ta durur, hiçbir pakete girmez.
+   • Paketler. DM → oyuncu: harita, hr-kare, hr-tah, hr-cevap, hr-ping. Oyuncu → DM: hr-tah, hr-iste, hr-vaz, hr-not, hr-not-sil, piyon, hr-ping.
    ═══════════════════════════════════════════════════════════════════ */
-const HR = { acik: false, goster: '', buyuk: false, ekle: false, menu: '', yeni: null, sil: '', resim: new Map(), parca: new Map(),
-  ping: [], isaretle: false, isForm: null, isKalici: true, pingHaber: new Map(),   // işaretler: geçiciler, DM'in düğmesi ve formu
-  zoom: 1, kay: [0, 0], zid: '', kaydi: false };                         // yakınlık, kayma (px), hangi haritanın; sürükleyince tıklama sayılmaz
-const HR_PARCA = 60000;                                                  // resim bu kadar karakterlik parçalarla gider
-const HR_ZUM = { en: 6, adim: 1.4 };                                     // en çok 6 kat; + / − her basışta 1,4 kat
-const HR_PING = { sure: 5000, yazili: 10000, ara: 400, enCok: 40, yazi: 80 };   // geçici işaretin ömrü (ms; DM'in yazılısı okunsun diye uzun), bir oyuncunun iki işareti arası en az, haritada en çok kalıcı, yazı uzunluğu
-const hrDM = () => store.net.role !== 'player';                         // DM ya da tek başına: yükler, nokta koyar, kilitler
-const hrYeniId = () => 'h' + newCode().toLowerCase();
+const { W: HRW, H: HRH } = HARITA;
+const HR = { acik: false, goster: '', dkKoy: '', m: new Map(), yuk: new Map(), kare: new Map(), resim: new Map(), hav: new Set(), kirli: new Set(), kayit: new Set(),
+  ping: [], pingHaber: new Map(), istek: [], ben: null, bek: 0, ilk: 0, kt: 0, is: false, tekrar: false, yok: '', yolT: 0, yolZ: 0, yolSon: new Map(), igne: '', uyari: false, cvSira: [], koy: Promise.resolve(), mt: 0 };
+const HR_PING = { sure: 5000, ara: 400 };                                // işaretin ömrü ve bir oyuncunun iki işareti arası en az (ms)
+const hrDM = () => store.net.role !== 'player';                         // DM ya da tek başına
 const hrTemiz = v => String(v || '').replace(/[^a-z0-9]/g, '').slice(0, 12);
-function hrY() {                                                          // yapı: DM'de store.harita, oyuncuda DM'den gelen
-  if (!hrDM()) return net.harita || (net.harita = { kok: '', h: {}, p: {} });
-  const Y = store.harita || (store.harita = { kok: '', h: {}, p: {} });
-  Y.h = Y.h || {}; Y.p = Y.p || {};
-  return Y;
+const hrVar = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+function hrS() {                                                          // DM'in kaydı; eski düzen çevrilene kadar boş görünür (hrGoc)
+  const Y = store.harita;
+  if (Y && Y.s === 2) { Y.l = Array.isArray(Y.l) ? Y.l : []; Y.b = Y.b || {}; Y.ad = Y.ad || {}; return Y; }
+  const bos = { s: 2, masada: '', son: '', l: [], b: {}, ad: {} };
+  return Y && Y.kok ? bos : (store.harita = bos);
 }
-function hrNoktaBul(nid) {                                                // { n: nokta, h: içinde olduğu haritanın kimliği }
-  for (const [id, h] of Object.entries(hrY().h)) { const n = (h.n || []).find(x => x.id === nid); if (n) return { n, h: id }; }
-  return null;
+const hrB = id => { const Y = hrS(), b = hrVar(Y.b, id) ? Y.b[id] : (Y.b[id] = {}); b.p = b.p || {}; b.pc = b.pc || {}; b.yol = b.yol || []; b.not = b.not || []; return b; };
+const hrMasa = () => (HR.hav.has(hrS().masada) ? HR.m.get(hrS().masada) : null) || null;   // DM: masada açık ülke
+const hrKokM = m => { for (let i = 0; m && m.ust && HR.m.has(m.ust) && i < 20; i++) m = HR.m.get(m.ust); return m; };
+function hrY() {                                                          // oyuncuların gördüğü yapı: { kok, h: { id: { ad, ust, yer… } } }; DM'de yalnızca paylaşılanlar
+  if (!hrDM()) return net.harita || (net.harita = HVERI.temiz({}));
+  const kok = hrS().masada, h = {}; HR.hav.forEach(id => { const m = HR.m.get(id); if (m) h[id] = { id, ad: m.ad, ust: id === kok ? '' : m.ust, tur: m.tur, en: HRW, boy: HRH, yer: m.yer }; });
+  return { kok: h[kok] ? kok : '', h };
 }
-function hrNokta(id) {                                                    // bu haritaya giden nokta
-  const Y = hrY(), u = Y.h[id] && Y.h[Y.h[id].ust];
-  return u ? (u.n || []).find(n => n.hedef === id) : null;
-}
-function hrAcikMi(id) {                                                   // oyuncular girebilir mi: kök ya da kilidi açık nokta (üstleri de açık)
-  const Y = hrY();
-  if (!Y.h[id]) return false;
-  if (id === Y.kok) return true;
-  const n = hrNokta(id);
-  return !!(n && !n.kilit && hrAcikMi(Y.h[id].ust));
-}
+const hrAcikMi = id => hrVar(hrY().h, id);
+const hrNokta = id => { const Y = hrY(), h = hrVar(Y.h, id) && Y.h[id], u = h && hrVar(Y.h, h.ust) && Y.h[h.ust]; return u ? u.yer.find(o => o.ic === id) : null; };   // üst haritada bu şehre giren yer
 
 /* ───────── Kalıcı depo (DM) ───────── */
 let hrDbP = null;
@@ -9396,489 +9309,369 @@ function hrDb() {
 function hrDbIs(kip, is) {
   return hrDb().then(db => new Promise((ok, fail) => {
     const t = db.transaction('harita', kip), r = is(t.objectStore('harita'));
-    t.oncomplete = () => ok(r && r.result); t.onerror = () => fail(t.error);
+    t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => fail(t.error);
   }));
 }
-const hrDbYaz = (id, v) => hrDbIs('readwrite', s => s.put(v, id));
+const hrDbYaz = (id, v) => hrDbIs('readwrite', s => s.put(v, id)).catch(() => { if (!HR.uyari) { HR.uyari = true; notify('Haritan kaydedilemedi', 'Tarayıcının deposu dolu ya da kapalı. Sayfayı kapatmadan “Haritalar”dan dosyaya kaydet.'); } });
 const hrDbOku = id => hrDbIs('readonly', s => s.get(id)).catch(() => null);
-const hrDbSil = id => hrDbIs('readwrite', s => s.delete(id)).catch(() => {});
-function hrResim(id) {                                                    // { v, d } ya da null
-  const r = HR.resim.get(id);
-  if (r || !hrDM()) return Promise.resolve(r || null);
-  return hrDbOku(id).then(k => { if (k && k.d) { HR.resim.set(id, k); return k; } return null; });
-}
-// Seçilen resim en çok 1800 piksele küçültülür, JPEG olur (oyunculara gidecek boyut ~300–500 KB)
-function hrKucult(dosya, enCok = 1800) {
-  return new Promise((ok, fail) => {
-    const img = new Image(), url = URL.createObjectURL(dosya);
-    img.onload = () => {
-      const k = Math.min(1, enCok / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
-      ok({ d: cv.toDataURL('image/jpeg', 0.84), en: w, boy: h });
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('resim açılamadı')); };
-    img.src = url;
-  });
-}
-// DM: haritayı (nid yoksa ülke haritası, varsa o noktanın şehir haritası) yükler ya da değiştirir
-function hrYukle(nid) {
-  const inp = $('#hrDosya');
-  inp.onchange = async () => {
-    const f = inp.files && inp.files[0]; inp.value = '';
-    if (!f) return;
-    let r;
-    try { r = await hrKucult(f); } catch (e) { notify('Resim açılamadı', 'JPG, PNG ya da WEBP bir harita resmi seç.'); return; }
-    const Y = hrY();
-    let id;
-    if (nid) {
-      const b = hrNoktaBul(nid); if (!b) return;
-      id = b.n.hedef || hrYeniId(); b.n.hedef = id;
-      Y.h[id] = Object.assign(Y.h[id] || { n: [] }, { ad: b.n.ad, ust: b.h, en: r.en, boy: r.boy });
-    } else {
-      id = Y.kok || hrYeniId(); Y.kok = id;
-      Y.h[id] = Object.assign(Y.h[id] || { ad: 'Ülke haritası', ust: '', n: [] }, { en: r.en, boy: r.boy });
+const hrDbHepsi = () => hrDbIs('readonly', s => s.getAll()).then(l => l.filter(k => k && k.s === 2 && k.id)).catch(() => []);
+async function hrGoc() {                                                  // 2026-12-31'den önceki resimli haritalar yeni düzene geçer (bir kez)
+  const e = store.harita;
+  if (e && e.s !== 2) {
+    if (!e.kok || !hrVar(e.h, e.kok)) store.harita = null;
+    else {
+      const r = {}; for (const id of Object.keys(e.h)) { const k = await hrDbOku(id); r[id] = (k && (k.d || k.resim)) || ''; }
+      const y = HVERI.goc(e, r);
+      try { await hrDbIs('readwrite', s => { Object.values(y.kayit).forEach(k => s.put(k, k.id)); }); } catch (h) { return; }   // yazılamadıysa eski kayıt olduğu gibi kalır
+      store.harita = { s: 2, masada: y.masada, son: y.masada, l: y.l, b: y.b, ad: {} };
+      dkY().forEach(d => { if (d.yer) { const q = y.yer.cev(d.yer.h, d.yer.x, d.yer.y); d.yer = { h: d.yer.h, x: q[0], y: q[1] }; } });
+      flush();
     }
-    const k = { v: int(Y.h[id].v) + 1, d: r.d };
-    Y.h[id].v = k.v; HR.resim.set(id, k);
-    try { await hrDbYaz(id, k); } catch (e) { notify('Harita yalnızca bu oturumda duracak', 'Tarayıcı kalıcı depoya yazmaya izin vermedi.'); }
-    save(); hrYay(); hrResimYay(id);
-    HR.goster = id; HR.acik = true; HR.menu = ''; hrCiz();
-    notify(nid ? 'Şehrin haritası yüklendi' : 'Harita yüklendi', nid ? 'Şehir kilitli: oyuncular girebilsin diye noktaya basıp kilidini aç.' : 'Masadakiler görüyor. "Şehir ekle" ile haritaya şehirleri işaretle.');
-  };
-  inp.click();
+  }
+  const Y = hrS(); if (!hrDM() || Y.l.length) return;                     // liste silinmiş ama haritalar duruyorsa geri gelir
+  (await hrDbHepsi()).filter(k => k.tur === 'ulke' && !k.ust).forEach(k => Y.l.push({ id: k.id, ad: short(k.ad, 40), t: 0 })); if (Y.l.length) save();
 }
-function hrSil(nid) {                                                     // DM: noktayı, şehir haritasını ve onun içindekileri siler
-  const b = hrNoktaBul(nid); if (!b) return;
-  const Y = hrY();
-  const agac = id => { const h = Y.h[id]; if (!h) return; (h.n || []).forEach(n => n.hedef && agac(n.hedef)); delete Y.h[id]; delete Y.p[id]; HR.resim.delete(id); hrDbSil(id); };
-  if (b.n.hedef) agac(b.n.hedef);
-  Y.h[b.h].n = Y.h[b.h].n.filter(n => n.id !== nid);
-  HR.menu = ''; HR.sil = ''; save(); hrYay(); hrCiz();
+function hrYukle(id) {                                                    // kimlikten harita (yoksa null)
+  if (HR.m.has(id)) return hrDM() ? Promise.resolve(HR.m.get(id)) : hrCv(HR.m.get(id));
+  if (!hrDM() || !id) return Promise.resolve(null);
+  if (HR.yuk.has(id)) return HR.yuk.get(id);
+  const p = (async () => {
+    await HR.hazir; const m = HVERI.ac(await hrDbOku(id)); if (!m) return null;
+    m.id = id; if (m.resimD) { try { await HKARE.resimKur(m, m.resimD); } catch (e) { /* resim bozuksa boş kâğıt */ } }
+    HR.m.set(id, m); return m;
+  })().finally(() => HR.yuk.delete(id));
+  HR.yuk.set(id, p); return p;
+}
+function hrYaz() {                                                        // bekleyen haritalar depoya
+  clearTimeout(HR.kt); HR.kt = 0; const l = [...HR.kayit].map(id => HR.m.get(id)).filter(Boolean); HR.kayit.clear();
+  return Promise.all(l.map(m => hrDbYaz(m.id, HVERI.paketle(m))));
+}
+function hrDegisti(m) {                                                   // DM haritada bir şey değiştirdi: kaydet, masadaysa yolla
+  const l = hrS().l.find(o => o.id === m.id); if (l) { l.ad = m.ad; l.t = Date.now(); save(); }
+  m.kb = false; HR.kirli.add(m.id); HR.kayit.add(m.id); clearTimeout(HR.kt); HR.kt = setTimeout(hrYaz, 1000);
+  if (HR.hav.has(m.id)) hrDurt(1200);
+}
+async function hrKucuk(id) {                                              // listedeki küçük resim
+  const m = HR.m.get(id); if (!m || m.kb) { const k = await hrDbOku('kb' + id); if (typeof k === 'string') return k; }
+  const y = m || await hrYukle(id); if (!y) return ''; const d = HKARE.kucuk(y); y.kb = true; hrDbIs('readwrite', s => s.put(d, 'kb' + id)).catch(() => {}); return d;
+}
+async function hrSil(id) {                                                // harita, içindeki şehirler ve onlara konan dükkânların yeri
+  const Y = hrS(), sil = new Set([id]), m = HR.m.get(id), tek = m && !m.yer.some(o => o.ic) && !HR.kayit.size;
+  if (Y.masada === id) hrMasayaAc(''); if (Y.son === id) Y.son = ''; Y.l = Y.l.filter(o => o.id !== id); delete Y.b[id]; HR.kayit.delete(id); HR.m.delete(id);
+  const h = tek ? [] : (await hrDbHepsi()).concat([...HR.m.values()]); for (let n = 0; n !== sil.size;) { n = sil.size; h.forEach(k => { if (sil.has(k.ust)) sil.add(k.id); }); }
+  sil.forEach(k => { HR.m.delete(k); HR.kare.delete(k); HR.resim.delete(k); HR.kayit.delete(k); }); let d = 0; dkY().forEach(o => { if (o.yer && sil.has(o.yer.h)) { o.yer = null; d = 1; } });
+  save(); if (d) dkDegisti(); await hrDbIs('readwrite', s => { sil.forEach(k => { s.delete(k); s.delete('kb' + k); }); }).catch(() => {});
 }
 
-/* ───────── Ağ ───────── */
-function hrPaket() {                                                      // DM → oyuncular: yapı ve piyonlar (koltuk kimliğiyle)
-  const Y = hrY(), p = {};
-  Object.entries(Y.p).forEach(([h, m]) => { p[h] = {}; Object.entries(m || {}).forEach(([pid, xy]) => { const o = net.players.get(pid); if (o && !o.left) p[h][o.seat] = xy; }); });
-  const h = {};
-  Object.entries(Y.h).forEach(([id, x]) => { h[id] = Object.assign({}, x, { i: hrAcikMi(id) ? x.i || [] : [] }); });   // kilitli haritanın işaretleri gitmez (DM'in notu görülmesin)
-  return { t:'harita', y: { kok: Y.kok, h }, p };
+/* ───────── DM → oyuncular ───────── */
+function hrDurt(ms) {                                                     // paylaşımı birazdan tazele; art arda değişse de en geç 2,5 sn'de
+  const t = performance.now(); if (!HR.bek) HR.ilk = t; clearTimeout(HR.bek);
+  HR.bek = setTimeout(() => { HR.bek = 0; hrTazele(); }, Math.max(0, Math.min(ms, HR.ilk + 2500 - t)));
 }
-function hrYay() { if (store.net.role !== 'dm') return; const m = hrPaket(); net.players.forEach(o => send(o.conn, m)); }
-function hrResimGonder(o, id) {                                           // DM → bir oyuncu: bir haritanın resmi (sende yoksa)
-  const h = hrY().h[id];
-  if (!h || !hrAcikMi(id) || !o.online || (o.hrVar || {})[id] === h.v) return;
-  hrResim(id).then(r => {
-    if (!r || !o.conn) return;
-    (o.hrVar = o.hrVar || {})[id] = r.v;
-    const n = Math.ceil(r.d.length / HR_PARCA);
-    for (let i = 0; i < n; i++) send(o.conn, { t:'hresim', id, v: r.v, i, n, d: r.d.slice(i * HR_PARCA, (i + 1) * HR_PARCA) });
+async function hrTazele() {                                               // masadaki harita ve içi açık şehirler: yapı hemen, resimler hazır oldukça
+  if (!hrDM()) return; if (HR.is) { HR.tekrar = true; return; }
+  HR.is = true;
+  try {
+    await HR.hazir; await Promise.all(['600 20px Eczar', 'italic 600 20px Eczar', '30px Caveat', '700 15px Figtree'].map(f => document.fonts.load(f, 'aışğ'))).catch(() => {});
+    do {
+      HR.tekrar = false; const kok = hrS().masada, hav = new Set(), sira = kok ? [[kok, '']] : [];
+      while (sira.length && hav.size < 40) { const [id, ust] = sira.shift(); if (hav.has(id)) continue; const m = await hrYukle(id); if (!m || (ust && m.ust !== ust)) continue; hav.add(id); m.yer.forEach(o => { if (o.ic && o.acik && HVERI.gorunur(m, o)) sira.push([o.ic, id]); }); }
+      if (!hrDM() || kok !== hrS().masada) { HR.tekrar = hrDM(); continue; }
+      const ilk = hav.size && !HR.hav.size; HR.hav = hav; if (kok && !hav.has(kok)) HR.yok = kok; if (ilk) hrB(kok).yol.forEach(y => { y.kip = 'dur'; });
+      hrPiyonDiz(); hrYay(); hrIgneBak();
+      for (const id of hav) {
+        const m = HR.m.get(id), dolu = store.net.role === 'dm' && [...net.players.values()].some(o => o.online); if (!m || !HR.hav.has(id)) continue;
+        if (HR.kirli.has(id) || !HR.resim.has(id) || (dolu && !HR.kare.has(id))) {
+          HR.kirli.delete(id); let d; if (dolu) { const r = await HKARE.kareler(m); HR.kare.set(id, r.l); d = r.masa; } else { HR.kare.delete(id); d = HKARE.masaResmi(m); }
+          HR.resim.set(id, { v: HVERI.ozet(d), d }); await new Promise(r => setTimeout(r));
+        }
+        hrKareYay(id);
+      }
+      hrCiz();
+    } while (HR.tekrar);
+  } finally { HR.is = false; }
+}
+const hrKol = pid => { const o = net.players.get(pid); return o && !o.left ? o.seat : ''; }, hrPid = s => (seated().find(o => o.seat === s) || {}).pid || '';
+function hrYerler(id) {                                                   // DM: bu haritadaki piyonlar { pid: [x, y] } (birim)
+  const m = HR.m.get(id), k = m && hrKokM(m); if (!k || !hrVar(hrS().b, k.id)) return {}; const b = hrB(k.id); return id === k.id ? b.p : hrVar(b.pc, id) ? b.pc[id] : {};
+}
+/* Yolun sisli bölümü oyuncuya düz çizgi gider: kıvrımından oradaki dağ ya da deniz anlaşılmasın */
+function hrOrtulu(m, p) {
+  const l = p.map(q => q.slice()); let a = -1;
+  for (let i = 0; i < l.length; i++) { if (i && i < l.length - 1 && !HVERI.acikMi(m, { x: l[i][0], y: l[i][1] })) continue; for (let j = a + 1; a >= 0 && j < i; j++) { const t = (j - a) / (i - a); l[j] = [Math.round(l[a][0] + (l[i][0] - l[a][0]) * t), Math.round(l[a][1] + (l[i][1] - l[a][1]) * t)]; } a = i; }
+  return l;
+}
+const hrUnut = (o, h) => { if (o.hrVar) [...o.hrVar.keys()].forEach(k => { if (!hrVar(h, k)) o.hrVar.delete(k); }); };   // pakette olmayan haritanın karelerini oyuncu atar: DM de unutur, yeniden açılınca baştan yollar
+function hrPaket(o) {                                                     // DM → bir oyuncu: görünen yerler, piyonlar (koltukla), yolculuklar, notlar, bekleyen isteği
+  const k = hrMasa(), y = { kok: k ? k.id : '', h: {}, yol: [], ist: null }; if (!k) { hrUnut(o, y.h); return { t: 'harita', y }; }
+  const b = hrB(k.id);
+  HR.hav.forEach(id => {
+    const m = HR.m.get(id); if (!m) return; const p = {}; Object.entries(hrYerler(id)).forEach(([pid, q]) => { const s = hrKol(pid); if (s) p[s] = [q[0] / HRW, q[1] / HRH]; });
+    y.h[id] = { ad: m.ad, ust: id === k.id ? '' : m.ust, tur: m.tur, p, yer: HVERI.oyuncuYer(m).map(q => ({ ...q, ic: HR.hav.has(q.ic) ? q.ic : '' })), not: b.not.filter(n => n.h === id).map(n => ({ id: n.id, s: hrKol(n.pid) || 'yok', x: n.x, y: n.y, m: n.m })) };
+  });
+  hrUnut(o, y.h);
+  y.yol = b.yol.map(q => { const yer = k.yer.find(z => z.id === q.yer); return { id: q.id, kim: q.kim.map(hrKol).filter(Boolean), p: hrOrtulu(k, q.p), gun: q.gun, t: q.t, f: q.f, kip: q.kip, yerE: yer && !HVERI.gorunur(k, yer) ? 'yeni bir yere' : q.yerE }; });
+  const i = HR.istek.find(r => r.pid === o.pid); if (i) y.ist = { yerE: i.yerE };
+  return { t: 'harita', y };
+}
+function hrYay() { if (store.net.role === 'dm') net.players.forEach(o => send(o.conn, hrPaket(o))); }
+function hrKareYay(id, yalniz) {                                          // yalnızca eksik ya da değişmiş kareler
+  const l = HR.kare.get(id); if (store.net.role !== 'dm' || !l || !HR.hav.has(id)) return;
+  (yalniz ? [yalniz] : [...net.players.values()]).forEach(o => {
+    if (!o.online || !o.hrVar) return;
+    const v = o.hrVar.get(id) || []; o.hrVar.set(id, v); l.forEach(k => { if (v[k.i] !== k.v && send(o.conn, { t: 'hr-kare', id, i: k.i, v: k.v, d: k.d })) v[k.i] = k.v; });
   });
 }
-function hrResimYay(id) { if (store.net.role === 'dm') net.players.forEach(o => hrResimGonder(o, id)); }
-function hrHerkeseAcik() { Object.keys(hrY().h).forEach(hrResimYay); }   // kilit açılınca: artık açık olan her harita
-function hrHosgeldin(p, sende) {                                          // yeni (ya da yeniden) gelen oyuncu: yapı, piyonlar, açık resimler
-  p.hrVar = {};
-  if (sende && typeof sende === 'object') Object.entries(sende).slice(0, 60).forEach(([id, v]) => { p.hrVar[hrTemiz(id)] = int(v); });
-  send(p.conn, hrPaket());
-  Object.keys(hrY().h).forEach(id => hrResimGonder(p, id));
+function hrHosgeldin(p, sende) {                                          // yeni (ya da yeniden) gelen oyuncu
+  p.hrVar = new Map();
+  if (sende && typeof sende === 'object') Object.entries(sende).slice(0, 80).forEach(([id, v]) => { if (Array.isArray(v)) p.hrVar.set(hrTemiz(id), v.slice(0, HVERI.KN).map(int)); });
+  hrPiyonDiz(); send(p.conn, hrPaket(p)); HR.hav.forEach(id => hrKareYay(id, p)); if (hrS().masada) hrDurt(0);
 }
-function hrDmAl(p, msg) {                                                 // DM: oyuncudan piyon yeri ya da resim isteği
-  const Y = hrY(), h = hrTemiz(msg.h || msg.id);
-  if (!Y.h[h] || !hrAcikMi(h)) return;
-  if (msg.t === 'hr-ping') {                                             // oyuncunun işareti: yazısı olmaz, çok sık gelirse atlanır
-    const simdi = performance.now(); if (simdi - (p.hrPingT || -1e9) < HR_PING.ara) return;
-    p.hrPingT = simdi;
-    const k = { s: p.seat, h, x: clamp(num(msg.x), 0, 1), y: clamp(num(msg.y), 0, 1), m: '' };
-    hrPingKoy(k); hrPingYay(k, p); return;
-  }
-  if (msg.t === 'hresim-iste') { if (p.hrVar) delete p.hrVar[h]; hrResimGonder(p, h); return; }
-  (Y.p[h] = Y.p[h] || {})[p.pid] = [clamp(num(msg.x), 0, 1), clamp(num(msg.y), 0, 1)];
+/* Dükkânın yeri oyuncuya ancak durduğu harita açıksa gider */
+const hrIgne = y => { const m = y && HR.hav.has(y.h) && HR.m.get(y.h); return m && HVERI.acikMi(m, { x: y.x * HRW, y: y.y * HRH }) ? y : null; };
+function hrIgneBak() { const i = dkY().map(d => d.id + (d.acik && hrIgne(d.yer) ? 1 : 0)).join(); if (i !== HR.igne) { HR.igne = i; dkYay(); } }
+function hrPiyonDiz() {                                                   // piyonu olmayan yolcu grubun yanında (yoksa ilk yerde) belirir, çevresi açılır
+  const m = hrMasa(); if (!m || store.net.role !== 'dm') return; const b = hrB(m.id), Y = hrS(); let d = false;
+  seated().forEach(o => {
+    Y.ad[o.pid] = short(o.name, 30); hrSahip(o); if (hrVar(b.p, o.pid)) return;
+    const g = seated().map(q => hrVar(b.p, q.pid) && b.p[q.pid]).find(Boolean) || Object.values(b.p)[0], y = g ? { x: g[0], y: g[1] } : m.yer.find(q => HVERI.gorunur(m, q)) || m.yer.find(q => !q.gizli) || { x: HRW / 2, y: HRH / 2 };
+    b.p[o.pid] = [y.x, y.y]; d = true; if (!HVERI.acikMi(m, y) && HKARE.sisAc(m, y.x, y.y, 250, 1)) hrDegisti(m);
+  });
+  if (d) save();
+}
+function hrMasayaAc(id) {                                                 // '' : masadan kaldır
+  const Y = hrS(); if (Y.masada === id) return; Y.masada = id; HR.yok = ''; HR.hav = new Set(); HR.istek = []; if (id) HR.goster = id; save(); hrYay(); hrIgneBak(); hrCiz(); if (id) hrDurt(0);
+}
+
+/* ───────── DM: oyuncudan gelen ───────── */
+const hrSik = (p, k, ms) => { const t = performance.now(), z = p.hrZ || (p.hrZ = {}); if (t - (z[k] || -1e9) < ms) return true; z[k] = t; return false; };   // çok sık gelen atlanır
+const hrYolda = (b, pid) => b.yol.find(y => y.kim.includes(pid));
+function hrRota(m, pid, q, yer) { const b = hrB(m.id).p, p = hrVar(b, pid) && b[pid]; return p ? HYOL.rota(m, { x: p[0], y: p[1] }, q, yer) : null; }
+function hrHedef(m, msg) { const q = { x: clamp(num(msg.x), 0, HRW), y: clamp(num(msg.y), 0, HRH) }, yer = m.yer.find(o => HVERI.gorunur(m, o) && Math.hypot(o.x - q.x, o.y - q.y) < 2); return { q, yer }; }
+function hrDmAl(p, msg) {
+  const k = hrMasa(), h = hrTemiz(msg.h), m = HR.hav.has(h) ? HR.m.get(h) : null; if (!k) return; const b = hrB(k.id);
+  if (msg.t === 'hr-ping') {
+    if (!m || hrSik(p, 'ping', HR_PING.ara)) return; const i = { s: p.seat, h, x: clamp(num(msg.x), 0, 1), y: clamp(num(msg.y), 0, 1) }; hrPingKoy(i); hrPingYay(i, p);
+  } else if (msg.t === 'piyon') {
+    if (!m || m.tur !== 'sehir' || hrSik(p, 'piyon', 150)) return; (b.pc[h] = hrVar(b.pc, h) ? b.pc[h] : {})[p.pid] = [clamp(num(msg.x), 0, 1) * HRW, clamp(num(msg.y), 0, 1) * HRH]; save(); hrYay(); hrCiz();
+  } else if (msg.t === 'hr-tah') {
+    if (hrSik(p, 'tah', 300)) return; const { q, yer } = hrHedef(k, msg), r = hrYolda(b, p.pid) ? null : hrRota(k, p.pid, q, yer), acik = HVERI.acikMi(k, q);
+    send(p.conn, { t: 'hr-tah', r: r ? { x: q.x, y: q.y, p: hrOrtulu(k, r.p), gun: r.gun, yerE: r.yerE, deniz: r.deniz && acik ? 1 : 0 } : null });
+  } else if (msg.t === 'hr-iste') {
+    if (hrSik(p, 'iste', 500) || hrYolda(b, p.pid)) return; const { q, yer } = hrHedef(k, msg), r = hrRota(k, p.pid, q, yer); if (!r) return;
+    HR.istek = HR.istek.filter(o => o.pid !== p.pid).concat({ ...r, id: HVERI.yeniKod(), pid: p.pid, ad: ziAd(p), hepsi: !!msg.hepsi, tah: r.gun, yer: yer ? yer.id : '', ac: true });
+    ses('tik'); if (!HR.acik || HEKRAN.kenarda() || HEKRAN.bakilan() !== k.id) notify(`${ziAd(p)} yola çıkmak istiyor`, `${r.yerE.charAt(0).toLocaleUpperCase('tr') + r.yerE.slice(1)}. İzin vermek için haritayı aç (H).`); hrYay(); hrCiz();
+  } else if (msg.t === 'hr-vaz') { const n = HR.istek.length; HR.istek = HR.istek.filter(o => o.pid !== p.pid); if (HR.istek.length !== n) { hrYay(); hrCiz(); } }
+  else if (msg.t === 'hr-not') {
+    if (!m || hrSik(p, 'not', 400)) return; const y = HVERI.yaz(msg.m, HVERI.NOT_YAZI).trim(), eski = b.not.find(n => n.id === hrTemiz(msg.id) && n.pid === p.pid); if (!y) return;
+    if (eski) eski.m = y; else { if (b.not.filter(n => n.h === h).length >= HVERI.NOT_EN) return; b.not.push({ id: HVERI.yeniKod(), h, pid: p.pid, x: clamp(num(msg.x), 0, HRW), y: clamp(num(msg.y), 0, HRH), m: y }); } save(); hrYay(); hrCiz();
+  } else if (msg.t === 'hr-not-sil') { const id = hrTemiz(msg.id), n = b.not.length; b.not = b.not.filter(o => o.id !== id || o.pid !== p.pid); if (b.not.length !== n) { save(); hrYay(); hrCiz(); } }
+}
+function hrYolaCik(r, pidler) {                                           // onaylanan yolculuk; yürümesini DM başlatır
+  const k = hrMasa(), kim = pidler.filter(Boolean); if (!k || !kim.length) return; const b = hrB(k.id); hrYoldanAl(b, kim);
+  b.yol.push({ id: HVERI.yeniKod(), kim, p: r.p, gun: r.gun, t: 0, f: 0, kip: 'dur', yerE: r.yerE, yer: r.yer || '', ac: !!r.ac }); kim.forEach(pid => { b.p[pid] = r.p[0].slice(); }); save(); hrYay(); hrCiz();
+}
+function hrYoldanAl(b, kim) { b.yol.forEach(y => { y.kim = y.kim.filter(p => !kim.includes(p)); }); b.yol = b.yol.filter(y => y.kim.length); }
+function hrKarar(id, ok) {
+  const r = HR.istek.find(o => o.id === id), k = hrMasa(), p = r && net.players.get(r.pid); HR.istek = HR.istek.filter(o => o.id !== id); if (!r || !k) return;
+  if (p) send(p.conn, { t: 'hr-cevap', ok: ok ? 1 : 0, gun: r.gun, yerE: r.yerE }); if (!ok) { hrYay(); return hrCiz(); }
+  const b = hrB(k.id).p, a = r.p[0], yakin = o => hrVar(b, o.pid) && Math.hypot(b[o.pid][0] - a[0], b[o.pid][1] - a[1]) < 90; hrYolaCik(r, r.hepsi ? seated().filter(o => o.pid === r.pid || yakin(o)).map(o => o.pid) : [r.pid]);
+}
+function hrYolKomut(id, k) {
+  const m = hrMasa(), b = m && hrB(m.id), y = b && b.yol.find(o => o.id === id); if (!y) return;
+  if (k === 'gun' || k === 'hep') { if (y.kip === 'dur') y.dun = saatY().gun; y.kip = k; hrYuru(); } else if (k === 'dur') y.kip = 'dur'; else if (k === 'az' || k === 'cok') HYOL.gunDegis(y, k === 'cok' ? 1 : -1); else if (k === 'kal') b.yol = b.yol.filter(o => o !== y);
   save(); hrYay(); hrCiz();
 }
-function hrAl(msg) {                                                      // oyuncu: DM'den gelen yapı ve piyonlar (temizlenerek)
-  const y = msg.y && typeof msg.y === 'object' ? msg.y : {}, h = {};
-  Object.entries(y.h && typeof y.h === 'object' ? y.h : {}).slice(0, 80).forEach(([id, x]) => {
-    id = hrTemiz(id); if (!id || !x || typeof x !== 'object') return;
-    h[id] = { ad: short(x.ad, 40), ust: hrTemiz(x.ust), en: clamp(int(x.en), 1, 9000), boy: clamp(int(x.boy), 1, 9000), v: int(x.v),
-      n: (Array.isArray(x.n) ? x.n : []).slice(0, 80).filter(n => n && typeof n === 'object')
-        .map(n => ({ id: hrTemiz(n.id), x: clamp(num(n.x), 0, 1), y: clamp(num(n.y), 0, 1), ad: short(n.ad, 40), hedef: hrTemiz(n.hedef), kilit: n.kilit !== false })),
-      i: (Array.isArray(x.i) ? x.i : []).slice(0, HR_PING.enCok).filter(n => n && typeof n === 'object')
-        .map(n => ({ id: hrTemiz(n.id), x: clamp(num(n.x), 0, 1), y: clamp(num(n.y), 0, 1), m: short(n.m, HR_PING.yazi) })) };
+/* Yürüyüş: DM'de asıl hesap, oyuncuda aynı hesabın görüntüsü (DM durunca doğrusunu yollar) */
+function hrYuru() { if (HR.yolT) return; HR.yolZ = performance.now(); HR.yolT = setInterval(hrAdim, 40); }
+function hrAdim() {
+  const t = performance.now(), dt = Math.min(5, (t - HR.yolZ) / 1000), dm = hrDM(), k = dm && hrMasa(), b = k && hrB(k.id), l = dm ? (b ? b.yol : []) : (net.harita || {}).yol || []; HR.yolZ = t;
+  if (!l.some(y => y.kip !== 'dur')) { clearInterval(HR.yolT); HR.yolT = 0; tavHarita(); return; }
+  let d = false;
+  l.slice().forEach(y => {
+    if (y.kip === 'dur') return; const s = HYOL.adim(y, dt); if (!dm) return; const q = HYOL.yerde(y), son = HR.yolSon.get(y.id); y.kim.forEach(pid => { b.p[pid] = [q.x, q.y]; });
+    if (y.ac && (!son || s.gun || s.vardi || Math.hypot(son.x - q.x, son.y - q.y) > 18)) { HR.yolSon.set(y.id, q); if (HKARE.sisAc(k, q.x, q.y, 130, 1)) hrDegisti(k); }
+    if (s.gun) { const g = int(y.dun || saatY().gun) + s.gun; saatDegis(z => Math.max(z, g * 1440 + z % 1440)); y.dun = Math.max(g, saatY().gun); }   // yalnızca gün değişir, saat aynı kalır
+    if (s.vardi) { b.yol = b.yol.filter(o => o !== y); HR.yolSon.delete(y.id); ses('tik'); notify(`${y.kim.map(pid => net.players.get(pid)).filter(Boolean).map(ziAd).join(', ') || 'Yolcular'} vardı`, `${y.gun} günde, ${y.yerE}.`); }
+    if (s.gun || s.vardi || y.kip === 'dur') d = true;
   });
-  const p = {};
-  Object.entries(msg.p && typeof msg.p === 'object' ? msg.p : {}).forEach(([hid, m]) => {
-    hid = hrTemiz(hid); if (!h[hid] || !m || typeof m !== 'object') return;
-    p[hid] = {};
-    Object.entries(m).slice(0, 12).forEach(([s, xy]) => { s = cleanSeat(s); if (s && Array.isArray(xy)) p[hid][s] = [clamp(num(xy[0]), 0, 1), clamp(num(xy[1]), 0, 1)]; });
-  });
-  const ilk = !(net.harita && net.harita.kok);
-  net.harita = { kok: hrTemiz(y.kok), h, p };
-  if (HR.goster && !hrAcikMi(HR.goster)) HR.goster = net.harita.kok;     // girdiği şehir kilitlendiyse ülkeye döner
-  if (ilk && net.harita.kok) notify('DM bir harita paylaştı', 'Çubuğundaki "Harita" ile açılır (H).');
-  hrCiz();
+  if (d) { save(); hrYay(); hrCiz(); } else { if (!HR.masaZ || t - HR.masaZ > 250) { HR.masaZ = t; if (!ustAcik()) tavHarita(); } HEKRAN.uyan(); }
 }
-function hrParcaAl(msg) {                                                 // oyuncu: resim parçaları birleşince haritaya konur
-  const id = hrTemiz(msg.id), n = clamp(int(msg.n), 1, 100), i = int(msg.i), v = int(msg.v);
-  if (!id || i < 0 || i >= n || typeof msg.d !== 'string' || msg.d.length > HR_PARCA) return;
-  let b = HR.parca.get(id);
-  if (!b || b.v !== v || b.n !== n) HR.parca.set(id, b = { v, n, p: new Array(n), say: 0 });
-  if (!b.p[i]) { b.p[i] = msg.d; b.say++; }
-  if (b.say < n) return;
-  HR.parca.delete(id);
-  const d = b.p.join('');
-  if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d)) { HR.resim.set(id, { v, d }); hrCiz(); }
-}
-const hrSende = () => { const o = {}; HR.resim.forEach((r, id) => { o[id] = r.v; }); return o; };   // oyuncu: elindeki resimlerin sürümleri
-function hrSifirla() { HR.resim.clear(); HR.parca.clear(); net.harita = null; HR.goster = ''; HR.menu = ''; HR.yeni = null; HR.ping = []; HR.isForm = null; hrCiz(); }   // masadan çıkınca (oyuncu)
 
-/* ───────── İşaretler ───────── */
-const hrPingSure = k => (k.m ? HR_PING.yazili : HR_PING.sure);
-function hrPingKoy(k) {                                                   // geçici işaret bu ekranda belirir; k: { s koltuk, h harita, x, y, m yazı }
-  if (!k.s || !hrY().h[k.h]) return;
-  HR.ping = HR.ping.filter(o => o.s !== k.s || (k.s === 'dm' && o.m));    // herkesin bir işareti olur; DM'in yazılı olanları birikebilir
-  while (HR.ping.length >= 30) HR.ping.shift();
-  k.t0 = performance.now(); HR.ping.push(k);
-  setTimeout(() => { if (HR.ping.includes(k)) { HR.ping = HR.ping.filter(o => o !== k); hrIsCiz(); } }, hrPingSure(k));
-  hrIsCiz();
-  if (k.s === meSeat()) return;
-  ses('tik');
-  if (!hrPingGorunur(k) && k.t0 - (HR.pingHaber.get(k.s) || -1e9) > HR_PING.sure) {   // ne camda ne masadaki haritada görünüyor: haber (kişi başına 5 sn'de bir)
-    HR.pingHaber.set(k.s, k.t0);
-    notify(`${hrPingAd(k.s)} haritada bir yeri gösterdi`, `${hrY().h[k.h].ad}${k.m ? ': ' + k.m : ''}`);
-  }
+/* ───────── Oyuncu: DM'den gelen ───────── */
+function hrAl(msg) {
+  const once = net.harita, y = HVERI.temiz(msg); net.harita = y; if (!y.ist) HR.ben = null;
+  Object.keys(y.h).forEach(id => { const m = HR.m.get(id) || { id }; Object.assign(m, y.h[id]); HR.m.set(id, m); }); const giden = [...HR.m.keys()].filter(id => !hrVar(y.h, id));
+  giden.forEach(id => { HR.m.delete(id); HR.kare.delete(id); HR.resim.delete(id); }); HR.cvSira = HR.cvSira.filter(m => HR.m.has(m.id));
+  if (!hrVar(y.h, HR.goster)) HR.goster = y.kok;
+  if (HR.acik && (giden.includes(HEKRAN.bakilan()) || (!HEKRAN.bakilan() && y.kok))) { giden.forEach(HEKRAN.unut); hrYukle(HR.goster).then(m => HEKRAN.git(m)); }   // girdiği şehir kapandıysa ülkeye döner
+  if (y.kok && !(once && once.kok)) notify('DM bir harita paylaştı', 'Çubuğundaki "Harita" ile açılır (H).');
+  if (y.yol.some(o => o.kip !== 'dur')) hrYuru(); hrCiz();
 }
-function hrPingYer(k, id) {                                               // işaretin "id" haritasındaki yeri: aynı haritaysa kendisi, alttaki bir şehirdeyse o şehrin noktası, değilse null
+function hrKareAl(msg) {
+  const id = hrTemiz(msg.id); if (!HVERI.kareGecerli(msg) || !hrVar(hrY().h, id)) return;
+  const l = HR.kare.get(id) || []; HR.kare.set(id, l); l[msg.i] = { v: msg.v, d: msg.d }; const m = HR.m.get(id);
+  if (m && m.cv) hrKareKoy(m, msg.i); else if (id === HR.goster || id === hrY().kok) hrCv(m);
+  clearTimeout(HR.mt); HR.mt = setTimeout(hrMasaResmi, 400);
+}
+function hrKareKoy(m, i) { const k = (HR.kare.get(m.id) || [])[i]; if (k) HR.koy = HR.koy.then(() => (m.cv ? HKARE.koy(m.cv, i, k.d) : 0)).then(() => HEKRAN.ciz()).catch(() => { /* bozuk kare atlanır */ }); }
+function hrCv(m) {                                                        // haritanın büyük tuvali yalnızca bakılan son üç haritada durur (her biri 14 MB)
+  if (!m) return Promise.resolve(null); HR.cvSira = HR.cvSira.filter(o => o !== m).concat(m); while (HR.cvSira.length > 3) { const o = HR.cvSira.shift(); o.cv = null; }
+  if (!m.cv) { m.cv = HKARE.bosTuval(); for (let i = 0; i < HVERI.KN; i++) hrKareKoy(m, i); } return Promise.resolve(m);
+}
+function hrMasaResmi() { HR.koy.then(() => { [HR.goster, hrY().kok].forEach(id => { const m = HR.m.get(id); if (m && m.cv && HR.kare.has(id)) { const d = HKARE.masa(m.cv); HR.resim.set(id, { v: HVERI.ozet(d), d }); } }); tavHarita(); }); }   // hanın masasındaki kâğıt
+const hrSende = () => { const o = {}; HR.kare.forEach((l, id) => { o[id] = Array.from({ length: HVERI.KN }, (_, i) => (l[i] ? l[i].v : 0)); }); return o; };   // elindeki karelerin sürümleri
+function hrTahAl(msg) {
+  const r = msg.r && typeof msg.r === 'object' ? msg.r : null; if (!HR.sordu) return; HR.sordu = false; if (!r) return HEKRAN.de('Zaten oradasın.');
+  const y = HVERI.yolTemiz([{ ...r, id: 'soru' }])[0]; if (y) HEKRAN.sorGeldi({ p: y.p, gun: y.gun, yerE: y.yerE, deniz: !!r.deniz, hepsi: true, x: clamp(num(r.x), 0, HRW), y: clamp(num(r.y), 0, HRH) });
+}
+function hrCevapAl(msg) { const e = short(msg.yerE, 60).replace(/^./, c => c.toLocaleUpperCase('tr')); ses('tik'); notify(msg.ok ? 'DM izin verdi' : 'DM şimdilik olmaz dedi', msg.ok ? `${e} gidiyorsunuz, ${clamp(int(msg.gun), 1, 99)} günlük yol.` : e ? `${e} gitmek istemiştin.` : ''); }
+function hrSifirla() {                                                    // masadan çıkınca ya da rol değişince; DM'in haritaları depoda durur
+  hrYaz(); clearTimeout(HR.bek); HR.bek = 0; if (HR.acik) hrAc(false); HEKRAN.durum.m = HEKRAN.durum.u = null;
+  HR.m.clear(); HR.kare.clear(); HR.resim.clear(); HR.hav = new Set(); HR.kirli.clear(); HR.cvSira = []; HR.ping = []; HR.istek = []; HR.ben = null; HR.goster = HR.dkKoy = HR.yok = HR.igne = ''; net.harita = null;
+}
+
+/* ───────── İşaretler (bir yeri göstermek): 5 sn görünür, herkesin bir tanesi olur ───────── */
+function hrPingKoy(k) {                                                   // k: { s koltuk, h harita, x, y (0–1) }
+  if (!k.s || !hrAcikMi(k.h)) return;
+  HR.ping = HR.ping.filter(o => o.s !== k.s); while (HR.ping.length >= 20) HR.ping.shift();
+  k.t0 = performance.now(); HR.ping.push(k); setTimeout(() => { if (HR.ping.includes(k)) { HR.ping = HR.ping.filter(o => o !== k); hrPingCiz(); } }, HR_PING.sure); hrPingCiz();
+  if (k.s === meSeat()) return; ses('tik');
+  if (!hrPingGorunur(k) && k.t0 - (HR.pingHaber.get(k.s) || -1e9) > HR_PING.sure) { HR.pingHaber.set(k.s, k.t0); notify(`${hrPingAd(k.s)} haritada bir yeri gösterdi`, hrY().h[k.h].ad); }   // kişi başına 5 sn'de bir haber
+}
+function hrPingCiz() { cbDisBak(); tavHarita(); HEKRAN.uyan(); }
+function hrPingYer(k, id) {                                               // işaretin "id" haritasındaki yeri: içindeki bir şehirdeyse o şehrin yeri, değilse null
   const Y = hrY(); let h = k.h, yer = { x: k.x, y: k.y, ad: '' };
-  for (let i = 0; h !== id; i++) {
-    const n = i < 20 && hrNokta(h); if (!n) return null;
-    yer = { x: n.x, y: n.y, ad: n.ad }; h = Y.h[h].ust;
-  }
+  for (let i = 0; h !== id; i++) { const n = i < 20 && hrNokta(h); if (!n) return null; yer = { x: n.x / HRW, y: n.y / HRH, ad: n.ad }; h = Y.h[h].ust; }
   return yer;
 }
-function hrPingGorunur(k) {                                               // işaret şu an ekranda mı: harita camında ya da masadaki haritanın üstünde
-  if (mode !== 'table') return false;
-  if (HR.acik) return !!hrPingYer(k, HR.goster);
-  if (svAcik() || povTek()) return false;
-  const el = $$('#tvPing .hr-ping')[HR.ping.filter(o => hrPingYer(o, tav.hrMasa && tav.hrMasa.id)).indexOf(k)];
-  if (!el) return false;
-  const r = el.getBoundingClientRect();
-  return r.left > 0 && r.top > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+function hrPingGorunur(k) {                                               // şu an ekranda mı: haritada ya da masadaki kâğıtta
+  if (mode !== 'table') return false; if (HR.acik) return !!hrPingYer(k, HEKRAN.bakilan()); if (svAcik() || povTek()) return false;
+  const el = $$('#tvPing .hr-ping')[HR.ping.filter(o => hrPingYer(o, tav.hrMasa && tav.hrMasa.id)).indexOf(k)]; if (!el) return false;
+  const r = el.getBoundingClientRect(); return r.left > 0 && r.top > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
 }
-function hrPingEl(k, yer, stil) {
-  const ad = k.m || hrPingAd(k.s) + (yer.ad ? ': ' + yer.ad : '');
-  return `<div class="hr-ping${yer.x < 0.15 ? ' sol' : yer.x > 0.85 ? ' sag' : ''}${yer.y > 0.85 ? ' yukari' : ''}" style="${stil};--g:${camOf(k.s)};--sure:${hrPingSure(k)}ms;--yas:${Math.round(k.t0 - performance.now())}ms"><i></i><i></i><span>${esc(ad)}</span></div>`;
-}
+const hrPingEl = (k, yer, stil) => `<div class="hr-ping${yer.x < 0.15 ? ' sol' : yer.x > 0.85 ? ' sag' : ''}${yer.y > 0.85 ? ' yukari' : ''}" style="${stil};--g:${camOf(k.s)};--sure:${HR_PING.sure}ms;--yas:${Math.round(k.t0 - performance.now())}ms"><i></i><i></i><span>${esc(hrPingAd(k.s) + (yer.ad ? ': ' + yer.ad : ''))}</span></div>`;
 const hrPingAd = s => (s === 'dm' ? 'DM' : (hrKim(s) || { ad: 'Biri' }).ad);
-function hrPingYay(k, haric) {                                            // DM → oyuncular (işareti koyan hariç; kilitli haritanınki gitmez)
-  if (store.net.role !== 'dm' || !hrAcikMi(k.h)) return;
-  net.players.forEach(o => { if (o !== haric) send(o.conn, { t:'hr-ping', s: k.s, h: k.h, x: k.x, y: k.y, m: k.m }); });
-}
-function hrPingAl(msg) {                                                  // oyuncu: DM'den gelen işaret (temizlenerek)
-  const s = cleanSeat(msg.s), h = hrTemiz(msg.h);
-  if (!s || s === meSeat() || !hrAcikMi(h)) return;
-  hrPingKoy({ s, h, x: clamp(num(msg.x), 0, 1), y: clamp(num(msg.y), 0, 1), m: s === 'dm' ? short(msg.m, HR_PING.yazi) : '' });
-}
-function hrPingAt(x, y, m = '') {                                         // sen bir yeri gösterdin
-  const h = HR.goster, k = { s: meSeat(), h, x, y, m };
-  if (!hrY().h[h]) return;
-  const son = HR.ping.find(o => o.s === k.s && !o.m);
-  if (!m && son && performance.now() - son.t0 < HR_PING.ara) return;       // çift tıklama iki işaret sayılmasın
-  hrPingKoy(k);
-  if (store.net.role === 'dm') hrPingYay(k);
-  else if (store.net.role === 'player') send(net.conn, { t:'hr-ping', h, x, y });
-}
-function hrIsHTML(id) {                                                   // haritanın işaretleri: kalıcılar ve o anki geçiciler
-  const h = hrY().h[id], dm = hrDM();
-  if (!h) return '';
-  const yer = o => `left:${(o.x * 100).toFixed(2)}%;top:${(o.y * 100).toFixed(2)}%`, yan = o => (o.x < 0.15 ? ' sol' : o.x > 0.85 ? ' sag' : '');
-  return (h.i || []).map(o => {
-    const ic = `<svg class="ic"><use href="#i-pin"/></svg>${o.m ? `<span>${esc(o.m)}</span>` : ''}`, st = `style="${yer(o)};--g:${camOf('dm')}"`;
-    return dm ? `<button class="hr-isaret${yan(o)}${HR.isForm && HR.isForm.id === o.id ? ' sec' : ''}" data-act="hr-is-ac" data-id="${esc(o.id)}" ${st} title="Düzenle ya da sil" aria-label="İşaret${o.m ? ': ' + esc(o.m) : ''}, düzenle">${ic}</button>`
-      : `<div class="hr-isaret${yan(o)}" ${st}>${ic}</div>`;
-  }).join('') + HR.ping.map(k => { const p = hrPingYer(k, id); return p ? hrPingEl(k, p, yer(p)) : ''; }).join('');
-}
-function hrIsCiz() {                                                      // yalnızca işaret katmanı, masadaki harita ve düğmenin ışığı
-  const el = $('#hrIsaretler');
-  if (el) el.innerHTML = hrIsHTML(HR.goster);
-  cbDisBak(); tavHarita();
-}
-function hrIsKoy() {                                                      // DM: formdaki işareti koyar ya da değiştirir
-  const f = HR.isForm, h = f && hrY().h[f.h]; if (!h) return;
-  const m = short(f.m.trim(), HR_PING.yazi), eski = f.id && (h.i || []).find(o => o.id === f.id);
-  if (f.kalici) {
-    if (eski) eski.m = m;
-    else if ((h.i || []).length >= HR_PING.enCok) { notify(`Bir haritada en çok ${HR_PING.enCok} kalıcı işaret`, 'Önce birini sil.'); return; }
-    else (h.i = h.i || []).push({ id: hrYeniId(), x: f.x, y: f.y, m });
-  } else if (eski) h.i = h.i.filter(o => o !== eski);
-  HR.isForm = null;
-  if (!f.id) HR.isKalici = f.kalici;
-  if (f.kalici || eski) { save(); hrYay(); }
-  if (!f.kalici) hrPingAt(f.x, f.y, m);
-  hrCiz();
+function hrPingYay(k, haric) { if (store.net.role === 'dm' && HR.hav.has(k.h)) net.players.forEach(o => { if (o !== haric) send(o.conn, { t: 'hr-ping', s: k.s, h: k.h, x: k.x, y: k.y }); }); }
+function hrPingAl(msg) { const s = cleanSeat(msg.s), h = hrTemiz(msg.h); if (s && s !== meSeat() && hrAcikMi(h)) hrPingKoy({ s, h, x: clamp(num(msg.x), 0, 1), y: clamp(num(msg.y), 0, 1) }); }
+function hrPingAt(h, x, y) {
+  if (!hrAcikMi(h)) return HEKRAN.de('Oyuncular bu haritayı görmüyor. Önce masaya aç.');
+  const k = { s: meSeat(), h, x: clamp(x, 0, 1), y: clamp(y, 0, 1) }, son = HR.ping.find(o => o.s === k.s); if (son && performance.now() - son.t0 < HR_PING.ara) return;   // çift tıklama iki işaret sayılmasın
+  hrPingKoy(k); if (store.net.role === 'dm') hrPingYay(k); else if (store.net.role === 'player') send(net.conn, { t: 'hr-ping', h, x: k.x, y: k.y });
 }
 
 /* ───────── Görünüm ───────── */
-function hrPiyonlar(h) {                                                  // { koltuk: [x, y] }
-  const Y = hrY();
-  if (!hrDM()) return Y.p[h] || {};
-  const out = {};
-  Object.entries(Y.p[h] || {}).forEach(([pid, xy]) => { const o = net.players.get(pid); if (o && !o.left) out[o.seat] = xy; });
-  return out;
+function hrPiyonlar(h) {                                                  // { koltuk: [x, y] } (0–1): hanın masasındaki piyonlar
+  if (!hrDM()) { const o = { ...((net.harita || { p: {} }).p[h] || {}) }; if (h === hrY().kok) net.harita.yol.forEach(y => { const q = HYOL.yerde(y); y.kim.forEach(s => { o[s] = [q.x / HRW, q.y / HRH]; }); }); return o; }
+  const o = {}; Object.entries(hrYerler(h)).forEach(([pid, q]) => { const s = hrKol(pid); if (s) o[s] = [q[0] / HRW, q[1] / HRH]; }); return o;
 }
-function hrKim(s) {                                                       // koltuğun adı ve küçük portresi
-  if (s === meSeat() && !hrDM()) { const c = ownChar(); return { ad: c.name.trim() || myName(), yuz: c.portrait || '' }; }
-  if (store.net.role === 'dm') { const o = seated().find(x => x.seat === s); return o ? { ad: (o.char && o.char.name.trim()) || o.name, yuz: o.face || '' } : null; }
-  const r = net.roster.find(x => x.id === s); return r ? { ad: r.char || r.name, yuz: net.faces.get(s) || '' } : null;
+function hrKim(s) {                                                       // koltuğun adı
+  if (s === meSeat() && !hrDM()) return { ad: ownChar().name.trim() || myName() };
+  if (store.net.role === 'dm') { const o = seated().find(x => x.seat === s); return o ? { ad: ziAd(o) } : null; }
+  const r = net.roster.find(x => x.id === s); return r ? { ad: r.char || r.name } : null;
 }
 const hrBenim = () => (store.net.role === 'player' && net.mySeat ? net.mySeat : '');
-function hrPiyonHTML(s, xy, cep) {
-  const k = hrKim(s) || { ad: '?', yuz: '' }, ben = s === hrBenim(), oyna = ben || store.net.role === 'dm';
-  const ic = '<svg viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="7" r="5.2"/><path d="M12 13.2c-4.9 0-8 3.6-8 8.3v6.2a2.3 2.3 0 0 0 2.3 2.3h11.4a2.3 2.3 0 0 0 2.3-2.3v-6.2c0-4.7-3.1-8.3-8-8.3z"/></svg>';
-  const yer = xy ? ` style="left:${(xy[0] * 100).toFixed(2)}%;top:${(xy[1] * 100).toFixed(2)}%;--g:${camOf(s)}"` : ` style="--g:${camOf(s)}"`;
-  return `<span class="hr-piyon${ben ? ' ben' : ''}${oyna ? ' oyna' : ''}${cep ? ' cep' : ''}" data-koltuk="${esc(s)}"${yer} title="${esc(k.ad)}${ben ? (cep ? ': piyonunu haritaya sürükle' : ': sürükleyip taşı') : oyna ? ': sürükleyip taşıyabilirsin' : ''}">${ic}</span>`;
+const hrRenk = s => getComputedStyle(document.documentElement).getPropertyValue((camOf(s).match(/--[\w-]+/) || ['--g-kobalt'])[0]).trim() || '#4b7bec';
+function hrCiz() {                                                        // masadaki kâğıt, çubuk ve açık harita ekranı tazelenir (her yerden çağrılır)
+  dbYenile(); cbDisBak(); if (HR.acik && mode !== 'table') return hrAc(false);
+  if (hrDM() && hrS().masada && !HR.hav.size && !HR.is && !HR.bek && HR.yok !== hrS().masada) hrDurt(300);   // açılışta masadaki harita depodan gelir
+  tavHarita(); if (HR.acik) HEKRAN.ciz(1);
 }
-function hrCiz() {
-  dbYenile();
-  const pano = $('#hrPano');
-  const Y = hrY();
-  tavHarita();                                                            // masadaki harita ve piyonlar (BÖLÜM 11b), cam kapalıyken de
-  cbDisBak();
-  if (!pano) return;
-  pano.hidden = !HR.acik || mode !== 'table';
-  if (pano.hidden) return;
-  const yazilan = $('#hrYeniAd') ? $('#hrYeniAd').value : '';            // ağdan bir şey gelip yeniden çizilince yazılan kaybolmasın
-  if (!HR.goster || !Y.h[HR.goster] || (!hrDM() && !hrAcikMi(HR.goster))) HR.goster = Y.kok;
-  const id = HR.goster, h = Y.h[id], dm = hrDM(), r = id && HR.resim.get(id);
-  if (HR.isForm && (HR.isForm.h !== id || !dm)) HR.isForm = null;         // başka haritaya geçildi
-  if (HR.zid !== id) { HR.zid = id; HR.zoom = 1; HR.kay = [0, 0]; }      // başka haritaya geçince bütünü görünür
-  pano.classList.toggle('buyuk', HR.buyuk);
-  pano.classList.toggle('yakin', HR.zoom > 1.001);
-  pano.classList.toggle('ekle', (HR.ekle || HR.isaretle || !!HR.dkKoy) && !!h);
-  hrYerlestir();
-  const piy = h ? hrPiyonlar(id) : {}, ben = hrBenim(), cep = ben && h && hrAcikMi(id) && !piy[ben];
-  const nk = h && hrNokta(id);
-  const bas = `<header class="hr-bas">
-      ${h && h.ust ? '<button class="btn icon" data-act="hr-geri" title="Üstteki haritaya dön" aria-label="Üstteki haritaya dön"><svg class="ic"><use href="#i-geri"/></svg></button>' : ''}
-      <h2>${esc(h ? h.ad : 'Harita')}${nk && dm ? `<small>${nk.kilit ? 'kilitli: oyuncular giremez' : 'açık'}</small>` : ''}</h2>
-      ${cep ? `<span class="hr-cep">Piyonun ${hrPiyonHTML(ben, null, true)}</span>` : ''}
-      <span class="hr-dugmeler">
-        ${dm && h ? `<button class="btn sm${HR.ekle ? ' on' : ''}" data-act="hr-ekle" aria-pressed="${HR.ekle}" title="Haritaya bas: oraya bir şehir (ya da yer) koy"><svg class="ic"><use href="#i-plus"/></svg>Şehir ekle</button>
-          <button class="btn sm${HR.isaretle ? ' on' : ''}" data-act="hr-isaretle" aria-pressed="${HR.isaretle}" title="Haritaya bas: oraya yazılı bir işaret koy (geçici ya da kalıcı)"><svg class="ic"><use href="#i-pin"/></svg>İşaret</button>` : ''}
-        ${dm ? `<button class="btn sm" data-act="hr-yukle" title="${h ? 'Bu haritanın resmini değiştir' : 'Ülke haritası yükle'}"><svg class="ic"><use href="#i-harita"/></svg>${h ? 'Değiştir' : 'Yükle'}</button>` : ''}
-        ${h ? `<button class="btn icon${store.hrMasa !== false ? ' on' : ''}" data-act="hr-masa" aria-pressed="${store.hrMasa !== false}" title="${store.hrMasa !== false ? 'Haritayı masadan kaldır' : 'Haritayı masaya ser'} (yalnızca sende)" aria-label="Haritayı masada göster"><svg class="ic"><use href="#i-table"/></svg></button>` : ''}
-        ${h ? `<button class="btn icon" data-act="hr-buyut" title="${HR.buyuk ? 'Küçült (Esc)' : 'Ekran boyunda aç'}" aria-label="${HR.buyuk ? 'Küçült' : 'Büyüt'}"><svg class="ic"><use href="#i-${HR.buyuk ? 'shrink' : 'expand'}"/></svg></button>` : ''}
-        <button class="btn icon" data-act="hr-kapat" title="Haritayı kapat" aria-label="Haritayı kapat"><svg class="ic"><use href="#i-x"/></svg></button>
-      </span></header>`;
-  let govde;
-  if (!h) govde = `<div class="hr-bos">${dm ? `<p><b>Ülke haritanı yükle.</b> Sonra haritada şehirleri işaretleyip her birine şehrin haritasını koyabilirsin; şehirler kilitli başlar, sen açınca oyuncular girer.</p>
-      <button class="btn accent" data-act="hr-yukle"><svg class="ic"><use href="#i-harita"/></svg>Harita yükle</button>` : '<p>DM henüz harita paylaşmadı.</p>'}</div>`;
-  else if (!r) govde = `<div class="hr-bos"><p>${dm ? 'Harita açılıyor…' : 'Harita geliyor…'}</p></div>`;
-  else {
-    const noktalar = (h.n || []).map(n => `<button class="hr-nokta${n.kilit ? ' kilit' : ''}${n.hedef ? '' : ' bos'}${HR.menu === n.id ? ' sec' : ''}" data-act="hr-nokta" data-id="${esc(n.id)}"
-        style="left:${(n.x * 100).toFixed(2)}%;top:${(n.y * 100).toFixed(2)}%" title="${esc(n.ad)}${n.kilit ? ' (kilitli)' : n.hedef ? ': girmek için bas' : ''}"><svg class="ic"><use href="#i-${n.kilit ? 'kilit' : 'konum'}"/></svg><span>${esc(n.ad)}</span></button>`).join('');
-    const piyonlar = Object.entries(piy).map(([s, xy]) => hrPiyonHTML(s, xy, false)).join('');
-    let menu = '';
-    const mn = dm && HR.menu && (h.n || []).find(n => n.id === HR.menu);
-    const yan = n => (n.x < 0.22 ? ' sol' : n.x > 0.78 ? ' sag' : '') + (n.y > 0.55 ? ' yukari' : '');   // kenara yakınsa içe doğru açılır
-    if (mn) menu = `<div class="hr-menu${yan(mn)}" style="left:${(mn.x * 100).toFixed(2)}%;top:${(mn.y * 100).toFixed(2)}%" role="menu">
-        <b>${esc(mn.ad)}</b>
-        ${mn.hedef ? `<button class="btn sm" data-act="hr-gir" data-id="${esc(mn.id)}"><svg class="ic"><use href="#i-kapi"/></svg>Haritasına gir</button>` : ''}
-        <button class="btn sm${mn.kilit ? ' accent' : ''}" data-act="hr-kilit" data-id="${esc(mn.id)}"><svg class="ic"><use href="#i-${mn.kilit ? 'konum' : 'kilit'}"/></svg>${mn.kilit ? 'Kilidi aç: oyuncular girsin' : 'Kilitle'}</button>
-        <button class="btn sm" data-act="hr-yukle" data-id="${esc(mn.id)}"><svg class="ic"><use href="#i-harita"/></svg>${mn.hedef ? 'Şehir haritasını değiştir' : 'Şehir haritası yükle'}</button>
-        <button class="btn sm${HR.sil === mn.id ? ' bad' : ''}" data-act="hr-sil" data-id="${esc(mn.id)}"><svg class="ic"><use href="#i-x"/></svg>${HR.sil === mn.id ? 'Emin misin? Sil' : 'Sil'}</button></div>`;
-    const form = dm && HR.yeni ? `<form class="hr-form${yan({ x: HR.yeni[0], y: HR.yeni[1] })}" id="hrForm" style="left:${(HR.yeni[0] * 100).toFixed(2)}%;top:${(HR.yeni[1] * 100).toFixed(2)}%">
-        <input id="hrYeniAd" maxlength="40" placeholder="Şehrin adı" aria-label="Şehrin adı" autocomplete="off">
-        <button class="btn sm accent" type="submit">Koy</button><button class="btn sm" type="button" data-act="hr-iptal">Vazgeç</button></form>` : '';
-    const isf = HR.isForm, isForm = !isf ? '' : `<form class="hr-form hr-isform${yan(isf)}" id="hrIsForm" style="left:${(isf.x * 100).toFixed(2)}%;top:${(isf.y * 100).toFixed(2)}%">
-        <input id="hrIsYazi" maxlength="${HR_PING.yazi}" placeholder="Yazı (istersen)" aria-label="İşaretin yazısı" autocomplete="off" value="${esc(isf.m)}">
-        <div role="group" aria-label="Ne kadar dursun">
-          <button class="btn sm${isf.kalici ? ' on' : ''}" type="button" data-act="hr-is-tur" data-k="1" aria-pressed="${isf.kalici}" title="Sen silene kadar haritada durur">Kalıcı</button>
-          <button class="btn sm${isf.kalici ? '' : ' on'}" type="button" data-act="hr-is-tur" data-k="" aria-pressed="${!isf.kalici}" title="${HR_PING.yazili / 1000} saniye görünür, silikleşip kaybolur">Geçici</button></div>
-        <div><button class="btn sm accent" type="submit">${isf.id ? 'Kaydet' : 'Koy'}</button>
-          ${isf.id ? '<button class="btn sm" type="button" data-act="hr-is-sil">Sil</button>' : ''}
-          <button class="btn sm" type="button" data-act="hr-iptal">Vazgeç</button></div></form>`;
-    govde = `<div class="hr-govde" id="hrGovde"><div class="hr-sahne" id="hrSahne" data-oran="${(h.en / h.boy).toFixed(4)}">
-        <img src="${r.d}" alt="${esc(h.ad)}" draggable="false">${noktalar}${dkPinler(id)}${piyonlar}<div class="hr-isaretler" id="hrIsaretler">${hrIsHTML(id)}</div>${menu}${form}${isForm}</div>
-        <div class="hr-zoom"><button class="btn icon" data-act="hr-yakin" title="Yakınlaştır (tekerlek de olur)" aria-label="Haritayı yakınlaştır"><svg class="ic"><use href="#i-plus"/></svg></button>
-          <button class="btn icon" data-act="hr-uzak" title="Uzaklaştır" aria-label="Haritayı uzaklaştır"><svg class="ic"><use href="#i-minus"/></svg></button></div></div>`;
-  }
-  pano.innerHTML = bas + govde + '<span class="hr-boyut" title="Büyüt / küçült" aria-hidden="true"></span>';
-  hrSigdir();
-  const f = $('#hrYeniAd'); if (f) { f.value = yazilan; f.focus(); }
-  const iy = $('#hrIsYazi'); if (iy) { iy.focus(); iy.setSelectionRange(iy.value.length, iy.value.length); }
-  if (dm && id && !r && h) hrResim(id).then(k => { if (k) hrCiz(); });    // DM'de resim kalıcı depodan gelir
-}
-function hrSigdir() {                                                     // resmi oranını bozmadan camın içine sığdır, yakınlık ve kaymayla yerleştir
-  const g = $('#hrGovde'), s = $('#hrSahne');
-  if (!g || !s) return;
-  const o = num(s.dataset.oran) || 1, W = g.clientWidth, H = g.clientHeight;
-  const w = Math.min(W, H * o) * HR.zoom, h = w / o;
-  const mx = Math.max(0, (w - W) / 2), my = Math.max(0, (h - H) / 2);    // harita camın dışına kaçmasın
-  HR.kay = [clamp(HR.kay[0], -mx, mx), clamp(HR.kay[1], -my, my)];
-  s.style.width = w + 'px'; s.style.height = h + 'px';
-  s.style.left = (W - w) / 2 + HR.kay[0] + 'px'; s.style.top = (H - h) / 2 + HR.kay[1] + 'px';
-}
-function hrZum(z, cx, cy) {                                               // yakınlık; (cx, cy) ekrandaki nokta yerinde kalır (yoksa camın ortası)
-  const g = $('#hrGovde'), s = $('#hrSahne');
-  if (!g || !s) return;
-  z = clamp(z, 1, HR_ZUM.en);
-  const gr = g.getBoundingClientRect(), sr = s.getBoundingClientRect();
-  if (cx == null) { cx = gr.left + gr.width / 2; cy = gr.top + gr.height / 2; }
-  const fx = (cx - sr.left) / sr.width, fy = (cy - sr.top) / sr.height;
-  const o = num(s.dataset.oran) || 1, W = g.clientWidth, H = g.clientHeight, w = Math.min(W, H * o) * z, h = w / o;
-  HR.kay = [cx - gr.left - fx * w - (W - w) / 2, cy - gr.top - fy * h - (H - h) / 2];
-  HR.zoom = z; $('#hrPano').classList.toggle('yakin', z > 1.001); hrSigdir();
-}
-function hrYerlestir() {                                                  // camın yeri ve boyu (tavernanın alanının yüzdesi; bu tarayıcıda saklanır)
-  const pano = $('#hrPano'), y = store.hrPano || (store.hrPano = { x: 28, y: 5, w: 44, h: 60 });
-  if (HR.buyuk) { pano.style.cssText = ''; return; }
-  pano.style.left = y.x + '%'; pano.style.top = y.y + '%'; pano.style.width = y.w + '%'; pano.style.height = y.h + '%';
-}
-function hrAc(ac) { HR.acik = ac; if (!ac) { HR.buyuk = false; HR.ekle = false; HR.isaretle = false; HR.isForm = null; HR.menu = ''; HR.yeni = null; } hrCiz(); }
-function hrGir(nid) {
-  const b = hrNoktaBul(nid); if (!b) return;
-  const n = b.n, Y = hrY();
-  if (!n.hedef || !Y.h[n.hedef]) { notify(`${n.ad || 'Bu şehir'}: haritası yok`, hrDM() ? 'Noktaya bas, "Şehir haritası yükle".' : 'DM yükleyince girebilirsin.'); return; }
-  if (!hrDM() && !hrAcikMi(n.hedef)) { notify(`${n.ad || 'Bu şehir'} kilitli`, 'DM açınca girebilirsin.'); return; }
-  HR.goster = n.hedef; HR.menu = ''; HR.yeni = null; HR.ekle = false; hrCiz();
-  if (!hrDM() && !HR.resim.has(n.hedef)) send(net.conn, { t:'hresim-iste', id: n.hedef });   // resmi gelmediyse iste
-}
-function hrPiyonKoy(s, x, y) {
-  const Y = hrY(), h = HR.goster;
-  if (!h || !Y.h[h]) return;
-  if (store.net.role === 'dm') {
-    const o = seated().find(p => p.seat === s); if (!o) return;
-    (Y.p[h] = Y.p[h] || {})[o.pid] = [x, y]; save(); hrYay();
-  } else if (store.net.role === 'player' && s === hrBenim()) {
-    (Y.p[h] = Y.p[h] || {})[s] = [x, y];                                  // hemen görünsün; DM onaylayıp herkese yayar
-    send(net.conn, { t:'piyon', h, x, y });
-  }
-  hrCiz();
-}
-Object.assign(ACTIONS, {
-  'hr-ac': () => hrAc(!HR.acik),
-  'hr-kapat': () => hrAc(false),
-  'hr-buyut': () => { HR.buyuk = !HR.buyuk; hrCiz(); },
-  'hr-masa': () => { store.hrMasa = store.hrMasa === false; save(); hrCiz(); },
-  'hr-yakin': () => hrZum(HR.zoom * HR_ZUM.adim),
-  'hr-uzak': () => hrZum(HR.zoom / HR_ZUM.adim),
-  'hr-geri': () => { const h = hrY().h[HR.goster]; if (h && h.ust) { HR.goster = h.ust; HR.menu = ''; HR.yeni = null; hrCiz(); } },
-  'hr-yukle': b => hrYukle(b.dataset.id || (hrNokta(HR.goster) || {}).id || ''),
-  'hr-ekle': () => { HR.ekle = !HR.ekle; HR.isaretle = false; HR.isForm = null; HR.yeni = null; HR.menu = ''; hrCiz(); if (HR.ekle) notify('Şehir koymak için haritaya bas', 'Adını yaz, "Koy"a bas. Sonra noktaya basıp şehrin haritasını yükle.'); },
-  'hr-iptal': () => { HR.yeni = null; HR.isForm = null; hrCiz(); },
-  'hr-isaretle': () => { HR.isaretle = !HR.isaretle; HR.ekle = false; HR.isForm = null; HR.yeni = null; HR.menu = ''; hrCiz(); if (HR.isaretle) notify('İşaret koymak için haritaya bas', 'Yazısını yaz, kalıcı mı geçici mi olacağını seç.'); },
-  'hr-is-ac': b => { const o = ((hrY().h[HR.goster] || {}).i || []).find(q => q.id === b.dataset.id); if (!o || !hrDM()) return; HR.isForm = HR.isForm && HR.isForm.id === o.id ? null : { id: o.id, h: HR.goster, x: o.x, y: o.y, m: o.m, kalici: true }; HR.menu = ''; HR.yeni = null; hrCiz(); },
-  'hr-is-tur': b => { if (HR.isForm) { HR.isForm.kalici = !!b.dataset.k; hrCiz(); } },
-  'hr-is-sil': () => { const f = HR.isForm, h = f && hrY().h[f.h]; if (!h || !f.id) return; const o = h.i.find(q => q.id === f.id); h.i = h.i.filter(q => q !== o); HR.isForm = null; save(); hrYay(); hrCiz(); },
-  'hr-nokta': b => {
-    const nid = b.dataset.id;
-    if (hrDM()) { HR.menu = HR.menu === nid ? '' : nid; HR.sil = ''; HR.yeni = null; HR.isForm = null; hrCiz(); }
-    else hrGir(nid);
+const HRA = {                                                             // HEKRAN'ın sorduğu her şey
+  get dm() { return hrDM(); }, de: t => notify(t), kapat: () => hrAc(false), degisti: hrDegisti, kokM: hrKokM, yukle: hrYukle, kucuk: hrKucuk, sil: hrSil, masadaMi: id => hrS().masada === id, masayaAc: hrMasayaAc,
+  baktin: id => { HR.goster = id; if (hrDM()) { const k = hrKokM(HR.m.get(id)); if (k) { hrS().son = k.id; save(); } } else if (HR.kare.has(id)) hrMasaResmi(); tavHarita(); },
+  liste: () => hrS().l.slice().sort((a, b) => b.t - a.t).map(o => ({ id: o.id, ad: o.ad, masada: o.id === hrS().masada })), adDegis: (id, ad) => { hrYukle(id).then(m => { if (m) { m.ad = ad; hrDegisti(m); } }); }, kilit: () => { if (HR.hav.size) hrDurt(0); },
+  yeni: (m, ust) => { m.id = m.id || HVERI.yeniKod(); m.ust = ust ? ust.id : ''; HR.m.set(m.id, m); const l = hrS().l; if (!ust && !l.some(o => o.id === m.id)) l.push({ id: m.id, ad: m.ad, t: Date.now() }); hrDegisti(m); },
+  kisiler: () => (store.net.role === 'dm' ? seated().map(o => ({ s: o.seat, ad: ziAd(o) })) : net.roster.filter(r => r.id).map(r => ({ s: r.id, ad: r.char || r.name }))),
+  piyonlar: id => Object.entries(hrPiyonlar(id)).map(([s, q]) => ({ s, x: q[0] * HRW, y: q[1] * HRH, ad: (hrKim(s) || { ad: '?' }).ad, renk: hrRenk(s), ben: s === hrBenim() })),
+  yolculuk: () => (hrDM() ? (hrMasa() && HEKRAN.bakilan() === hrS().masada ? hrB(hrS().masada).yol.map(y => ({ ...y, kim: y.kim.map(hrKol).filter(Boolean) })) : []) : (net.harita || { yol: [] }).yol),
+  pingler: id => HR.ping.map(k => { const q = hrPingYer(k, id); return q && { x: q.x * HRW, y: q.y * HRH, t0: k.t0, renk: hrRenk(k.s), ad: hrPingAd(k.s) }; }).filter(Boolean),
+  pinler: id => dkGorunen().filter(d => d.yer && d.yer.h === id).map(d => ({ id: d.id, x: d.yer.x * HRW, y: d.yer.y * HRH, ad: d.ad, tur: d.tur, acik: d.acik !== false })), pinBas: id => ACTIONS['dk-pin']({ dataset: { id } }),
+  pinKoy: (h, x, y) => { const d = dkY().find(o => o.id === HR.dkKoy); HR.dkKoy = ''; if (!d) return; d.yer = { h, x: x / HRW, y: y / HRH }; dkDegisti(); HEKRAN.de(`${d.ad} haritada. ${d.acik ? 'Oyuncular basıp girebilir.' : 'Dükkânı açınca oyuncular görür.'}`); },
+  notlar: id => {
+    if (hrDM()) { const m = HR.m.get(id), k = m && hrKokM(m); return k && hrVar(hrS().b, k.id) ? hrB(k.id).not.filter(n => n.h === id).map(n => ({ ...n, renk: hrRenk(hrKol(n.pid) || 'yok'), kim: (hrKim(hrKol(n.pid)) || { ad: hrS().ad[n.pid] || 'Biri' }).ad })) : []; }
+    const ben = hrBenim(); return ((hrVar(hrY().h, id) && hrY().h[id].not) || []).map(n => ({ ...n, ben: n.s === ben, renk: hrRenk(n.s), kim: (hrKim(n.s) || { ad: 'Biri' }).ad })).concat(hrNotum().filter(n => n.h === id).map(n => ({ ...n, ben: true, gizli: true, renk: hrRenk(ben) })));
   },
-  'hr-gir': b => hrGir(b.dataset.id),
-  'hr-kilit': b => {
-    const r = hrNoktaBul(b.dataset.id); if (!r) return;
-    r.n.kilit = !r.n.kilit; save(); hrYay(); if (!r.n.kilit) hrHerkeseAcik(); hrCiz();
-    notify(r.n.kilit ? `${r.n.ad} kilitlendi` : `${r.n.ad}: kilit açıldı`, r.n.kilit ? 'Oyuncular artık giremez; içindeyseler ülke haritasına dönerler.' : r.n.hedef ? 'Oyuncular noktaya basıp şehre girebilir.' : 'Şehrin haritasını yükleyince oyuncular girebilir.');
+  notKoy: (h, n) => {
+    const eski = n.id && hrNotum().find(o => o.id === n.id);
+    if (n.gizli) { if (eski) eski.m = n.m; else { if (n.id) send(net.conn, { t: 'hr-not-sil', id: n.id }); if (hrNotum().length < 200) hrNotum().push({ id: HVERI.yeniKod(), h, x: n.x, y: n.y, m: n.m }); } save(); return HEKRAN.uyan(); }
+    if (eski) { store.hrNot = hrNotum().filter(o => o !== eski); save(); } if (hrVar(hrY().h, h) && !(n.id && !eski) && hrY().h[h].not.length >= HVERI.NOT_EN) return HEKRAN.de('Bu haritada yer kalmadı. Eski notlardan birini silin.');
+    if (!send(net.conn, { t: 'hr-not', id: eski ? '' : n.id || '', h, x: n.x, y: n.y, m: n.m })) HEKRAN.de('Masaya bağlı değilsin, not gitmedi.');
   },
-  'hr-sil': b => { const nid = b.dataset.id; if (HR.sil === nid) hrSil(nid); else { HR.sil = nid; hrCiz(); } },
-});
-(function hrOlaylar() {
-  const pano = $('#hrPano');
-  pano.addEventListener('submit', e => {                                  // DM: yeni noktanın adı
-    if (e.target.id === 'hrIsForm') { e.preventDefault(); hrIsKoy(); return; }
-    if (e.target.id !== 'hrForm') return;
-    e.preventDefault();
-    const ad = short($('#hrYeniAd').value.trim(), 40), Y = hrY(), h = Y.h[HR.goster];
-    if (!ad || !h || !HR.yeni) { $('#hrYeniAd').focus(); return; }
-    const n = { id: hrYeniId(), x: HR.yeni[0], y: HR.yeni[1], ad, hedef: '', kilit: true };
-    (h.n = h.n || []).push(n);
-    HR.yeni = null; HR.menu = n.id; save(); hrYay(); hrCiz();
-  });
-  pano.addEventListener('input', e => { if (e.target.id === 'hrIsYazi' && HR.isForm) HR.isForm.m = e.target.value; });   // yeniden çizilince yazı kaybolmasın
-  // Haritaya tıklamak: DM "Şehir ekle" açıksa oraya nokta koyar; "İşaret" açıksa işaretin formu; açık menü ya da form varsa
-  // kapanır; hiçbiri değilse orayı masadakilere gösterir (ping)
-  pano.addEventListener('click', e => {
-    if (HR.kaydi) { HR.kaydi = false; return; }                           // haritayı kaydırmaktı, tıklama değil
-    const s = e.target.closest('.hr-sahne');
-    if (!s || (e.target.closest('.hr-nokta, .hr-piyon, .hr-menu, .hr-form, .hr-isaret') && !HR.dkKoy)) return;
-    const r = s.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
-    if (pzDm() && HR.dkKoy) {                                          // dükkanı haritaya koy (BÖLÜM 10g)
-      const d = dkY().find(q => q.id === HR.dkKoy); HR.dkKoy = '';
-      if (d) { d.yer = { h: HR.goster, x, y }; dkDegisti(); notify(`${d.ad} haritada`, d.acik ? 'Oyuncular ikona basıp girebilir.' : 'Dükkanı açınca oyuncular ikonu görür.'); }
-      hrCiz(); return;
-    }
-    if (hrDM() && HR.ekle) { HR.yeni = [x, y]; HR.menu = ''; hrCiz(); return; }
-    if (HR.isForm && HR.isForm.id) { HR.isForm = null; hrCiz(); return; }   // düzenleme formu kapanır; yeni işaretinki yazısıyla buraya taşınır
-    if (hrDM() && HR.isaretle) { HR.isForm = { h: HR.goster, x, y, m: HR.isForm ? HR.isForm.m : '', kalici: HR.isForm ? HR.isForm.kalici : HR.isKalici }; HR.menu = ''; HR.yeni = null; hrCiz(); return; }
-    if (HR.menu || HR.yeni) { HR.menu = ''; HR.yeni = null; HR.sil = ''; hrCiz(); return; }
-    hrPingAt(x, y);
-  });
-  // Tekerlek: farenin altındaki yer yerinde kalarak yakınlaşır / uzaklaşır
-  pano.addEventListener('wheel', e => {
-    if (!e.target.closest('#hrGovde') || !$('#hrSahne')) return;
-    e.preventDefault();
-    hrZum(HR.zoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
-  }, { passive: false });
-  // Sürüklemek: başlıktan cam taşınır, köşeden büyür, piyon haritada yer değiştirir, yakınken harita kayar
-  let d = null;
-  pano.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    HR.kaydi = false;
-    const piyon = e.target.closest('.hr-piyon.oyna'), kose = e.target.closest('.hr-boyut'), bas = e.target.closest('.hr-bas');
-    const alan = $('.tv-wrap').getBoundingClientRect(), y = store.hrPano || {};
-    if (piyon) {
-      const g = piyon.cloneNode(true); g.classList.add('tasiniyor'); g.style.cssText = `--g:${piyon.style.getPropertyValue('--g')};left:${e.clientX}px;top:${e.clientY}px`;
-      document.body.appendChild(g); piyon.classList.add('kalkti');
-      d = { tur: 'piyon', id: e.pointerId, s: piyon.dataset.koltuk, g, el: piyon };
-    } else if (kose && !HR.buyuk) d = { tur: 'boy', id: e.pointerId, x: e.clientX, y: e.clientY, w: y.w, h: y.h, A: alan };
-    else if (bas && !HR.buyuk && !e.target.closest('button, .hr-cep')) d = { tur: 'tasi', id: e.pointerId, x: e.clientX, y: e.clientY, x0: y.x, y0: y.y, A: alan };
-    else if (HR.zoom > 1.001 && e.target.closest('.hr-sahne') && !e.target.closest('.hr-nokta, .hr-menu, .hr-form')) {
-      d = { tur: 'kay', id: e.pointerId, x: e.clientX, y: e.clientY, k0: HR.kay.slice(), oynadi: false };
-      return;                                                             // yakalama ancak gerçekten kayınca: kıpırdamadan bırakmak tıklama sayılsın
-    }
-    else return;
-    e.preventDefault();
-    try { pano.setPointerCapture(e.pointerId); } catch (er) { /* yok say */ }
-  });
-  pano.addEventListener('pointermove', e => {
-    if (!d || e.pointerId !== d.id) return;
-    const y = store.hrPano;
-    if (d.tur === 'piyon') { d.g.style.left = e.clientX + 'px'; d.g.style.top = e.clientY + 'px'; return; }
-    if (d.tur === 'kay') {
-      const dx = e.clientX - d.x, dy = e.clientY - d.y;
-      if (!d.oynadi) {
-        if (Math.hypot(dx, dy) < 5) return;
-        d.oynadi = true; HR.kaydi = true; pano.classList.add('kayiyor');
-        try { pano.setPointerCapture(e.pointerId); } catch (er) { /* yok say */ }
-      }
-      HR.kay = [d.k0[0] + dx, d.k0[1] + dy]; hrSigdir(); return;
-    }
-    const dx = (e.clientX - d.x) / d.A.width * 100, dy = (e.clientY - d.y) / d.A.height * 100;
-    if (d.tur === 'tasi') { y.x = clamp(d.x0 + dx, -y.w + 12, 88); y.y = clamp(d.y0 + dy, 0, 92); }
-    else { y.w = clamp(d.w + dx, 20, 100); y.h = clamp(d.h + dy, 24, 100); hrSigdir(); }
-    hrYerlestir(); hrSigdir();
-  });
-  const bitir = e => {
-    if (!d || e.pointerId !== d.id) return;
-    const s = $('#hrSahne'), bu = d; d = null;
-    if (bu.tur === 'kay') { pano.classList.remove('kayiyor'); return; }
-    if (bu.tur === 'piyon') {
-      bu.g.remove(); bu.el.classList.remove('kalkti');
-      const r = s && s.getBoundingClientRect();
-      if (r && e.type === 'pointerup' && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)
-        hrPiyonKoy(bu.s, clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1));
-      return;
-    }
-    save();
+  notSil: (h, n) => { if (hrDM()) { const b = hrB(hrKokM(HR.m.get(h)).id); b.not = b.not.filter(o => o.id !== n.id); save(); hrYay(); } else if (n.gizli) { store.hrNot = hrNotum().filter(o => o.id !== n.id); save(); } else if (n.id) send(net.conn, { t: 'hr-not-sil', id: n.id }); },
+  goster: (h, x, y) => hrPingAt(h, x / HRW, y / HRH),
+  piyonTasi: (s, x, y, son) => {
+    const id = HEKRAN.bakilan(), m = HR.m.get(id); if (!m) return;
+    if (hrDM()) { const pid = hrPid(s), k = hrKokM(m); if (!pid) return; const b = hrB(k.id); if (m === k) { hrYoldanAl(b, [pid]); b.p[pid] = [x, y]; } else (b.pc[id] = hrVar(b.pc, id) ? b.pc[id] : {})[pid] = [x, y]; if (son) { if (m === k && HKARE.sisAc(m, x, y, 120, 1)) hrDegisti(m); save(); hrYay(); hrCiz(); } return HEKRAN.uyan(); }
+    if (m.tur !== 'sehir' || !send(net.conn, { t: 'piyon', h: id, x: x / HRW, y: y / HRH })) return; (net.harita.p[id] = net.harita.p[id] || {})[hrBenim()] = [x / HRW, y / HRH]; hrCiz();   // hemen görünsün; DM herkese yayar
+  },
+  istekler: () => HR.istek, istekDegis: (id, o) => { const r = HR.istek.find(q => q.id === id); if (!r) return; if ('ac' in o) r.ac = o.ac; if (o.fark) r.gun = clamp(r.gun + o.fark, 1, HYOL.GUN_EN); }, karar: hrKarar, yolKomut: hrYolKomut,
+  dmRota: (o, kim) => { const m = hrMasa(), r = m && hrRota(m, hrPid(kim[0]), o, o.ad ? o : null); return r && { ...r, yer: o.id || '' }; }, yolaCik: r => hrYolaCik(r, r.kim.map(hrPid)),
+  yon: (id, q, yer) => { const m = hrMasa(), y = m && hrB(m.id).yol.find(o => o.id === id), r = y && hrRota(m, y.kim[0], q, yer && yer.ad ? yer : null); if (!r) return HEKRAN.de('Zaten oradalar.'); hrYolaCik({ ...r, yer: yer ? yer.id : '', ac: y.ac }, y.kim.slice()); if (r.deniz) HEKRAN.de('Arada deniz var, gemi gerekir.'); },
+  istegim: () => (net.harita && net.harita.ist ? { ...HR.ben, ...net.harita.ist } : null), sor: (q, yer) => { if (net.harita.yol.some(y => y.kim.includes(hrBenim()))) return HEKRAN.de('Zaten yoldasın. Yönü değiştirmek için DM’e söyle.'); if (HRA.istegim()) return HEKRAN.de('Önceki isteğin cevap bekliyor.'); const o = yer || q; HR.sordu = send(net.conn, { t: 'hr-tah', x: o.x, y: o.y }); if (!HR.sordu) HEKRAN.de('Masaya bağlı değilsin.'); },
+  iste: r => { HR.ben = { p: r.p }; net.harita.ist = { yerE: r.yerE }; send(net.conn, { t: 'hr-iste', x: r.x, y: r.y, hepsi: r.hepsi ? 1 : 0 }); }, vazgec: () => { HR.ben = net.harita.ist = null; send(net.conn, { t: 'hr-vaz' }); },
+  camYeri: y => { if (y) { store.hrPano = y; save(); } return store.hrPano || (store.hrPano = { x: 28, y: 5, w: 44, h: 60 }); }, kenar: v => hrKat(!v), ustte: () => !$('#menu').hidden || !!$('.modal:not([hidden]), .drawer.open, #tray.open'), dosya: k => (k === 'al' ? masaDosyaAl() : $('#masaDosya').click()),
+};
+const hrNotum = () => (Array.isArray(store.hrNot) ? store.hrNot : (store.hrNot = []));
+function hrKat(tam) {                                                     // tam ekranken masa arkada çizilmez (ustAcik)
+  if (tam) { koltukKapa(); if (FIS.acik) fisAc(false); if (tv.busy) { tvFlush(); if (mode === 'table') drawThrow(tv.recent[0], false); } } if (A3.s) A3.s.calis(!tam); if (!tam) setTimeout(() => { tavKick(); tavHarita(); });
+}
+function hrAc(ac) {
+  if (ac === HR.acik) { if (ac && HR.dkKoy) HEKRAN.koyBasla(dkY().find(d => d.id === HR.dkKoy).ad); return; } HR.acik = ac;
+  if (!ac) { const tam = HEKRAN.tam(); HR.dkKoy = ''; HEKRAN.kapat(); hrYaz(); if (tam) hrKat(false); return hrCiz(); }
+  ses('kagit-ac'); if (!HEKRAN.kenarda()) hrKat(true);
+  (async () => { await HR.hazir; const Y = hrS(), m = await hrYukle(hrDM() ? (HR.m.has(HR.goster) && HR.goster) || Y.son || Y.masada : HR.goster || hrY().kok); if (!HR.acik) return; await HEKRAN.ac(HRA, $('#haritaKat'), m); const d = HR.dkKoy && dkY().find(o => o.id === HR.dkKoy); if (d) HEKRAN.koyBasla(d.ad); hrCiz(); })();
+}
+Object.assign(ACTIONS, { 'hr-ac': () => hrAc(!HR.acik), 'masa-dosya-al': () => masaDosyaAl(), 'masa-dosya-yukle': () => $('#masaDosya').click() });
+document.addEventListener('visibilitychange', () => { if (document.hidden && HR.kayit.size) hrYaz(); }); window.addEventListener('pagehide', () => { if (HR.kayit.size) hrYaz(); });
+
+/* ───────── DM'in kayıt dosyası (2026-12-31, kullanıcı: "DM karakterini ve haritalarını dosyaya alsın, başka bilgisayardan yükleyip oynasın") ─────────
+   İçinde: bu tarayıcıdaki karakterler, haritalar, notlar, dükkânlar, kişiler, düşmanlar ve saat. İçinde olmayan: masa kodu, aktarıcı bilgisi ve
+   oyuncuların gizli kimlikleri; piyonlar oyuncunun adıyla yazılır, aynı adla gelen oyuncu yerini geri alır (hrSahip). */
+function hrCevir(b, f) {                                                  // piyonların ve notların sahibini değiştirir; f boş dönerse düşer
+  const p = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [f(k), v]).filter(([k]) => k)); return { p: p(b.p), pc: Object.fromEntries(Object.entries(b.pc || {}).map(([h, o]) => [h, p(o)])), yol: [], not: (b.not || []).map(n => ({ ...n, pid: f(n.pid) })).filter(n => n.pid) };
+}
+function hrSahip(o) {
+  const ad = 'ad:' + short(o.name, 30), Y = hrS(); Object.keys(Y.b).forEach(id => { const b = hrB(id); if (!hrVar(b.p, ad) && !Object.values(b.pc).some(p => hrVar(p, ad)) && !b.not.some(n => n.pid === ad)) return; const yol = b.yol; Object.assign(b, hrCevir(b, k => (k === ad ? o.pid : k)), { yol }); });
+}
+async function masaDosyaAl() {
+  if (!hrDM()) return notify('Bu dosyayı DM kaydeder', 'Kendi karakterini “Karakterler”den dosyaya al.');
+  await HR.hazir; await hrYaz(); const Y = hrS(), k = new Map((await hrDbHepsi()).map(o => [o.id, o])); HR.m.forEach(m => k.set(m.id, HVERI.paketle(m)));
+  const l = [...k.values()].filter(o => { let u = o; for (let i = 0; u && u.ust && i < 20; i++) u = k.get(u.ust); return u && Y.l.some(z => z.id === u.id); }), ad = pid => { const o = net.players.get(pid), a = pid.startsWith('ad:') ? pid.slice(3) : short(o ? o.name : hrVar(Y.ad, pid) ? Y.ad[pid] : '', 30); return a ? 'ad:' + a : ''; };
+  const d = { app: 'kervansaray-masa', v: 1, ts: Date.now(), karakterler: store.order.map(id => store.chars[id]), masa: { saat: saatY(), notlar: notlarY().map(n => { const { def, ...o } = n; return o; }), dmNot: dmNotY(), dukkanlar: dkY(), npcs: npcler(), kisiler: ksY() },
+    harita: { masada: Y.masada, l: Y.l, kayitlar: l, b: Object.fromEntries(Object.entries(Y.b).map(([id, b]) => [id, hrCevir(b, ad)])) } };
+  const a = document.createElement('a'), t = new Date(), iki = n => String(n).padStart(2, '0'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `kervansaray-masa-${t.getFullYear()}-${iki(t.getMonth() + 1)}-${iki(t.getDate())}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  notify('Masan dosyaya kaydedildi', `İndirilenler klasörüne bak: ${a.download}. İçinde gizli yerlerin ve kendi notların da var, oyunculara verme.`);
+}
+/* Dosya başkasından da gelebilir: tanınmayan her alan düşer, her yazı ve sayı sınırlanır. Bozuksa null */
+function masaDosyaOku(d) {
+  if (!d || typeof d !== 'object' || d.app !== 'kervansaray-masa') return null; const M = d.masa && typeof d.masa === 'object' ? d.masa : {}, Hd = d.harita && typeof d.harita === 'object' ? d.harita : {}, liste = (l, n) => (Array.isArray(l) ? l : []).slice(0, n).filter(o => o && typeof o === 'object'), kim = v => { const a = String(v || ''); return /^ad:./.test(a) ? 'ad:' + HVERI.yaz(a.slice(3), 30) : ''; }, kz = o => Object.fromEntries(['str', 'dex', 'con', 'int', 'wis', 'cha'].map(k => [k, clamp(int(o && o[k]), -20, 30)]));
+  const harita = new Map(); liste(Hd.kayitlar, 400).forEach(k => { let m = null; try { m = HVERI.ac(k, true); } catch (e) { /* bozuk harita atlanır */ } if (m) harita.set(m.id, HVERI.paketle(m)); }); const ulke = [...harita.values()].filter(k => k.tur === 'ulke' && !k.ust), z = o => { const p = {}; Object.entries(o && typeof o === 'object' ? o : {}).slice(0, 40).forEach(([k, q]) => { if (kim(k) && Array.isArray(q)) p[kim(k)] = [HVERI.say(q[0], 0, HRW), HVERI.say(q[1], 0, HRH)]; }); return p; };
+  const b = {}; ulke.forEach(k => { const o = hrVar(Hd.b, k.id) && Hd.b[k.id] && typeof Hd.b[k.id] === 'object' ? Hd.b[k.id] : {}, pc = {}; Object.keys(o.pc && typeof o.pc === 'object' ? o.pc : {}).forEach(h => { if (harita.has(h)) pc[h] = z(o.pc[h]); }); b[k.id] = { p: z(o.p), pc, yol: [], not: liste(o.not, 400).filter(n => harita.has(n.h) && kim(n.pid)).map(n => ({ id: hrTemiz(n.id) || HVERI.yeniKod(), h: n.h, pid: kim(n.pid), x: HVERI.say(n.x, 0, HRW), y: HVERI.say(n.y, 0, HRH), m: HVERI.yaz(n.m, HVERI.NOT_YAZI) })) }; });
+  return {
+    chars: liste(d.karakterler, 40).filter(c => c.abilities && typeof c.abilities === 'object').map(c => { const id = /^c[a-z0-9]{8,30}$/.test(c.id) ? c.id : ''; const y = normalize(clone(c)); y.id = id || uid(); y.notDm = false; if (window.DEFTER) DEFTER.hepsi(y.defter, ''); return y; }),
+    harita, l: ulke.map(k => ({ id: k.id, ad: k.ad, t: HVERI.say((liste(Hd.l, 200).find(o => o.id === k.id) || {}).t, 0, 1e14) })), b, masada: harita.has(Hd.masada) && ulke.some(k => k.id === Hd.masada) ? Hd.masada : '', saat: saatTemiz(M.saat),
+    notlar: liste(M.notlar, NOT.tut).map(n => { const { df, ...o } = notKayit(n); return o; }).filter(n => n.id && n.m), dmNot: liste(M.dmNot, 200).map(n => ({ id: hrTemiz(n.id) || sozKimlik(), m: notTemiz(n.m), ...(n.bit ? { bit: true } : {}) })).filter(n => n.m),
+    dukkanlar: liste(M.dukkanlar, 12).map(o => ({ id: hrTemiz(o.id) || dkYeniId(), tur: hrVar(DUKKAN_TUR, o.tur) ? o.tur : 'pazar', ad: HVERI.yaz(o.ad) || 'Pazar', acik: !!o.acik, calisan: hrTemiz(o.calisan), esya: Object.fromEntries(Object.entries(o.esya && typeof o.esya === 'object' ? o.esya : {}).slice(0, PZ_SINIR).filter(([k, x]) => hrVar(ESYA, k) && x).map(([k, x]) => [k, { cp: clamp(int(x.cp), 0, 1e7), stok: x.stok === null || x.stok === undefined ? null : clamp(int(x.stok), 0, 9999) }])), yer: o.yer && harita.has(o.yer.h) ? { h: o.yer.h, x: clamp(num(o.yer.x), 0, 1), y: clamp(num(o.yer.y), 0, 1) } : null })),
+    npcs: liste(M.npcs, 80).map(n => ({ id: /^n[a-z0-9]{4,10}$/.test(n.id) ? n.id : 'n' + newCode().toLowerCase(), ad: HVERI.yaz(n.ad), img: cleanNpcImg(n.img), can: clamp(int(n.can), -999, 9999), max: clamp(int(n.max), 0, 9999), ac: clamp(int(n.ac), 0, 99), ini: clamp(int(n.ini), -20, 30), silah: HVERI.yaz(n.silah), vur: clamp(int(n.vur), -20, 30), hasar: HVERI.yaz(n.hasar, 60), gor: false, canGor: !!n.canGor, dost: !!n.dost, hzr: true, kz: kz(n.kz) })),
+    kisiler: liste(M.kisiler, 30).map(k => ({ id: hrTemiz(k.id) || 'k' + newCode().toLowerCase(), ad: HVERI.yaz(k.ad), unvan: HVERI.yaz(k.unvan, 50), img: cleanImg(k.img), kucuk: cleanImg(k.kucuk) })),
   };
-  pano.addEventListener('pointerup', bitir); pano.addEventListener('pointercancel', bitir);
-  new ResizeObserver(hrSigdir).observe(pano);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && HR.buyuk) { HR.buyuk = false; hrCiz(); } });
-})();
+}
+async function masaDosyaYukle(dosya) {
+  if (!hrDM()) return notify('Önce masadan ayrıl', 'Bu dosya DM’in masasını yükler; şu an bir masada oyuncusun.');
+  let d = null; try { if (dosya.size < 400e6) d = JSON.parse(await dosya.text()); } catch (e) { /* aşağıda söylenir */ } if (d && d.app !== 'kervansaray-masa' && (d.character || d.abilities)) return importChar(dosya);
+  const y = masaDosyaOku(d); if (!y) return notify('Bu dosya okunamadı', '“Hepsini dosyaya kaydet” ile alınmış bir masa dosyası seç.');
+  if (!await confirmBox(`Bu dosyada ${y.l.length} harita, ${y.chars.length} karakter, ${y.notlar.length + y.dmNot.length} not ve ${y.dukkanlar.length} dükkân var. Bu tarayıcıdaki notlar, dükkânlar, kişiler, düşmanlar ve saat dosyadakilerle değişir. Haritalar ve karakterler eklenir; aynısı varsa dosyadaki onun yerine geçer.`, 'Yükle')) return;
+  await HR.hazir; await hrYaz(); try { await hrDbIs('readwrite', s => { y.harita.forEach((k, id) => { s.put(k, id); s.delete('kb' + id); }); }); } catch (e) { return notify('Dosya yüklenemedi', 'Tarayıcının deposu dolu ya da kapalı. Hiçbir şey değişmedi.'); }
+  if (HR.acik) hrAc(false); const Y = hrS(); hrSifirla(); Y.l = Y.l.filter(o => !y.harita.has(o.id)).concat(y.l); Object.assign(Y.b, y.b); Y.masada = Y.son = y.masada || Y.masada;
+  Object.assign(store, { notlar: y.notlar, dmNot: y.dmNot, dukkanlar: y.dukkanlar, npcs: y.npcs, kisiler: y.kisiler, konus: '' }); if (y.saat) store.saat = y.saat;
+  y.chars.forEach(c => { if (!hrVar(store.chars, c.id)) store.order.push(c.id); store.chars[c.id] = c; }); const bos = Object.values(store.chars).find(isUntouched); if (bos && y.chars.length && store.order.length > 1) { delete store.chars[bos.id]; store.order = store.order.filter(id => id !== bos.id); }
+  switchChar(store.chars[store.activeId] ? store.activeId : y.chars.length ? y.chars[0].id : store.order[0]); flush(); saatCiz(); notDegisti(); ksDegisti(); npcDegisti(true); broadcastRoster(); dkDegisti(); renderNetUI();
+  notify('Masan yüklendi', y.masada ? 'Harita masada, piyonlar yerinde. Oyuncular aynı adlarıyla gelince kaldıkları yerden sürer.' : 'Haritaların “Harita”da seni bekliyor.');
+}
+$('#masaDosya').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) masaDosyaYukle(f); });
+HR.hazir = Promise.resolve().then(hrGoc).catch(() => {});
 
 /* ═══════════════════════════════════════════════════════════════════
    BÖLÜM 10e — FISILDA (2026-12-30; kullanıcı: "Sohbet kalksın, DM'e gizli mesaj kalsın")
@@ -11083,7 +10876,7 @@ function cbCipler(c) {
 }
 /* Harita ve Pazar oyuncunun çubuğunda yalnızca varken durur (2026-12-31, eski sol şeridin yerine). Açık olmayan haritada yeni işaret varsa "Harita" yanar. */
 function cbDis() {
-  const Y = hrY(), hr = !!(Y.kok && Y.h[Y.kok]);
+  const hr = !!hrY().kok;
   return { hr: hr || hrDM(), hrVar: hr, hrA: HR.acik, isik: !HR.acik && HR.ping.length > 0, pz: store.net.role === 'player' && !!(net.dukkan && net.dukkan.length), pzA: pzAcik() };
 }
 function cbDisBak() { if (mode === 'table' && !dbVar() && CB.dis !== undefined && JSON.stringify(cbDis()) !== CB.dis) renderMe(); }   // yalnızca değişince çizilir
@@ -11094,7 +10887,7 @@ function cbVeri(c) {
     cbNesne('cb-ust', '', cbEsya(c, sh.one[0]).img, 'Saldır', { menu: 1, acik: CB.ust, ip: 'Silahların: basınca vuruş zarını atarsın' }), ...(buyucu ? [kitap] : []),
     cbNesne('me-sek', 'hak', CUBUK.esya('b-mum'), hakN ? 'Haklarım' : 'Dinlen', { menu: 1, acik: sek === 'hak', ip: hakN ? 'Sınıf hakların ve dinlenme' : 'Kısa ve uzun dinlenme' }), cbNesne('me-sek', 'envanter', CUBUK.esya('b-canta'), 'Çantam', { menu: 1, acik: sek === 'envanter', ip: 'Eşyaların ve paran' })], dis = cbDis();
   CB.dis = JSON.stringify(dis);
-  if (dis.hr) ns.push(cbNesne('hr-ac', '', CUBUK.esya('b-harita'), 'Harita', { menu: 1, acik: dis.hrA, isik: dis.isik, tus: 'H', ip: dis.isik ? 'Haritada yeni bir işaret var' : dis.hrVar ? 'Ülke ve şehir haritası' : 'Harita yükle' }));
+  if (dis.hr) ns.push(cbNesne('hr-ac', '', CUBUK.esya('b-harita'), 'Harita', { menu: 1, acik: dis.hrA, isik: dis.isik, tus: 'H', ip: dis.isik ? 'Haritada yeni bir işaret var' : dis.hrVar ? 'Ülke ve şehir haritası' : 'Harita kur' }));
   if (dis.pz) ns.push(cbNesne('pazar', '', CUBUK.esya('b-tezgah'), 'Pazar', { menu: 1, acik: dis.pzA, tus: 'P', ip: "DM'in açtığı dükkânlar" }));
   let es = [];
   if (sav) {
@@ -11108,7 +10901,7 @@ function cbVeri(c) {
   const v = calc(c, () => ({ ad: c.name.trim() || 'İsimsiz karakter', can: int(c.hp.cur), max: Math.max(0, int(c.hp.max)), gec: int(c.hp.temp), ac: int(c.ac), resim: c.portrait || '', sinif: sk, cip: cbCipler(c), sek, sav,
     ab: ABIL.map(a => ({ k: a.k, en: a.en, tr: a.tr, b: sign(mod(a.k)), bec: SKILLS.filter(s => s.ab === a.k).map(s => { const t = zrTanim('skill:' + s.k); return { k: s.k, en: t.en, tr: t.tr, hint: t.hint, b: sign(skillBonus(s.k)), p: int(c.skills[s.k]) }; }), kz: { b: sign(saveBonus(a.k)), p: saveYetkin(a.k) ? 1 : 0, hint: zrTanim('save:' + a.k).hint } })),
     satir: cbSatir(c, sav), es, ns, ust: [], yuva: c.slots.map((s, i) => ({ s: i + 1, n: Math.max(0, int(s.t) - int(s.u)), m: int(s.t) })).filter(y => y.m > 0),
-    ayar: !$('#duzenPop').hidden, fis: store.net.role === 'player', fisN: FIS.yeni, atla: xp, panel, kart: k }));
+    ayar: !$('#duzenPop').hidden, fis: store.net.role === 'player', fisN: FIS.yeni, hr: dis.hr, hrA: dis.hrA, atla: xp, panel, kart: k }));
   if (!sav && CB.ust && !v.satir) v.ust = cbListe(c, sh.hep.slice(0, 7));
   return v;
 }
@@ -12114,7 +11907,7 @@ $('#duzenPop').addEventListener('keydown', e => {                      // ok tu�
    Bakış tuşa basılır basılmaz (window, capture) yapılır: sonra bakılsa Esc'nin az önce kapattığı şey de "açık değil" sayılırdı. */
 const masaBos = () => mode === 'table' && !ustAcik() && $('#menu').hidden && !fsElement() && !document.body.matches('.hud-yok, .kagit-iner')
   && !$('.modal:not([hidden]), .drawer.open, #tray.open, #duzenPop:not([hidden]), #koltukPop:not([hidden]), .ss-liste:not([hidden]), #dbOne:not([hidden]) button, #tvLogBox.open, #acilis.oynuyor')
-  && $('#modal').hidden && $('#defterKat').hidden && !SAAT.acik && !FIS.acik && !HR.buyuk && !DB.pan && !(store.meSek && store.meSek !== 'beceri') && !yetAcik() && !CB.kart && !CB.ust
+  && $('#modal').hidden && $('#defterKat').hidden && !SAAT.acik && !FIS.acik && !DB.pan && !(store.meSek && store.meSek !== 'beceri') && !yetAcik() && !CB.kart && !CB.ust
   && !(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 let escBos = false;
 window.addEventListener('keydown', e => { escBos = e.key === 'Escape' && !e.repeat && masaBos(); }, true);
@@ -13149,7 +12942,6 @@ function tavHarita() {
   const H = tav.hrMasa || (tav.hrMasa = { g: null, kagit: null, id: '', v: -1, o: 0, piyon: new Map(), mat: new Map(), geo: null });
   const id = HR.goster && Y.h[HR.goster] && (hrDM() || hrAcikMi(HR.goster)) ? HR.goster : Y.kok;
   const h = id && Y.h[id], r = h && HR.resim.get(id);
-  if (h && !r && hrDM()) hrResim(id).then(k => { if (k) tavHarita(); });   // DM'de resim kalıcı depodan gelir
   if (H.eski === undefined) H.eski = tav.S.getObjectByName('Masa_Harita') || null;   // handa masanın ortasındaki boyalı harita: bizimki serilince gizlenir
   if (!h || !r || store.hrMasa === false) {
     if (H.g && H.g.visible) { H.g.visible = false; if (H.eski) H.eski.visible = true; tavKick(); }
@@ -13189,7 +12981,7 @@ function tavHarita() {
     p.position.copy(H.kagit.position).addScaledVector(sag, (xy[0] - 0.5) * w).addScaledVector(ust, (0.5 - xy[1]) * b);
     p.position.y += 0.001;
   });
-  // İşaretler: ucu haritaya değen küçük koni, koyanın cam renginde; geçici olan büyükçe (HR.ping bitince hrIsCiz kaldırır)
+  // İşaretler: ucu haritaya değen küçük koni, koyanın cam renginde; geçici olan büyükçe (HR.ping bitince hrPingCiz kaldırır)
   H.isaret = H.isaret || []; H.isaret.forEach(x => H.g.remove(x)); H.isaret = [];
   if (!G.koni) { G.koni = new T.ConeGeometry(0.013, 0.042, 4); G.koni.rotateX(Math.PI); G.koni.translate(0, 0.021, 0); }
   const isK = (o, s, boy) => {
@@ -13197,7 +12989,6 @@ function tavHarita() {
     m.scale.setScalar(boy); m.position.copy(H.kagit.position).addScaledVector(sag, (o.x - 0.5) * w).addScaledVector(ust, (0.5 - o.y) * b); m.position.y += 0.002;
     H.g.add(m); H.isaret.push(m);
   };
-  (h.i || []).forEach(o => isK(o, 'dm', 1.1));
   // Geçici olanın bir de yazılı hâli: harita camı kapalıyken camdakinin aynısı (dalga ve ad) masadaki haritanın üstünde durur
   let yazi = '';
   HR.ping.forEach(k => {
@@ -13206,7 +12997,7 @@ function tavHarita() {
     const o = H.isaret[H.isaret.length - 1].position, [u, v] = tavProj(o.x, -o.z, o.y);
     yazi += hrPingEl(k, p, `left:${u.toFixed(2)}cqw;top:${v.toFixed(2)}cqw`);
   });
-  if (pk && !HR.acik) pk.innerHTML = yazi;
+  if (pk && !ustAcik()) pk.innerHTML = yazi;
   tavKick();
 }
 
