@@ -16,7 +16,7 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
 <link rel="stylesheet" href="menu/menu.css"><!-- ana menü (BÖLÜM 11d) -->
-<link rel="stylesheet" href="karakter/karakter.css"><link rel="stylesheet" href="karakter/cubuk.css"><link rel="stylesheet" href="karakter/dm-cubuk.css"><link rel="stylesheet" href="karakter/bildiri.css"><!-- karakter ekranı ve defter (BÖLÜM 8f) -->
+<link rel="stylesheet" href="karakter/karakter.css"><link rel="stylesheet" href="karakter/cubuk.css"><link rel="stylesheet" href="karakter/dm-cubuk.css"><link rel="stylesheet" href="karakter/pencere.css"><link rel="stylesheet" href="karakter/bildiri.css"><!-- karakter ekranı ve defter (BÖLÜM 8f) -->
 <style>
 /* Açılış perdesi (2026-12-30): sayfa inerken alttaki kâğıt ve masa bir an görünüyordu. Menü çizilene kadar ekran menünün koyu renginde durur;
    html'deki "perde" sınıfını perdeKalk() (BÖLÜM 11d) kaldırır. Betik hiç çalışmazsa 12 sn sonra kendiliğinden kalkar. */
@@ -510,13 +510,6 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .sec-pop button:is(:hover,.on){background:var(--lit)}
 .sec-pop button[aria-selected="true"]{color:var(--accent)}
 /* Görünüm menüsü (2026-11-12): araç şeridindeki "Görünüm" düğmesinin sağında; Düzen kutusunun kalıbı */
-.gor-pop{width:230px;gap:4px}
-.gor-pop h3{margin-bottom:6px}
-.gor-pop .btn{justify-content:flex-start;width:100%;--h:40px;border-color:transparent;background:transparent;color:var(--text)}
-.gor-pop .btn:hover{background:var(--lit)}
-.gor-pop .btn[aria-pressed="true"]{background:var(--lit);border-color:var(--accent)}
-.gor-pop .btn[aria-pressed="true"] .ic{color:color-mix(in srgb,var(--accent) 55%,#fff)}
-.gor-pop #tvCanli{margin-top:6px;border-top:1px solid var(--line)}
 /* Büyü seçme penceresi ve kağıttaki büyü satırları (2026-11-12, BÖLÜM 8e). Pencere katalog penceresinin kalıbını kullanır. */
 .by-say{display:flex;flex-wrap:wrap;gap:6px}
 .by-say>span{display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px;border:1px solid var(--line);background:var(--surface-2);font:600 13px var(--font-ui);color:var(--muted)}
@@ -1069,7 +1062,7 @@ body.tv-on .tablebar{margin:8px 12px}
   padding:var(--lw);background:var(--lead);box-shadow:var(--shadow)}
 .tv-arac{display:flex;flex-direction:column;gap:var(--lw)}
 /* Arayüz gizli (2026-10-27): masa ekranında yalnızca han ve geri getirme düğmesi kalır */
-body.hud-yok :is(.tv-zoom,.tv-me,.tv-sag,.tv-camlar,.tv-sira,.tv-tag,.tv-center,.fab,.ust-tutamak,#toast){display:none!important}
+body.hud-yok :is(.tv-zoom,.tv-me,.tv-saat,.tv-son,.tv-sag,.tv-camlar,.tv-sira,.tv-tag,.tv-center,.fab,.ust-tutamak,#toast){display:none!important}
 body.hud-yok .tv-wrap:not(.pov-tek) .tv-pov{display:none!important}        /* Yalnız POV'da sahne POV'un kendisidir: kalır */
 body.hud-yok .tv-ust>:not(.tv-arac),body.hud-yok .tv-arac>:not(#tvHud){display:none!important}
 body.hud-yok .tv-ust{opacity:.55;transition:opacity .2s}
@@ -1286,16 +1279,6 @@ body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}
   :is(.cam,.tv-ust,.tv-zoom){transition:opacity .25s}
   :is(.cam,.tv-ust,.tv-zoom).uyku{opacity:.2;transition:opacity .9s}
 }
-/* Düzen kutusu: araç şeridindeki "Düzen" düğmesinin sağında */
-.duzen-pop{position:absolute;z-index:12;left:calc(var(--povw) + (12px + 44px + 4 * var(--lw)) * var(--hud,1) + 8px);width:290px;display:grid;gap:10px;padding:14px 16px;
-  background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow);color:var(--text);font-size:14px}
-.duzen-pop[hidden]{display:none}
-.duzen-pop h3{margin:0;font-family:var(--font-display);font-size:18px}
-.duzen-pop p{margin:0;color:var(--muted);line-height:1.4}
-.duzen-sec{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;cursor:pointer}
-.duzen-sec input{margin-top:3px}
-.duzen-sec small{grid-column:2;color:var(--muted)}
-.duzen-pop h4{margin:4px 0 0;font-family:var(--font-display);font-size:16px}
 /* Arayüz boyutu (2026-11-26, kullanıcı: "bütün HUD bana büyük; direkt küçültmeyelim, isteyen küçültsün"): Ayarlar'daki sürgü
    --hud'u değiştirir (0,6–1,3; varsayılan 1, yani eskisi gibi). Masanın arayüz parçaları zoom'la birlikte küçülür ya da büyür:
    zoom, birimle (--u) ölçülenleri de pikselle ölçülenleri de aynı oranda değiştirir (Edge'de ölçüldü); yüzdeyle verilen yerler
@@ -1303,14 +1286,6 @@ body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}
    Kendi camın zaten zoom'lu (--mek: tvLayout --hud'u da katar). Ayarlar kutusunun kendisi küçülmez: sürgü elin altında kaymasın. */
 :is(.tv-sag,.tv-camlar>.cam,.tv-ust,.tv-zoom,.tv-konus,.tv-sira,.tv-tag){zoom:var(--hud,1)}
 body.tv-on:not(.kagit-ustte) :is(.fab,.tray,.hedef-chip,.hasar-bekle){zoom:var(--hud,1)}
-.hud-ayar{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.hud-ayar label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:700}
-.hud-ayar output{font-family:var(--font-display);font-size:18px;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
-.hud-ayar .ses-sur{grid-column:auto}
-.hud-dug{display:flex;gap:6px}
-.hud-dug .btn{flex:1;padding-inline:6px}
-.hud-dug .btn[aria-pressed="true"]{background:var(--lit);border-color:var(--accent)}
-.hud-ayar small{color:var(--muted);line-height:1.35}
 .tv-sag>*{pointer-events:auto}
 /* Büyütme tutamağı (madde 11): POV panelinin sağ alt, sağ sütunun sol alt köşesinde; sürükleyince büyür ya da küçülür */
 .buyut{position:absolute;z-index:12;width:22px;height:22px;cursor:nwse-resize;touch-action:none;pointer-events:auto;
@@ -1436,71 +1411,6 @@ button.mz-sec:hover{background:var(--lit)}
 #tvSahne[hidden]{display:none}
    /* üst kenara taşacaksa isimliğin altında */
 
-/* Ortak notlar (2026-11-26, R4 madde 28; kullanıcı: "sol altta ortak not / ipucu panosu, grup notları"). Öbür camlarla aynı koyu cam;
-   varsayılan yeri sol alt köşe (yakınlaştırma düğmelerinin yanı), başlığından taşınır. Her not yazanın camıyla boyanmış satır: üstte
-   küçük ad ve saat, altında not. DM'in ipucu yaptığı notlar en üstte, yıldızlı ve accent kenarlı. Yazı kutusu altta. */
-.tv-not{position:relative;box-sizing:border-box;width:max(calc(var(--cw,18) * var(--u)),var(--cam-en,0px));border:var(--lw) solid var(--lead);background:var(--lead);color:var(--text);
-  box-shadow:var(--shadow);font-family:var(--font-ui);display:flex;flex-direction:column;min-height:0}
-.tv-not[hidden]{display:none}
-.tv-camlar>.tv-not.varsayilan{left:calc(var(--povw) / var(--hud,1) + 72px);bottom:16px;top:auto}
-.tv-not.varsayilan .cam-boy{display:none}
-.tv-not>:not(ol){flex:none}
-.tv-not h2{position:relative;margin:0;padding:calc(.7 * var(--u)) calc(2.6 * var(--u)) calc(.6 * var(--u)) calc(1 * var(--u));background:var(--bar);
-  font-family:var(--font-display);font-weight:700;font-size:clamp(14px,calc(1.45 * var(--u)),21px);line-height:1.1}
-.tv-not h2 em{margin-left:.45em;font-family:var(--font-ui);font-style:normal;font-weight:600;font-size:.62em;color:var(--muted)}
-.tv-not.kapali :is(.not-liste,.not-yaz){display:none}
-.not-liste{list-style:none;margin:var(--lw) 0 0;padding:0;display:grid;align-content:start;gap:var(--lw);max-height:calc(16 * var(--u));min-height:calc(3 * var(--u));overflow:auto;overscroll-behavior:contain}
-.tv-not.boyutlu .not-liste{max-height:none;height:calc(var(--ch) * var(--u))}
-.not-liste li{--g:var(--g-kobalt);position:relative;padding:calc(.4 * var(--u)) calc(1 * var(--u)) calc(.5 * var(--u));background:color-mix(in srgb,var(--g) 14%,var(--surface));
-  font-size:clamp(12px,calc(1.02 * var(--u)),15px);line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
-.not-liste li small{display:flex;align-items:center;gap:4px;white-space:normal;color:var(--muted);font-size:.84em;font-weight:600;line-height:1.5}
-.not-liste li small b{color:color-mix(in srgb,var(--g) 45%,var(--text))}
-.not-liste li small .ic{width:13px;height:13px;color:var(--accent)}
-.not-liste li.ipucu{box-shadow:inset 3px 0 0 var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
-.not-liste li.duz{outline:2px dashed var(--accent);outline-offset:-4px}
-.not-liste li.bos{background:var(--surface);color:var(--muted);white-space:normal}
-.not-is{position:absolute;right:4px;top:2px;display:flex;gap:2px;opacity:0;transition:opacity .15s}
-.not-liste li:is(:hover,:focus-within) .not-is{opacity:1}
-.not-is .icon-btn{--h:26px;background:var(--surface)}
-.not-is .icon-btn.on{color:var(--accent)}
-@media (hover:none){.not-is{opacity:.85}}
-.not-yaz{display:flex;gap:var(--lw);margin:var(--lw) 0 0}
-.not-yaz textarea{flex:1;min-width:0;resize:none;border:0;padding:6px 9px;font:inherit;font-size:clamp(13px,calc(1.02 * var(--u)),15px);line-height:1.35;height:3.1em;min-height:0}
-.not-yaz .btn{border:0;flex:none;height:auto}
-.not-yaz.duz textarea{outline:2px dashed var(--accent);outline-offset:-4px}
-@media (max-width:640px) and (orientation:portrait){.tv-not{width:auto;margin-top:12px}.tv-not h2{font-size:20px}.not-liste{max-height:30vh}.not-yaz textarea{font-size:16px}}
-/* NPC'ler (2026-11-26, R4 madde 30): DM'in penceresinde her NPC bir kart (kare portre: basınca bilgisayardan resim, ad, iş,
-   çalıştığı dükkan, Konuş). Konuşma sürerken herkesin ekranında sol üstte kart: kare portre, "Şu an X ile konuşuyorsunuz", işi. */
-.ks-kart{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:var(--surface-2)}
-.ks-kart.konusuyor{box-shadow:inset 3px 0 0 var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface-2))}
-.ks-av{display:grid;place-items:center;width:64px;height:64px;padding:0;border:2px solid var(--lead);outline:2px solid var(--line);outline-offset:-4px;border-radius:0;background:var(--lead);
-  color:var(--muted);font-family:var(--font-display);font-size:26px;font-weight:700;cursor:pointer;overflow:hidden}
-.ks-av img{width:100%;height:100%;object-fit:cover;display:block}
-.ks-av:hover,.ks-av:focus-visible{outline-color:var(--accent)}
-.ks-av small{font-family:var(--font-ui);font-size:11px;font-weight:600;line-height:1.2;padding:2px}
-.ks-bil{display:grid;gap:6px;min-width:0}
-.ks-bil input{min-width:0;padding:5px 8px;font-size:14px}
-.ks-bil input[data-ks="ad"]{font-family:var(--font-display);font-size:18px;font-weight:600}
-.ks-bil label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
-.ks-bil select{flex:1;min-width:0;padding:4px 6px;font-size:13px}
-@media (max-width:560px){.ks-kart{grid-template-columns:56px minmax(0,1fr)}.ks-av{width:56px;height:56px}.ks-kart .dk-is{grid-column:1/-1;justify-content:flex-start}}
-.tv-saat{position:absolute;z-index:10;left:calc(var(--povw) / var(--hud,1) + 12px);top:12px;color:var(--text)}
-.tv-saat[hidden]{display:none}
-.sa-gor{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 8px;background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow);color:inherit;font:inherit;text-align:left}
-button.sa-gor{cursor:pointer}
-button.sa-gor:hover{background:var(--surface-2)}
-.sa-gor .ic{width:22px;height:22px;flex:none;color:var(--g-saat,var(--accent))}
-.sa-gor b{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.sa-gor small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
-.sa-gor.gece{--g-saat:#9fb4ff}
-.sa-gor.gunduz{--g-saat:#f2c14e}
-.sa-pop{margin-top:6px;display:grid;gap:8px;width:264px;padding:10px 12px;background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow)}
-.sa-pop[hidden]{display:none}
-.sa-pop h4{margin:0;font-size:12px;font-weight:600;color:var(--muted)}
-.sa-sira{display:flex;flex-wrap:wrap;gap:6px}
-.sa-sira label{display:flex;align-items:center;gap:6px;font-size:13px}
-.sa-sira input{width:64px}
-.sa-sira input[type=time]{width:96px}
 .tv-konus{position:absolute;z-index:9;left:calc(var(--povw) / var(--hud,1) + 12px);top:64px;display:flex;align-items:center;gap:calc(1 * var(--u));max-width:min(440px,46%);
   padding:var(--lw) calc(1.2 * var(--u)) var(--lw) var(--lw);background:var(--lead);border:var(--lw) solid var(--lead);box-shadow:var(--shadow);color:var(--text);
   animation:konusGel .35s cubic-bezier(.2,.8,.3,1)}
@@ -1823,7 +1733,6 @@ body.tv-full #tableView{height:100dvh}
   .tv-fs{position:absolute;z-index:9;top:8px;left:8px}
   .tv-zoom,#tvAll,#tvSahne,#tvPovTek{display:none}                     /* telefonda tavernada gezinme ve POV düğmesi yok */
   .tv-arac{position:absolute;z-index:9;top:8px;right:8px}     /* yalnızca "Görünüm" ve "Arayüzü gizle" kalır, sağ üstte */
-  .gor-pop{left:auto;right:8px}
   .tv-stage.tav{cursor:auto;touch-action:auto}
   /* Panel sürekli görünmez; yalnızca kendi zarımı atınca sahnenin sol altında küçük bir kutu olarak açılır (.pop).
      Sahne 6:5'tir, yüksekliği 83,33 birim; kutu 40 birim genişliğinde, 53,33 birim yüksekliğindedir. */
@@ -2157,36 +2066,32 @@ body.tv-full #tableView{height:100dvh}
       </aside>
       <!-- Harita camı (BÖLÜM 10d; içini JS doldurur) ve DM'in harita resmi seçtiği gizli kutu -->
       <section class="hr-pano" id="hrPano" aria-label="Harita" hidden></section>
-      <div class="duzen-pop" id="duzenPop" role="dialog" aria-label="Ayarlar" hidden>
-        <h3>Ayarlar</h3>
-        <!-- Arayüz boyutu (2026-11-26, kullanıcının isteği): bütün masa arayüzü birlikte küçülür ya da büyür (--hud, hudUygula) -->
-        <div class="hud-ayar">
-          <label for="hudSur"><span>Arayüz boyutu</span><output id="hudDeger" for="hudSur">%100</output></label>
-          <input class="ses-sur" id="hudSur" type="range" min="60" max="130" step="5" value="100">
-          <div class="hud-dug" role="group" aria-label="Hazır boyutlar">
-            <button class="btn sm" type="button" data-hud="80" aria-pressed="false">Küçük</button>
-            <button class="btn sm" type="button" data-hud="100" aria-pressed="true">Varsayılan</button>
-            <button class="btn sm" type="button" data-hud="115" aria-pressed="false">Büyük</button>
-          </div>
-          <small>Camlar, şerit, isimlikler, kendi camın ve "Zar at" birlikte küçülür ya da büyür. Bu tarayıcıda kalır.</small>
-        </div>
-        <div class="hud-ayar">
-          <label><span>Grafik kalitesi</span></label>
-          <div class="hud-dug" role="group" aria-label="Grafik kalitesi">
-            <button class="btn sm" type="button" data-kalite="0" aria-pressed="false">Düşük</button>
-            <button class="btn sm" type="button" data-kalite="1" aria-pressed="false">Orta</button>
-            <button class="btn sm" type="button" data-kalite="2" aria-pressed="true">Yüksek</button>
-          </div>
-          <small>Bilgisayarın kasıyorsa düşür: 3D görüntü yumuşar, savaşta gölgeler azalır. Yazılar keskin kalır.</small>
-        </div>
-        <h4>Düzen</h4>
-        <p>Sağdaki camları başlığından sürükleyip istediğin yere taşı, köşesinden büyüt. Yerleri bu tarayıcıda kalır.</p>
-        <!-- Yapışma (2026-11-10, kullanıcının isteği): taşırken kenara, köşeye ya da başka bir cama yaklaşınca yerine oturur (camYapistir) -->
-        <label class="duzen-sec"><input type="checkbox" id="duzenYapis"><span>Camlar kenarlara ve köşelere yapışsın</span><small>Taşırken ekranın kenarına ya da başka bir cama yaklaşınca yerine oturur. O an istemezsen Alt'a basılı tut.</small></label>
-        <label class="duzen-sec"><input type="checkbox" id="duzenSolma"><span>Kullanmadığım camlar solsun</span><small>12 sn dokunulmayınca; üstüne gelince ya da yeni bir şey olunca geri gelir</small></label>
-        <button class="btn sm" data-act="duzen-sifirla">Varsayılan düzene dön</button>
+      <div class="pn duzen-pop" id="duzenPop" role="dialog" aria-label="Ayarlar" hidden>
+        <header><h2>Ayarlar</h2><p>Hepsi bu tarayıcıda kalır.</p><button type="button" class="pn-x" data-act="duzen-kapa">Kapat <kbd>Esc</kbd></button></header>
+        <div class="pn-iki"><section>
+          <!-- Arayüz boyutu (2026-11-26, kullanıcının isteği): bütün masa arayüzü birlikte küçülür ya da büyür (--hud, hudUygula) -->
+          <div><h3><label for="hudSur">Arayüz boyutu</label><output id="hudDeger" for="hudSur">%100</output></h3>
+            <input class="ses-sur" id="hudSur" type="range" min="60" max="130" step="5" value="100">
+            <div class="hud-dug" role="group" aria-label="Hazır boyutlar">
+              <button class="btn" type="button" data-hud="80" aria-pressed="false">Küçük</button>
+              <button class="btn" type="button" data-hud="100" aria-pressed="true">Varsayılan</button>
+              <button class="btn" type="button" data-hud="115" aria-pressed="false">Büyük</button>
+            </div><p>Çubuk, isimlikler, notlar ve saat birlikte küçülür ya da büyür.</p></div>
+          <div><h3>Grafik kalitesi</h3>
+            <div class="hud-dug" role="group" aria-label="Grafik kalitesi">
+              <button class="btn" type="button" data-kalite="0" aria-pressed="false">Düşük</button>
+              <button class="btn" type="button" data-kalite="1" aria-pressed="false">Orta</button>
+              <button class="btn" type="button" data-kalite="2" aria-pressed="true">Yüksek</button>
+            </div><p>Bilgisayarın kasıyorsa düşür: 3D görüntü yumuşar, savaşta gölgeler azalır. Yazılar keskin kalır.</p></div>
+        </section><section>
+          <!-- Yapışma (2026-11-10, kullanıcının isteği): taşırken kenara, köşeye ya da başka bir cama yaklaşınca yerine oturur (camYapistir) -->
+          <div><h3>Notlar, müzik ve son atışlar</h3><p>Başlığından tutup istediğin yere taşı, köşesinden büyüt.</p>
+            <label class="duzen-sec"><span>Kenarlara yapışsın</span><small>Taşırken Alt'a basılı tutarsan yapışmaz.</small><span class="db-an"><input type="checkbox" id="duzenYapis"><span></span></span></label>
+            <label class="duzen-sec"><span>Dokunmadıklarım solsun</span><small>12 saniye sonra solar; üstüne gelince ya da yeni bir şey olunca geri gelir.</small><span class="db-an"><input type="checkbox" id="duzenSolma"><span></span></span></label>
+            <button class="btn" type="button" data-act="duzen-sifirla">Hepsini eski yerine koy</button></div>
+        </section></div>
       </div>
-      <div class="duzen-pop gor-pop" id="gorPop" role="dialog" aria-label="Görünüm" hidden>
+      <div class="pn duzen-pop gor-pop" id="gorPop" role="dialog" aria-label="Görünüm" hidden>
         <h3>Görünüm</h3>
         <button class="btn sm" id="tvYandan" data-act="gor-masa" aria-pressed="true" title="Masaya yandan (eğik) bak: oyunun olağan görünümü"><svg class="ic"><use href="#i-table"/></svg><span>Yandan (masa)</span></button>
         <button class="btn sm" id="tvTepe" data-act="tav-tepe" aria-pressed="false" title="Kuş bakışı: hanı tam tepeden, harita gibi gör"><svg class="ic"><use href="#i-tepe"/></svg><span>Kuş bakışı</span></button>
@@ -2290,13 +2195,14 @@ body.tv-full #tableView{height:100dvh}
         </div>
         <!-- Yüzen camlar: başlığından sürüklenip sağ sütundan çıkarılan camlar burada, tavernanın üstünde durur (camYerlestir) -->
         <div class="tv-camlar" id="tvCamlar">
-          <!-- Ortak notlar (2026-11-26, R4 madde 28): herkes yazar, herkes görür; DM'de kalıcı (BÖLÜM 10e-2). Varsayılan yeri sol alt -->
-          <aside class="tv-not cam" data-cam="not" id="tvNot" aria-label="Ortak notlar" hidden>
-            <h2>Notlar<span class="soz-yeni" id="notYeni" hidden></span><em id="notSay"></em><button class="tv-kapa" data-act="pano-kapa" data-p="not" aria-expanded="true" title="Kapat" aria-label="Notları kapat"><svg class="ic"><use href="#i-minus"/></svg></button></h2>
+          <!-- Notlar (BÖLÜM 10e-2): ortak notları herkes yazar, herkes görür; DM'in ayrıca yalnızca kendi gördüğü bir sayfası var -->
+          <aside class="tv-not cam" data-cam="not" id="tvNot" aria-label="Notlar" hidden>
+            <h2>Notlar<span class="soz-yeni" id="notYeni" hidden></span><em id="notSay"></em><button type="button" class="tv-kapa" data-act="pano-kapa" data-p="not" aria-expanded="true">Kapat</button></h2>
+            <div class="not-sek" id="notSek" role="tablist" aria-label="Hangi notlar" hidden></div>
             <ol class="not-liste" id="notListe" aria-live="polite"></ol>
             <form class="not-yaz" id="notYaz" autocomplete="off">
-              <textarea id="notIn" maxlength="400" rows="2" spellcheck="true" aria-label="Ortak not"></textarea>
-              <button class="btn icon" type="submit" title="Ekle (Enter; yeni satır için Shift+Enter)" aria-label="Notu ekle"><svg class="ic"><use href="#i-plus"/></svg></button>
+              <textarea id="notIn" maxlength="400" rows="2" spellcheck="true" aria-label="Yeni not"></textarea>
+              <button type="submit" id="notEkle" title="Enter; yeni satır için Shift+Enter">Ekle</button>
             </form>
           </aside>
           <!-- Sahne panosu (BÖLÜM 10f, 2026-11-07): hanın ozan sahnesine iğneli. Link buraya yazılıp başlatılır, sıra burada durur -->
@@ -4259,7 +4165,7 @@ function die(sides) {                                              // 1 ile "sid
 
 const rolls = [];          // son atışlar (zar tepsisinde listelenir)
 const CB = { kart: null, ust: false, tut: null, not: null, indi: new WeakSet(), sonuc: new Map(), vn: 0, hov: '', pan: '', kapa: 0 };   // masadaki çubuk (BÖLÜM 11c)
-const DB = { pan: '', npc: '', hepsi: false, oner: [], vur: null, kime: {}, muzik: false, portre: null, cizili: '', raf: 0 };   // DM'in çubuğu (BÖLÜM 11c-2)
+const DB = { pan: '', npc: '', kisi: '', link: '', hepsi: false, oner: [], vur: null, kime: {}, portre: null, cizili: '', raf: 0 };   // DM'in çubuğu (BÖLÜM 11c-2)
 let toastTimer = 0;
 const CIFT = { k1: false, k2: false };                                 // iki elle vuruşta hangisi kritikti
 // İki elin hasarı tek ifadede: "1d4+3 piercing" + "1d4 piercing" → "1d4+3+1d4 piercing" (öbür elde yetenek bonusu kurala göre)
@@ -7302,8 +7208,8 @@ function ksAl(msg) {                                                   // oyuncu
 }
 /* ═══ BÖLÜM 10i — Oyun içi saat (2026-12-22, kullanıcı: "saat eklenmedi"; yol haritası 34'ün ilk adımı) ═══
    DM (ya da tek başına oynayan) oyunun gününü ve saatini tutar: store.saat = { gun, dk } (dk: gün içindeki dakika, 0–1439).
-   Herkesin ekranında sol üstte: "Gün 3 · 21:00 · Gece". DM basınca açılır: +10 dk, +1 saat, +8 saat (uzun dinlenme), günün vakitleri,
-   elle gün ve saat. Oyunculara {t:'saat'} ile gider; geç gelen roster / welcome paketinde alır. Taverna ışığı (gece / gündüz) sonra. */
+   Herkesin ekranında sağ üst köşede, hep görünür (2026-12-31, kullanıcının isteği). DM basınca açılır: 10 dakika, 1 saat, 8 saat (uzun
+   dinlenme), günün vakitleri; elle gün ve saat Masa panelinde. Oyunculara {t:'saat'} ile gider; geç gelen roster / welcome paketinde alır. Taverna ışığı (gece / gündüz) sonra. */
 const SAAT = { acik: false, html: '' };
 const saatTemiz = v => (v && typeof v === 'object' ? { gun: clamp(int(v.gun) || 1, 1, 9999), dk: ((int(v.dk) % 1440) + 1440) % 1440 } : null);
 const saatDuzenler = () => store.net.role !== 'player';                // DM ve tek başına oynayan
@@ -7332,21 +7238,16 @@ function saatCiz() {
   const s = mode === 'table' ? saatY() : null;
   box.hidden = !s;
   if (!s) { SAAT.html = ''; box.innerHTML = ''; return; }
-  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // yazarken bozma
   const [vakit, gece] = saatVakit(s.dk), dz = saatDuzenler(), tag = dz ? 'button' : 'div';
-  const gor = `<${tag} class="sa-gor ${gece ? 'gece' : 'gunduz'}"${dz ? ` data-act="saat-ac" aria-expanded="${SAAT.acik}" title="Oyunun saati: ilerletmek ya da değiştirmek için bas"` : ` title="Oyunun saati (DM ayarlar)"`}>
-    <svg class="ic" aria-hidden="true"><use href="#${gece ? 'i-moon' : 'i-gunes'}"/></svg><span><b>${saatYaz(s.dk)}</b><small>Gün ${s.gun} · ${vakit}</small></span></${tag}>`;
-  const pop = dz && SAAT.acik ? `<div class="sa-pop" role="group" aria-label="Saati ayarla">
-    <h4>İlerlet</h4><div class="sa-sira">
-      <button class="btn sm" data-act="saat-ekle" data-dk="10">+10 dk</button><button class="btn sm" data-act="saat-ekle" data-dk="60">+1 saat</button>
-      <button class="btn sm" data-act="saat-ekle" data-dk="480" title="Uzun dinlenme 8 saat">+8 saat</button><button class="btn sm" data-act="saat-ekle" data-dk="-60" title="Yanlışlıkla ilerlettiysen">−1 saat</button></div>
-    <h4>Vakit (gerekirse ertesi güne geçer)</h4><div class="sa-sira">
-      <button class="btn sm" data-act="saat-vakit" data-dk="360">Şafak</button><button class="btn sm" data-act="saat-vakit" data-dk="720">Öğle</button>
-      <button class="btn sm" data-act="saat-vakit" data-dk="1080">Akşam</button><button class="btn sm" data-act="saat-vakit" data-dk="1320">Gece</button></div>
-    <h4>Elle</h4><div class="sa-sira"><label>Gün <input type="number" id="saatGun" min="1" max="9999" value="${s.gun}"></label><label>Saat <input type="time" id="saatDk" value="${saatYaz(s.dk)}"></label>
-      <button class="btn sm accent" data-act="saat-yaz">Ayarla</button></div></div>` : '';
+  const gor = `<${tag} class="sa-gor ${gece ? 'gece' : 'gunduz'}"${dz ? ` type="button" data-act="saat-ac" aria-expanded="${SAAT.acik}" title="Oyunun saati. Basınca ilerletirsin"` : ' title="Oyunun saati"'}>
+    <svg class="ic" aria-hidden="true"><use href="#${gece ? 'i-moon' : 'i-gunes'}"/></svg><b>${saatYaz(s.dk)}</b><span>${vakit}<i>, ${s.gun}. gün</i></span></${tag}>`;
+  const dug = l => l.map(([ad, act, dk]) => `<button type="button" class="btn" data-act="${act}" data-dk="${dk}">${ad}</button>`).join('');
+  const pop = dz && SAAT.acik ? `<div class="sa-pop" role="group" aria-label="Oyunun saatini değiştir"><div><h3>Zaman geçsin</h3><div class="sa-sira">${dug([['10 dakika', 'saat-ekle', 10], ['1 saat', 'saat-ekle', 60], ['8 saat', 'saat-ekle', 480], ['1 saat geri al', 'saat-ekle', -60]])}</div></div>
+    <div><h3>Vakit</h3><div class="sa-sira dort">${dug([['Şafak', 'saat-vakit', 360], ['Öğle', 'saat-vakit', 720], ['Akşam', 'saat-vakit', 1080], ['Gece', 'saat-vakit', 1320]])}</div></div><p>Oyuncular saati görür, değiştiremez.</p></div>` : '';
   const html = gor + pop;
-  if (html !== SAAT.html) { SAAT.html = html; box.innerHTML = html; }
+  if (html === SAAT.html) return;
+  const od = box.contains(document.activeElement) ? document.activeElement.dataset : null; SAAT.html = html; box.innerHTML = html;
+  const y = od && $(`[data-act="${od.act}"]${od.dk ? `[data-dk="${od.dk}"]` : ''}`, box); if (y) y.focus({ preventScroll: true });   // klavyeyle art arda basılabilsin
 }
 Object.assign(ACTIONS, {
   'saat-ac': () => { SAAT.acik = !SAAT.acik; saatCiz(); },
@@ -7361,6 +7262,7 @@ Object.assign(ACTIONS, {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'saatGun' || e.target.id === 'saatDk')) { e.preventDefault(); ACTIONS['saat-yaz'](); } });
 document.addEventListener('pointerdown', e => { if (SAAT.acik && !e.target.closest('#tvSaat')) { SAAT.acik = false; saatCiz(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && SAAT.acik) { e.stopPropagation(); SAAT.acik = false; saatCiz(); } }, true);
 function ksKartCiz() {                                                 // sol üstteki konuşma kartı
   const box = $('#tvKonus'); if (!box) return;
   const dm = store.net.role === 'dm', k = dm ? ksPaket(ksBul(store.konus)) : store.net.role === 'player' ? net.konus : null;
@@ -7370,38 +7272,16 @@ function ksKartCiz() {                                                 // sol ü
     ${dm ? '<button class="icon-btn" data-act="ks-bitir" title="Konuşmayı bitir: kart herkesin ekranından kalkar" aria-label="Konuşmayı bitir"><svg class="ic"><use href="#i-x"/></svg></button>' : ''}`;
   box.setAttribute('aria-label', `Şu an ${k.ad} ile konuşuyorsunuz`);
 }
-function ksDegisti() { save(); ksYay(); ksKartCiz(); if (dkY().some(d => d.acik && d.calisan)) dkYay(); if (!$('#katModal').hidden && KAT.mod === 'kisiler') katCiz(); }
-function ksAc() {                                                      // DM: NPC'ler penceresi (katalog penceresinin kalıbı)
-  katAc('kisiler', null, {
-    baslik: ['NPC\'ler', 'Oyuncuların konuştuğu kişiler: hancı, tüccar, kral… Resme basıp bilgisayarından resim seç. "Konuş"a basınca herkesin ekranında "Şu an … ile konuşuyorsunuz" yazar. Dükkana koyduğun NPC orada tüccar olur.'],
-    ozelCiz: () => { const l = ksY(), dk = dkY();
-      return l.length ? `<div class="dk-kartlar">${l.map(k => { const benim = dk.find(d => d.calisan === k.id), konus = store.konus === k.id;
-        return `<div class="ks-kart${konus ? ' konusuyor' : ''}" data-id="${k.id}">
-          <button class="ks-av" data-act="ks-resim" data-id="${k.id}" title="Resim seç (bilgisayarından)" aria-label="${esc(k.ad || 'NPC')}: resim seç">${k.img ? ksAvHTML(k.img, k.ad) : '<small>Resim seç</small>'}</button>
-          <div class="ks-bil"><input data-ks="ad" data-id="${k.id}" value="${esc(k.ad)}" maxlength="40" placeholder="Adı" aria-label="NPC'nin adı">
-            <input data-ks="unvan" data-id="${k.id}" value="${esc(k.unvan)}" maxlength="50" placeholder="Ne iş yapar? (ör. demirci, hancı, kral)" aria-label="NPC'nin işi">
-            <label>Dükkanı <select data-ks="dukkan" data-id="${k.id}" aria-label="Çalıştığı dükkan"><option value="">Yok</option>${dk.map(d => `<option value="${d.id}"${benim === d ? ' selected' : ''}>${esc(d.ad)}${d.calisan && d.calisan !== k.id ? ` (şimdi: ${esc((ksBul(d.calisan) || {}).ad || '?')})` : ''}</option>`).join('')}</select></label></div>
-          <span class="dk-is"><button class="btn sm${konus ? '' : ' accent'}" data-act="${konus ? 'ks-bitir' : 'ks-konus'}" data-id="${k.id}"${!konus && !String(k.ad || '').trim() ? ' disabled title="Önce adını yaz"' : ''}><svg class="ic"><use href="#i-konus"/></svg>${konus ? 'Konuşmayı bitir' : 'Konuş'}</button>
-            <button class="btn sm${KS.sil === k.id ? ' bad' : ''}" data-act="ks-sil" data-id="${k.id}">${KS.sil === k.id ? 'Emin misin? Sil' : 'Sil'}</button></span></div>`; }).join('')}</div>`
-        : '<p class="empty">Henüz NPC yok. Aşağıdan ekle: resmini bilgisayarından seçersin, adını ve işini yazarsın.</p>'; },
-    altYazi: () => `<button class="btn sm accent" data-act="ks-yeni"><svg class="ic"><use href="#i-plus"/></svg>Yeni NPC</button>${store.konus && ksBul(store.konus) ? `<span>Şu an <b>${esc(ksBul(store.konus).ad)}</b> ile konuşuluyor</span>` : ''}`,
-    kapaninca: () => { KS.sil = ''; dbYenile(); },
-  });
-  dbYenile();
-}
-function ksDegis(el, yerel) {                                          // pencerede ad, iş ya da dükkan değişti; yerel: yazarken (ağa gitmez)
-  const k = ksBul(el.dataset.id); if (!k) return;
-  const f = el.dataset.ks;
+function ksDegisti() { save(); ksYay(); ksKartCiz(); if (dkY().some(d => d.acik && d.calisan)) dkYay(); dbYenile(); }
+function ksDegis(el, yerel) {                                          // kişinin kartında ad, iş ya da dükkân değişti; yerel: yazarken (ağa gitmez)
+  const k = ksBul(DB.kisi), f = el.dataset.ks; if (!k) return;
   if (f === 'ad') k.ad = short(el.value.trim(), 40);
   else if (f === 'unvan') k.unvan = short(el.value.trim(), 50);
   else if (f === 'dukkan') { dkY().forEach(d => { if (d.calisan === k.id) d.calisan = ''; }); const d = dkY().find(x => x.id === el.value); if (d) d.calisan = k.id; }
-  if (yerel) { $$('[data-act="ks-konus"]').forEach(b => { const x = ksBul(b.dataset.id); b.disabled = !x || !String(x.ad || '').trim(); }); return; }
-  save();
-  if (f === 'dukkan') { katCiz(); if (dkY().some(d => d.acik)) dkYay(); }
-  else { if (store.konus === k.id) { ksYay(); ksKartCiz(); } if (dkY().some(d => d.acik && d.calisan === k.id)) dkYay(); $$('[data-act="ks-konus"]').forEach(b => { const x = ksBul(b.dataset.id); b.disabled = !x || !String(x.ad || '').trim(); }); }
+  dbYenile(); if (yerel) return;
+  save(); if (store.konus === k.id) { ksYay(); ksKartCiz(); }
+  if (dkY().some(d => d.acik && (f === 'dukkan' || d.calisan === k.id))) dkYay();
 }
-$('#katModal').addEventListener('change', e => { if (e.target.dataset.ks && KAT.mod === 'kisiler') ksDegis(e.target); });
-$('#katModal').addEventListener('input', e => { if (['ad', 'unvan'].includes(e.target.dataset.ks) && KAT.mod === 'kisiler') ksDegis(e.target, true); });
 $('#ksResimIn').addEventListener('change', e => {
   const f = e.target.files[0], k = ksBul(KS.resim); e.target.value = '';
   if (!f || !k) return;
@@ -7411,19 +7291,19 @@ $('#ksResimIn').addEventListener('change', e => {
   }));
 });
 Object.assign(ACTIONS, {
-  'ks-ac': () => { if (!$('#katModal').hidden && KAT.mod === 'kisiler') { katKapa(); return; } ksAc(); },
+  'ks-ac': () => dbPan(DB.pan === 'kisiler' ? '' : 'kisiler'),
+  'ks-duz': b => { DB.kisi = b.dataset.id; KS.sil = ''; dbPan('kisi'); },
   'ks-yeni': () => {
-    const l = ksY(); if (l.length >= 30) { notify('En çok 30 NPC', 'Önce birini sil.'); return; }
-    l.push({ id: 'k' + newCode().toLowerCase(), ad: '', unvan: '', img: '', kucuk: '' }); save(); katCiz();
-    const inp = $$('#katIc input[data-ks="ad"]').pop(); if (inp) inp.focus();
+    const l = ksY(); if (l.length >= 30) { notify('En çok 30 kişi', 'Önce birini sil.'); return; }
+    l.push({ id: 'k' + newCode().toLowerCase(), ad: '', unvan: '', img: '', kucuk: '' }); save(); DB.kisi = l[l.length - 1].id; KS.sil = ''; dbPan('kisi'); if (dbDokunma()) dbOdak('#ksAd');
   },
   'ks-resim': b => { KS.resim = b.dataset.id; $('#ksResimIn').click(); },
-  'ks-konus': b => { const k = ksBul(b.dataset.id); if (!k || !String(k.ad || '').trim()) return; store.konus = k.id; ksDegisti(); notify(`${k.ad} ile konuşma başladı`, 'Masadakilerin ekranında sol üstte yazıyor. Bitirmek için karttaki ×.'); },
+  'ks-konus': b => { const k = ksBul(b.dataset.id); if (!k || !String(k.ad || '').trim()) return; store.konus = k.id; ksDegisti(); if (DB.pan === 'kisiler' || DB.pan === 'kisi') dbPan(''); notify(`${k.ad} ile konuşma başladı`, 'Adı ve resmi herkesin ekranında, sol üstte.'); },
   'ks-bitir': () => { store.konus = ''; ksDegisti(); },
   'ks-sil': b => {
     const id = b.dataset.id;
-    if (KS.sil !== id) { KS.sil = id; katCiz(); return; }
-    KS.sil = ''; store.kisiler = ksY().filter(k => k.id !== id);
+    if (KS.sil !== id) { KS.sil = id; dbYenile(); return; }
+    KS.sil = ''; if (DB.pan === 'kisi') DB.pan = 'kisiler'; store.kisiler = ksY().filter(k => k.id !== id);
     dkY().forEach(d => { if (d.calisan === id) d.calisan = ''; });
     if (store.konus === id) store.konus = '';
     ksDegisti(); if (dkY().some(d => d.acik)) dkYay();
@@ -8235,7 +8115,11 @@ function shareRoll(r) {
     const secret = perdeArkasi();
     pushFeed(Object.assign(cleanRoll(r), { who: r.kim || 'DM', char: BLD.gizli ? `${C.name.trim() || 'oyuncu'} adına` : '', ts: Date.now(), secret }));
     if (!secret && r.vur && r.npc && r.hedef) { const [k, h, ek] = [r.npc, r.hedef, { kritik: !!r.krit, iska: !!r.iska, silah: r.silah }]; setTimeout(() => olayYay('vur', k, h, ek), SAVAS.gecikme); }   // gizli atışta vuruş hareketi de gitmez
-    if (!secret) net.players.forEach(p => send(p.conn, { t:'roll', who: (r.npc && tanimadigi(p.seat).has(r.npc) ? '?' : short(r.kim, 30)) || store.net.name || 'DM', char:'DM', seat:'dm', npc: r.npc || '', roll: cleanRoll(r) }));   // karanlıktan vuranın adı yazılmaz
+    if (!secret) net.players.forEach(p => {                              // oyuncunun görmediği düşmanın adı ne vuran ne de hedef olarak yazılır
+      const ty = tanimadigi(p.seat), z = cleanRoll(r), hs = r.hedefler || (r.hedef ? [r.hedef] : []);
+      if (hs.some(x => ty.has(x))) z.label = z.label.split(' → ')[0];
+      send(p.conn, { t:'roll', who: (r.npc && ty.has(r.npc) ? '?' : short(r.kim, 30)) || store.net.name || 'DM', char:'DM', seat:'dm', npc: r.npc || '', roll: z });
+    });
     // Gizli atış (2026-10-28): oyuncular DM'in perdenin arkasına zar attığını görür ama sonucu görmez. Yalnızca zar türleri gider;
     // sayı, toplam, ne için atıldığı ve düşmanın adı bu tarayıcıdan hiç çıkmaz (ağdan da okunamaz)
     else net.players.forEach(p => send(p.conn, { t:'roll', gizli: 1, who: store.net.name || 'DM', char:'DM', seat:'dm',
@@ -8859,7 +8743,7 @@ function panoUI() {
   [['log', '#tvLogBox', 'Son atışları'], ['dus', '#tvDus', 'Düşmanlar panosunu'], ['not', '#tvNot', 'Notları']].forEach(([k, sel, ad]) => {
     const box = $(sel), ac = panoAcik(k), b = $('.tv-kapa', box);
     box.classList.toggle('kapali', !ac);
-    b.setAttribute('aria-expanded', String(ac)); $('use', b).setAttribute('href', ac ? '#i-minus' : '#i-plus');
+    const u = $('use', b); b.setAttribute('aria-expanded', String(ac)); if (u) u.setAttribute('href', ac ? '#i-minus' : '#i-plus'); else b.textContent = ac ? 'Kapat' : 'Aç';
     b.title = ac ? 'Kapat' : 'Aç'; b.setAttribute('aria-label', `${ad} ${ac ? 'kapat' : 'aç'}`);
   });
 }
@@ -9075,7 +8959,7 @@ function alanEsitle() {
   if (JSON.stringify(store.alan) !== once) save();
 }
 const alanGorulen = seat => (alanVar() ? ALAN.gorduk(store.alan, alanBilgi(), seat) : null);
-const tanimadigi = seat => (alanVar() ? ALAN.taninmaz(store.alan, alanBilgi(), seat) : new Set());   // görmediği ve karanlıkta tanıyamadığı düşmanlar
+const tanimadigi = seat => new Set([...(alanVar() ? ALAN.taninmaz(store.alan, alanBilgi(), seat) : []), ...npcler().filter(n => !n.gor).map(n => n.id)]);   // DM'in gizledikleri, görmediği ve karanlıkta tanıyamadığı düşmanlar
 const alanPaket = seat => (alanVar() ? ALAN.paket(store.alan, alanBilgi(), seat) : null);
 const alanYolla = (p, red) => send(p.conn, Object.assign({ t:'alan' }, red ? { red } : {}, siraIcin(p)));
 // DM: savaş alanını açar. Savaş bitince kendiliğinden kapanır (savasBitir)
@@ -10247,9 +10131,13 @@ try { localStorage.removeItem('kervansaray-gif'); } catch (e) { /* gizli pencere
    • Masadaki herkes yazar, herkes görür. DM'in tarayıcısında kalıcı (store.notlar, en çok 60): sonraki oturumda da durur.
    • Oyuncunun isteği DM'e gider ({t:'not', is:'ekle'|'duz'|'sil', id, m}); yazanın koltuğunu DM kendisi ekler, listeyi herkese yollar
      ({t:'notlar', l}). Oyuncu yalnızca kendi notunu düzeltir ya da siler; DM hepsini, ayrıca bir notu ipucu yapar (en üstte, yıldızlı).
-   • Masaya bağlı değilken görünmez. Cam taşınmamışken sol altta (camYerlestir: varsayilan).
+   • Masaya bağlı değilken görünmez. Cam taşınmamışken sol altta (camYerlestir: varsayilan). Görünüşü kâğıt: karakter/pencere.css.
+   • DM'in kendi sayfası (2026-12-31, onaylı "Paravan" kâğıdı): store.dmNot = [{ id, m, bit, ac }]. HİÇBİR iletide yer almaz. Yapıştırılan her satır
+     ayrı not olur; kutucuk üstünü çizer; "Masaya aç" notu ortak notlara ipucu olarak koyar (iki basışta, geri alınamayacağı için).
    ═══════════════════════════════════════════════════════════════════ */
-const NOT = { uzun: 400, tut: 60, duz: '', yeni: 0 };
+const NOT = { uzun: 400, tut: 60, duz: '', yeni: 0, sor: '' };          // sor: 'ac:<id>' ya da 'sil:<id>', ikinci basışı beklenen iş
+const dmNotY = () => { if (!Array.isArray(store.dmNot)) store.dmNot = []; return store.dmNot; };
+const notBen = () => store.net.role === 'dm' && store.notSek !== 'ortak';   // DM'in kendi sayfası açık mı
 const notTemiz = v => String(v ?? '').replace(/\r\n?/g, '\n').split('\n').map(sozTemiz).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, NOT.uzun);   // satır satır temizlenir
 const notlarY = () => { if (!Array.isArray(store.notlar)) store.notlar = []; return store.notlar; };
 const notGorunen = () => store.net.role === 'dm' ? notlarY() : (net.notlar || []);
@@ -10298,6 +10186,7 @@ function notAl(msg) {                                                 // oyuncu:
 function notGonder() {
   const inp = $('#notIn'), m = notTemiz(inp.value), role = store.net.role;
   if (!m || !role) return;
+  if (notBen()) { if (NOT.duz) { const n = dmNotY().find(x => x.id === NOT.duz); if (n) n.m = m; save(); } else if (!dmNotEkle([m])) return; inp.value = ''; NOT.duz = ''; notCiz(); return; }
   const is = NOT.duz ? 'duz' : 'ekle';
   if (role === 'player') { if (!send(net.conn, { t: 'not', is, id: NOT.duz, m })) { notify('Notun gitmedi', 'Masayla bağlantı yok. Bağlanınca yeniden dene.'); return; } }
   else if (notIs('dm', myName(), is, NOT.duz, m)) notDegisti();
@@ -10308,25 +10197,44 @@ function notCiz() {
   const box = $('#tvNot'), role = store.net.role; if (!box) return;
   box.hidden = !role;
   if (!role) return;
-  if (panoAcik('not')) NOT.yeni = 0;
-  const y = $('#notYeni'); y.hidden = !NOT.yeni; y.textContent = NOT.yeni > 99 ? '99+' : String(NOT.yeni);
-  const l = notSirali(), ben = meSeat(), dm = role === 'dm', ol = $('#notListe'), kay = ol.scrollTop;
-  ol.innerHTML = l.length ? l.map(n => {
-    const benim = n.kim === ben, is = (dm ? `<button class="icon-btn${n.ipucu ? ' on' : ''}" type="button" data-act="not-ipucu" data-id="${n.id}" aria-pressed="${n.ipucu}" title="${n.ipucu ? 'İpucu olmaktan çıkar' : 'İpucu yap: en üstte, yıldızlı'}" aria-label="${n.ipucu ? 'İpucu olmaktan çıkar' : 'İpucu yap'}"><svg class="ic"><use href="#i-star"/></svg></button>` : '')
-      + (benim || dm ? `${n.def || n.df ? '' : `<button class="icon-btn" type="button" data-act="not-duz" data-id="${n.id}" title="Düzelt" aria-label="Notu düzelt"><svg class="ic"><use href="#i-pencil"/></svg></button>`}
-        <button class="icon-btn" type="button" data-act="not-sil" data-id="${n.id}" title="${n.df && benim ? 'Panodan kaldır: defterinde kalır, kilitlenir' : 'Sil'}" aria-label="${n.df && benim ? 'Panodan kaldır' : 'Notu sil'}"><svg class="ic"><use href="#i-x"/></svg></button>` : '');
-    return `<li class="${n.ipucu ? 'ipucu' : ''}${NOT.duz === n.id ? ' duz' : ''}" style="--g:${camOf(n.kim)}"><small>${n.ipucu ? '<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>İpucu · ' : ''}<b>${esc(sozAd(n.kim, n.ad))}</b>· ${notZaman(n.ts)}</small>${esc(n.m)}${is ? `<span class="not-is">${is}</span>` : ''}</li>`;
-  }).join('') : `<li class="bos">Grubun ortak notları: ipuçları, adlar, yerler. Herkes yazar, herkes görür.${dm ? ' Bir notu yıldızla ipucu yap: en üste çıkar.' : ''}</li>`;
+  const ben = notBen(), dm = role === 'dm', ol = $('#notListe'), kay = ol.scrollTop, inp = $('#notIn'), bagli = dm || net.status === 'open';
+  if (panoAcik('not') && !ben) NOT.yeni = 0;
+  const y = $('#notYeni'); y.hidden = !NOT.yeni || dm; y.textContent = NOT.yeni > 99 ? '99+' : String(NOT.yeni);
+  const l = notSirali(), koltuk = meSeat(), dug = (ad, act, id, ip, sor) => `<button type="button" data-act="${act}" data-id="${esc(id)}"${sor ? ' class="sor"' : ''}${ip ? ` title="${ip}"` : ''}>${ad}</button>`;
+  box.classList.toggle('dm', dm); $('#notSay').textContent = !dm && l.length ? String(l.length) : '';
+  const sek = $('#notSek'); sek.hidden = !dm;
+  if (dm) sek.innerHTML = [['ben', 'Kendi notların', 0], ['ortak', 'Masanın notları', NOT.yeni]].map(([k, ad, n]) => `<button type="button" role="tab" data-act="not-sek" data-k="${k}" aria-selected="${ben === (k === 'ben')}">${ad}${n ? `<b>${n > 99 ? '99+' : n}</b>` : ''}</button>`).join('');
+  ol.innerHTML = ben ? dmNotY().map(n => { const ac = NOT.sor === 'ac:' + n.id, sl = NOT.sor === 'sil:' + n.id;
+    return `<li class="ben dm${n.bit ? ' bit' : ''}${NOT.duz === n.id ? ' duz' : ''}${ac || sl ? ' sor' : ''}"><button type="button" class="not-kut" role="checkbox" data-act="not-bit" data-id="${esc(n.id)}" aria-checked="${!!n.bit}" title="${n.bit ? 'Çizgiyi kaldır' : 'Bitti: üstünü çiz'}" aria-label="Bitti"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></button><p>${esc(n.m)}</p>
+      <span class="not-is">${sl ? '' : n.ac ? '<span>Masada açık</span>' : dug(ac ? 'Herkes görsün, aç' : 'Masaya aç', 'not-ac', n.id, 'Bütün oyuncular görür: ortak notlara ipucu olarak girer', ac)}${ac ? '' : (sl ? '' : dug('Düzelt', 'not-duz', n.id)) + dug(sl ? 'Emin misin? Sil' : 'Sil', 'not-dsil', n.id, '', sl)}</span></li>`; }).join('')
+      || '<li class="bos">Bu sayfayı yalnızca sen görürsün. Sırları, adları, planını yaz; hazır bir listeyi yapıştırırsan her satırı ayrı not olur. Zamanı gelince “Masaya aç” dersin.</li>'
+    : l.map(n => {
+      const benim = n.kim === koltuk, cam = (camOf(n.kim).match(/--g-(\w+)/) || [])[1], is = (dm ? dug(n.ipucu ? 'İpucu olmasın' : 'İpucu yap', 'not-ipucu', n.id, 'İpuçları en üstte durur') : '')
+        + (benim || dm ? (n.def || n.df ? '' : dug('Düzelt', 'not-duz', n.id)) + dug(n.df && benim ? 'Kaldır' : 'Sil', 'not-sil', n.id, n.df && benim ? 'Panodan kaldır: defterinde kalır, kilitlenir' : '') : '');
+      return `<li class="${n.kim === 'dm' ? 'dm' : ''}${n.ipucu ? ' ipucu' : ''}${NOT.duz === n.id ? ' duz' : ''}"><small>${n.kim !== 'dm' && CAMLAR.includes(cam) ? `<img src="masa/bildiri/m-${cam}.webp" alt="">` : ''}${n.ipucu ? '<em>İpucu</em>' : ''}<b>${esc(sozAd(n.kim, n.ad))}</b>${notZaman(n.ts)}</small><p>${esc(n.m)}</p>${is ? `<span class="not-is">${is}</span>` : ''}</li>`;
+    }).join('') || `<li class="bos">Grubun ortak notları: ipuçları, adlar, yerler. Herkes yazar, herkes görür.</li>`;
   ol.scrollTop = kay;
-  $('#notSay').textContent = l.length ? String(l.length) : '';
-  $('#notYaz').classList.toggle('duz', !!NOT.duz);
-  const inp = $('#notIn'), bagli = role === 'dm' || net.status === 'open';
+  $('#notEkle').textContent = NOT.duz ? 'Kaydet' : 'Ekle';
   inp.disabled = !bagli;
-  inp.placeholder = !bagli ? 'Bağlantı bekleniyor…' : NOT.duz ? 'Notu düzelt, Enter ile kaydet (Esc: vazgeç)' : 'Not ekle: ipucu, ad, yer… (Enter)';
+  inp.placeholder = !bagli ? 'Bağlantı bekleniyor…' : NOT.duz ? 'Notu düzelt' : ben ? 'Kendine not yaz' : 'Herkese not yaz';
+}
+function dmNotEkle(l) {                                                // DM'in kendi sayfasına; ağa çıkmaz
+  const o = dmNotY(), y = l.map(notTemiz).filter(Boolean).slice(0, Math.max(0, 200 - o.length));
+  if (!y.length) { if (o.length >= 200) notify('Sayfan doldu', 'En çok 200 not. Biten birkaçını sil.'); return 0; }
+  y.forEach(m => o.push({ id: sozKimlik(), m })); save(); notCiz(); $('#notListe').scrollTop = 1e6; return y.length;
 }
 Object.assign(ACTIONS, {
   'not-ipucu': b => { if (store.net.role === 'dm' && notIs('dm', myName(), 'ipucu', b.dataset.id)) notDegisti(); },
-  'not-duz': b => { const n = notGorunen().find(x => x.id === b.dataset.id); if (!n) return; NOT.duz = n.id; notCiz(); const inp = $('#notIn'); inp.value = n.m; inp.focus(); },
+  'not-sek': b => { store.notSek = b.dataset.k; NOT.duz = NOT.sor = ''; $('#notIn').value = ''; save(); notCiz(); $('#notListe').scrollTop = 0; },
+  'not-bit': b => { const n = dmNotY().find(x => x.id === b.dataset.id); if (n) { n.bit = !n.bit; save(); notCiz(); } },
+  'not-dsil': b => { const id = b.dataset.id; if (NOT.sor !== 'sil:' + id) { NOT.sor = 'sil:' + id; notCiz(); return; } NOT.sor = ''; if (NOT.duz === id) { NOT.duz = ''; $('#notIn').value = ''; } store.dmNot = dmNotY().filter(x => x.id !== id); save(); notCiz(); },
+  'not-ac': b => {                                                     // sır açığa çıktı: ortak notlara ipucu olarak girer
+    const n = dmNotY().find(x => x.id === b.dataset.id); if (!n || n.ac || store.net.role !== 'dm') return;
+    if (NOT.sor !== 'ac:' + n.id) { NOT.sor = 'ac:' + n.id; notCiz(); return; }
+    NOT.sor = ''; if (!notIs('dm', myName(), 'ekle', '', n.m)) return;
+    notlarY()[notlarY().length - 1].ipucu = true; n.ac = n.bit = true; notDegisti(); notify('Masaya açıldı', 'Herkesin notlarında, en üstte ipucu olarak duruyor.');
+  },
+  'not-duz': b => { const n = (notBen() ? dmNotY() : notGorunen()).find(x => x.id === b.dataset.id); if (!n) return; NOT.duz = n.id; notCiz(); const inp = $('#notIn'); inp.value = n.m; inp.focus(); },
   'not-sil': b => {
     const id = b.dataset.id; if (NOT.duz === id) { NOT.duz = ''; $('#notIn').value = ''; }
     const n = store.net.role === 'player' && notGorunen().find(x => x.id === id);
@@ -10337,6 +10245,11 @@ Object.assign(ACTIONS, {
   },
 });
 $('#notYaz').addEventListener('submit', e => { e.preventDefault(); notGonder(); });
+$('#notIn').addEventListener('paste', e => {                           // DM hazır listesini yapıştırdı: her satır ayrı not
+  const l = notBen() && !NOT.duz && !e.target.value.trim() && e.clipboardData ? e.clipboardData.getData('text').split(/\r?\n/).map(x => x.replace(/^\s*(?:[-*•]|\d{1,2}[.)])\s+/, '').trim()).filter(Boolean) : []; if (l.length < 2) return;
+  e.preventDefault(); const n = dmNotEkle(l); if (n) notify(`${n} not eklendi`, n < l.length ? 'Sayfan doldu, kalanı sığmadı.' : 'Her satır ayrı bir not oldu.');
+});
+document.addEventListener('pointerdown', e => { if (NOT.sor && !e.target.closest('.not-is .sor')) { NOT.sor = ''; notCiz(); } });
 $('#notIn').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); notGonder(); }
   else if (e.key === 'Escape') { e.stopPropagation(); if (NOT.duz) { NOT.duz = ''; e.target.value = ''; notCiz(); } else e.target.blur(); }
@@ -10455,12 +10368,12 @@ function mzEkleYerel(v, kim, koltuk) {                               // koltuk: 
     });
   return x;
 }
-function mzEkle() {                                                   // sahnedeki link kutusu: herkes hemen başlatır (oyuncunun linki DM'in sırasına girip çalar)
-  const inp = $('#mzLink'), v = mzVid(inp.value);
+function mzEkle(inp = $('#mzLink')) {                                 // sahnedeki ya da DM'in panelindeki link kutusu: herkes hemen başlatır (oyuncunun linki DM'in sırasına girip çalar)
+  const v = mzVid(inp.value);
   if (!v) { notify('Bu bir YouTube linki değil', 'Örnek: https://www.youtube.com/watch?v=… ya da https://youtu.be/…'); inp.focus(); return; }
   if (mzYonetir()) { const x = mzY().sira.find(o => o.v === v) || mzEkleYerel(v, myName()); if (x) mzCal(x.id, myName()); }
   else if (!send(net.conn, { t:'mz-ekle', v, bas: 1 })) { notify('Şarkı eklenemedi', 'Masayla bağlantı yok.'); return; }
-  inp.value = '';
+  inp.value = DB.link = '';
 }
 function mzDmEkle(p, msg) {                                           // DM: bir oyuncu link ekledi (yeni şarkı dakikada en çok 4); bas: hemen çalsın
   const v = mzVid(msg.v); if (!v) return;
@@ -10631,7 +10544,7 @@ function mzCiz() {
   }).join('') : `<li><span class="mz-sec"><small>Sıra boş.</small></span><span></span></li>`;
   $('#mzLink').placeholder = 'YouTube linki yapıştır';
   $('#mzBaslat').textContent = 'Başlat';
-  saPanoYer();
+  saPanoYer(); dbYenile();
 }
 /* Sahne panosunun yeri (2026-11-07): tavDraw her karede, renderTable ve mzCiz birer kez çağırır. Sol üstü sahnenin ortasına iğnelidir,
    görünen alanın dışına taşmaz, sağ sütunun altına girmez. Sahne ekranda değilse gizlenir (kaydırırken "Sahne" düğmesi oraya götürür).
@@ -10639,18 +10552,18 @@ function mzCiz() {
 function saPanoYer(sc) {
   const el = $('#saPano'), sag = $('.tv-sag'), yuz = $('#tvCamlar');
   // 2026-11-12 (kullanıcı: "savaşta da şarkı ekleyip çıkarabilelim"): savaşta sahne görünmez, pano sağ sütuna geçer; savaş bitince sahneye döner
-  const dm = dbVar();
-  if (telefonDik.matches || tav.state === 'fail' || !SAHNE.ozan || (svAcik() && mode === 'table') || (dm && !tav.sahnede)) {
-    const an = dm ? `${DB.muzik}|${store.saPano || ''}` : ''; if (dm && el.parentNode === sag && el.dataset.an === an) return; el.dataset.an = an;   // her karede çağrılır
+  const sutun = telefonDik.matches || tav.state === 'fail' || !SAHNE.ozan || (svAcik() && mode === 'table');
+  if (dbVar() && (sutun || !tav.sahnede)) { el.hidden = $('#tvSahneAc').hidden = true; return; }   // DM müziği çubuğundaki panelden yönetir
+  if (sutun) {
     if (el.parentNode !== sag) sag.appendChild(el);
     el.classList.remove('uzak');
     const k = store.saPano || '';                                       // '' açık · 'kucuk' yalnızca başlık · 'kapali' sol şeritten açılır
     el.classList.toggle('kucuk', k === 'kucuk');
     const kb = $('#saKucult'); kb.setAttribute('aria-expanded', k !== 'kucuk'); kb.title = k === 'kucuk' ? 'Büyüt' : 'Küçült'; kb.setAttribute('aria-label', kb.title);
     kb.firstChild.firstChild.setAttribute('href', k === 'kucuk' ? '#i-plus' : '#i-minus');
-    el.hidden = dm ? !DB.muzik : k === 'kapali'; $('#tvSahneAc').hidden = k !== 'kapali' || mode !== 'table'; el.style.transform = ''; return;
+    el.hidden = k === 'kapali'; $('#tvSahneAc').hidden = k !== 'kapali' || mode !== 'table'; el.style.transform = ''; return;
   }
-  $('#tvSahneAc').hidden = true; delete el.dataset.an;
+  $('#tvSahneAc').hidden = true;
   el.classList.remove('kucuk');
   if (el.parentNode !== yuz) yuz.prepend(el);
   if (tav.state !== 'on' || mode !== 'table' || svAcik()) { el.hidden = true; return; }
@@ -10665,8 +10578,9 @@ function saPanoYer(sc) {
 }
 Object.assign(ACTIONS, {
   'sa-kucult': () => { store.saPano = store.saPano === 'kucuk' ? '' : 'kucuk'; save(); saPanoYer(); camYerlestir(); },
-  'sa-kapat': () => { if (dbVar()) DB.muzik = false; else store.saPano = 'kapali'; dbYenile(); save(); saPanoYer(); camYerlestir(); },
+  'sa-kapat': () => { store.saPano = 'kapali'; save(); saPanoYer(); camYerlestir(); },
   'sa-ac': () => { store.saPano = ''; save(); saPanoYer(); camYerlestir(); const i = $('#mzLink'); if (i) i.focus(); },
+  'mz-baslat': () => { const i = $('#dbLink'); if (i) mzEkle(i); },
   'mz-cal': () => mzIs('cal'),
   'mz-sonraki': () => mzIs('sonraki'),
   'mz-sec': b => mzIs('sec', b.dataset.id),
@@ -11592,10 +11506,14 @@ function dbSirada() {
   }
   return o;
 }
-const dbAcik = () => ({ 'zi-ac': DB.pan === 'zar', savas: DB.pan === 'savas' || DB.pan === 'dusman', esya: DB.pan === 'esya', masa: DB.pan === 'masa', 'ks-ac': !$('#katModal').hidden && KAT.mod === 'kisiler', 'hr-ac': !!HR.acik, 'db-muzik': DB.muzik, fisilda: FIS.acik, not: panoAcik('not'), fisN: FIS.yeni, notN: NOT.yeni });
+const dbAcik = () => ({ 'zi-ac': DB.pan === 'zar', savas: DB.pan === 'savas' || DB.pan === 'dusman', esya: DB.pan === 'esya', masa: DB.pan === 'masa', 'ks-ac': DB.pan === 'kisiler' || DB.pan === 'kisi', 'hr-ac': !!HR.acik, 'db-muzik': DB.pan === 'muzik', fisilda: FIS.acik, not: panoAcik('not'), fisN: FIS.yeni, notN: NOT.yeni });
 function dbPanel() {
   const D = DMCUBUK, S = ZI.sec;
   if (DB.pan === 'dusman' && !dbNpc(DB.npc)) DB.pan = 'savas';
+  if (DB.pan === 'kisi' && !ksBul(DB.kisi)) DB.pan = 'kisiler';
+  if (DB.pan === 'kisiler') return D.insanlar(ksY().map(k => ({ id: k.id, ad: String(k.ad || '').trim(), alt: k.unvan || '', resim: k.img || '', konus: store.konus === k.id })));
+  if (DB.pan === 'kisi') { const k = ksBul(DB.kisi), dk = dkY(); return D.insan({ id: k.id, ad: k.ad || '', unvan: k.unvan || '', resim: k.img || '', konus: store.konus === k.id, sil: KS.sil === k.id, dukkan: dk.map(d => ({ id: d.id, ad: d.ad, sec: d.calisan === k.id, dolu: d.calisan && d.calisan !== k.id ? (ksBul(d.calisan) || {}).ad || '' : '' })) }); }
+  if (DB.pan === 'muzik') { const Y = mzY(), x = mzSimdi(Y), a = sesAyar(); return D.muzik({ link: DB.link, simdi: x ? { ad: x.ad || 'YouTube videosu', cal: !!Y.cal, alt: Y.son || (x.kim ? x.kim + ' ekledi' : '') } : null, not: MZ.not || '', engel: MZ.engel, ses: a.on ? Math.round(a.muzik * 100) : 0, sira: Y.sira.map(o => ({ id: o.id, ad: o.ad || 'YouTube videosu', kim: o.hata ? 'çalınamıyor' : o.kim, simdi: o.id === Y.simdi, hata: !!o.hata })) }); }
   if (DB.pan === 'zar') return D.zar({ z: S.z, acik: DB.hepsi, hepsi: ZAR_LISTE, ab: ABIL, kisiler: ziMasa().map(p => ({ id: p.seat, ad: ziAd(p), resim: dbResim(p), sec: S.kime.has(p.seat) })), zd: S.zd, neden: S.neden, gizli: S.gizli });
   if (DB.pan === 'savas') return D.savas({ aktif: siraAktif(), hazir: NPC_HAZIR.map(h => ({ k: h.k, ad: h.ad, alt: `${h.max} can, AC ${h.ac}`, resim: npcSrc(h.k), n: npcler().filter(n => n.img === h.k && !n.dost).length })),
     l: npcler().map(n => ({ id: n.id, ad: n.ad || (n.dost ? 'İsimsiz dost' : 'İsimsiz düşman'), alt: [int(n.max) ? `${Math.max(0, int(n.can))} / ${int(n.max)} can` : '', int(n.ac) ? `AC ${int(n.ac)}` : '', n.dost ? 'dost' : '', !n.gor && !n.hzr ? 'gizli' : '', ...dbDurum(n.dr)].filter(Boolean).join(', '), resim: npcSrc(n.img), dost: !!n.dost, olu: npcYerde(n) })),
@@ -11647,8 +11565,8 @@ function dbYap(o) {
     zarpan: () => ziAc(''), savas: () => dbPan('savas'), bitir: () => savasBitir(), dusman: () => { for (let i = 0; i < o.n; i++) npcHazir(o.k); if (!siraAktif()) dbPan('savas'); },
     fis: () => { fisAc(true); if (pid) ACTIONS['fis-kim'](b({ pid })); }, ilham: () => { const p = net.players.get(pid); if (p && p.char && p.char.insp) notify(`${ziAd(p)} ilhamlı zaten`, 'Bir zarını yeniden atınca harcanır.'); else ACTIONS['give-insp'](b({ pid })); },
     xp: () => xpVer(o.n, o.id), hasar: () => hasarUygula(o.id, o.n, 'DM', true), iyi: () => iyiUygula(o.id, o.n, 'DM', true), esya: () => (pid ? esyaVerAc(pid) : dbPan('esya')), ferman: () => bldAc(pid), konus: () => ACTIONS['ks-konus'](b({ id: o.id })),
-    vakit: () => { ACTIONS['saat-vakit'](b({ dk: o.dk })); dbSaatSoz(); }, saat: () => { ACTIONS['saat-ekle'](b({ dk: o.dk })); dbSaatSoz(); }, yolcular: () => bldAc(), kisiler: () => ksAc(), harita: () => hrAc(true), pazar: () => ACTIONS.pazar(b({})),
-    muzik: () => { if (!DB.muzik) ACTIONS['db-muzik'](); else dbOdak('#mzLink'); }, notlar: () => { if (!panoAcik('not')) ACTIONS['db-not'](); }, masa: () => dbPan('masa'), gorunum: () => dbPan('masa'), tepsi: () => toggleTray(true) }[o.ne];
+    vakit: () => { ACTIONS['saat-vakit'](b({ dk: o.dk })); dbSaatSoz(); }, saat: () => { ACTIONS['saat-ekle'](b({ dk: o.dk })); dbSaatSoz(); }, yolcular: () => bldAc(), kisiler: () => dbPan('kisiler'), harita: () => hrAc(true), pazar: () => ACTIONS.pazar(b({})),
+    muzik: () => { if (DB.pan !== 'muzik') ACTIONS['db-muzik'](); }, notlar: () => { if (!panoAcik('not')) ACTIONS['db-not'](); }, not: () => { if (dmNotEkle([o.m])) notify('Kendi notlarına yazıldı', o.m); }, masa: () => dbPan('masa'), gorunum: () => dbPan('masa'), tepsi: () => toggleTray(true) }[o.ne];
   dbSozBit(); if (D) D(); dbYenile();
 }
 function dbSaatSoz() { const s = saatY(); notify(`Vakit: ${saatVakit(s.dk)[0]}, ${saatYaz(s.dk)}`, `${s.gun}. gün. Herkesin saatinde değişti.`); }
@@ -11700,11 +11618,11 @@ Object.assign(ACTIONS, {
   'kp-hasar': b => { const n = kpSayi(); if (n) { koltukKapa(); hasarUygula(b.dataset.id, n, 'DM', true); } },
   'kp-iyi': b => { const n = kpSayi(); if (n) { koltukKapa(); iyiUygula(b.dataset.id, n, 'DM', true); } },
   'db-pan': b => { const k = b.dataset.k; dbPan(DB.pan === k ? '' : k); },
-  'db-kapat': () => { const k = DB.pan, od = document.activeElement, kl = od && od.matches('button:focus-visible'); dbPan(''); if (!kl) return; const e = $(`#tvMe [data-act="${k === 'zar' ? 'zi-ac' : 'db-pan'}"]${k === 'zar' ? '' : `[data-k="${k === 'dusman' ? 'savas' : k}"]`}`); if (e) e.focus({ preventScroll: true }); },
+  'db-kapat': () => { const k = DB.pan, od = document.activeElement, kl = od && od.matches('button:focus-visible'); dbPan(''); if (!kl) return; const e = $(`#tvMe [data-act="${{ zar: 'zi-ac', kisiler: 'ks-ac', kisi: 'ks-ac', muzik: 'db-muzik' }[k] || 'db-pan'}"]${['zar', 'kisiler', 'kisi', 'muzik'].includes(k) ? '' : `[data-k="${k === 'dusman' ? 'savas' : k}"]`}`); if (e) e.focus({ preventScroll: true }); },
   'db-duz': b => dbPan('dusman', b.dataset.id),
   'db-can': b => { const n = dbNpc(b.dataset.id); if (n) npcCan(n, Math.max(0, int(n.can)) + int(b.dataset.d)); },
   'db-azalt': b => { const l = npcler().filter(n => n.img === b.dataset.k && !n.dost), n = l.filter(npcYerde).pop() || l.pop(); if (n) ACTIONS['npc-sil']({ dataset: { id: n.id } }); },
-  'db-muzik': () => { DB.muzik = !DB.muzik; saPanoYer(); camYerlestir(); if (DB.muzik && dbDokunma()) dbOdak('#mzLink'); },
+  'db-muzik': () => { dbPan(DB.pan === 'muzik' ? '' : 'muzik'); if (DB.pan && dbDokunma()) dbOdak('#dbLink'); },
   'db-not': () => { ACTIONS['pano-kapa']({ dataset: { p: 'not' } }); if (panoAcik('not') && dbDokunma()) dbOdak('#notIn'); },
   'db-oneri': b => dbYap(DB.oner[int(b.dataset.i)]),
   'npc-durum': b => { const n = dbNpc(b.dataset.id), k = b.dataset.k; if (!n || !CONDS.some(x => x.k === k)) return; const l = n.dr || []; n.dr = l.includes(k) ? l.filter(x => x !== k) : l.concat(k); save(); npcDegisti(true); },
@@ -11713,14 +11631,17 @@ Object.assign(ACTIONS, {
 $('#tvMe').addEventListener('submit', e => { if (e.target.id !== 'dbNe') return; e.preventDefault(); if ($('#dbSoz').value.trim()) { dbAra(); if (DB.oner.length) dbYap(DB.oner[0]); } else $('#dbSoz').focus(); });
 $('#tvMe').addEventListener('input', e => {
   if (e.target.id === 'dbSoz') dbAra();
+  if (e.target.id === 'dbLink') DB.link = e.target.value;
+  if (e.target.id === 'dbSes') { const a = sesAyar(); a.muzik = clamp(int(e.target.value) / 100, 0, 1); if (!a.on) { a.on = true; sesBaslat(); } e.target.style.setProperty('--v', e.target.value + '%'); sesSeviye(0.2); mzSesUygula(); sesUI(); save(); }
+  if (e.target.dataset.ks) ksDegis(e.target, true);
   const f = e.target.dataset.zi; if (f === 'zd' || f === 'neden') { ZI.sec[f] = e.target.value; dbYenile(); }
   npcYazildi(e);
 });
-$('#tvMe').addEventListener('change', npcSecildi);
+$('#tvMe').addEventListener('change', e => { if (e.target.dataset.ks) ksDegis(e.target); else npcSecildi(e); });
 $('#tvMe').addEventListener('click', e => {                            // başka bir ekran açan düğme paneli kapatır; her tıklamadan sonra düğmelerin durumu tazelenir
   const b = e.target.closest('[data-act]'); if (!b || !dbVar()) return;
   const od = document.activeElement; if (e.detail && od && od.tagName === 'BUTTON' && e.currentTarget.contains(od)) od.blur();   // fareyle basılan düğme odağı tutmasın: boşluk ve Enter hep aynı işi yapsın
-  if (DB.pan && ['duzen', 'ust-ac', 'mode-sheet', 'table-open', 'hud', 'bildiri', 'pazar', 'esya-ver-ac', 'ks-ac', 'hr-ac', 'dice-toggle', 'tav-sahne', 'tav-all'].includes(b.dataset.act)) dbPan('');
+  if (DB.pan && ['duzen', 'ust-ac', 'mode-sheet', 'table-open', 'hud', 'bildiri', 'pazar', 'esya-ver-ac', 'hr-ac', 'dice-toggle', 'tav-sahne', 'tav-all'].includes(b.dataset.act)) dbPan('');
   setTimeout(dbYenile, 0);
 });
 $('#koltukPop').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !/^(kp-hasar|kp-iyi|xp-ver)$/.test(b.dataset.act)) koltukKapa(); });
@@ -11742,7 +11663,7 @@ document.addEventListener('keydown', e => {
   if (yazi) return;
   if (e.key === ' ' && !t.closest('button, a, summary, [tabindex="0"]')) { e.preventDefault(); $('#dbSoz').focus(); return; }
   const q = { z: 'zi-ac', n: 'ks-ac', h: 'hr-ac', m: 'db-muzik' }[e.key.toLowerCase()], k = { s: 'savas', e: 'esya' }[e.key.toLowerCase()]; if (!q && !k) return;
-  e.preventDefault(); if (q) ACTIONS[q]({ dataset: {} }); else dbPan(DB.pan === k ? '' : k); if (q && q !== 'zi-ac' && DB.pan) dbPan(''); dbYenile();
+  e.preventDefault(); if (q) ACTIONS[q]({ dataset: {} }); else dbPan(DB.pan === k ? '' : k); if (q === 'hr-ac' && DB.pan) dbPan(''); dbYenile();
 });
 
 /* Zar şekilleri (100×100'lük bir kutuda). f = dış çizgi, ff = öndeki yüz, l = kenar çizgileri, t = sayının yüksekliği */
@@ -12267,8 +12188,9 @@ function duzenAc(ac) {
   if (!ac) return;
   $('#duzenSolma').checked = store.solma !== false;
   $('#duzenYapis').checked = store.camYapis !== false;
-  const w = $('.tv-wrap').getBoundingClientRect(), r = b.getBoundingClientRect();
-  pop.style.top = clamp(r.top - w.top - 10, 8, Math.max(8, w.height - pop.offsetHeight - 8)) + 'px';
+  const w = $('.tv-wrap'), h = w.clientHeight, boy = pop.getBoundingClientRect().height, z = parseFloat(getComputedStyle(pop).zoom) || 1;
+  pop.style.bottom = Math.max(12, Math.min(h - boy - 12, (parseFloat(getComputedStyle(w).getPropertyValue('--mb')) || 0) + 8)) / z + 'px';   // çubuğun üstünde; boyut sürgüsü çekilirken yerinden oynamaz
+  pop.tabIndex = -1; pop.focus({ preventScroll: true });             // not kutusunda yazarken açılsa da Esc bunu kapatsın
 }
 /* Görünüm menüsü (2026-11-12, kullanıcının isteği: sol şerit sadeleşsin). Düğmelerin kendi işleri (tav-tepe, pov-tek, tav-all,
    tav-sahne, tav-canli) aynı; "Yandan (masa)" hepsini kapatıp masaya eğik bakışa döner. Görünüm seçince menü kapanır, Canlı'da açık kalır. */
@@ -12300,7 +12222,8 @@ Object.assign(ACTIONS, {
     if (tav.all || tav.sahnede) tavOverview(false);
   },
   'duzen': () => { gorAc(false); duzenAc($('#duzenPop').hidden); },
-  'duzen-sifirla': () => { store.cam = {}; save(); camYerlestir(); renderTable(); duzenAc(false); notify('Camlar varsayılan yerinde'); },
+  'duzen-kapa': () => duzenAc(false),
+  'duzen-sifirla': () => { store.cam = {}; save(); camYerlestir(); renderTable(); duzenAc(false); notify('Hepsi eski yerinde'); },
 });
 $('#duzenSolma').addEventListener('change', e => { store.solma = e.target.checked; save(); solmaBasla(); });
 $('#duzenYapis').addEventListener('change', e => { store.camYapis = e.target.checked; save(); });

@@ -17,7 +17,7 @@ const IS = [
   ['pazar', 'Pazarı aç', 'dükkânlar, fiyatlar', 'pazar dukan tezgah satici alisveris'],
   ['esya', 'Eşya ver', 'bir yolcunun çantasına', 'esya ganimet hediye odul= sandik hazine'],
   ['muzik', 'Müziği aç', 'link yapıştır, sıraya koy', 'muzik sarki cal= calsin ozan'],
-  ['notlar', 'Notları aç', 'herkes görür', 'notlar not= notu= ipucu= ipuclari'],
+  ['notlar', 'Notları aç', 'kendi sayfan ve masanınki', 'notlar not= notu= ipucu= ipuclari'],
   ['masa', 'Masa kodunu göster', 'kod, davet, vakit, görünüm', 'kod= kodu davet link= masa= ayar'],
   ['gorunum', 'Görünümü değiştir', 'yandan, kuş bakışı, bütün han', 'gorunum kamera kusbakisi tepeden'],
   ['tepsi', 'Kendin zar at', 'gizli zarların yalnızca sende', 'tepsi d20= d6= d8= d10= d12= d4= d100='],
@@ -36,6 +36,7 @@ function ara(q, b) {
   const ham = sozler(q); if (!ham.length) return [];
   const o = [], say = +((String(q).match(/\d{1,6}/g) || []).find(n => +n > 0) || 0), koy = (ne, ad, alt, ek) => { if (!o.some(x => x.ne === ne && x.ad === ad)) o.push(Object.assign({ ne, ad, alt }, ek)); };
   const yol = kim(ham, b.yolcu), ws = ham.filter(w => !/^\d+$/.test(w)), tek = yol.length === 1 ? yol[0] : null, adsiz = ws.filter(w => !yol.some(y => sozler(y.ad).some(a => w.startsWith(a) || a.startsWith(w))));
+  const nt = /^\s*not(?:um|larıma|larima)?(?:\s+(?:al|et|yaz|düş))?\s*[:,]?\s+(\S.*)$/i.exec(String(q)); if (nt) koy('not', 'Kendi notlarına yaz', nt[1].trim(), { m: nt[1].trim() });   // "not: üçüncü kapı yalan söyler"
   // Birine ya da herkese, sayıyla
   if (say && varMi(ws, 'xp= tecrube deneyim')) koy('xp', `${say} XP ver`, tek ? tek.ad : 'herkese', { n: say, id: tek ? tek.id : '' });
   if (say && tek && varMi(ws, 'hasar yarala vurdu= dustu= kaybet')) koy('hasar', `${say} hasar ver`, tek.ad, { n: say, id: tek.id });
