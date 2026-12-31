@@ -5504,7 +5504,7 @@ function bldVeri() {
         kis: deger(c.personality), bag: deger(c.bonds), kus: deger(c.flaws), ulku: deger(c.ideals), gorunus: deger(c.appearance), hikaye: deger(c.backstory),
         sil: c.attacks.filter(a => deger(a.name)).map(a => ({ ad: a.name, b: sign(attackBonus(a)), d: hasarYaz(a) })),
         yuva: c.slots.map((s, n) => ({ s: n + 1, t: int(s.t), k: Math.max(0, int(s.t) - int(s.u)) })).filter(s => s.t), buy: c.spells.filter(s => deger(s.name)).map(s => ({ ad: s.name, tr: (buyuBul(s) || {}).t || '', s: int(s.lvl) })).sort((a, b) => a.s - b.s),
-        yuk: c.items.filter(x => deger(x.name)).map(x => { const e = esyaBul(x), n = e && silahMi(e) ? karSilah(c, x) : -1, el = n >= 0 && c.attacks[n].el; return { ad: x.name, tr: e ? e.tr : '', n: [el ? EL_AD[el].toLocaleLowerCase('tr') : x.eq ? 'üstünde' : '', int(x.qty) > 1 ? int(x.qty) + ' tane' : ''].filter(Boolean).join(', ') }; }),
+        yuk: c.items.filter(x => deger(x.name)).map(x => { const e = esyaBul(x), n = e && silahMi(e) ? karSilah(c, x) : -1, el = n >= 0 && c.attacks[n].el; return { ad: x.name, tr: e ? e.tr : '', n: [el && typeof EL_AD[el] === 'string' ? EL_AD[el].toLocaleLowerCase('tr') : x.eq ? 'üstünde' : '', int(x.qty) > 1 ? int(x.qty) + ' tane' : ''].filter(Boolean).join(', ') }; }),
         altin: `${tr(int(k.cp) / 100 + int(k.sp) / 10 + int(k.ep) / 2 + int(k.gp) + int(k.pp) * 10)} altın`, oz: bldOzellik(c),
         def: window.DEFTER ? DEFTER.paylas(c.defter).g.filter(x => x.l.length).map(x => ({ n: x.n, l: x.l.map(y => y.m) })).reverse() : [],
       });
@@ -8007,8 +8007,8 @@ function setNet(status, note) { net.status = status; net.note = note || ''; rend
    DM masa panelinde bir kez yazar; "Davet linkini kopyala" bilgiyi linke ekler (#masa=…&aktar=…), link özelden gönderilir,
    açan oyuncunun tarayıcısı kaydeder ve linkten siler. Kimlik değişince (Metered paneli) yalnızca DM yenisini yazar. */
 const AKTAR_ANAHTAR = 'kervansaray-aktarici';
-function aktarAl() { try { const a = JSON.parse(localStorage.getItem(AKTAR_ANAHTAR) || 'null'); return a && a.u && a.p ? a : null; } catch (e) { return null; } }
-function aktarKaydet(a) { try { if (a) localStorage.setItem(AKTAR_ANAHTAR, JSON.stringify(a)); else localStorage.removeItem(AKTAR_ANAHTAR); } catch (e) { /* gizli pencere */ } }
+function aktarAl() { if (window.DENEME) return null; try { const a = JSON.parse(localStorage.getItem(AKTAR_ANAHTAR) || 'null'); return a && a.u && a.p ? a : null; } catch (e) { return null; } }
+function aktarKaydet(a) { if (window.DENEME) return; try { if (a) localStorage.setItem(AKTAR_ANAHTAR, JSON.stringify(a)); else localStorage.removeItem(AKTAR_ANAHTAR); } catch (e) { /* gizli pencere */ } }
 function iceSunucular() {
   const a = aktarAl(), s = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.relay.metered.ca:80' }];
   if (a) s.push({ urls: ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443',

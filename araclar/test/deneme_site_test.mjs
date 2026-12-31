@@ -20,7 +20,7 @@ try {
   const D = await bagla(l); await D.C('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
   for (const [nasil, adres] of [['sunucu', `http://127.0.0.1:${SUN}/`], ['dosya', pathToFileURL(KOK).href + '/']].filter(x => x[0] === PARCA)) {
     const O = ad => `${nasil}: ${ad}`;
-    if (nasil === 'sunucu') { await D.C('Page.navigate', { url: adres + 'PRODUCT.md' }); await uyu(400); await D.J(`localStorage.setItem('dort-element-v1','DOKUNMA')`); }
+    if (nasil === 'sunucu') { await D.C('Page.navigate', { url: adres + 'PRODUCT.md' }); await uyu(400); await D.J(`localStorage.setItem('dort-element-v1','DOKUNMA');localStorage.setItem('kervansaray-aktarici','{"u":"x","p":"y"}')`); }
     await D.C('Page.navigate', { url: adres + 'DM-DENE.html' });
     ok(O('masa kurulu, dört yolcu oturur'), await D.kadar(`!!window.DENEME&&DENEME.yolcular.filter(o=>o.bag&&o.seat).length===4`, 20000)); ok(O('menü yok, DM masada'), await D.J(`document.querySelector('#menu').hidden&&document.body.classList.contains('role-dm')&&!document.documentElement.classList.contains('perde')`));
     if (nasil === 'sunucu' && FOTO) { await uyu(9000); await D.foto('masa-kumanda'); await D.J(kum('ac')); await uyu(300); await D.foto('masa'); await D.J(kum('ac')); }
@@ -49,7 +49,7 @@ try {
     let vurdu = false; for (let i = 0; i < 10 && !vurdu; i++) { await D.J(`document.querySelector('[data-act=sira-ileri]').click()`); if (await D.J(`!!document.querySelector('#tvSira .t-oyuncu.simdi')`)) vurdu = await D.kadar(`DENEME.yolcular.some(o=>o.vn>0)`, 5000) === true; } ok(O('sırası gelen vurur'), vurdu);
     for (let i = 0; i < 4; i++) { await D.J(kum('is:yeni')); await uyu(250); } ok(O('sekiz yolcu'), await D.kadar(`DENEME.yolcular.filter(o=>o.bag&&o.seat).length===8`, 5000)); await D.J(`document.querySelector('[data-act=savas]').click()`);
     if (nasil === 'sunucu' && FOTO) { await D.J(kum('ac')); await D.J(`document.querySelector('#tvDm').click()`); await uyu(800); await D.foto('dm-ekrani'); await D.J(kum('ac')); }
-    if (nasil === 'sunucu') ok('gerçek kayda dokunulmaz', await D.J(`localStorage.getItem('dort-element-v1')==='DOKUNMA'&&Object.keys(localStorage).length===1`), await D.J('Object.keys(localStorage)'));
+    if (nasil === 'sunucu') ok('gerçek kayda dokunulmaz', await D.J(`(document.querySelector('[data-act=table-open]').click(),!document.querySelector('[data-act=aktar-sil]'))&&(document.querySelector('#aktarU').value='b',document.querySelector('#aktarP').value='b',document.querySelector('[data-act=aktar-kaydet]').click(),true)&&localStorage.getItem('kervansaray-aktarici')==='{"u":"x","p":"y"}'&&localStorage.getItem('dort-element-v1')==='DOKUNMA'&&Object.keys(localStorage).length===2`), await D.J('Object.keys(localStorage)'));
     await D.J(kum('bastan')); await uyu(1200); ok(O('baştan başlar'), await D.kadar(`!!window.DENEME&&DENEME.yolcular.filter(o=>o.bag&&o.seat).length===4&&DENEME.yolcular[1].c.hp.cur===20`, 20000));
   }
   ok('DM penceresinde hata yok', D.hata.length === 0, D.hata);
