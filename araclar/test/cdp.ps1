@@ -36,7 +36,9 @@ try {
   Cdp 'Network.enable' | Out-Null; Cdp 'Network.setCacheDisabled' @{ cacheDisabled = $true } | Out-Null   # hep dosyanın son hâli denensin
   Cdp 'Page.navigate' @{ url = $url } | Out-Null
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  while ($sw.Elapsed.TotalSeconds -lt 150) { Start-Sleep -Milliseconds 500; if ((Js 'document.title') -eq 'HAZIR') { break } }
+  while ($sw.Elapsed.TotalSeconds -lt 150) { Start-Sleep -Milliseconds 500; if ((Js 'document.title') -eq 'HAZIR') { break }
+    # betik daha açılırken patladıysa HAZIR hiç gelmez: 150 sn boşuna beklenmesin
+    if ($page -eq 'test.html' -and $sw.Elapsed.TotalSeconds -gt 12 -and (Js 'String(document.readyState==="complete"&&typeof TT==="undefined")') -eq 'true') { 'HATA: sayfa kurulamadı (betik açılırken durdu)'; break } }
   "hazır: $([int]$sw.Elapsed.TotalSeconds) sn"
   foreach ($s in $steps) {
     if ($s.StartsWith('js:')) { "js> " + (Js $s.Substring(3)) }

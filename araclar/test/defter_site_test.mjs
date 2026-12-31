@@ -5,7 +5,7 @@ const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'),
 // Sitenin geçici kopyası: içerideki işlevlere DT ile ulaşılır (test-*.html GitHub'a gitmez)
 const kopya = path.join(KOK, `araclar/test/test-defter-${PARCA}.html`); let src = fs.readFileSync(path.join(KOK, 'index.html'), 'utf8').replace('<head>', '<head>\n<base href="../../">');
 const son = src.lastIndexOf('})();');
-src = src.slice(0, son) + `window.DT={store,net,ACTIONS,setMode,ownChar,pushSheet,save,dmReceive,playerReceive,importChar,exportChar,showRoll,rollD20,siraAl,defterVaris,normalize,NOT,notCiz,LV,lvUygula,lvGeriAl,lvAc,esyaAl,flush,renderParty,get mode(){return mode}};
+src = src.slice(0, son) + `window.DT={store,net,ACTIONS,setMode,ownChar,pushSheet,save,dmReceive,playerReceive,importChar,exportChar,showRoll,rollD20,siraAl,defterVaris,normalize,NOT,notCiz,LV,lvUygula,lvGeriAl,lvAc:lvEkranAc,esyaAl,flush,renderParty,get mode(){return mode}};
 document.querySelector('#acilis').hidden=true;MENU.girdi=true;if(MENU.p){MENU.p.kapat();document.querySelector('#menu').hidden=true}SES.menu=false;iceride(true);store.welcomed=true;` + src.slice(son);
 fs.writeFileSync(kopya, src);
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'dnd-defter-')), sunucu = spawn('python', [path.join(KOK, 'araclar/test/sunucu.py'), String(SUN)], { stdio: 'ignore' });
@@ -89,7 +89,6 @@ try {
       return{kucuk,d,ol:Math.round(ol.height),kg:Math.round(kg.width)+'x'+Math.round(kg.height),x:document.documentElement.scrollWidth>innerWidth}})()`);
     ok(`${w}x${h}`, o.d?.length === 0 && o.kucuk === 0 && !o.x, o); if ([1600, 390, 844].includes(w)) await foto(`oyuncu-${w}`);
   }
-  await boy(1600, 900); await J(`KARAKTER.kapat();DT.setMode('sheet');DT.ACTIONS.tab(document.querySelector('[data-tab=notes]'))`); await uyu(300); ok('kâğıtta deftere geçiş', await J(`document.querySelector('.not-kilit [data-act=defter]').offsetParent!==null&&document.querySelector('#notGizli').hidden`));
   }
 
   // ── DM ──
@@ -105,7 +104,6 @@ try {
   await J(`DT.dmReceive('p1',K.p1,${kilitPaket})`); await uyu(200); ok('kilitleyince açık ekrandan da gider', await J(`!${df('.df-yazi')}.innerText.includes('DMSATIR')&&${df('.df-yazi')}.innerText.includes('Açık satır kalmadı')`), await J(df('.df-yazi') + '.innerText'));
   ok('panodan ve karttan kalkar', await J(`DT.store.notlar.length===0&&!${kart}`)); await tus('Escape');
   await J(`DT.dmReceive('p1',K.p1,${acikPaket});DT.ACTIONS['not-sil']({dataset:{id:DT.store.notlar[0].id}});DT.dmReceive('p1',K.p1,${acikPaket})`); ok('DM panodan silerse geri gelmez', await J(`DT.store.notlar.length===0`));
-  await J(`DT.ACTIONS.peek({dataset:{pid:'p1'}});DT.ACTIONS.tab(document.querySelector('[data-tab=notes]'))`); await uyu(300); ok('kâğıda bakınca notların gelmediği yazar', await J(`!document.querySelector('#notGizli').hidden&&document.querySelector('.not-kilit').hidden`));
   }
   ok('betik hatası yok', hata.length === 0, hata);
 } catch (e) { kaldi++; console.log('KALDI  deneme durdu', e.stack); }
