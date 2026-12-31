@@ -188,7 +188,7 @@ Dört element teması (Ateş, Su, Toprak, Hava), metal arma çerçeveler, hap d�
 
 **Key Characteristics:**
 - Tek kalınlıkta kurşun çizgi (3px) her camı ayırır; çerçeve, arma, metal yok.
-- Camlar köşesizdir; kemer yalnızca sıra şeridindeki pencerelerdedir (kemer = sıra).
+- Camlar köşesizdir; kemer kullanılmaz.
 - Her oyuncu tek bir cam rengine sahiptir ve o renk her yerde onu gösterir.
 - Işık dolgudur, hale değil: olay olunca cam kendi renginin açık tonuyla dolar.
 - Başlık ve büyük sayılar Eczar, arayüz Figtree; terimler İngilizce önde, Türkçe yanında.
@@ -223,7 +223,7 @@ Dört element teması (Ateş, Su, Toprak, Hava), metal arma çerçeveler, hap d�
 ### Named Rules
 **The Three Values Rule.** Bir camda üç değer vardır: kurşun, cam, sedef yazı. Dördüncü değer yalnızca ışıktır (camın kendi renginin açılması). Gradyan, doku ya da süs tonu eklenmez.
 
-**The Seat Glass Rule.** Bir kişi her yerde tek renktir: isimlik, son atış satırı, sıra penceresi, zar ve savaş kartı aynı koltuk camını taşır. Koltuk camları arasında kırmızı ve yeşil yoktur, çünkü onlar durum anlatır.
+**The Seat Glass Rule.** Bir kişinin rengi zarında ve konuşma balonunda görünür. (2027-01-01: handaki ad, savaş sırası ve savaş kartı artık renk taşımaz; kişiyi resmi ve adı tanıtır.) Koltuk camları arasında kırmızı ve yeşil yoktur, çünkü onlar durum anlatır.
 
 **The Meaning Is Fixed Rule.** Yeşil, kırmızı ve kehribar yalnızca durum anlatır (iyi / tehlike / bekliyor). Süs için kullanılmaz; koltuk camı da durum anlatmak için kullanılmaz.
 
@@ -254,7 +254,7 @@ Dört element teması (Ateş, Su, Toprak, Hava), metal arma çerçeveler, hap d�
 
 ## Layout
 
-**Masa (Oyna yüzü):** sahne ekranın tamamıdır. Üst menü yoktur (2026-12-31); üst ortada sıra pencereleri asılı durur. Solda dik bir kurşun şerit içinde yalnız ikonlu kare camlar (görünüm araçları), sol altta yakınlaştırma. Sağ üstte yüzen bir sütun: Son atışlar, altında Düşmanlar. Alt ortada kendi camın, üstünde rehber satırı; sağ altta "Zar at". Masa içi ölçüler **birim** (`--u`) ile verilir: ekrana sığan en büyük 16:9 kutunun genişliğinin %1'i. Ekran genişleyince camlar büyümez, tavernanın daha çok yeri görünür.
+**Masa (Oyna yüzü):** sahne ekranın tamamıdır. Üst menü yoktur (2026-12-31); savaşta üst ortada sıra küçük resimlerle durur. Solda dik bir kurşun şerit içinde yalnız ikonlu kare camlar (görünüm araçları), sol altta yakınlaştırma. Sağ üstte yüzen bir sütun: Son atışlar, altında Düşmanlar. Alt ortada kendi camın, üstünde rehber satırı; sağ altta "Zar at". Masa içi ölçüler **birim** (`--u`) ile verilir: ekrana sığan en büyük 16:9 kutunun genişliğinin %1'i. Ekran genişleyince camlar büyümez, tavernanın daha çok yeri görünür.
 
 **Kağıt (Kur yüzü):** en çok 1320px genişliğinde ortalanmış tek sütun (yanlarda 20px). Karakter başlığının altında altı yetenek camı, sonra iki sütun: solda 336px sabit sütun (kurtarma zarları, beceriler, pasifler), sağda esnek alan (savaş değerleri, sekmeler). Camlar arası 16px, cam içi 20px 22px.
 
@@ -284,7 +284,7 @@ Derinlik üç katmanla verilir: arkada taverna (ya da kurşun deseni), ortada ku
 
 **Kare camlar.** Camlar, düğmeler, alanlar, çipler, sekmeler, şeritler köşesizdir (0px). Biçim dili tek kalınlıkta kurşun çizgiyle kurulur: bir ızgaranın zemini kurşundur, aradaki 3px boşluk kurşun çizgi olarak görünür, her parça kendi cam zeminini taşır.
 
-**Kemer yalnızca sıra şeridinde.** (2026-10-21, kullanıcının kararı.) Yalnızca savaş sırasındaki pencereler (lanset) ve içlerindeki küçük portreler kemerlidir: kemerin yarıçapı genişliğin yarısıdır, alt köşeler düz. Portre (kağıtta 118×140px), isimlikteki pencere, kendi camındaki "ben" penceresi, karakter listesi, düşman portreleri, savaştaki kart figürler ve logo kare camdır.
+**Kemer yok.** (2027-01-01: kemerli sıra penceresi kalktı, sıra kare resimlerle çizilir. Eski kural:) Yalnızca savaş sırasındaki pencereler (lanset) ve içlerindeki küçük portreler kemerlidir: kemerin yarıçapı genişliğin yarısıdır, alt köşeler düz. Portre (kağıtta 118×140px), isimlikteki pencere, kendi camındaki "ben" penceresi, karakter listesi, düşman portreleri, savaştaki kart figürler ve logo kare camdır.
 
 **Durum işareti eşkenar dörtgendir** (45° döndürülmüş kare): yetkinlik, büyü yuvası, ölüm zarı, bağlantı noktası.
 
@@ -293,7 +293,7 @@ D&D'nin kendi simgeleri biçim olarak kalır: AC bir kalkan, can bir çubuk.
 ### Named Rules
 **The One Lead Weight Rule.** Kurşun her yerde 3px'tir (`--lw`): camların arası, camın dış kenarı, şeritler. İkinci bir kalınlık, metal çerçeve, arma ya da iç süs çizgisi yoktur. Camın içindeki ayrımlar 1px ince çizgidir.
 
-**The Arch Means Turn Rule.** Kemer yalnızca sıra şeridinde görülür. Portre, kart, düğme ya da panel kemerli olmaz; ekranda bir kemer görülürse o, savaşta kimin sırası olduğunu gösteren penceredir.
+**The Arch Means Turn Rule (2027-01-01'de kalktı, artık hiçbir yerde kemer yok).** Kemer yalnızca sıra şeridinde görülür. Portre, kart, düğme ya da panel kemerli olmaz; ekranda bir kemer görülürse o, savaşta kimin sırası olduğunu gösteren penceredir.
 
 **The One Pane Per Area Rule.** Birbirine ait parçalar (altı yetenek; AC + inisiyatif + hız + can; can zarı + durumlar) tek bir kurşun ızgarada durur; çerçeve içine çerçeve konmaz.
 
@@ -342,14 +342,14 @@ Köşesiz, kuyu zemini, kalın İngilizce ad + soluk Türkçe karşılık. Durum
 - **Sekmeler:** alt çizgili; seçili sekme senin renginde yazı ve 2px alt çizgi. Dar ekranda yatay kayar.
 - **Sol araç şeridi yok (2026-12-31).** Yazısız ikonlu şerit kalktı. Bakışlar ve "Arayüzü gizle" Ayarlar menüsünde "Bakış" sayfasında (DM'de ve oyuncuda aynı yer), "Canlı ışıklar" Görüntü sayfasında. Harita (H) ve Pazar (P) oyuncunun çubuğunda adıyla ve 3D eşyasıyla durur, yalnızca DM bir harita paylaşınca ya da dükkân açınca belirir; kapalı haritada yeni işaret varsa "Harita" yazısı mum rengiyle dolar. +/− düğmeleri yalnızca dokunmatik ekranda.
 
-### Sıra Pencereleri (Turn Lancets)
-Savaş açıkken üst ortada kurşun bir şerit: solda "Savaş · Tur N" ve kimin sırası, ortada inisiyatife göre dizili kemerli pencereler (66×102px; içinde kemerli küçük portre, Eczar inisiyatif, ad), sağda DM için "Sıradaki / Sırayı başlat" ve "Bitir". Her pencere sahibinin camıyla %18 boyanır; düşmanlar lal. **Sırası gelenin penceresi koltuk rengiyle tamamen dolar ve 114px'e uzar**; yazı Cam Mürekkebi olur. Kendi pencerende ad kalın. Telefonda sahnenin altında. **İnisiyatif sayıları** (2026-11-12) sıra başladıktan 5 sn sonra söner (yer kalır, şerit oynamaz); şeridin üstüne gelince ya da klavyeyle içine girince geri gelir. Zarlar atılırken hep görünür.
+### Savaş Sırası (2027-01-01)
+Üst ortada, zeminsiz (arkasında yalnızca yumuşak bir karartı): solda "3. tur" ve kimin sırası, yanında inisiyatife göre dizili küçük kare resimler; resmin köşesinde inisiyatif sayısı, altında ad. Sırası gelenin çevresinde mum rengi çizgi, adı mum rengi; o turda oynayanlar %50, düşenler gri ve üstü çizili. Kemer, renkli cam ve düğme yok: sırayı DM çubuğundan ilerletir. Yazıyla sıra kullanılmaz (kullanıcının seçimi). **İnisiyatif sayıları** sıra başladıktan 5 sn sonra söner, üstüne gelince döner. Kod: `renderSira`, stil `karakter/masa-ustu.css`.
 
-### Son Atışlar (Log)
-Sağ üstte yüzen kurşun sütun (17 birim genişlik): Kurşun Çubuk başlık "Son atışlar", altında her atış ayrı bir cam satırı, atanın camıyla %16 boyanmış; solda ad, sağda Eczar sonuç. En yeni satır atanın renginde %62 ışık alıp 1,6 sn'de söner. Doğal 20 sonucu yeşil, doğal 1 kırmızı. Normalde son altı atış ve yalnız sonuç; üstüne gelince sola doğru 40 birime genişler, ayrıntılar ve saatler okunur. Başlıktaki düğmeyle kapanır.
+### Son Zarlar (2027-01-01)
+"Son atışlar" camı kalktı. **DM'de** sonuçlar çubuğunun üstünde yazar. **Oyuncuda** sağ üstte, saatin altında en çok üç kısa satır (`#tvSonZar`): karakterin adı ve Eczar sonuç. 9 sn sonra yalnızca sonuncusu yarı soluk kalır; üstüne gelince hepsi, hesabıyla açılır. Atılan zar ayrıca atanın adının yanında 7 sn mum rengiyle durur. Sonuç hiçbir yerde zar yere inmeden yazmaz.
 
-### Düşmanlar Panosu
-Son atışlarla aynı kurşun sütun. Her düşman bir cam satırı: kare lal portre (yoksa baş harf), ad (Eczar), "6/10 can · AC 15" (oyuncuda yalnız DM izin verdiyse), ince can çubuğu. Satıra basınca hedef seçilir (kesikli çizgi); sırası gelenin satırı lal ile %45 dolar; canı biten soluk ve üstü çizili.
+### "Yaralı" (2027-01-01)
+Düşmanlar panosu kalktı; düşman savaş kartında ve 3D alanda durur. Oyuncu düşmanın canını ve AC'sini bilmez; can **yarıya ya da altına** inince kartta, künyede ve 3D etikette "Yaralı" yazar (10 canda 5, 50 canda 25). Sayılar oyuncunun bilgisayarına hiç gitmez, yalnızca `yr` işareti gider (`npcRoster`). DM isterse düşmana basıp "Canını oyunculara göster" der: o düşmanın canı ve AC'si herkese açılır, aynı yerden gizlenir.
 
 ### Sohbet (2026-10-30)
 Aynı kurşun sütunun en altında. Her mesaj yazanın camıyla %16 boyanmış bir satır; ad kalın ve yazanın rengine çalar, mesaj aynı satırda akar. En yenisi altta, gelince Son Atışlar gibi 1,6 sn ışık alır. Gizli mesaj kesikli çerçeveli, adın yanında soluk "gizli → DM / sen / Ayla" (DM ekranındaki gizli zarlarla aynı dil). Altta Kurşun Çubuk üstünde "Kime" seçimi (Herkese ya da gizli), yazı kutusu ve gönder düğmesi; gizli yazarken kutu da kesikli. Kapalıyken başlıkta senin camının renginde okunmamış sayısı. Yeni mesajda kadeh tınlaması (yalnızca sohbete bakmıyorken). Sütun "Zar at"ın üstünde biter; sığmazsa düşman listesi ve sohbet kendi içinde kayar.
@@ -420,6 +420,8 @@ Kağıtta Envanter'in başında "Kitapların" (masada envanter camında küçük
 AC hasarı azaltmaz; hasar önce geçici candan, sonra candan düşer ve bildirim bunu yazar ("3 tanesi geçici candan, 5 tanesi candan"). Kağıtta "Geçici can"ın yanında, masada geçici can varken, DM'in bekleyen hasar kartında oyuncuya vururken soluk küçük "Doğrudan cana" kutusu: işaretliyse geçici can atlanır.
 
 ### Yüzen Camlar ve Düzen (2026-10-30)
+(2027-01-01: Son atışlar ve Düşmanlar camları kalktı; taşınabilen camlar müzik ve sahnedir.)
+
 Son atışlar, Düşmanlar, Sohbet ve Müzik birer cam: başlığından sürüklenince sağ sütundan çıkıp tavernanın üstünde yüzer (taşırken gölgesi derinleşir), köşesindeki kurşun tutamaktan büyür (rıhtımda sol alt, yüzerken sağ alt; üstüne gelince görünür). Taşınmamışlar sağ sütunda alt alta, sütun "Zar at"ın üstünde biter. Araç şeridinde "Düzen" düğmesi küçük bir cam açar: kısa açıklama, "Camlar kenarlara ve köşelere yapışsın" ve "Kullanmadığım camlar solsun" seçimleri, "Varsayılan düzene dön". **Yapışma (2026-11-10, varsayılan açık):** taşınan cam ekranın kenarına (8 px pay), köşesine ya da başka bir camın, araç şeridinin, kendi camının kenarına 16 px'ten yakınsa oraya oturur: yan yana 8 px ara ya da aynı hizada. Alt basılıyken yapışmaz. Ekranın sağ yarısındaki yüzen cam sağ kenarından tutulur: "Son atışlar" açılınca ve köşeden (sol alt tutamak) büyütülünce sola doğru açılır, sağ kenarı yerinde kalır. Telefonda camlar her zaman sahnenin altında, taşıma ve büyütme yok.
 
 ### Ayarlar ve Arayüz Boyutu (2026-11-26)
@@ -428,8 +430,10 @@ Son atışlar, Düşmanlar, Sohbet ve Müzik birer cam: başlığından sürükl
 ### Solma (2026-10-30)
 Camlar ve araç şeridi 12 sn dokunulmayınca %20'ye iner (0,9 sn'de); tavernaya bakılırken arayüz geri çekilir. Üstüne gelince, içinde yazarken ya da başına bir şey gelince (yeni atış, mesaj, yazan biri, yeni şarkı) hemen tam görünür olur: imza hareketi "arkadan ışık"ın sessiz eşi. Ayarlar'dan kapatılır. Telefonda yok.
 
-### Taverna İsimliği
-Oyuncunun koltuk camıyla %26 boyanmış koyu cam levha, kurşun kenarlı; solda kare küçük pencere içinde portre (pencere çerçevesi koltuk renginde), köşesinde bağlantı işareti. Ad Eczar 700, altında karakter adı. Kendi isimliğin daha çok ışık alır (%52). DM'in portresi yerine her zaman zar simgesi, rengi sedef. Bağlantısı kopanın isimliği %62 soluk, portresi gri. Seçili hedefin isimliği kesikli çizgiyle çevrilir.
+### Taverna İsimliği (2027-01-01)
+Handa **yalın ad**: karakterin adı, Eczar 600, gölgeli; levha, resim, çerçeve ve koltuk rengi yok. Can çizgisi yalnızca can eksikse görünür. Ad başın üstünde, öndekilerde ayağın altında durur; sekiz kişide de adlar birbirine değmez. Oyuncu kendi adını handa görmez. DM'in adı gümüş, kopuk oyuncunun adı %55. DM ada basınca liste açılır; seçili hedefin adının altı kesikli çizgi.
+
+**Künye:** ada, savaş kartına ya da sıradaki resme gelince yanında küçük koyu bir kart: resim, ad, sınıf ve seviye, can ve AC, oynayanın adı. Düşmanda yalnızca bilinmesine izin verilen yazar. Fareyi çekince kapanır.
 
 ### Kendi Camın (Oyna yüzü)
 Masada alt ortada. **Tek sıra HUD (2026-11-25, kullanıcının LoL örneği ve seçimi):** tek kurşun ızgara (`.mc-hud`). **Solda** 4:5 portre camı (2026-12-16; 156px, kutular iki sıraysa 240px geniş; senin renginle %34 dolu; portre yoksa Eczar 52px baş harf), altında senin renginde dolu seviye şeridi ("5. seviye"), ilham varsa sağ üstte kehribar yıldız; basınca ayrıntılar açılır. **Ortada üstte** ad (Eczar 22px) + "5. seviye Dwarf Paladin" ve sağda AC kalkanı (Eczar 21px); altında **can çubuğu**: 20px yüksek kuyu, dolgu durum renginde (yeşil / kehribar / kırmızı), **her 10 can bir cam dilimi** (aralarında kurşun; en çok can 20–300 iken), geçici can dolgunun hemen sağında açık sedef dilim, hasar alınca kırmızı iz eski yerinden 0,45 sn bekleyip 0,7 sn'de çekilir (iyileşmede dolgu büyür; hareket azaltmada yok); sağında Eczar 30px kalan can + soluk "/ 44" + açık zeminli "+5" geçici can. Altında büyü yuvaları (seviye rakamı + elmaslar, dolu = kalan) ve kehribar çerçeveli "Konsantrasyon: Bless"; önlerinde lal çerçeveli durum etiketleri (Poisoned, Bitkinlik 1); can 0'sa bunların yerine kırmızı "Baygınsın: ölüm zarı at". **Ortada altta yetenek kutuları** (`.mc-kut`, 6 sütun × 88px, telefonda 4; son sıra kuyu zeminli boş yuvalarla tamamlanır): her kutu kare cam, üstte zar atan kuyu (sol üstte 18px ikon: silahta eşya ikonu senin renginde, büyü ve haklarda kehribar; ortada Eczar 26px büyük sayı; altında 12px soluk ad; sağ altta zar köşesi), altta 30px şerit: hasar zarı düğmesi (hançer + "1d8+3") ya da soluk bilgi ("Bonus eylem", "turda bir kez", "1. sv yuva"). Sıra: silahlar, öbür el ek saldırısı, yumruk, ilahi vuruş, sinsi saldırı, hasar cantrip'leri, etkisi olan ilk üç sınıf hakkı (büyük sayı kalan hak, "2/3"; bitince %45 soluk). Silah kutusunun sağ üstünde **el etiketi** (12px; kesikli "el", seçiliyse senin renginde dolu: Sağ / Sol / 2 el / Çift). Üstüne gelince ya da klavyeyle içine girince kutunun üstünde 270px **açıklama camı** (Kurşun Çubuk zemin, 3px kurşun kenar; Eczar ad + Türkçe soluk, vuruş / hasar / el, özellikler elmas imli liste; telefonda yok). **Sağda** altı yetenek 3×2 (66px; kısaltma, Eczar 28px modifiye, skor; zar köşeli, üstüne gelince senin renginle dolar). **Üst sıra:** Beceriler / Haklar / Büyüler / Envanter / **Dinlen** (ay ikonu, 2026-11-17; her sınıfta) sekmeleri, "Kağıdım", ayrıntı aç/kapa. Dinlen sekmesi: kısa ve uzun dinlenmenin ne yenilediği iki soluk satırda (kalan can zarı kalın), altta Kısa / Uzun dinlenme düğmeleri. Envanter sekmesinin altında beş para hep görünür (sıfır olan %55 soluk; üstüne gelince altın karşılığı), altında kese satırı: miktar kutusu, para türü, yeşil "Ekle", "Harca" (Enter = Ekle). Masadaki envanterde ikonun kendi sütunu vardır (ikonsuz eşyada boş yer tutucu). **Ayrıntı camı:** kurtarma zarları (durum işaretiyle), can işlemleri, yetkinlik / hız / inisiyatif / pasif algı, ilham. Sahneyle birlikte ölçeklenir; dik telefonda "Zar at"ın üstünde tam genişlik.
@@ -499,8 +503,8 @@ Masadan kağıda geçince kağıt ayrı bir sayfa olmaz: kamera koltuğun arkas�
 
 ### Savaş Sahnesi: Orman Açıklığı
 Savaş başlayınca taverna yerine 2D bir orman açıklığı gelir (0,8 sn, parlaktan ve bulanıktan açılarak); ortada bir an "ORMAN YOLU / Savaş!" yazısı (Eczar). Savaş bitince solarak taverna döner. Arka plan elle boyanmış tarzdadır (gün batımı, çam sırtları, ortada açık toprak, mürekkep çizgiler; kodla boyanır; ileride elle çizilmiş bir orman resmi eklenirse onun yerine o görünür, yeri `index.html` BÖLÜM 10c'de yazılı).
-- **Kart figür:** ayakta duran kare 3:4 kart: kurşun zemin, içte koltuk camının rengi; içinde portre (yoksa Eczar baş harf), altında karta binen Kurşun Çubuk ad şeridi (kendi kartında koltuk rengine boyalı; altında "15 / 20 can"), kartın tam genişliğinde 2px kurşun kenarlı can çubuğu (kendi camındaki gibi dilimli, hasarda kırmızı iz), sağ üst köşede kartın dışına taşan **AC kalkanı** (Kurşun Çubuk zemin, kurşun kenar, Eczar sayı; 2026-11-25), ayakta yumuşak gölge. Dost NPC'ler oyuncuların yanında, sedef camla. Hafifçe nefes alır (3,4 sn). Ön sıra büyük, arka sıra %80. Oyuncular solda, düşmanlar sağda; zarlar aradaki boşluğa iner.
-- **Durumlar:** sırası gelen kart yükselir, ad şeridi koltuk rengiyle dolar, üstünde aynı renkte küçük ok; hedef kesikli çizgi; canı biten yana yatar ve renksizleşir; vurulan kart sarsılır, portresi bir an kızarır, üstünden "−5" yükselir (iyileşmede "+3"). Gizli düşmanlar ve bağlantısı kopanlar %50.
+- **Kart (2027-01-01):** 3:4 resim, çerçevesiz; altında resme karışan koyu geçiş üstünde Eczar ad ve can ("15/20"), sağ üstte küçük "AC 16", en altta ince can çizgisi. Düşmanda can ve AC yerine, gerekirse "Yaralı". Kalkan, koltuk rengi ve kurşun kenar yok. Dost NPC'ler oyuncuların yanında. Hafifçe nefes alır (3,4 sn). Ön sıra büyük, arka sıra %80. Oyuncular solda, düşmanlar sağda; zarlar aradaki boşluğa iner. Kartlar sıranın, müziğin, son zarların ve savaş panosunun altına girmez; bunlar boy değiştirince kartlar yeniden dizilir. Dar kartta ad iki satıra iner.
+- **Durumlar:** sırası gelen kart yükselir, çevresi ve adı mum rengi; hedef kesikli çizgi; canı biten yana yatar ve renksizleşir; vurulan kart sarsılır, resmi bir an kızarır, üstünden "−5" yükselir (iyileşmede "+3"). Gizli düşmanlar ve bağlantısı kopanlar %50.
 
 ### Karakter Figürü
 Şimdilik masadaki herkes aynı 3D büyücü (Denys Almaral, CC-BY-4.0), sandalyede oturur pozda; toon gölgeli ve mürekkep çizgili.
@@ -520,7 +524,7 @@ Savaş başlayınca taverna yerine 2D bir orman açıklığı gelir (0,8 sn, par
 
 ### Don't:
 - **Don't** metal çerçeve, arma, baklava, gradyan süs ya da hale ekleme; ışık camın kendi renginin açılmasıdır.
-- **Don't** kemeri sıra şeridi dışında hiçbir yere verme (portre, kart, düğme, panel, logo kare kalır).
+- **Don't** kemer kullanma (portre, sıra, kart, düğme, panel, logo kare kalır).
 - **Don't** zar sonucunu zar yere inmeden hiçbir yerde gösterme (bildirim, son atışlar, sayı, geçmiş).
 - **Don't** koltuk camları arasına kırmızı ya da yeşil koyma; yeşil / kırmızı / kehribarı süs için kullanma.
 - **Don't** Yara Kırmızısı ya da Şifa Yeşili dolgusu üstüne beyaz yazı koyma; `--on-bad` / `--on-good` (koyu) kullan.
@@ -530,7 +534,7 @@ Savaş başlayınca taverna yerine 2D bir orman açıklığı gelir (0,8 sn, par
 - **Don't** sayfanın altındaki İngilizce Fan Content ve SRD atıf metnine dokunma.
 
 ### Savaş eklemeleri (2026-11-25, R3)
-- **Herkes herkesin canını ve AC'sini görür:** savaş kartlarında oyuncular "15/20 can · AC 18", kendi kartında "sen · AC 16"; 0 candaki oyuncu "baygın · ölüm zarı atıyor" ya da "öldü". İsimliklerde oyunculara da can çubuğu. Bilgi DM'in masa listesiyle gider (can, geçici can, AC, seviye, ölüm durumu; karakterin geri kalanı gitmez).
+- **Oyuncular birbirinin canını ve AC'sini görür** (düşmanınkini değil, bkz. "Yaralı"): savaş kartlarında oyuncular "15/20 can · AC 18", kendi kartında "sen · AC 16"; 0 candaki oyuncu "baygın · ölüm zarı atıyor" ya da "öldü". Bilgi DM'in masa listesiyle gider (can, geçici can, AC, seviye, ölüm durumu; karakterin geri kalanı gitmez).
 - **Takım hedefi:** oyuncunun hedef listesinde "Düşmanlar"ın altında "Takım" grubu (can, AC). İyileştirme ("+can", El koyma) seçili hedefe, hedef yoksa sana; arkadaşa saldırı ve hasar da gider.
 - **Kullan:** Haklar listesinde her hakta "Kullan" (etkisi olan haklarda accent, öbürlerinde düz); havuzlarda yalnızca El koyma: "Kaç" kutusu + yeşil "Ver". Masada etkisi olan ilk üç hak yetenek kutusu (bkz. Kendi Camın).
 - **El etiketi, öbür el, sinsi saldırı, ilahi vuruş:** yetenek kutuları (bkz. Kendi Camın). İlahi vuruşun alt şeridi yuva seviyesini değiştirir ("1. sv yuva").

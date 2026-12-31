@@ -1,0 +1,67 @@
+/* Masanın üstündeki yazılar (2027-01-01, kullanıcının seçimi): handa yalın adlar, üstüne gelince künye, oyuncuda son zarlar,
+   savaşta resimli sıra ve kartlar. Kutu ve kalın çerçeve yok; can yalnızca gerekince görünür. */
+.tv-wrap{--mu-gumus:#cdd6e0;--mu-ak:#e9edf1;--mu-tas:#c4bdb1;--mu-mum:#e9bd7c;--mu-kor:#efb3a8;--mu-yer:rgba(11,18,14,.96);--mu-golge:0 0 3px #000,0 1px 5px #000,0 0 18px rgba(0,0,0,.9)}
+
+/* ── Han: isimlik ── */
+.tv-tag{position:absolute;z-index:5;left:calc(var(--px)*1cqw/var(--hud,1));top:calc(var(--py)*1cqw/var(--hud,1));translate:-50% -50%;display:grid;justify-items:center;gap:3px;padding:5px 10px;
+  color:var(--mu-ak);white-space:nowrap;text-shadow:var(--mu-golge);transition:opacity .3s}
+.tv-tag b{font:600 clamp(15px,1.3cqw,25px)/1.15 var(--font-display);transition:color .2s}.tv-seat.dm .tv-tag b{color:var(--mu-gumus)}.tv-tag .ic{width:.7em;height:.7em;margin-left:.3em;color:var(--mu-mum)}
+.tv-tag .tv-hp{display:block;width:clamp(52px,4.4cqw,84px);height:max(4px,.24cqw);background:rgba(0,0,0,.62);overflow:hidden}
+.tv-tag .zr{position:absolute;left:100%;top:50%;margin-left:-4px;translate:0 -52%;font:700 clamp(22px,2cqw,38px)/1 var(--font-display);color:var(--mu-mum);font-variant-numeric:lining-nums;animation:muGel .45s cubic-bezier(.16,1,.3,1)}
+.tv-tag:is(:hover,.atti) b{color:var(--mu-mum)}.tv-tag:empty{display:none}.tv-seat.off .tv-tag{opacity:.55}
+body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}.tv-seat.hedef .tv-tag b{border-bottom:2px dashed var(--mu-mum)}
+@keyframes muGel{from{opacity:0;scale:1.6}}
+
+/* ── Künye: ada ya da savaştaki karta gelince ── */
+.tv-kim{position:fixed;z-index:44;zoom:var(--mek,1);box-sizing:border-box;width:19.5rem;padding:1rem;display:grid;grid-template-columns:5rem minmax(0,1fr);gap:0 1rem;align-items:start;background:var(--mu-yer);color:var(--mu-gumus);
+  font:500 1rem/1.35 var(--font-ui);pointer-events:none;animation:muAc .16s}
+.tv-kim[hidden]{display:none}@keyframes muAc{from{opacity:0}}
+.tv-kim .rs{position:relative;display:grid;place-items:center;width:5rem;height:6.4rem;overflow:hidden;background:#14301f;font:600 2.4rem/1 var(--font-display);color:var(--mu-ak)}.tv-kim .rs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.tv-kim h3{margin:0;font:600 1.45rem/1.15 var(--font-display);color:var(--mu-ak);overflow-wrap:anywhere}.tv-kim p{margin:.1rem 0 0}.tv-kim p.s{color:var(--mu-tas)}.tv-kim p.y{color:var(--mu-kor);font-weight:600}
+.tv-kim .cn{display:block;height:.3rem;margin-top:.45rem;background:rgba(0,0,0,.6)}.tv-kim .ip{grid-column:1/-1;margin-top:.7rem;padding-top:.55rem;border-top:1px solid rgba(205,214,224,.18);color:var(--mu-tas)}
+
+/* ── Oyuncunun sağ üstünde son zarlar: üç satır; üstüne gelince hepsi ve hesabı; bir süre sonra yalnızca sonuncusu, soluk ── */
+.tv-sonzar{list-style:none;margin:0;padding:0;display:grid;justify-items:end;gap:4px;max-width:calc(22*var(--u));color:var(--mu-gumus);font:600 clamp(13px,calc(1*var(--u)),18px)/1.3 var(--font-ui)}.tv-sonzar[hidden]{display:none}
+.tv-sonzar li{display:grid;grid-template-columns:minmax(0,auto) minmax(1.9em,auto);align-items:center;gap:0 .7em;max-width:100%;padding:.2em .5em .2em .9em;background:rgba(11,18,14,.82);transition:opacity .9s}
+.tv-sonzar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv-sonzar b{text-align:right;font:600 1.4em/1.15 var(--font-display);color:var(--mu-ak);font-variant-numeric:lining-nums tabular-nums}.tv-sonzar .crit-hit b{color:#9fd0ab}.tv-sonzar .crit-miss b{color:#e6a79d}
+.tv-sonzar small{display:none;grid-column:1/-1;font-weight:500;font-size:.92em;color:var(--mu-tas)}
+.tv-sonzar li:nth-child(2){opacity:.8}.tv-sonzar li:nth-child(3){opacity:.62}.tv-sonzar li:nth-child(n+4){display:none}
+.tv-sonzar.dindi li{opacity:0}.tv-sonzar.dindi li:first-child{opacity:.5}
+.tv-sonzar:is(:hover,:focus-visible) li{display:grid;opacity:1;background:var(--mu-yer);transition-duration:.15s}.tv-sonzar:is(:hover,:focus-visible) small{display:block}.tv-sonzar:focus-visible{outline:2px solid var(--mu-mum);outline-offset:3px}
+
+/* ── Masanın ortasındaki sonuç ── */
+.tv-center .tv-total{min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--mu-ak);font-size:clamp(34px,4.8cqw,84px);line-height:.95;text-shadow:var(--mu-golge)}
+.tv-center .tv-throw.crit-hit .tv-total{color:#a9ddb6}.tv-center .tv-throw.crit-miss .tv-total{color:var(--mu-kor)}
+.tv-center .tv-cap{padding:0;border:0;background:none;box-shadow:none;color:var(--mu-ak);text-shadow:var(--mu-golge);font-size:clamp(13px,1.05cqw,18px)}.tv-center .tv-cap :is(span,small){color:var(--mu-gumus);font-size:1em}
+
+.tv-center .tv-throw.shown{pointer-events:none}.tv-center .tv-throw.shown:not(.sonuk) :is(.tv-total,.tv-dice){pointer-events:auto}   /* yazının altında kalan karta basılabilsin */
+
+/* ── Savaş: sıra ── */
+.tv-sira{position:absolute;z-index:9;left:calc(var(--povw)/2/var(--hud,1) + 50%);translate:-50% 0;top:calc(var(--tablebar-h,0px)/var(--hud,1));box-sizing:border-box;max-width:calc(100% - var(--povw)/var(--hud,1) - 2*22.5*var(--u));
+  display:flex;align-items:center;gap:1.1em;padding:9px 1.2em 20px;color:var(--mu-gumus);font:500 clamp(12px,calc(.86*var(--u)),16px)/1.3 var(--font-ui);isolation:isolate}
+.tv-sira::before{content:"";position:absolute;z-index:-1;inset:0 -5em;background:radial-gradient(56% 100% at 50% 0,rgba(8,13,10,.88),rgba(8,13,10,0));pointer-events:none}.tv-sira[hidden]{display:none}
+.sira-bas{flex:none;display:grid;gap:4px;white-space:nowrap;text-shadow:var(--mu-golge)}.sira-bas b{font:600 1.5em/1.1 var(--font-display);color:var(--mu-ak)}.sira-bas small{font-size:1em}
+.sira-bas button{border:0;border-radius:0;padding:.35em .8em;background:rgba(205,214,224,.16);color:var(--mu-ak);font:600 1em/1.3 var(--font-ui);cursor:pointer}.sira-bas button:hover{background:#14301f;color:var(--mu-mum)}
+.sira-ol{list-style:none;margin:0;padding:4px 4px 0;display:flex;gap:.65em;min-width:0;overflow-x:auto;scrollbar-width:none}
+.sira-i{flex:none;width:4.4em;text-align:center;transition:opacity .3s}.sira-i[data-act]{cursor:pointer}
+.sira-av{position:relative;display:grid;place-items:center;height:4em;margin-bottom:3px;overflow:hidden;background:#14301f;color:var(--mu-ak);font:600 1.9em/1 var(--font-display);height:2.1em}.sira-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.sira-av i{position:absolute;right:0;bottom:0;min-width:1.3em;padding:.12em .2em;background:rgba(8,13,10,.88);font:700 .6em/1.1 var(--font-display);font-style:normal;font-variant-numeric:lining-nums;transition:opacity .4s}.tv-sira.ini-sonuk:not(:hover) .sira-av i{opacity:0}
+.sira-i small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em;text-shadow:var(--mu-golge)}
+.sira-i.gecti{opacity:.5}.sira-i.ben small{color:var(--mu-ak);font-weight:700}.sira-i.simdi small{color:var(--mu-mum);font-weight:700}.sira-i.simdi .sira-av{outline:2px solid var(--mu-mum);outline-offset:1px}.sira-i.olu{opacity:.4}.sira-i.olu .sira-av{filter:grayscale(1)}.sira-i.olu small{text-decoration:line-through}
+
+/* ── Savaş: kart. Yerini ve hareketini index.html (BÖLÜM 10c) verir ── */
+.sv-kart{position:relative;box-sizing:border-box;width:100%;aspect-ratio:3/4;background:#14301f;box-shadow:0 calc(.6*var(--u)) calc(1.2*var(--u)) rgba(0,0,0,.5);animation:svNefes 3.4s ease-in-out infinite;animation-delay:var(--gec,0s);transition:translate .3s ease,filter .2s,rotate .5s ease}
+.sv-res{position:relative;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;color:var(--mu-ak);font:600 calc(4.2*var(--u)*var(--k,1))/1 var(--font-display)}.sv-res img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.sv-ad{position:absolute;z-index:1;left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 .4em;padding:2.2em .55em .4em;text-align:left;color:var(--mu-gumus);background:linear-gradient(transparent,rgba(8,13,10,.94) 60%);font:600 clamp(12px,calc(.95*var(--u)*var(--k,1)),17px)/1.2 var(--font-ui)}
+.sv-ad b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;font:600 1.38em/1.15 var(--font-display);color:var(--mu-ak)}.sv-ad i{font-style:normal;font-variant-numeric:lining-nums}.sv-ad small{grid-column:1/-1;font-size:max(12px,.92em);color:var(--mu-gumus)}.sv-ad small.y{color:var(--mu-kor)}
+.sv-ac{position:absolute;z-index:1;right:.5em;top:.4em;font:600 clamp(12px,calc(.9*var(--u)*var(--k,1)),16px)/1.2 var(--font-ui);color:var(--mu-ak);text-shadow:var(--mu-golge)}
+.sv-can{position:relative;width:100%;height:max(5px,calc(.36*var(--u)*var(--k,1)));background:rgba(0,0,0,.7);overflow:hidden}.sv-can>span{position:absolute;top:0;bottom:0;left:0}.sv-kisi.simdi .sv-can{translate:0 calc(-.5*var(--u))}
+.sv-kisi.olu :is(.sv-ac,.sv-can){visibility:hidden}button.sv-kisi:hover .sv-kart{filter:brightness(1.1)}button.sv-kisi:focus-visible{outline:none}button.sv-kisi:focus-visible .sv-kart{outline:2px solid var(--mu-ak);outline-offset:4px}
+.sv-kisi.simdi .sv-kart{translate:0 calc(-.5*var(--u));animation:none;outline:2px solid var(--mu-mum);outline-offset:3px}.sv-kisi.simdi .sv-ad b{color:var(--mu-mum)}
+.sv-kisi.hedef .sv-kart{outline:2px dashed var(--mu-ak);outline-offset:6px}
+.sv-kisi.dar .sv-ad{padding-inline:.35em}.sv-kisi.dar .sv-ad b{grid-column:1/-1;font-size:1.2em}.sv-kisi.dar .sv-ad i{grid-area:2/2}.sv-kisi.dar .sv-ad small{grid-area:2/1}
+/* savaşta kapalı Notlar kâğıdı kartların önünde durmasın: sol üste çıkar */
+.tv-wrap:has(#svSahne:not([hidden])) .tv-not.varsayilan.kapali{top:8px;left:10px!important;bottom:auto!important;font-size:clamp(12px,.86*var(--u),16px);min-width:0;scale:.86;transform-origin:0 0}
+/* can çizgilerinin sakin yeşili ve sarısı */
+:is(.tv-tag,.tv-kim) .hp-fill,.sv-can .cb-dol{background:#7fb08c}:is(.tv-tag,.tv-kim) .hp-fill[data-s=mid],.sv-can .cb-dol[data-s=mid]{background:#e0a04a}:is(.tv-tag,.tv-kim) .hp-fill[data-s=low],.sv-can .cb-dol[data-s=low]{background:#d9705c}
+@media (prefers-reduced-motion:reduce){.tv-tag .zr,.tv-kim{animation:none}}

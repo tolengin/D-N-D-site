@@ -7,7 +7,7 @@
              asker3d: false ise herkes resimli piyon, olay: { altigen(k), kisi(id), olcu(o), koptu() } }
    s.yer(YERLER.zindan) → Promise · s.kisiler(liste) · s.isaret({ gezi, benim }) · s.gozler(ids ya da null: hepsi açık)
    s.oynat({ ne: 'vur' / 'hasar', id, hedef }) · s.kamera(id) · s.ekran(id) → [x, y] · s.boyut() · s.altBosluk(px) · s.calis(ac) · s.kapat()
-   liste = [{ id, k: 'q,r', ad, model, img, renk, dusman, ben, hedef, simdi, olu, gizli, can, max }]  (can / max null: bilinmiyor) */
+   liste = [{ id, k: 'q,r', ad, model, img, renk, dusman, ben, hedef, simdi, olu, gizli, can, max, yr }]  (can / max null: bilinmiyor) */
 (function (kok) {
   'use strict';
   const HX = kok.HX, HK = kok.HAKEM, H = kok.HAREKET, A = H.AYAR, yum = H.yum, PI = Math.PI, D = PI / 180;
@@ -442,7 +442,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       const v = p.v, r = v.dusman ? (v.hedef ? '#ff4d6d' : ton(v.renk, 0.75, 0.62)) : v.ben ? v.renk : ton(v.renk, 0.4, v.hedef ? 1 : 0.62), t = yuz(r), m = p.halka.material;
       if (m.map !== t) { const ilk = !m.map; m.map = m.emissiveMap = t; if (ilk) m.needsUpdate = true; }
       const c = p.et; c.classList.toggle('ben', !!v.ben); c.classList.toggle('dost', !v.dusman && !v.ben); const olu = !!v.olu && p.canG === null; c.classList.toggle('yerde', olu); c.classList.toggle('simdi', !!v.simdi); c.classList.toggle('hedef', !!v.hedef); c.classList.toggle('gizli', !!v.gizli);
-      c.style.setProperty('--k', v.renk); c.firstChild.textContent = v.ben ? 'Sen' : v.ad;
+      c.style.setProperty('--k', v.renk); c.firstChild.textContent = (v.ben ? 'Sen' : v.ad) + (v.yr && !v.max && !v.olu ? ', yaralı' : '');
       const cn = p.canG !== null ? p.canG : v.can, o = v.max ? Math.max(0, Math.min(1, cn / v.max)) : null, b = c.lastChild; if (p.karanlik) { c.firstChild.textContent = '?'; c.classList.add('karanlik'); } else c.classList.remove('karanlik'); b.hidden = o === null || olu || p.karanlik;
       if (o !== null) { b.style.setProperty('--c', (o * 100).toFixed(0) + '%'); b.dataset.s = o > 0.5 ? 'ok' : o > 0.25 ? 'mid' : 'low'; }
     }

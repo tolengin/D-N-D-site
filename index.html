@@ -16,7 +16,7 @@
 @font-face { font-family: 'Figtree'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(yazitipleri/figtree-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
 <link rel="stylesheet" href="menu/menu.css"><!-- ana menü (BÖLÜM 11d) -->
-<link rel="stylesheet" href="karakter/karakter.css"><link rel="stylesheet" href="karakter/cubuk.css"><link rel="stylesheet" href="karakter/dm-cubuk.css"><link rel="stylesheet" href="karakter/pencere.css"><link rel="stylesheet" href="karakter/bildiri.css"><!-- karakter ekranı ve defter (BÖLÜM 8f) -->
+<link rel="stylesheet" href="karakter/karakter.css"><link rel="stylesheet" href="karakter/cubuk.css"><link rel="stylesheet" href="karakter/dm-cubuk.css"><link rel="stylesheet" href="karakter/masa-ustu.css"><link rel="stylesheet" href="karakter/pencere.css"><link rel="stylesheet" href="karakter/bildiri.css"><!-- karakter ekranı ve defter (BÖLÜM 8f) -->
 <style>
 /* Açılış perdesi (2026-12-30): sayfa inerken alttaki kâğıt ve masa bir an görünüyordu. Menü çizilene kadar ekran menünün koyu renginde durur;
    html'deki "perde" sınıfını perdeKalk() (BÖLÜM 11d) kaldırır. Betik hiç çalışmazsa 12 sn sonra kendiliğinden kalkar. */
@@ -201,8 +201,6 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
 .hk-seg button+button{border-left:0}
 .hk-seg button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .hk-l{font-size:12.5px;color:var(--muted)}
-.dus-av,.sira-av{position:relative}
-.dus-av img,.sira-av img{position:absolute;inset:0}
 
 /* Açılış (BÖLÜM 11d): bütün ekranı kaplayan perde. Arkada canlı 3D tuval (gelene kadar aynı karenin afişi); ad ve düğme alt
    üçte birde, patikanın üstünde. Kamera uçarken yazılar çekilir; bitince perde solarak kalkar. */
@@ -965,38 +963,9 @@ body:not(.hud-yok) .hud-geri{display:none}
 .tv-stage.no-art .tv-seat.off .tv-figw{opacity:1}
 .tv-stage.no-art .tv-seat.off :is(.fg-p,.fg-t){opacity:0}
 
-/* İsimlik (2026-10-21, vitray): oyuncunun kendi cam renginde (--g, koltuk sırasından) koyu bir cam levha; solda kare
-   küçük pencere içinde portre. Kendi koltuğun daha çok ışık alır (parlama değil, camın açılması). Yazılar her zaman düz durur. */
+/* İsimlik, künye, sıra şeridi, savaş kartları ve oyuncunun son zarları: karakter/masa-ustu.css */
 .tv-seat{--g:var(--g-kobalt)}
-.tv-tag{position:absolute;z-index:5;left:calc(var(--px) * 1cqw / var(--hud,1));top:calc(var(--py) * 1cqw / var(--hud,1));translate:-50% -50%;
-  --av:clamp(27px,3.9cqw,60px);width:clamp(84px,10.4cqw,160px);aspect-ratio:2323/730;
-  background:color-mix(in srgb,var(--g) 26%,var(--bar));border:max(2px,.22cqw) solid var(--lead);box-shadow:0 .3cqw .8cqw rgba(0,0,0,.55);
-  color:var(--text);line-height:1;white-space:nowrap;transition:opacity .3s,background-color .3s}   /* kayma, koltuğun --px/--py sayılarıyla gelir */
-.tv-av{position:relative;flex:none;width:var(--av);height:var(--av);border-radius:50%;display:grid;place-items:center;
-  background:var(--field);border:1.5px solid var(--line);font-family:var(--font-display);font-size:calc(var(--av) * .5);font-weight:700;line-height:1}
-.tv-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
-.tv-av .ic{width:60%;height:60%}
-.tv-av .dot{position:absolute;right:-2px;bottom:-2px;width:max(8px,calc(var(--av) * .24));height:max(8px,calc(var(--av) * .24));outline:1.5px solid var(--lead)}
-/* İsimlikteki pencere: kare, kendi cam renginde çerçeve (kemer yalnızca sıra şeridinde) */
-.tv-tag .tv-av{position:absolute;left:calc(var(--av) * -.4);top:50%;translate:0 -50%;height:calc(var(--av) * 1.18);
-  border-radius:0;color:var(--text);background:color-mix(in srgb,var(--g) 40%,var(--lead));
-  border:max(2px,.22cqw) solid var(--lead);outline:max(2px,.2cqw) solid var(--g);outline-offset:calc(max(2px,.22cqw) * -2)}
-.tv-tag .tv-av img{border-radius:inherit}
-.tv-nm{position:absolute;inset:0 5.5% 0 calc(var(--av) * .6 + 3%);display:block;text-align:center}
-.tv-nm b{position:absolute;left:0;right:0;top:50%;translate:0 -58%;overflow:hidden;text-overflow:ellipsis;
-  font-family:var(--font-display);font-size:clamp(11px,1.12cqw,17px);font-weight:700;letter-spacing:.005em}
-.tv-nm small{position:absolute;left:4%;right:4%;bottom:8%;overflow:hidden;text-overflow:ellipsis;
-  font-size:clamp(9px,.74cqw,12px);font-weight:600;color:var(--muted)}
-.tv-hp{position:absolute;left:10%;right:10%;top:9%;height:max(3px,.3cqw);background:var(--lead);overflow:hidden}
-.tv-star{width:.85em;height:.85em;color:var(--star);margin-left:.25em;vertical-align:-.05em}
 .tv-seat.dm{--g:var(--g-dm)}
-.tv-seat.dm .tv-nm small{color:var(--g-dm);letter-spacing:.14em}
-.tv-seat.me .tv-tag{background:color-mix(in srgb,var(--g) 52%,var(--bar))}
-.tv-seat.off .tv-tag{opacity:.62}
-.tv-seat.off .tv-av img{filter:grayscale(1)}
-/* DM isimliğe basıp hedef seçebilir (BÖLÜM 10b). Seçili hedef: isimliğin çevresinde kesikli halka (parlama değil) */
-body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}
-.tv-seat.hedef .tv-tag::after{content:"";position:absolute;inset:-12% -5% -12% -14%;border:max(2px,.2cqw) dashed var(--text);pointer-events:none}
 /* İsimliğe basınca açılan küçük kutu */
 .koltuk-pop{position:absolute;z-index:30;width:240px;display:grid;gap:10px;padding:12px 14px 14px;color:var(--text);
   background:var(--surface);border:var(--lw) solid var(--lead);box-shadow:var(--shadow)}
@@ -1007,7 +976,6 @@ body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}
 /* Masanın ortası: zarlar, toplam ve kimin neyi attığı */
 .tv-center{position:absolute;z-index:7;left:64.6cqw;top:27.9cqw;width:26cqw;translate:-50% -50%;
   display:grid;justify-items:center;text-align:center;pointer-events:none}
-.tv-idle{margin:0;width:12cqw;color:#e6dcc4;opacity:.8;font-size:clamp(9px,.95cqw,13px);line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .tv-throw{display:grid;justify-items:center;gap:clamp(2px,.45cqw,7px);max-width:100%;--glow:var(--g,var(--accent))}
 .tv-throw.crit-hit{--glow:var(--good)}
 .tv-throw.crit-miss{--glow:var(--bad)}
@@ -1059,45 +1027,7 @@ body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}
   pointer-events:none;filter:drop-shadow(.1cqw .2cqw .2cqw rgba(0,0,0,.6));animation:tvMug .5s ease-out}
 @keyframes tvMug{from{opacity:0;scale:1.5}}
 
-/* Son atışlar (2026-10-21, vitray): sağ üstte koyu bir cam; her atış ayrı bir cam satırı, solunda atanın cam rengi (--g).
-   En yeni atış gelince satırı bir an kendi renginde ışık alır, sonra söner (imza hareket: "arkadan ışık").
-   Normalde yalnızca sonuç ve ad görünür; üstüne gelince (telefonda dokununca) cam sola doğru genişler, ayrıntılar okunur. */
-.tv-log{position:relative;box-sizing:border-box;width:max(calc(var(--cw,17) * var(--u)),var(--cam-en,0px));max-height:calc(100% - 2.8 * var(--u));overflow:hidden;
-  border:var(--lw) solid var(--lead);background:var(--lead);cursor:zoom-in;outline:0;color:var(--text);box-shadow:var(--shadow);
-  font-family:var(--font-ui);transition:width .28s ease}
-.tv-log h2{margin:0;padding:calc(.7 * var(--u)) calc(2.6 * var(--u)) calc(.6 * var(--u)) calc(1 * var(--u));background:var(--bar);
-  font-family:var(--font-display);font-weight:700;font-size:clamp(14px,calc(1.45 * var(--u)),21px);line-height:1.1;white-space:nowrap;overflow:hidden}
-.tv-log h2 em{display:none;font-family:var(--font-ui);font-style:normal;font-weight:500;font-size:.66em;color:var(--muted);margin-left:.6em}
-.tv-log ol{list-style:none;margin:var(--lw) 0 0;padding:0;display:grid;gap:var(--lw)}
-.tv-log li{--g:var(--g-kobalt);display:grid;grid-template-columns:0 minmax(0,1fr) auto;column-gap:0;align-items:center;
-  padding:calc(.45 * var(--u)) calc(1 * var(--u));background:color-mix(in srgb,var(--g) 16%,var(--surface));
-  font-size:clamp(12px,calc(1.1 * var(--u)),16px);line-height:1.25}
-.tv-log li::before{content:none}
-.tv-log li b{margin-left:calc(.8 * var(--u))}
-.tv-log li b{grid-column:3;grid-row:1;font-family:var(--font-display);font-size:clamp(18px,calc(2 * var(--u)),30px);font-weight:700;line-height:1;text-align:right;font-variant-numeric:lining-nums tabular-nums}
-.tv-log li .w{grid-column:2;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.tv-log li .d,.tv-log li time{display:none}
-.tv-log li.crit-hit b{color:var(--good)}
-.tv-log li.crit-miss b{color:var(--bad)}
-.tv-log li.yeni{animation:camIsik 1.6s cubic-bezier(.2,.7,.3,1)}
-@keyframes camIsik{from{background:color-mix(in srgb,var(--g) 62%,var(--surface))}}
-@media (prefers-reduced-motion:reduce){.tv-log li.yeni{animation:none}}
-.tv-log li:nth-child(n+7){display:none}
-.tv-log li.none{display:block;padding:calc(.8 * var(--u)) calc(1 * var(--u));color:var(--muted);white-space:normal;font-size:clamp(12px,calc(1.05 * var(--u)),15px)}
-.tv-log.open,.tv-log:focus-visible{width:max(calc(40 * var(--u)),calc(var(--cw,17) * var(--u)),var(--cam-en,0px));overflow:auto;cursor:zoom-out}
-@media (hover:hover){
-  .tv-log:hover{width:max(calc(40 * var(--u)),calc(var(--cw,17) * var(--u)),var(--cam-en,0px));overflow:auto}
-  .tv-log:hover h2 em{display:inline}
-  .tv-log:hover li:nth-child(n+7){display:grid}
-  .tv-log:hover li .d{display:block;grid-column:2/4;white-space:normal;color:var(--muted);font-size:.9em;line-height:1.3}
-  .tv-log:hover li time{display:block;grid-column:3;grid-row:2;justify-self:end;color:var(--muted);font-size:.8em}
-}
-.tv-log:is(.open,:focus-visible) h2 em{display:inline}
-.tv-log:is(.open,:focus-visible) li:nth-child(n+7){display:grid}
-.tv-log:is(.open,:focus-visible) li .d{display:block;grid-column:2/4;white-space:normal;color:var(--muted);font-size:.9em;line-height:1.3}
-.tv-log:is(.open,:focus-visible) li time{display:block;grid-column:3;grid-row:2;justify-self:end;color:var(--muted);font-size:.8em}
-.tv-log li .d i{font-style:normal;opacity:.85}
-/* Sağ sütun (BÖLÜM 10b): son atışlar ve altında düşmanlar; ikisi de başlıktaki düğmeyle kapanıp açılır (store.pano) */
+/* Sağ sütun: oyuncunun son zarları (.tv-sonzar), altında müzik ve sahne panosu */
 .tv-sag{position:absolute;z-index:8;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;
   pointer-events:none}
 /* Sütun sağ alttaki "Zar at"ın (.fab, 72 px) üstünde biter; sığmazsa düşman listesi kendi içinde kayar (2026-10-30) */
@@ -1120,11 +1050,7 @@ body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}
 .cam:hover .cam-boy,.cam-boy.surukle{opacity:.8}
 .cam.kapali .cam-boy{display:none}
 @media (hover:none){.cam-boy{opacity:.6}}
-/* Boyu elle ayarlanmış cam: liste o boyda, kendi içinde kayar (son atışlarda altı satır sınırı kalkar) */
-.tv-log.boyutlu ol{height:calc(var(--ch) * var(--u));overflow:auto;align-content:start}
-.tv-log.boyutlu li:nth-child(n+7){display:grid}
-.tv-log.boyutlu{max-height:none}
-.tv-dus.boyutlu ol{max-height:none;height:calc(var(--ch) * var(--u))}
+/* Boyu elle ayarlanmış cam: liste o boyda, kendi içinde kayar */
 /* Solma (2026-10-30): dokunulmayan cam ve araç şeridi 12 sn sonra %20'ye iner; üstüne gelince, içinde yazarken ya da
    başına bir şey gelince (yeni atış, mesaj) geri gelir. Düzen kutusundan kapatılır. Telefonda yok. */
 @media (hover:hover){
@@ -1153,42 +1079,10 @@ body.tv-on:not(.kagit-ustte) :is(.fab,.tray,.hedef-chip,.hasar-bekle){zoom:var(-
   background-color:var(--lead)}
 .tv-pov .buyut.yan{right:-6px}
 .tv-wrap:not(.pov-on) .tv-pov .buyut{display:none}
-.tv-log h2,.tv-dus h2{position:relative}
 .tv-kapa{position:absolute;right:calc(.5 * var(--u));top:50%;translate:0 -50%;display:grid;place-items:center;width:28px;height:28px;
   padding:0;border:0;border-radius:0;background:none;color:var(--muted);cursor:pointer}
 .tv-kapa:hover{color:var(--text);background:var(--lit)}
 .tv-kapa .ic{width:16px;height:16px}
-.tv-log.kapali,.tv-log.kapali:hover,.tv-log.kapali:is(.open,:focus-visible){width:max(calc(var(--cw,17) * var(--u)),var(--cam-en,0px));cursor:default}
-.tv-log.kapali ol,.tv-log.kapali h2 em{display:none!important}
-/* Düşmanlar: son atışlarla aynı koyu cam; her düşman bir cam satırı (kare portre, ad, can). Basınca hedef seçilir. */
-.tv-dus{position:relative;box-sizing:border-box;width:max(calc(var(--cw,17) * var(--u)),var(--cam-en,0px));border:var(--lw) solid var(--lead);background:var(--lead);color:var(--text);box-shadow:var(--shadow);
-  display:flex;flex-direction:column;min-height:0}
-.tv-dus[hidden]{display:none}
-.tv-dus>:not(ol){flex:none}
-.tv-dus h2{margin:0;padding:calc(.7 * var(--u)) calc(2.6 * var(--u)) calc(.6 * var(--u)) calc(1 * var(--u));background:var(--bar);
-  font-family:var(--font-display);font-weight:700;font-size:clamp(14px,calc(1.45 * var(--u)),21px);line-height:1.1}
-.tv-dus.kapali ol{display:none}
-.tv-dus ol{list-style:none;margin:var(--lw) 0 0;padding:0;display:grid;gap:var(--lw);max-height:calc(24 * var(--u));overflow:auto;min-height:calc(4 * var(--u))}
-.dus-i{--g:var(--g-dus);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:calc(.8 * var(--u));width:100%;padding:calc(.5 * var(--u)) calc(.9 * var(--u));
-  border:0;border-radius:0;background:var(--surface);color:inherit;text-align:left;cursor:pointer;font:inherit}
-.dus-i:hover{background:var(--lit)}
-.dus-i.dost{--g:var(--g-dost)}
-.tv-dus li.dus-bas{padding:4px calc(.9 * var(--u)) 2px;font-size:12px;font-weight:700;color:var(--g-dost);letter-spacing:.02em}
-.dus-i.hedef{outline:2px dashed var(--text);outline-offset:-4px}
-.dus-i.simdi{background:color-mix(in srgb,var(--g) 45%,var(--surface))}
-.dus-i.olu{opacity:.5}
-.dus-i.olu b{text-decoration:line-through}
-.dus-av,.sira-av{display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--g,var(--g-dus)) 35%,var(--lead));color:var(--text);
-  font-family:var(--font-display);font-weight:700;line-height:1}
-.dus-av{width:calc(2.8 * var(--u));height:calc(3.3 * var(--u));min-width:26px;min-height:31px;border-radius:0;
-  border:2px solid var(--lead);outline:2px solid var(--g);outline-offset:-4px;font-size:clamp(12px,calc(1.3 * var(--u)),18px)}
-.dus-av img,.sira-av img{width:100%;height:100%;object-fit:cover;display:block}
-.dus-ad{min-width:0}
-.dus-ad b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-display);font-weight:700;font-size:clamp(13px,calc(1.3 * var(--u)),18px);line-height:1.15}
-.dus-ad small{display:block;font-size:clamp(12px,calc(.98 * var(--u)),14px);font-weight:600;color:var(--muted);line-height:1.25}
-.dus-can{display:block;height:max(4px,calc(.32 * var(--u)));margin-top:calc(.3 * var(--u));background:var(--lead);overflow:hidden}
-.dus-can .hp-fill{display:block;height:100%}
-.tv-dus .bos{margin:0;padding:calc(.8 * var(--u)) calc(1 * var(--u));background:var(--surface);color:var(--muted);font-size:clamp(12px,calc(1.05 * var(--u)),15px)}
 /* Savaşa katılanlar (DM, 2026-11-10): oyuncu başına koltuğunun camında bir düğme; basınca Savaşta → İzliyor → Dışarıda.
    Savaşta: camı arkadan ışık almış; İzliyor: kurşun zemin; Dışarıda: soluk. */
 
@@ -1279,33 +1173,6 @@ button.mz-sec:hover{background:var(--lit)}
 @media (prefers-reduced-motion:reduce){.tv-konus{animation:none}}
 @media (max-width:640px) and (orientation:portrait){.tv-konus{left:8px;right:8px;top:8px;max-width:none}}
 body.hud-yok .tv-konus{display:none}
-/* Savaş sırası (2026-10-21, vitray): üst ortada bir sıra kemerli pencere (lansetler). Her pencere bir kişi: oyuncular kendi
-   cam renginde, düşmanlar lal. Sırası gelenin penceresi arkadan ışık alır (camın kendi rengiyle dolar), hafifçe uzar. */
-.tv-sira{position:absolute;z-index:9;left:calc(var(--povw) / 2 / var(--hud,1) + 50%);translate:-50% 0;top:calc(12px + var(--tablebar-h,0px)/var(--hud,1));max-width:calc(100% - var(--povw) / var(--hud,1) - 2 * 19 * var(--u));
-  display:flex;align-items:stretch;gap:var(--lw);padding:var(--lw);color:var(--text);background:var(--lead);box-shadow:var(--shadow)}
-.tv-sira[hidden]{display:none}
-.sira-bas{display:grid;align-content:center;gap:2px;flex:none;max-width:170px;padding:8px 14px;background:var(--bar)}
-.sira-bas b{font-family:var(--font-display);font-weight:700;font-size:18px;line-height:1.1}
-.sira-bas small{font-size:13px;color:var(--muted);line-height:1.25}
-.sira-ol{list-style:none;margin:0;padding:0;display:flex;align-items:flex-end;gap:var(--lw);overflow-x:auto;min-width:0}
-.sira-i{--g:var(--g-kobalt);display:grid;justify-items:center;align-content:end;gap:3px;width:66px;height:102px;flex:none;padding:6px 4px 6px;text-align:center;
-  border-radius:31px 31px 0 0;background:color-mix(in srgb,var(--g) 18%,var(--surface));transition:height .25s ease,background-color .25s}
-.sira-i.t-npc{--g:var(--g-dus)}
-.sira-av{width:40px;height:44px;border-radius:20px 20px 0 0;border:2px solid var(--lead);font-size:18px}
-.sira-i b{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1;font-variant-numeric:lining-nums;transition:opacity .4s}
-/* 2026-11-12 (kullanıcı: "inisiyatifler kafa karıştırıyor"): sıra başladıktan 5 sn sonra sayılar söner (yer kalır, şerit oynamaz);
-   şeridin üstüne gelince ya da klavyeyle içine girince görünür. Sıra başlamadan (zarlar atılırken) hep görünür. */
-.tv-sira.ini-sonuk:not(:hover,:focus-within) .sira-i b{opacity:0}
-.sira-i small{max-width:60px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
-.sira-i.ben small{color:var(--text);font-weight:700}
-.sira-i.simdi{height:114px;background:var(--g);color:#0b0910}
-.sira-i.simdi small{color:#0b0910;font-weight:800}
-.sira-i.olu{opacity:.4}
-.sira-i.olu b{text-decoration:line-through}
-.sira-dug{display:flex;flex-direction:column;justify-content:center;gap:var(--lw);flex:none}
-.sira-dug .btn{border:0;flex:1}
-.sira-izle{display:grid;place-items:center;padding:0 calc(.9 * var(--u));background:var(--surface);color:var(--muted);font-weight:700;font-size:clamp(12px,calc(1 * var(--u)),14px);white-space:nowrap}   /* savaşı izleyen oyuncu (2026-11-10) */
-.tv-log li.none{grid-template-columns:1fr!important}
 
 /* POV paneli (sol şerit): masaya oturan kişinin koltuğundan, göz hizasında canlı 3D görüntü (BÖLÜM 11b, tavGozDraw), zarlar ve eli.
    Sahnenin yüksekliğinin tamamını kaplar, 9:16 diktir. Panelin zemini saydamdır: altındaki 3D tuval görüntüyü tam bu
@@ -1356,47 +1223,14 @@ body.hud-yok .tv-konus{display:none}
 button.sv-kisi{cursor:pointer}
 .sv-golge{position:absolute;left:50%;bottom:calc(-.5 * var(--u) * var(--k,1));width:125%;height:calc(1.8 * var(--u) * var(--k,1));translate:-50% 0;z-index:-1;
   border-radius:50%;background:radial-gradient(closest-side,rgba(8,5,2,.62),rgba(8,5,2,0))}
-.sv-kart{position:relative;width:100%;aspect-ratio:3/4;box-sizing:border-box;padding:calc(.38 * var(--u) * var(--k,1));
-  border-radius:0;background:var(--lead);
-  box-shadow:inset 0 0 0 calc(.32 * var(--u) * var(--k,1)) color-mix(in srgb,var(--g,var(--g-kobalt)) 70%,var(--lead)),0 calc(.7 * var(--u)) calc(1.5 * var(--u)) rgba(0,0,0,.55);
-  animation:svNefes 3.4s ease-in-out infinite;animation-delay:var(--gec,0s);transition:translate .3s ease,filter .2s,rotate .5s ease}
-.sv-res{position:relative;display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:inherit;
-  background:color-mix(in srgb,var(--g,var(--g-kobalt)) 30%,var(--lead));box-shadow:inset 0 calc(-1.2 * var(--u)) calc(2 * var(--u)) rgba(0,0,0,.45);
-  font-family:var(--font-display);font-weight:700;font-size:calc(4.2 * var(--u) * var(--k,1));color:var(--text)}
-.sv-res img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sv-ad{position:relative;z-index:1;max-width:118%;box-sizing:border-box;margin-top:calc(-1.2 * var(--u) * var(--k,1));padding:calc(.18 * var(--u)) calc(.7 * var(--u));
-  background:var(--bar);color:var(--text);border:2px solid var(--lead);border-radius:0;box-shadow:0 2px 6px rgba(0,0,0,.45);text-align:center;line-height:1.1;
-  font-family:var(--font-display);font-weight:700;font-size:clamp(12px,calc(1.3 * var(--u) * var(--k,1)),21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sv-ad small{display:block;font-family:var(--font-ui);font-weight:600;font-size:max(12px,.7em);color:var(--muted)}
-.sv-can{position:relative;width:100%;height:max(8px,calc(.85 * var(--u) * var(--k,1)));margin-top:calc(.3 * var(--u));background:var(--field);border:2px solid var(--lead);overflow:hidden;box-sizing:border-box}
-.sv-can>span{position:absolute;top:0;bottom:0;left:0}
-/* AC kalkanı: kartın sağ üst köşesinde (2026-11-25, R3 madde 23) */
-.sv-ac{position:absolute;z-index:2;top:calc(-.7 * var(--u) * var(--k,1));right:calc(-.7 * var(--u) * var(--k,1));display:grid;place-items:center;
-  width:calc(2.6 * var(--u) * var(--k,1));height:calc(2.85 * var(--u) * var(--k,1));min-width:26px;min-height:28px}
-.sv-ac svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--bar);stroke:var(--lead);stroke-width:8}
-.sv-ac b{position:relative;margin-top:-10%;font:700 max(12px,calc(1.15 * var(--u) * var(--k,1)))/1 var(--font-display);font-variant-numeric:lining-nums;color:var(--text)}
-.sv-kisi.olu .sv-ac{display:none}
-.sv-kisi.ben .sv-ad{background:color-mix(in srgb,var(--g) 30%,var(--bar))}
-button.sv-kisi:hover .sv-kart{filter:brightness(1.12)}
-button.sv-kisi:focus-visible{outline:none}
-button.sv-kisi:focus-visible .sv-kart{outline:2px solid var(--accent);outline-offset:4px}
-/* Sırası gelen: yükselir, vurgu kenarı ve üstünde küçük bir ok. Hedef: kesikli halka. */
-.sv-kisi.simdi .sv-kart{translate:0 calc(-1.3 * var(--u))}
-.sv-kisi.simdi .sv-ad{background:var(--g);color:#0b0910}
-.sv-kisi.simdi .sv-ad small{color:#0b0910}
-.sv-kisi.simdi::before{content:"";position:absolute;left:50%;top:calc(-3.2 * var(--u));width:calc(1.8 * var(--u));height:calc(1.1 * var(--u));translate:-50% 0;
-  background:var(--g);clip-path:polygon(0 0,100% 0,50% 100%);animation:svOk 1.2s ease-in-out infinite alternate}
-.sv-kisi.hedef .sv-kart{outline:2px dashed var(--text);outline-offset:7px}
 .sv-kisi.gizli{opacity:.5}
 /* Canı biten: kart yere yatar, renk çekilir */
 .sv-kisi.olu .sv-kart{rotate:-62deg;translate:-12% 12%;transform-origin:50% 100%;filter:grayscale(1) brightness(.55);animation:none;outline:0}
 .sv-kisi.t-npc.olu .sv-kart{rotate:62deg;translate:12% 12%}
 .sv-kisi.olu .sv-ad{opacity:.75}
-.sv-kisi.olu::before{display:none}
 .sv-kisi.vur .sv-kart{animation:svVur .45s ease}
 .sv-kisi.vur .sv-res::after{content:"";position:absolute;inset:0;background:rgba(190,40,30,.65);animation:svKizar .6s ease forwards}
 @keyframes svNefes{0%,100%{translate:0 0}50%{translate:0 calc(-.25 * var(--u))}}
-@keyframes svOk{from{translate:-50% 0}to{translate:-50% calc(-.5 * var(--u))}}
 @keyframes svVur{0%,100%{translate:0 0}20%{translate:calc(-.6 * var(--u)) 0}45%{translate:calc(.5 * var(--u)) 0}70%{translate:calc(-.3 * var(--u)) 0}}
 @keyframes svKizar{to{opacity:0}}
 /* Can değişince kartın üstünden yükselen sayı */
@@ -1404,7 +1238,7 @@ button.sv-kisi:focus-visible .sv-kart{outline:2px solid var(--accent);outline-of
   font-size:clamp(22px,calc(3.4 * var(--u)),54px);color:#ffd2c2;text-shadow:0 2px 0 #4a0f08,0 0 8px rgba(0,0,0,.75);animation:svSayi 1.4s ease-out forwards}
 .sv-sayi.iyi{color:#d9f3c6;text-shadow:0 2px 0 #1d3a12,0 0 8px rgba(0,0,0,.75)}
 @keyframes svSayi{0%{opacity:0;translate:-50% -60%;scale:.6}15%{opacity:1;scale:1.15}30%{scale:1}100%{opacity:0;translate:-50% -260%}}
-@media (prefers-reduced-motion:reduce){.sv-sahne.gir,.sv-sahne.cik,.sv-kart,.sv-kisi.simdi::before,.sv-kisi.vur .sv-kart,.sv-bocek i{animation:none!important}
+@media (prefers-reduced-motion:reduce){.sv-sahne.gir,.sv-sahne.cik,.sv-kart,.sv-kisi.vur .sv-kart,.sv-bocek i{animation:none!important}
   .sv-bocek{display:none}.sv-baslik.on{animation:svBaslik 2.4s steps(1) both}}
 .pov-name{position:absolute;z-index:11;left:calc(.8 * var(--u));top:calc(.8 * var(--u));max-width:calc(100% - calc(1.6 * var(--u)));box-sizing:border-box;padding:calc(.25 * var(--u)) calc(.8 * var(--u));border-radius:0;
   background:var(--bar);border:2px solid var(--lead);color:var(--text);font-family:var(--font-display);font-weight:700;
@@ -1521,33 +1355,14 @@ body.tv-full #tableView{height:100dvh}
   .tv-pov.pop{display:block;animation:povPop .2s ease-out}
   .pov-name{bottom:auto;top:.8cqw;left:.8cqw;max-width:calc(100% - 1.6cqw);z-index:1;font-size:11px}
   .pov-frame{border-width:2px;pointer-events:none}
-  .tv-tag{aspect-ratio:auto;width:auto;max-width:74px;min-width:0;padding:2px 6px 2px calc(var(--av) * .62);--av:22px;box-shadow:none}
-  .tv-tag .tv-av{left:calc(var(--av) * -.42)}
-  .tv-nm{position:static;display:block;text-align:left}
-  .tv-nm b{position:static;display:block;translate:none;font-size:10px;max-width:56px}
-  .tv-nm small,.tv-hp{display:none}
   .tv-sag{position:static;display:block;scale:none;max-height:none;padding-bottom:84px}   /* altta boşluk: son cam "Zar at"ın üstüne kaydırılabilsin */
   .buyut{display:none}                                       /* telefonda büyütme yok: her şey alt alta */
-  .tv-sag .tv-log.kapali,.tv-sag .tv-log.kapali:hover{width:auto;padding:10px 14px}
-  .tv-dus{width:auto;margin-top:12px}
-  .tv-dus h2{font-size:20px}.mz-ekle input{font-size:16px}               /* 16 px: iPhone yazarken sayfayı büyütmesin */
+  .mz-ekle input{font-size:16px}               /* 16 px: iPhone yazarken sayfayı büyütmesin */
   .tv-mz,.tv-sag .sa-pano{width:auto;margin-top:12px}
   .tv-sag .sa-pano .mz-liste{max-height:30vh}
   .cam-boy{display:none}                                         /* telefonda taşıma ve büyütme yok */
   .cam>h2{cursor:auto;touch-action:auto}
   .tv-mz h2,.sa-pano h2{font-size:20px}
-  .dus-av{width:34px;height:34px}
-  .dus-ad b{font-size:16px}
-  .dus-ad small{font-size:12.5px}
-  .tv-sira{position:static;margin-top:12px;max-width:none;flex-wrap:wrap}         /* telefonda masayı kapatmasın: sahnenin altında */
-  .tv-log,.tv-log:hover,.tv-log.open,.tv-log:focus-visible{position:static;width:auto;max-height:none;margin-top:12px;overflow:visible;cursor:default}
-  .tv-log h2{font-size:20px}
-  .tv-log h2 em{display:inline}
-  .tv-log li,.tv-log:hover li,.tv-log:is(.open,:focus-visible) li{padding:8px 12px;font-size:16px}
-  .tv-log li b{font-size:26px}
-  .tv-log li:nth-child(n+7){display:grid}
-  .tv-log li .d{display:block;grid-column:2/4;white-space:normal;color:var(--muted);font-size:.9em;line-height:1.3}
-  .tv-log li time{display:block;grid-column:3;grid-row:2;justify-self:end;color:var(--muted);font-size:.8em}
 }
 @keyframes povPop{from{opacity:0;scale:.9}}
 @media (prefers-reduced-motion:reduce){
@@ -1921,22 +1736,16 @@ body.tv-full #tableView{height:100dvh}
             <div class="pov-dice" id="povDice"></div>
           </div>
         </div>
-        <!-- Duvardaki kara tahta: son atışlar. Üstüne gelince (telefonda dokununca) büyür. -->
         <!-- İsimliğe basınca: hedef yap (DM), güvenilir / hain oyu (oyuncular), oy toplamı (BÖLÜM 10b) -->
         <div class="koltuk-pop" id="koltukPop" role="dialog" hidden></div>
+        <!-- Ada ya da savaştaki karta gelince: künye (kimAc, BÖLÜM 10b) -->
+        <div class="tv-kim" id="tvKim" role="tooltip" hidden></div>
         <!-- Savaş sırası (inisiyatif): savaş açıkken araç çubuğunun altında (BÖLÜM 10b) -->
         <div class="tv-sira" id="tvSira" hidden></div>
         <div class="tv-son" id="tvSon" aria-label="Son zarlar" hidden></div><!-- DM'de sağ üstte son üç zar (BÖLÜM 11c-2) -->
-        <!-- Sağ sütun: kara tahta (son atışlar) ve düşmanlar panosu; ikisi de açılıp kapanır -->
+        <!-- Sağ sütun: oyuncunun son zarları, müzik, sahne panosu -->
         <div class="tv-sag">
-          <aside class="tv-log cam" data-cam="log" id="tvLogBox" tabindex="0" data-act="log-toggle" aria-label="Son atışlar" title="Son atışlar: ayrıntı için üstüne gel">
-            <h2>Son atışlar<em>en yenisi üstte</em><button class="tv-kapa" data-act="pano-kapa" data-p="log" aria-expanded="true" title="Tahtayı kapat" aria-label="Son atışları kapat"><svg class="ic"><use href="#i-minus"/></svg></button></h2>
-            <ol id="tvLog"></ol>
-          </aside>
-          <aside class="tv-dus cam" data-cam="dus" id="tvDus" aria-label="Düşmanlar" hidden>
-            <h2>Düşmanlar<button class="tv-kapa" data-act="pano-kapa" data-p="dus" aria-expanded="true" title="Panoyu kapat" aria-label="Düşmanlar panosunu kapat"><svg class="ic"><use href="#i-minus"/></svg></button></h2>
-            <ol id="tvDusList"></ol>
-          </aside>
+          <ol class="tv-sonzar" id="tvSonZar" tabindex="0" aria-label="Son zarlar" hidden></ol>
           <!-- Müzik (BÖLÜM 10f): şarkı seçiliyken görünür. Video + ad + çal / sonraki. Link ve sıra sahnedeki panoda (#saPano), ses Ayarlar'da -->
           <aside class="tv-mz cam" data-cam="muzik" id="tvMuzik" aria-label="Çalan müzik" hidden>
             <h2>Müzik<span class="mz-isaret" id="mzIsaret" title="Çalıyor" hidden><i></i><i></i><i></i></span></h2>
@@ -4908,7 +4717,7 @@ function karVeri() {
       hak: hakListe().map(x => { const d = HAK_KISA[x.en]; return { k: x.k, en: x.en, tr: x.tr, max: x.max, kalan: hakKalan(x), kisa: x.kisa, havuz: x.havuz, surer: x.k === 'ofke' && !!c.ofke, d: typeof d === 'function' ? d() : d || '' }; }),
       yuvalar: c.slots.map((y, i) => ({ sv: i + 1, max: int(y.t), kalan: int(y.t) - int(y.u) })).filter(y => y.max > 0),
       usta: [...new Set(Object.values(c.secim || {}).flat())].map(k => ESYA[k]).filter(e => e && e.silah && USTALIK[e.silah.u]).map(e => ({ ad: e.k, ic: 'e-' + e.ic, d: `${USTALIK[e.silah.u][0]}: ${USTALIK[e.silah.u][1]}` })),
-      son: tv.recent.slice(0, 3).reverse().map(r => ({ kim: r.mine ? 'Sen' : r.who, ne: r.label, top: r.total })),
+      son: tv.recent.slice(0, 3).reverse().map(r => ({ kim: r.mine ? 'Sen' : zarAd(r), ne: r.label, top: r.total })),
     };
   });
 }
@@ -7915,7 +7724,7 @@ function resumeTable() {
      hasar zar yere indikten sonra (SAVAS.gecikme) uygulanır.
    • (Güvenilir / hain oyları 2026-10-20'de kaldırıldı: D&D'de böyle bir kural yok.)
    • Düşman görselleri: hazır beş düşman (NPC_HAZIR, masa/npc/<ad>.webp) ya da DM'in yüklediği küçük resim. Görsel yoksa
-     baş harf görünür. Masada sağdaki "Düşmanlar" panosunda listelenir (basınca hedef); pano ve kara tahta kapanabilir.
+     baş harf görünür. Savaşta kartı görünür (basınca hedef). Canı gizliyse oyuncuya yalnızca "Yaralı" gider (yr).
    • Savaş sırası (store.sira, yalnızca DM'de; oyunculara özeti gider): DM "Savaşı başlat" der → masadaki düşmanların
      inisiyatif zarını site atar, oyunculara "İnisiyatif at" çağrısı gider. Zarlar geldikçe sıra büyükten küçüğe dizilir
      (eşitse oyuncu önce). DM "Sırayı başlat" / "Sıradaki" ile ilerletir; tur sayılır, yere düşen düşman atlanır.
@@ -7927,11 +7736,13 @@ const npcler = () => (Array.isArray(store.npcs) ? store.npcs : (store.npcs = [])
 // Oyunculara giden düşman listesi: yalnızca masadakiler; can ve AC yalnızca DM izin verdiyse
 // dost (2026-11-25, R3 madde 21): DM'in yönettiği müttefik NPC; oyuncuların yanında durur, canı ve AC'si herkese görünür
 // gorulen (Set): savaş alanı açıkken yalnızca bu oyuncunun gördükleri (BÖLÜM 10k)
+// yr: canı görünmese de yaralı olduğu (canının yarısı ya da daha azı kaldı, SRD 5.2.1 Bloodied) gider; sayı hiç gitmez (2027-01-01)
+const yaraliMi = (can, max) => int(max) > 0 && int(can) > 0 && int(can) * 2 <= int(max);
 const npcRoster = gorulen => npcler().filter(n => n.gor && (!gorulen || gorulen.has(n.id))).map(n => Object.assign({ id: n.id, ad: n.ad, img: n.img || '', dost: n.dost ? 1 : 0 },
-  n.canGor || n.dost ? { can: int(n.can), max: int(n.max), ac: int(n.ac) } : {}));
+  yaraliMi(n.can, n.max) ? { yr: 1 } : {}, n.canGor || n.dost ? { can: int(n.can), max: int(n.max), ac: int(n.ac) } : {}));
 const readNpcs = list => (Array.isArray(list) ? list : []).slice(0, 80).filter(n => n && typeof n === 'object' && cleanHedef(n.id).startsWith('n'))
   .map(n => ({ id: n.id, ad: short(n.ad, 40), img: cleanNpcImg(n.img), can: n.can === undefined ? null : clamp(int(n.can), -999, 9999),
-    max: n.max === undefined ? null : clamp(int(n.max), 0, 9999), ac: n.ac === undefined ? null : clamp(int(n.ac), 0, 99), dost: !!n.dost }));
+    max: n.max === undefined ? null : clamp(int(n.max), 0, 9999), ac: n.ac === undefined ? null : clamp(int(n.ac), 0, 99), dost: !!n.dost, yr: !!n.yr }));
 // Hazır düşmanlar: görselleri masa/npc/<k>.webp (Nano Banana 2). Sayılar yalnızca başlangıç içindir; DM değiştirir.
 const NPC_HAZIR = [
   { k:'goblin', ad:'Goblin', max:10, ac:15, ini:2, silah:'Scimitar', vur:4, hasar:'1d6+2 slashing', kz:{ str:-1, dex:2, con:0, int:0, wis:-1, cha:-1 } },
@@ -8268,35 +8079,13 @@ $('#npcGorselInput').addEventListener('change', e => {
   resimKirp(f, 256, 256).then(v => v && makeThumb(v, 128).then(img => { if (!img) return; n.img = img; save(); npcDegisti(true); }));
 });
 
-/* ───────── Masada sağ sütun: kara tahta ve düşmanlar panosu (açılır / kapanır) ───────── */
+/* ───────── Masadaki kâğıt notlar (açılır / kapanır) ───────── */
 const panoAcik = k => { const p = store.pano && store.pano[k]; return p === undefined ? k !== 'not' : p !== false; };   // Notlar kapalı başlar: sahnenin önünü kapatmasın
 function panoUI() {
-  [['log', '#tvLogBox', 'Son atışları'], ['dus', '#tvDus', 'Düşmanlar panosunu'], ['not', '#tvNot', 'Notları']].forEach(([k, sel, ad]) => {
-    const box = $(sel), ac = panoAcik(k), b = $('.tv-kapa', box);
-    box.classList.toggle('kapali', !ac);
-    const u = $('use', b); b.setAttribute('aria-expanded', String(ac)); if (u) u.setAttribute('href', ac ? '#i-minus' : '#i-plus'); else b.textContent = ac ? 'Kapat' : 'Aç';
-    b.title = ac ? 'Kapat' : 'Aç'; b.setAttribute('aria-label', `${ad} ${ac ? 'kapat' : 'aç'}`);
-  });
+  const box = $('#tvNot'), ac = panoAcik('not'), b = $('.tv-kapa', box);
+  box.classList.toggle('kapali', !ac); b.setAttribute('aria-expanded', String(ac)); b.textContent = b.title = ac ? 'Kapat' : 'Aç'; b.setAttribute('aria-label', `Notları ${ac ? 'kapat' : 'aç'}`);
 }
-function renderDus() {
-  const box = $('#tvDus'), role = store.net.role;
-  if (role === 'dm') { box.hidden = true; panoUI(); svRender(); return; }   // DM düşmanları çubuğundan yönetir
-  const ham = role === 'player' ? net.npcs : [], list = ham.filter(n => !n.dost).concat(ham.filter(n => n.dost));   // önce düşmanlar, sonra dostlar
-  box.hidden = !list.length;
-  panoUI();
-  if (box.hidden) return;
-  const hs = new Set(hedefListe()), simdi = siraSimdi();
-  $('#tvDusList').innerHTML = list.length ? list.map(n => {
-    const olu = n.max > 0 && n.can <= 0, pct = n.max ? clamp(n.can / n.max, 0, 1) : 0;
-    const bilgi = [n.max ? `${Math.max(0, n.can)}/${n.max} can` : '', n.ac ? `AC ${n.ac}` : '', n.gizli ? 'gizli' : ''].filter(Boolean).join(' · ');
-    const bas = n.dost && list.findIndex(x => x.dost) === list.indexOf(n) ? '<li class="dus-bas">Dostlar</li>' : '';
-    return `${bas}<li><button class="dus-i${n.dost ? ' dost' : ''}${hs.has(n.id) ? ' hedef' : ''}${n.id === simdi ? ' simdi' : ''}${olu ? ' olu' : ''}" data-act="hedef-yap" data-id="${n.id}"
-      title="${hs.has(n.id) ? 'Hedefi kaldır' : store.hedefCok ? 'Hedeflere ekle' : 'Hedef yap'}${olu ? ' (yere düştü)' : ''}"><span class="dus-av">${avHTML(npcSrc(n.img), n.ad)}</span>
-      <span class="dus-ad"><b>${esc(n.ad || 'İsimsiz düşman')}</b>${bilgi ? `<small>${esc(bilgi)}</small>` : ''}${n.max
-        ? `<span class="dus-can"><span class="hp-fill" style="width:${pct * 100}%" data-s="${pct > 0.5 ? 'ok' : pct > 0.25 ? 'mid' : 'low'}"></span></span>` : ''}</span></button></li>`;
-  }).join('') : '<li class="bos">Henüz düşman yok.</li>';
-  svRender();
-}
+function renderDus() { panoUI(); svRender(); }                         // düşmanlar değişti (2027-01-01: ayrı liste yok, savaşta kartları var)
 
 /* ───────── Savaş sırası (inisiyatif) ───────── */
 const siraAktif = () => (store.net.role === 'dm' ? !!(store.sira && store.sira.aktif) : !!(net.sira && net.sira.aktif));
@@ -8367,13 +8156,13 @@ function siraAl(gelen, savas) {
   if (net.savas !== 'dis' && !net.sira) net.savas = '';
   const s = net.sira, me = net.mySeat, d = net.savas;
   if (d && onceD && d !== onceD) {                                   // savaş sürerken DM durumumu değiştirdi
-    if (d === 'katil') { notify('DM seni savaşa aldı!', 'İnisiyatif zarını at: sıra şeridindeki "İnisiyatif at" düğmesine bas.'); ses('dogal-1'); }
+    if (d === 'katil') { notify('DM seni savaşa aldı!', 'Kimin önce oynayacağını inisiyatif zarı belirler: aşağıda "İnisiyatif at"a bas.'); ses('dogal-1'); }
     else if (d === 'izle') notify(onceD === 'katil' ? 'DM seni savaştan çıkardı' : 'Savaşı izleyebilirsin', 'Savaşı izliyorsun: sıraya girmezsin, düşmana vuramazsın.');
     else notify('DM seni savaştan çıkardı', 'Savaş bitene kadar tavernadasın.');
   }
   else if (d && !onceD) {                                            // savaş başladı (ya da savaş sürerken masaya geldim)
     if (d === 'katil' && defterOto('e-uzunkilic', 'Kılıçlar çekildi, savaş başladı.')) save();
-    if (d === 'katil') { notify('Savaş başladı!', 'İnisiyatif zarını at: sıra şeridindeki "İnisiyatif at" düğmesine bas.'); ses('dogal-1'); }
+    if (d === 'katil') { notify('Savaş başladı!', 'Kimin önce oynayacağını inisiyatif zarı belirler: aşağıda "İnisiyatif at"a bas.'); ses('dogal-1'); }
     else if (d === 'izle') notify('Masada bir savaş başladı', 'Bu savaşta yoksun ama izleyebilirsin.');
     else notify('Masada bir savaş başladı', 'Bu savaşta yoksun. DM seni savaşa alırsa haber gelir.');
   }
@@ -8395,16 +8184,14 @@ function renderSira() {
   svRender();                                                        // savaş sahnesi (BÖLÜM 10c): savaş açılınca orman gelir
   if (dm) dbYenile(); else if (mode === 'table') renderMe();         // rehber satırı sıraya göre değişir
   if (!s) return;
-  const me = meSeat(), benim = s.liste.find(e => e.id === me), simdi = s.liste.find(e => e.id === s.simdi);
-  const durum = !s.simdi ? 'İnisiyatif zarları bekleniyor' : s.simdi === 'gizli' ? 'Sıra DM\'de' : simdi ? (simdi.id === me ? 'Sıra sende!' : `Sıra: ${simdi.ad}`) : '';
-  const dug = dm ? `<button class="btn sm accent" data-act="sira-ileri"><svg class="ic"><use href="#i-gec"/></svg>${s.simdi ? 'Sıradaki' : 'Sırayı başlat'}</button>
-      <button class="btn sm" data-act="savas" title="Savaşı bitir">Bitir</button>`
-    : net.savas === 'izle' ? '<span class="sira-izle">İzliyorsun</span>'
-    : !benim || benim.ini === null ? '<button class="btn sm accent" data-act="ini-at"><svg class="ic"><use href="#i-d20"/></svg>İnisiyatif at</button>' : '';
-  box.innerHTML = `<div class="sira-bas"><b>Savaş · Tur ${s.tur}</b><small>${esc(durum)}</small></div>
-    <ol class="sira-ol">${s.liste.map(e => `<li${dm ? ` data-act="kisi-ac" data-id="${e.id}"` : ''} class="sira-i t-${e.tip}${e.id === s.simdi ? ' simdi' : ''}${e.olu ? ' olu' : ''}${e.id === me ? ' ben' : ''}"${e.tip === 'oyuncu' ? ` style="--g:${camOf(e.id)}"` : ''}
-      title="${esc(e.ad)}: inisiyatif ${e.ini ?? 'bekleniyor'}${e.olu ? ' (yere düştü)' : ''}"><span class="sira-av">${avHTML(e.tip === 'npc' ? npcSrc(e.img) : koltukGorsel(e.id), e.ad)}</span>
-      <b>${e.ini ?? '?'}</b><small>${esc(e.id === me ? 'Sen' : e.ad)}</small></li>`).join('')}</ol>${dug ? `<div class="sira-dug">${dug}</div>` : ''}`;
+  const me = meSeat(), benim = s.liste.find(e => e.id === me);
+  const durum = !s.simdi ? 'zarlar bekleniyor' : s.simdi === 'gizli' ? 'sıra DM’de' : !dm && net.savas === 'izle' ? 'izliyorsun' : '';
+  // Zar çağrısı çubukta durur; orada yer yoksa (baygın ya da DM zar istemiş) düğme burada çıkar
+  const at = !dm && net.savas !== 'izle' && (!benim || benim.ini === null) && (ZI.gelen.length || (int(ownChar().hp.max) > 0 && int(ownChar().hp.cur) <= 0));
+  const yer = s.liste.findIndex(e => e.id === s.simdi);
+  box.innerHTML = `<div class="sira-bas"><b>${s.tur}. tur</b>${durum ? `<small>${durum}</small>` : ''}${at ? '<button type="button" data-act="ini-at">İnisiyatif at</button>' : ''}</div>
+    <ol class="sira-ol">${s.liste.map((e, i) => `<li${dm ? ` data-act="kisi-ac" data-id="${e.id}"` : ''} class="sira-i t-${e.tip}${e.id === s.simdi ? ' simdi' : ''}${e.olu ? ' olu' : ''}${e.id === me ? ' ben' : ''}${i < yer ? ' gecti' : ''}"
+      title="${esc(e.ad)}: inisiyatif ${e.ini ?? 'bekleniyor'}${e.olu ? ' (yere düştü)' : ''}"><span class="sira-av">${avHTML(e.tip === 'npc' ? npcSrc(e.img) : koltukGorsel(e.id), e.ad)}<i>${e.ini ?? '?'}</i></span><small>${esc(e.id === me ? 'Sen' : e.ad)}</small></li>`).join('')}</ol>`;
   const c = $('.sira-i.simdi', box); if (c) { const ol = c.parentNode; ol.scrollLeft = c.offsetLeft - ol.clientWidth / 2 + c.offsetWidth / 2; }
 }
 // Sıra değişti: kaydet, oyunculara yolla, masayı yenile
@@ -8578,7 +8365,7 @@ async function a3Ac(yer) {
 function a3Ver() {
   const a = a3Alan(), dm = store.net.role === 'dm', me = meSeat(), { oyuncu, dus } = svListe(), hs = hedefListe(), simdi = a.tur ? a.tur.id : siraSimdi();
   const liste = oyuncu.concat(dus).filter(o => a.kisi[o.id]).map(o => ({ id: o.id, k: a.kisi[o.id], ad: o.ad, model: o.cls, img: o.img, renk: a3Renk(o.tip === 'npc' ? (o.dost ? 'var(--g-dm)' : 'var(--g-dus)') : camOf(o.id)),
-    dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, can: o.max === null ? null : o.can, max: o.max }));
+    dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, can: o.max === null ? null : o.can, max: o.max, yr: !!o.yr }));
   const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus]);
   if (an === A3.an) return null;
   A3.an = an;
@@ -8596,6 +8383,49 @@ function a3Bas(k) { if (A3.gezi && A3.gezi.has(k) && A3.gezi.get(k).dur && A3.ge
 /* ───────── İsimliğe basınca (yalnızca DM): o kişiyle neler yapabileceği açılır (kisiAc, BÖLÜM 11c-2) ───────── */
 function koltukAc(el, tag) { const s = el._s; if (s && store.net.role === 'dm' && !s.dm && !s.me) kisiAc(s.id, tag.getBoundingClientRect()); }
 const koltukKapa = () => { $('#koltukPop').hidden = true; };
+/* Künye (2027-01-01): ada ya da savaştaki karta gelince kim olduğu, canı, AC'si. Oyuncu yalnızca kendisine zaten gelen bilgiyi görür
+   (canı gizli düşmanda sayı yoktur, yalnızca "Yaralı" yazar). DM'de basınca kişi listesi açılır (kisiAc), künye o sırada gizlenir. */
+const KIM = { id: '', t: 0 };
+function kimVeri(id) {
+  const dm = store.net.role === 'dm', el = tv.els.get(id), s = el && el._s, sv = svAcik();
+  if (id === 'dm') return s ? { ad: s.name, img: s.img, alt: ['Oyunu yönetiyor'], ip: '' } : null;
+  if (id.startsWith('n')) {
+    const { oyuncu, dus } = svListe(), o = oyuncu.concat(dus).find(x => x.id === id); if (!o) return null;
+    const n = dm ? dbNpc(id) : null, hedef = hedefListe().includes(id);
+    return { ad: o.ad, img: o.img, can: o.max === null || o.dustu ? null : o.can, max: o.max, ac: o.ac, alt: [o.dost ? 'Dost' : 'Düşman'], dr: n ? dbDurum(n.dr) : [],
+      yr: o.dustu ? 'Yere düştü' : o.yr ? (o.max === null ? 'Yaralı: canının yarısı ya da daha azı kaldı' : 'Yaralı') : '', not: n && !n.dost ? (n.canGor ? 'Oyuncular canını ve AC’sini görüyor.' : 'Oyuncular canını görmüyor.') : '',
+      ip: dm ? 'Basınca: vur, iyileştir, durumunu değiştir' : hedefler().some(x => x.id === id) ? (hedef ? 'Basınca hedefin olmaktan çıkar' : 'Basınca hedefin olur') : '' };
+  }
+  if (!s) return null;
+  const p = dm ? seated().find(x => x.seat === id) : null, c = p ? p.char : s.me ? ownChar() : null, hp = c ? c.hp : s.hp, say = p ? dbSay(p) : null, can = hp && int(hp.max) ? int(hp.cur) : null, max = hp ? int(hp.max) : 0;
+  const sinif = s.cls && s.cls !== 'sinifsiz' ? s.cls[0].toUpperCase() + s.cls.slice(1) + (s.lvl ? ' ' + s.lvl : '') : '';
+  return { ad: s.char || s.name, img: p ? dbResim(p) : s.img, can: can === null || can <= 0 ? null : can, max, ac: say ? say.ac : s.ac, dr: c ? dbDurum(c.conds) : [], pas: say ? say.pas : 0,
+    alt: [s.me ? 'Sen' : s.char ? `${s.name} oynuyor` : '', sinif, s.on ? '' : 'Şu an bağlı değil'].filter(Boolean),
+    yr: can === null ? '' : can <= 0 ? (s.olu ? 'Öldü' : 'Baygın') : yaraliMi(can, max) ? 'Yaralı' : '',
+    ip: s.me ? '' : dm ? 'Basınca: zar iste, fısılda, eşya ver' : sv && hedefler().some(x => x.id === id) ? (hedefListe().includes(id) ? 'Basınca hedefin olmaktan çıkar' : 'Basınca hedefin olur') : '' };
+}
+function kimCiz(el, id) {
+  const k = $('#tvKim'), v = kimVeri(id); if (!v) return kimKapa();
+  const pct = v.can !== null && v.can !== undefined && v.max ? clamp(v.can / v.max, 0, 1) : null, r = el.getBoundingClientRect(), kart = el.matches('.sv-kisi');
+  const html = `<span class="rs">${avHTML(v.img, v.ad)}</span><div><h3>${esc(v.ad)}</h3><p class="s">${v.alt.map(esc).join('<br>')}</p>${pct !== null || v.ac ? `<p>${[pct !== null ? `${Math.max(0, v.can)} / ${v.max} can` : '', v.ac ? `AC ${v.ac}` : ''].filter(Boolean).join(', ')}</p>` : ''}${v.yr ? `<p class="y">${v.yr}</p>` : ''}${v.dr && v.dr.length ? `<p>${esc(v.dr.join(', '))}</p>` : ''}${v.pas ? `<p class="s">Pasif algı ${v.pas}</p>` : ''}${v.not ? `<p class="s">${v.not}</p>` : ''}${pct !== null ? `<span class="cn"><span class="hp-fill" style="width:${pct * 100}%" data-s="${pct > 0.5 ? 'ok' : pct > 0.25 ? 'mid' : 'low'}"></span></span>` : ''}</div>${v.ip ? `<p class="ip">${v.ip}</p>` : ''}`;
+  if (k._h !== html) k.innerHTML = k._h = html;
+  k.hidden = false; k.style.left = k.style.top = '0px';
+  const z = parseFloat(getComputedStyle(k).zoom) || 1, b = k.getBoundingClientRect(), W = innerWidth, sol = r.left + r.width / 2 < W / 2, me = $('#tvMe'), mb = !me.hidden && me.offsetParent ? me.getBoundingClientRect().top : innerHeight;
+  const x = kart ? r.left + r.width / 2 - b.width / 2 : sol ? r.left - b.width - 8 : r.right + 8, y = kart ? (r.top - b.height - 12 > 60 ? r.top - b.height - 12 : r.bottom + 12) : r.top + r.height / 2 - b.height / 2;
+  k.style.left = (clamp(x, 8, Math.max(8, W - b.width - 8)) - b.left) / z + 'px'; k.style.top = (clamp(y, 8, Math.max(8, (kart ? innerHeight : Math.max(mb, b.height + 16)) - b.height - 8)) - b.top) / z + 'px';
+}
+function kimKapa() { clearTimeout(KIM.t); KIM.id = ''; $('#tvKim').hidden = true; }
+const kimYeri = id => (svAcik() ? $(`#svKisiler [data-id="${id}"]`) : tv.els.get(id) && $('.tv-tag', tv.els.get(id)));
+function kimTaze() { if (!KIM.id || $('#tvKim').hidden) return; const el = kimYeri(KIM.id); if (el && el.getBoundingClientRect().width) kimCiz(el, KIM.id); else kimKapa(); }   // can değişti, kart yeniden çizildi
+(() => {
+  const bul = e => { const el = e.target.closest && e.target.closest('.tv-tag,.sv-kisi'); return el ? [el, el.dataset.id || el.closest('.tv-seat').dataset.id] : null; };
+  const ac = (e, ms) => { const b = bul(e); if (!b || b[1] === KIM.id || !$('#koltukPop').hidden) return; clearTimeout(KIM.t); KIM.id = b[1]; KIM.t = setTimeout(() => { const el = kimYeri(b[1]); if (el && KIM.id === b[1]) kimCiz(el, b[1]); }, ms); };
+  const st = $('#tvStage');
+  st.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !e.buttons) { if (bul(e)) ac(e, 110); else if (KIM.id) kimKapa(); } });
+  st.addEventListener('pointerleave', kimKapa);
+  st.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) ac(e, 0); }); st.addEventListener('focusout', kimKapa);
+  document.addEventListener('pointerdown', kimKapa, true); document.addEventListener('keydown', e => { if (e.key === 'Escape') kimKapa(); }, true);
+})();
 (function koltukTik() {
   const sc = $('#tvScene'); let bas = null;
   sc.addEventListener('pointerdown', e => { bas = [e.clientX, e.clientY]; });
@@ -8658,7 +8488,6 @@ Object.assign(ACTIONS, {
   'pano-kapa': b => {
     const k = b.dataset.p;
     store.pano = Object.assign({}, store.pano, { [k]: !panoAcik(k) }); save();
-    if (k === 'log') $('#tvLogBox').classList.remove('open');
     panoUI();
     if (k === 'not') notCiz();
   },
@@ -8705,7 +8534,7 @@ Object.assign(ACTIONS, {
      üstünden hasar sayısı yükselir (yalnızca canı bilinenlerde). Karta basmak hedef seçer (hedefler()'de olanlar).
    • Taverna arkada durur ama çizilmez (tavDraw), gezinme kapalı, POV paneli gizli. Savaş bitince taverna geri gelir.
    ═══════════════════════════════════════════════════════════════════ */
-const SV = { acik: false, can: new Map(), html: '', resim: null, boyandi: '', mid: 0, t: 0 };
+const SV = { acik: false, can: new Map(), yr: new Map(), html: '', resim: null, boyandi: '', mid: 0, t: 0 };
 const svAcik = () => SV.acik;
 
 // Sahnedekiler: oyuncular (DM hariç) ve düşmanlar. can/max null: bu tarayıcı o canı bilmiyor.
@@ -8717,12 +8546,12 @@ function svListe() {
   const oyuncu = seatList().filter(s => !s.dm && icerde.has(s.id)).map(s => {
     const hp = s.me ? ownChar().hp : s.hp || null;                    // 2026-11-25: oyuncular da birbirinin canını görür (masa listesinden)
     return { id: s.id, tip: 'oyuncu', ad: s.char || s.name, img: s.img || '', cls: s.cls || '', me: !!s.me, off: !s.on, ac: s.me ? int(ownChar().ac) : int(s.ac), olu: !!s.olu,
-      can: hp && int(hp.max) ? int(hp.cur) : null, max: hp && int(hp.max) ? int(hp.max) : null };
+      can: hp && int(hp.max) ? int(hp.cur) : null, max: hp && int(hp.max) ? int(hp.max) : null, yr: !!hp && yaraliMi(hp.cur, hp.max) };
   });
   const kaynak = dm ? npcler().map(n => ({ id: n.id, ad: n.ad, img: n.img, can: n.can, max: n.max, ac: n.ac, gizli: !n.gor, dost: !!n.dost }))
     : role === 'player' ? net.npcs : [];
   const dus = kaynak.map(n => ({ id: n.id, tip: 'npc', ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), img: npcSrc(n.img), cls: NPC_HAZIR.some(h => h.k === n.img) ? n.img : '', gizli: !!n.gizli, ac: int(n.ac), dost: !!n.dost,
-    can: int(n.max) ? int(n.can) : null, max: int(n.max) ? int(n.max) : null, dustu: siraOlu.has(n.id) || (int(n.max) > 0 && int(n.can) <= 0) || !!n.olu }));
+    can: int(n.max) ? int(n.can) : null, max: int(n.max) ? int(n.max) : null, yr: !!n.yr || yaraliMi(n.can, n.max), dustu: siraOlu.has(n.id) || (int(n.max) > 0 && int(n.can) <= 0) || !!n.olu }));
   return { oyuncu: oyuncu.concat(dus.filter(n => n.dost)), dus: dus.filter(n => !n.dost) };
 }
 // Bir tarafın kartları (l…r arası, piksel): az kişide tek sıra; çoksa ön sıra (aşağıda) ve arasına düşen arka sıra.
@@ -8750,25 +8579,24 @@ function svRender() {
   const { oyuncu, dus } = svListe(), u = Math.min(W / 100, H / 56.25), kw = 9.5 * u;
   // Sağ kenar: oyuncunun sağ alttaki kutusu ve (kartların boyuna uzanıyorsa) sağ sütun kartları kapatmasın
   const sag = [$('#tvMe'), ...$$('.cam'), $('#saPano')].filter(el => el && !el.hidden && el.offsetParent).map(el => el.getBoundingClientRect())
-    .filter(b => b.left > st.left + W * 0.5 && b.bottom > st.top + H * 0.42).map(b => b.left - st.left - u * 1.5);
+    .filter(b => b.left > st.left + W * 0.5 && b.bottom > st.top + H * 0.33).map(b => b.left - st.left - u * 1.5);
   const L = W * 0.05, R = Math.min(W * 0.95, ...sag), gap = Math.max(W * 0.05, u * 4);
   SV.mid = (L + R) / 2;
   const me = $('#tvMe'), mb = me && !me.hidden && me.offsetParent ? me.getBoundingClientRect().top - st.top : H;   // alttaki kendi camın kartları örtmesin
-  const alt = Math.max(H * 0.62, Math.min(H * 0.91, mb - 14));
+  const alt = Math.max(H * 0.55, Math.min(H * 0.91, mb - 22));
   const yo = svYerler(oyuncu.length, L, SV.mid - gap, H, kw, alt), yd = svYerler(dus.length, SV.mid + gap, R, H, kw, alt);
   const hs = new Set(hedefListe()), simdi = siraSimdi(), secilir = new Set(hedefler().map(x => x.id));
   const kart = (o, p, i) => {
     const olu = (o.max !== null && o.can <= 0) || !!o.dustu, pct = o.max ? clamp(o.can / o.max, 0, 1) : 0;
     const acGor = o.ac && (o.tip === 'oyuncu' || o.dost || store.net.role === 'dm' || o.max !== null);    // AC kalkanı (2026-11-25, R3 madde 23)
-    const bilgi = (o.dost ? 'dost · ' : '') + (o.max !== null ? `${Math.max(0, o.can)} / ${o.max} can` : '');
-    const alt = olu ? (o.tip === 'npc' ? 'yere düştü' : o.olu ? 'öldü' : 'baygın · ölüm zarı atıyor') : o.me ? `sen${o.max !== null ? ` · ${Math.max(0, o.can)} / ${o.max}` : ''}` : o.gizli ? 'gizli' : bilgi;
+    const alt = olu ? (o.tip === 'npc' ? 'Yere düştü' : o.olu ? 'Öldü' : 'Baygın, ölüm zarı atıyor') : [o.yr ? 'Yaralı' : '', o.gizli ? 'gizli' : '', o.dost ? 'dost' : ''].filter(Boolean).join(', ');
     const dilim = o.max >= 20 && o.max <= 300 ? 1000 / o.max : 0;
     const tag = secilir.has(o.id) ? 'button' : 'div';
-    const cls = `sv-kisi t-${o.tip}${o.dost ? ' t-dost' : ''}${o.id === simdi ? ' simdi' : ''}${hs.has(o.id) ? ' hedef' : ''}${olu ? ' olu' : ''}${o.me ? ' ben' : ''}${o.gizli || o.off ? ' gizli' : ''}`;
-    return `<${tag} class="${cls}" data-id="${o.id}"${tag === 'button' && dbVar() && !store.hedefCok ? ` data-act="kisi-ac" title="${esc(o.ad)}: neler yapabilirsin"` : tag === 'button' ? ` data-act="hedef-yap" title="${hs.has(o.id) ? 'Hedefi kaldır' : store.hedefCok ? 'Hedeflere ekle' : 'Hedef yap'}: ${esc(o.ad)}"` : ` title="${esc(o.ad)}"`}
+    const cls = `sv-kisi t-${o.tip}${o.dost ? ' t-dost' : ''}${o.id === simdi ? ' simdi' : ''}${hs.has(o.id) ? ' hedef' : ''}${olu ? ' olu' : ''}${o.me ? ' ben' : ''}${o.gizli || o.off ? ' gizli' : ''}${kw * p.k < 104 ? ' dar' : ''}`;
+    return `<${tag} class="${cls}" data-id="${o.id}"${tag === 'button' && dbVar() && !store.hedefCok ? ` data-act="kisi-ac" aria-label="${esc(o.ad)}: neler yapabilirsin"` : tag === 'button' ? ` data-act="hedef-yap" aria-label="${hs.has(o.id) ? 'Hedefi kaldır' : store.hedefCok ? 'Hedeflere ekle' : 'Hedef yap'}: ${esc(o.ad)}"` : ''}
       style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--k:${p.k.toFixed(3)};z-index:${Math.round(p.y)};--gec:${(-i * 0.73 % 3.4).toFixed(2)}s;--g:${o.tip === 'npc' ? (o.dost ? 'var(--g-dost)' : 'var(--g-dus)') : camOf(o.id)}">
-      <span class="sv-golge"></span><span class="sv-kart"><span class="sv-res">${avHTML(o.img, o.ad)}</span>${acGor ? `<span class="sv-ac" title="AC (zırh sınıfı) ${o.ac}"><svg viewBox="0 0 100 110" aria-hidden="true"><path d="M50 5 91 19v34c0 25-17 41-41 51C26 94 9 78 9 53V19z"/></svg><b>${o.ac}</b></span>` : ''}</span>
-      <span class="sv-ad"><b>${esc(o.ad)}</b>${alt ? `<small>${esc(alt)}</small>` : ''}</span>
+      <span class="sv-golge"></span><span class="sv-kart"><span class="sv-res">${avHTML(o.img, o.ad)}</span>${acGor ? `<span class="sv-ac">AC ${o.ac}</span>` : ''}
+        <span class="sv-ad"><b>${esc(o.ad)}</b>${o.max !== null && !olu ? `<i>${Math.max(0, o.can)}</i>` : ''}${alt ? `<small${o.yr && !olu ? ' class="y"' : ''}>${esc(alt)}</small>` : ''}</span></span>
       ${o.max !== null ? `<span class="sv-can" data-id="${o.id}"><span class="cb-iz" style="width:${pct * 100}%"></span><span class="cb-dol" style="width:${pct * 100}%" data-s="${pct > 0.5 ? 'ok' : pct > 0.25 ? 'mid' : 'low'}"></span>${dilim ? `<span class="cb-kurs" style="--dilim:${dilim.toFixed(3)}%"></span>` : ''}</span>` : ''}
     </${tag}>`;
   };
@@ -8787,8 +8615,11 @@ function svRender() {
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const son = el.style.width; el.style.transition = 'none'; el.style.width = (clamp(oncePct, 0, 1) * 100) + '%'; void el.offsetWidth; el.style.transition = ''; el.style.width = son;
   });
-  svMerkez();
+  // Canı görünmeyen düşman yaralanınca sayı çıkmaz ama kartı sarsılır
+  dus.forEach(o => { if (o.max === null && o.yr && SV.yr.get(o.id) === false) { const el = $(`#svKisiler [data-id="${o.id}"]`); if (el) { el.classList.add('vur'); setTimeout(() => el.classList.remove('vur'), 700); } } SV.yr.set(o.id, o.yr); });
+  kimTaze(); svMerkez();
 }
+{ let bek = 0; const o = new ResizeObserver(() => { if (SV.acik && !bek) bek = requestAnimationFrame(() => { bek = 0; svRender(); }); }); ['#saPano', '#tvMuzik', '#tvSonZar'].forEach(q => o.observe($(q))); }   // müzik ya da sahne panosu açılınca kartlar altında kalmasın
 function svVurus(id, fark) {
   const el = $(`#svKisiler [data-id="${id}"]`), kutu = $('#svSahne');
   if (!el) return;
@@ -10010,7 +9841,8 @@ const tv = {
   queue: [],               // sırada bekleyen atışlar
   cur: null,               // şu an havada olan atış
   busy: false, run: 0, timer: 0, anims: [],
-  recent: [],              // son 8 atış (duvardaki kara tahta)
+  recent: [],              // son 8 atış (sağ üstteki satırlar)
+  atti: new Map(),         // koltuk kimliği → adının yanında duran son zarı
   mugs: new Map(),         // koltuk kimliği → garsonun bıraktığı kupa
   art: undefined,          // görseller yüklendi mi? (undefined: bakılmadı, null: bakılıyor, true/false)
 };
@@ -10147,8 +9979,8 @@ const TV = {
   reach: 12.8,                // ortadan en uzak koltuğun yatay uzaklığı (düz kenarın biraz ötesi; yuvarlak uçlara oturulmaz)
   gapMax: 9,                  // az kişide koltuk aralığı en fazla bu kadar
   figW: 8.2,                  // figürün (tam boyda) masa boyunca kapladığı genişlik; aralık daha darsa figürler küçülür
-  plate: 10.4,                // isimliğin genişliği
-  board: [17, 17.4],          // kara tahta: sahnenin sağ kenarından sol kenarına, üst kenarından alt kenarına uzaklık (birim)
+  plate: 10.4,                // isimliğin genişliği (yalnızca 3D masa açılamazsa: platePos)
+  board: [17, 17.4],          // sağ üstteki saat ve son zarlar: sahnenin sağ kenarından sol kenarına, üst kenarından alt kenarına uzaklık (birim)
   door: [63, 60.5],           // garsonun girdiği kapı (alt duvar, tablonun hemen dışı)
   lane: 12.5,                 // garsonun yürüdüğü çizginin masa kenarından uzaklığı: figürlerin ve sandalyelerin arkasından geçer
 };
@@ -10257,15 +10089,6 @@ function seatListHam() {
 }
 
 function seatHTML(s) {
-  // İsimlikteki küçük resim: DM'de zar simgesi ya da seçtiği hazır portre (DM_PORTRE); DM'in yüklediği resim asla (NPC portresi sızmasın)
-  const av = s.dm ? (s.img ? `<img src="${esc(s.img)}" alt="">` : '<svg class="ic"><use href="#i-d20"/></svg>')
-    : s.img ? `<img src="${esc(s.img)}" alt="">`
-    : esc(((s.char || s.name || '?').trim()[0] || '?').toUpperCase());
-  let hp = '';
-  if (s.hp) {
-    const max = Math.max(0, int(s.hp.max)), cur = int(s.hp.cur), pct = max ? clamp(cur / max, 0, 1) : 0;
-    hp = `<span class="tv-hp" title="${cur} / ${max} can"><span class="hp-fill" style="width:${pct * 100}%" data-s="${pct > 0.5 ? 'ok' : pct > 0.25 ? 'mid' : 'low'}"></span></span>`;
-  }
   const fig = tv.art === false
     ? `<div class="tv-figw"><div class="tv-fig">${figureSVG({ dm: s.dm, cls: s.cls, look: s.look, seed: s.id })}</div></div>`
     : s.k !== undefined                                              // NPR taverna: koltuğun yönüne dönük kare (s.k), şimdilik blockout
@@ -10273,9 +10096,13 @@ function seatHTML(s) {
        <div class="tv-figw"><div class="tv-fig"><img src="${ART}fig2d/${tavFig(s)}-${String(s.k).padStart(2, '0')}.webp" alt="" draggable="false"></div></div>`
     : `<div class="tv-chairw"><div class="tv-chair"><img src="${ART}sandalye.webp" alt="" draggable="false"></div></div>
        <div class="tv-figw"><div class="tv-fig"><img src="${ART}${figFile(s)}.webp" alt="" draggable="false"></div></div>`;
-  return `${fig}
-    <div class="tv-tag"><span class="tv-av">${av}<span class="dot${s.on ? ' on' : ''}"></span></span>
-      <span class="tv-nm"><b>${esc(s.name)}${s.insp ? '<svg class="ic solid tv-star" aria-label="İlhamı var"><use href="#i-star"/></svg>' : ''}</b>${s.dm ? '<small>DM</small>' : s.char ? `<small>${esc(s.char)}</small>` : ''}${hp}</span></div>`;
+  return `${fig}<div class="tv-tag"></div>`;
+}
+// Kutusuz ad (2027-01-01): karakterin adı; yaralıysa ince can çizgisi; az önce attıysa zarı. Kendi adın çubukta yazar, burada yalnızca zar atınca çıkar.
+function tagHTML(s) {
+  const z = tv.atti.get(s.id), taze = z && Date.now() < z.son ? `<span class="zr">${esc(z.top)}</span>` : '', hp = s.hp, max = hp ? int(hp.max) : 0, cur = hp ? int(hp.cur) : 0, pct = max ? clamp(cur / max, 0, 1) : 0;
+  if (s.me && !s.dm && !taze) return '';
+  return `<b>${esc(s.char || s.name)}${s.insp ? '<svg class="ic solid" aria-label="İlhamı var"><use href="#i-star"/></svg>' : ''}</b>${max && cur < max && !s.me ? `<span class="tv-hp"><span class="hp-fill" style="width:${pct * 100}%" data-s="${pct > 0.5 ? 'ok' : pct > 0.25 ? 'mid' : 'low'}"></span></span>` : ''}${taze}`;
 }
 
 /* Ekranda tablonun hangi parçası görünüyor? (Telefonda tablo büyütülür, kenarları görünmez.) Değerler tablonun birimiyle.
@@ -10306,8 +10133,15 @@ function tvAlan() {
    Yan yana koltuklar sıkışık olduğu için isimlikler iki sıradır: tek slotlular (−1, +1, −3…) bir isimlik boyu daha dışarıda.
    Engeller: soldaki şerit, sağ üstteki kara tahta ve (oyuncuda) sağ alttaki kendi kutusu. İsimlik bunlara değerse
    yana ya da yukarı kaydırılır. */
-function platePos(s, a, x, y, v, f, outer) {
+function platePos(s, a, x, y, v, f, outer, yon) {
   const cx = Math.cos(a), sy = Math.sin(a);
+  if (yon && !v.compact) {                                       // eğik 3D masa (2027-01-01): ad başın hemen üstünde; masanın önündekilerde ayakların altında
+    const hh = Math.max(1.5, 13 / v.u), hw = Math.max(3.6, 52 / v.u), sag = v.board[0] - hw - 0.5, tas = hh + (yon < 0 ? 1.5 * f : 0.3) + (outer ? hh * 1.7 : 0);
+    let px = clamp(x, Math.max(v.x0, v.free) + hw + 0.5, v.x1 - hw - 0.5), py = clamp(y + yon * tas, v.y0 + hh + 0.4, v.y1 - hh - 0.6);
+    if (px > sag && py - hh < v.board[1]) px = sag;
+    if (v.me && px + hw > v.me[0] && py + hh > v.me[1]) py = v.me[1] - hh - 0.3;
+    return [px - x, py - y, hw, hh];
+  }
   if (v.compact) {                                               // telefonda küçük etiket: sırtın üstüne
     const hw = 37 / v.u, hh = 12 / v.u, lead = 9 / v.u;
     const px = clamp(x + 6.1 * f * cx, v.x0 + hw + lead + 0.6, v.x1 - hw - 0.6);
@@ -10328,6 +10162,10 @@ function platePos(s, a, x, y, v, f, outer) {
   if (v.me && px + hw > v.me[0] && py + hh > v.me[1]) py = v.me[1] - hh - 0.5;                         // kendi kutumun üstüne
   return [px - x, py - y, hw + lead, hh];
 }
+
+function tagYaz(el) { const t = $('.tv-tag', el), h = tagHTML(el._s); if (t && t._h !== h) { t._h = h; t.innerHTML = h; t.classList.toggle('atti', h.includes('class="zr"')); } }
+// Zarı atan: kendi adı yerine karakterinin adı (DM bir düşman adına attıysa düşmanın adı kalır)
+const zarAd = e => { const s = !e.npc && /^s/.test(e.seat || '') && tv.els.get(e.seat); return (s && s._s && s._s.char) || e.who || ''; };
 
 // Koltukları çizer. Var olan kutular yerinde kalır, yalnızca yeri ve içeriği değişir; böylece kayarak yer değiştirirler.
 function renderTable() {
@@ -10355,7 +10193,7 @@ function renderTable() {
     el._edge = edge; el._slot = slot; el._s = s;                      // göz hizası paneli için: hangi kenar, kim (sınıf ve figür seçimi)
     // İsimlik başın çevresine göre yerleşir; NPR tavernada masanın önündekilerde ayakların altına (gövdeyi kapatmasın)
     const bx = o.bx ?? x, by = o.by ?? y;
-    let [px, py, phw, phh] = platePos(s, a, bx, by, v, f, o.outer ?? Math.abs(slot) % 2 === 1);
+    let [px, py, phw, phh] = platePos(s, a, bx, by, v, f, o.outer ?? Math.abs(slot) % 2 === 1, o.bx === undefined ? 0 : by === y ? -1 : 1);
     px += bx - x; py += by - y;
     el._plate = [x + px, y + py, phw, phh];                          // isimliğin sahnedeki yeri: garson üstünde durmasın diye
     el.style.setProperty('--x', x.toFixed(2));
@@ -10370,7 +10208,6 @@ function renderTable() {
     el.classList.toggle('dm', !!s.dm); el.classList.toggle('me', !!s.me); el.classList.toggle('off', !s.on);
     el.style.setProperty('--g', `var(--g-${s.cam})`);                // koltuğun camı
     el.dataset.id = s.id; el.classList.toggle('hedef', hedefListe().includes(s.id));   // seçili hedefin isimliği kesikli halkalı (BÖLÜM 10b)
-    el.title = `${s.name}${s.char ? ', ' + s.char : ''}${s.dm ? ' (DM)' : ''}${s.me ? ' (sen)' : ''}: ${s.on ? 'bağlı' : 'çevrimdışı'}`;
     const html = seatHTML(s);
     if (el._html !== html) {                                         // değişmediyse dokunma (portre titremesin)
       el._html = html; el.innerHTML = html;
@@ -10378,6 +10215,7 @@ function renderTable() {
       const fig = $('.tv-fig img', el);                              // tek bir figür görseli eksikse onun yerine çizim figür
       if (fig) fig.onerror = () => { fig.parentNode.innerHTML = figureSVG({ dm: s.dm, cls: s.cls, look: s.look, seed: s.id }); $('.tv-chairw', el)?.remove(); };
     }
+    tagYaz(el);
     if (fresh) scene.appendChild(el);                                // yeri ayarlandıktan sonra eklenir, ortadan kaymaz
     const mug = tv.mugs.get(s.id);                                   // garsonun bıraktığı kupa koltukla birlikte yer değiştirir
     if (mug) { const m = mugPos(el); mug.style.setProperty('--x', m[0].toFixed(2)); mug.style.setProperty('--y', m[1].toFixed(2)); }
@@ -10390,8 +10228,9 @@ function renderTable() {
   });
   if (tav.state === 'on') tavKoltuklar(lay, seats);                    // göz hizasındaki 3D mankenler (BÖLÜM 11b)
   renderDus(); renderSira();                                         // düşmanlar panosu ve savaş sırası (BÖLÜM 10b)
-  const pop = $('#koltukPop');                                       // isimlik kutusu açıksa yeni bilgiyle yenilenir
-  if (!pop.hidden) { const el = tv.els.get(pop.dataset.id); if (el) koltukAc(el, $('.tv-tag', el)); else koltukKapa(); }
+  const pop = $('#koltukPop');                                       // açık liste masada bir şey değişince kapanmaz (2027-01-01); kişi gittiyse kapanır
+  if (!pop.hidden && !tv.els.has(pop.dataset.id) && !dbNpc(pop.dataset.id)) koltukKapa();
+  kimTaze();
   povRender();                                                        // göz hizası paneli: kim karşımda, pencere nerede
 }
 
@@ -10952,9 +10791,14 @@ function dbPan(k, npc) {                                               // panel 
 }
 const dbOdak = q => { const e = $(q); if (e) { e.focus({ preventScroll: true }); if (e.select) e.select(); } };
 const dbDokunma = () => matchMedia('(hover:hover)').matches;           // dokunmatikte klavye kendiliğinden açılmasın
-function sonZarlar() {                                                 // sağ üstte son üç zar (yalnızca DM)
+function sonZarlar() {                                                 // sağ üstte son üç zar
   const el = $('#tvSon'), l = dbVar() ? tv.recent.slice(0, 3) : []; el.hidden = !l.length;
-  dbKoy(el, l.length ? DMCUBUK.son(l.map(e => ({ kim: e.who, ne: e.label, top: e.total, gizli: e.perde }))) : '');
+  dbKoy(el, l.length ? DMCUBUK.son(l.map(e => ({ kim: zarAd(e), ne: e.label, top: e.total, gizli: e.perde }))) : '');
+  // Oyuncuda ve tek başına oynayanda: aynı satırlar, sağ sütunun başında (.tv-sonzar); 9 sn sonra yalnızca sonuncusu, soluk kalır
+  const oy = $('#tvSonZar'), r = dbVar() ? [] : tv.recent, yeni = r.length && Date.now() - r[0].ts < 1500; oy.hidden = !r.length;
+  const h = r.map(e => `<li class="${e.flag}"><span>${esc(zarAd(e))}${e.label ? `, ${esc(e.label)}` : ''}</span><b>${esc(e.total)}</b><small>${esc(e.detail)}${e.detail ? ' · ' : ''}${hhmm(e.ts)}</small></li>`).join('');
+  if (oy._h !== h) oy.innerHTML = oy._h = h;
+  if (yeni) { oy.classList.remove('dindi'); clearTimeout(sonZarlar.t); sonZarlar.t = setTimeout(() => oy.classList.add('dindi'), 9000); }
 }
 // "Ne olsun?"
 function dbAra() {
@@ -11009,7 +10853,7 @@ function kisiAc(id, r, el) {
   const p = seated().find(x => x.seat === id), n = dbNpc(id); if (!p && !n) return;
   const sirada = dbNpc(siraSimdi()), v = { id, hedef: siraAktif() && sirada && sirada.id !== id ? hedefListe().includes(id) : null };
   if (p) { const s = dbSay(p); Object.assign(v, { tur: 'oyuncu', pid: p.pid, ad: ziAd(p), alt: [p.char && p.char.name.trim() ? p.name : '', p.char ? `${s.can} / ${s.max} can, AC ${s.ac}` : ''].filter(Boolean).join(', '), bagli: !!p.online, var: !!p.char, ilham: !!(p.char && p.char.insp), defter: p.char ? defterAcik(p.char) : 0 }); }
-  else Object.assign(v, { tur: 'npc', ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), alt: [int(n.max) ? `${Math.max(0, int(n.can))} / ${int(n.max)} can` : '', int(n.ac) ? `AC ${int(n.ac)}` : '', ...dbDurum(n.dr)].filter(Boolean).join(', '), gizli: !n.gor, hzr: !!n.hzr });
+  else Object.assign(v, { tur: 'npc', canGor: n.dost ? null : !!n.canGor, ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), alt: [int(n.max) ? `${Math.max(0, int(n.can))} / ${int(n.max)} can` : '', int(n.ac) ? `AC ${int(n.ac)}` : '', ...dbDurum(n.dr)].filter(Boolean).join(', '), gizli: !n.gor, hzr: !!n.hzr });
   pop.className = 'koltuk-pop dm'; pop.innerHTML = DMCUBUK.kisi(v); pop.hidden = false; pop.dataset.id = id; pop.setAttribute('aria-label', v.ad);
   pop.style.left = pop.style.top = '0px';
   const z = parseFloat(getComputedStyle(pop).zoom) || 1, b = pop.getBoundingClientRect(), y = r.top > innerHeight / 2 ? r.top - b.height - 8 : r.bottom + 8;
@@ -11092,14 +10936,14 @@ function dieSVG(s, v, dropped, blank) {
 // Masanın ortasına bir atışı çizer. hidden = true ise zarların yüzü, toplam ve yazı henüz gizli (zar havada)
 function drawThrow(item, hidden) {
   const box = $('#tvCenter');
-  if (!item) { box.innerHTML = '<p class="tv-idle">Zarlar buraya yuvarlanır</p>'; povDiceDraw(null); return null; }
+  if (!item) { box.innerHTML = ''; povDiceDraw(null); return null; }
   const dice = item.dice.length ? item.dice : [{ s: 0, v: item.total }];   // zar bilgisi gelmediyse (eski sürüm) tek bir pul
   const shown = dice.slice(0, 12), more = dice.length - shown.length;
   const size = shown.length <= 2 ? '' : shown.length <= 6 ? ' m' : ' s';
   box.innerHTML = `<div class="tv-throw ${item.flag}${hidden ? '' : ' shown'}" style="--g:${camOf(item.seat)}">
     <div class="tv-total">${esc(item.total)}</div>
     <div class="tv-dice${size}">${shown.map(d => dieSVG(d.s, d.v, d.x, hidden)).join('')}${more > 0 ? `<span class="tv-more">+${more}</span>` : ''}</div>
-    <div class="tv-cap"><b>${esc(item.who ? item.who + ': ' : '')}${esc(item.label)}</b><span>${esc(item.detail)}</span>${item.note ? `<em>${esc(item.note)}</em>` : ''}${item.tag ? `<small>${esc(item.tag)}</small>` : ''}</div>
+    <div class="tv-cap"><b>${esc(zarAd(item) ? zarAd(item) + ': ' : '')}${esc(item.label)}</b><span>${esc(item.detail)}</span>${item.note ? `<em>${esc(item.note)}</em>` : ''}${item.tag ? `<small>${esc(item.tag)}</small>` : ''}</div>
   </div>`;
   povDiceDraw(item, hidden);                                         // göz hizası panelinde de aynı zarlar (havadaysa yüzleri boş)
   if (item.gizli) [box, $('#povDice')].forEach(b => $$('.tv-die', b).forEach(d => { d.dataset.v = '?'; if (!hidden) $('text', d).textContent = '?'; }));
@@ -11123,7 +10967,7 @@ function povSonuc(item) {
   if (!item || !povAcik()) { el.hidden = true; return; }
   el.className = `pov-sonuc ${item.flag || ''}`;
   el.style.setProperty('--g', camOf(item.seat));
-  el.innerHTML = `<b class="ps-sayi">${esc(item.total)}</b><span class="ps-yazi"><b>${esc(item.who ? item.who + ': ' : '')}${esc(item.label)}</b><small>${esc(item.detail)}</small></span>`;
+  el.innerHTML = `<b class="ps-sayi">${esc(item.total)}</b><span class="ps-yazi"><b>${esc(zarAd(item) ? zarAd(item) + ': ' : '')}${esc(item.label)}</b><small>${esc(item.detail)}</small></span>`;
   el.hidden = false;
   sonucSondur(el);
 }
@@ -11271,17 +11115,14 @@ function addRecent(item) {
   tv.recent.sort((a, b) => b.ts - a.ts);
   if (tv.recent.length > 8) tv.recent.length = 8;
   if (kendi) cbIndi(kendi);                                           // çubuktaki kart zar inince sonucu yazar
+  // Atanın adının yanında sonuç birkaç saniye durur
+  const el = item.seat && !item.gizli && !item.npc && Date.now() - item.ts < 8000 && tv.els.get(item.seat);
+  if (el) { tv.atti.set(item.seat, { top: item.total, son: Date.now() + 7000 }); tagYaz(el); setTimeout(() => tagYaz(el), 7100); }
   renderTableLog(); karCiz();
 }
 function renderTableLog() {
   if (mode !== 'table') return;
   sonZarlar();
-  // Tahtada küçükken yalnızca sonuç ve ad görünür; büyüyünce ne zarı olduğu, hesabı ve saati de okunur
-  const simdi = Date.now();
-  $('#tvLog').innerHTML = tv.recent.length ? tv.recent.map((e, i) => `<li class="${e.flag}${!i && simdi - e.ts < 1500 ? ' yeni' : ''}" style="--g:${camOf(e.seat)}"><b>${esc(e.total)}</b><span class="w">${esc(e.who)}</span>
-      <span class="d">${esc(e.label)}${e.detail ? ` <i>(${esc(e.detail)})</i>` : ''}</span><time>${hhmm(e.ts)}</time></li>`).join('')
-    : '<li class="none">Henüz zar atılmadı</li>';
-  if (tv.recent.length && simdi - tv.recent[0].ts < 1500) uyandir($('#tvLogBox'));   // yeni atış: solmuş tahta geri gelir
 }
 
 /* showRoll buraya gelir: atışı sıraya alır. Masa görünümü kapalıysa ya da sekme
@@ -11357,7 +11198,7 @@ function tvEnter() {
   if (wt.state === 'idle') waiterPlan(5000);                                  // garson birkaç saniye sonra ilk kez görünür
 }
 function tvLeave() {
-  if (tv.busy || tv.queue.length) tvFlush(); waiterStop(); koltukKapa(); $('#tvLogBox').classList.remove('open'); $('#tvMe').hidden = true; $('.tv-wrap').classList.remove('has-me');
+  if (tv.busy || tv.queue.length) tvFlush(); waiterStop(); koltukKapa(); kimKapa(); $('#tvMe').hidden = true; $('.tv-wrap').classList.remove('has-me');
   if (fsElement()) fsToggle(false);                                           // masadan başka ekrana geçince tam ekrandan da çık
 }
 
@@ -11411,12 +11252,12 @@ function buyutUI() {
 })();
 
 /* ───────── Yüzen camlar (2026-10-30, yol haritası 20 "Düzenle") ─────────
-   Son atışlar, Düşmanlar, Notlar ve Müzik birer cam: başlığından sürüklenip taşınır, köşesindeki tutamaktan büyür (genişlik ve
+   Notlar ve Müzik birer cam: başlığından sürüklenip taşınır, köşesindeki tutamaktan büyür (genişlik ve
    listenin boyu, birim cinsinden: ekranla birlikte ölçeklenir). Taşınmamış camlar sağ sütunda alt alta durur (rıhtım); taşınan
    cam tavernanın üstünde yüzer (yeri tavernanın yüzdesi). Hepsi bu tarayıcıda saklanır (store.cam). Araç şeridindeki "Düzen":
    varsayılan düzene dön, kullanılmayan camlar solsun. Telefonda camlar her zaman sahnenin altında alt alta. */
-const CAM = { sira: ['log', 'dus', 'muzik', 'not'], el: { log: '#tvLogBox', dus: '#tvDus', muzik: '#tvMuzik', not: '#tvNot' },
-  liste: { log: '#tvLog', dus: '#tvDusList', not: '#notListe' }, w: [13, 60], h: [4, 60], yut: false };
+const CAM = { sira: ['muzik', 'not'], el: { muzik: '#tvMuzik', not: '#tvNot' },
+  liste: { not: '#notListe' }, w: [13, 60], h: [4, 60], yut: false };
 const telefonDik = matchMedia('(max-width:640px) and (orientation:portrait)');
 const camAyar = k => (store.cam && store.cam[k]) || {};
 function camKaydet(k, deg) { store.cam = Object.assign({}, store.cam, { [k]: Object.assign({}, camAyar(k), deg) }); }
@@ -11457,7 +11298,7 @@ function camYerlestir() {
 const CAM_YAPIS = 16, CAM_ARA = 8;
 // Camın kendi (kapalı) genişliği, piksel: "Son atışlar" üstüne gelince 40 birime açılır; yer ve yapışma kapalı genişliğe göre
 // (2026-11-26: camlar arayüz boyutuyla, zoom: var(--hud), küçülür; görünen genişlik × hud)
-function camGen(el) { return el.dataset.cam === 'log' ? Math.max((camAyar('log').w || 17) * camBirim(), CAM_EN) * hudOlcek() : el.getBoundingClientRect().width; }
+function camGen(el) { return el.getBoundingClientRect().width; }
 function camYapistir(el, xp, yp, A) {
   const W = A.width, H = A.height, r = el.getBoundingClientRect(), w = camGen(el), h = r.height;
   const px = xp / 100 * W, py = yp / 100 * H;
@@ -11641,7 +11482,7 @@ $('#duzenPop').addEventListener('keydown', e => {                      // ok tu�
 /* Esc: açık bir şey varsa onu kapatır (her parçanın kendi dinleyicisi); hiçbir şey açık değilse oyunlardaki gibi Ayarlar'ı açar.
    Bakış tuşa basılır basılmaz (window, capture) yapılır: sonra bakılsa Esc'nin az önce kapattığı şey de "açık değil" sayılırdı. */
 const masaBos = () => mode === 'table' && !ustAcik() && $('#menu').hidden && !fsElement() && !document.body.matches('.hud-yok, .kagit-iner')
-  && !$('.modal:not([hidden]), .drawer.open, #tray.open, #duzenPop:not([hidden]), #koltukPop:not([hidden]), .ss-liste:not([hidden]), #dbOne:not([hidden]) button, #tvLogBox.open, #acilis.oynuyor')
+  && !$('.modal:not([hidden]), .drawer.open, #tray.open, #duzenPop:not([hidden]), #koltukPop:not([hidden]), .ss-liste:not([hidden]), #dbOne:not([hidden]) button, #acilis.oynuyor')
   && $('#modal').hidden && $('#defterKat').hidden && !SAAT.acik && !FIS.acik && !DB.pan && !(store.meSek && store.meSek !== 'beceri') && !yetAcik() && !CB.kart && !CB.ust
   && !(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 let escBos = false;
@@ -11733,7 +11574,6 @@ Object.assign(ACTIONS, {
   // Masadaki figürüm: kadın ↔ erkek. Kağıttaki "Masadaki figür" seçimiyle aynı şeydir; DM'e ve masaya da gider.
   'me-look': () => { if (mode !== 'table') return; C.look = C.look === 'f' ? 'm' : 'f'; setInput('look'); changed(); renderTable(); },
   // Kara tahta: dokunmatik ekranda dokununca büyür, bir daha dokununca küçülür
-  'log-toggle': () => $('#tvLogBox').classList.toggle('open'),
   'tv-full': () => fsToggle(!fsElement()),
   'tav-all': () => tavOverview(!tav.all),
   'tav-tepe': () => tavTepe(!tav.tepe),

@@ -67,14 +67,13 @@
 .koltuk-pop.dm .kp-ad{padding:0 1.1rem .5rem;font:600 1.4rem/1.15 var(--font-display);color:var(--ak)}.koltuk-pop.dm .kp-ad small{font:500 1rem/1.3 var(--font-ui);color:var(--tas)}
 .koltuk-pop.dm button{border:0;border-radius:0;box-shadow:none;background:none;color:var(--ak);font:600 1.05rem/1.3 var(--font-ui);text-align:left;padding:.45rem 1.1rem;cursor:pointer}.koltuk-pop.dm button:is(:hover,:focus-visible){background:var(--orman);color:var(--mum);outline:0}.koltuk-pop.dm .hd{background:var(--mum);color:#1b1206;margin:0 1.1rem .4rem;padding:.5rem .8rem}.koltuk-pop.dm .hd:is(:hover,:focus-visible){background:#f3cf98;color:#1b1206}
 .kp-say{display:flex;gap:.3rem;padding:.6rem 1.1rem 0}.koltuk-pop.dm .kp-say input{width:4.4rem;min-width:0;padding:.35rem .4rem;background:rgba(205,214,224,.09);border:0;border-bottom:1px solid var(--tas);border-radius:0;color:var(--ak);font:600 1.05rem/1.3 var(--font-ui);text-align:center;appearance:textfield;-moz-appearance:textfield}.kp-say input::placeholder{color:var(--tas);opacity:1}.koltuk-pop.dm .kp-say button{flex:1;padding:.35rem .2rem;background:rgba(205,214,224,.12);text-align:center}.koltuk-pop.dm .kp-say button:is(:hover,:focus-visible){background:var(--orman)}.koltuk-pop.dm>p{margin:.5rem 1.1rem 0;color:var(--tas)}.koltuk-pop.dm ::-webkit-inner-spin-button{appearance:none;margin:0}
-/* DM'de masadaki öbür parçalar: son atışlar tahtası, düşman sütunu ve "Menü" tutamağı çubuğa taşındı */
-.dm-cb :is(#tvLogBox,#tvDus,.sira-dug){display:none!important}body:has(.dm-cb):not(.kagit-ustte) .ust-tutamak{display:none}.dm-cb #tvNot.kapali{display:none}
+/* DM'de masadaki öbür parçalar: "Menü" tutamağı çubuğa taşındı */
+body:has(.dm-cb):not(.kagit-ustte) .ust-tutamak{display:none}.dm-cb #tvNot.kapali{display:none}
 .dm-cb .tv-sag{top:calc((12px + 8.6rem*var(--mek,1))/var(--hud,1));max-height:calc(100% - (24px + 8.6rem*var(--mek,1) + var(--mb,0px))/var(--hud,1))}.dm-cb .tv-konus{top:12px}
 .dm-cb .tv-camlar>.tv-not.varsayilan{left:12px;bottom:calc((var(--mb,0px) + 12px)/var(--hud,1))}
 body.dm-cubuk .hasar-bekle{right:16px;bottom:calc((var(--dmb,0px) + 14px)/var(--hud,1));max-height:calc((100dvh - var(--dmb,0px) - 220px)/var(--hud,1));overflow:auto;scrollbar-width:thin}body.dm-cubuk .tray{bottom:calc((var(--dmb,0px) + 10px)/var(--hud,1));max-height:calc((100dvh - var(--dmb,0px) - 24px)/var(--hud,1))}
 body.dm-cubuk .hb{background:rgba(11,18,14,.96);border:0;border-radius:0;box-shadow:none;color:#e9edf1}body.dm-cubuk .hb small{color:#b9b1a4}
 .dm-cb .fis.dm{bottom:calc(var(--mb,0px)/var(--mek,1) + .6rem);left:auto;right:1.2rem}
-.dm-cb .tv-sira{background:rgba(11,18,14,.86);border:0;box-shadow:none;top:12px}.dm-cb .sira-i{cursor:pointer}
 /* Dar ekran */
 /* dik tablet, eski bilgisayar: üstte yolcular ve ekranlar yan yana, altta orta. Telefonda üç sıra, yan telefonda tek sıra */
 .cb-dar .cb.db{grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;padding:0 .8rem .7rem}.cb-dar .db-par{grid-column:1;grid-row:1;overflow-x:auto;scrollbar-width:none}.cb-dar .db-orta{grid-column:1/-1;grid-row:2;gap:.4rem}.cb-dar .cb-nav.db-nav{order:0;grid-column:2;grid-row:1;align-self:start}.cb-dar .cb .db-es .cb-es span{min-height:0}
