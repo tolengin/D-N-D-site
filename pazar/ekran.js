@@ -37,7 +37,7 @@ function temizle(d) {                                                  // stok y
 function carsiCiz() {
   const l = K.dukkanlar(), D_ = dm();
   return `<section class="carsi"><header><h1>Çarşı</h1><p>${D_ ? 'Bir satıcıya bas, tezgâhını düzenle. Kapalı tezgâhı oyuncular görmez.' : l.length ? 'Kimin tezgâhına gidiyorsun?' : 'Şu an açık tezgâh yok.'}</p></header>
-    <div class="saf${l.length > 6 ? ' cok' : ''}">${l.map(d => `<button class="kisi${D_ && !d.acik ? ' kapali' : ''}" data-git="${esc(d.id)}"><span class="kr"><img src="${KLASOR}${P.yuzu(d)}-${tavir(d)}.webp" alt="" draggable="false"></span><b>${esc(ilkAd(d))}</b><span>${esc(d.ad)}</span>${D_ ? `<small>${d.acik ? 'Açık' : 'Kapalı'}, ${d.mallar.length} mal${K.bekleyenler(d.id).length ? ', <i>hesap bekliyor</i>' : ''}</small>` : `<small>${d.zar ? (d.zar.ok ? 'Bugün aranız iyi' : 'Bugün sana kırgın') : d.zd ? 'Pazarlık hakkın var' : 'Pazarlık etmez'}</small>`}</button>`).join('')}</div>
+    <div class="saf${l.length > 6 ? ' cok' : ''}">${l.map(d => `<div class="kk"><button class="kisi${D_ && !d.acik ? ' kapali' : ''}" data-git="${esc(d.id)}"><span class="kr"><img src="${KLASOR}${P.yuzu(d)}-${tavir(d)}.webp" alt="" draggable="false"></span><b>${esc(ilkAd(d))}</b><span>${esc(d.ad)}</span>${D_ ? `<small>${d.acik ? 'Açık' : 'Kapalı'}, ${d.mallar.length} mal${K.bekleyenler(d.id).length ? ', <i>hesap bekliyor</i>' : ''}</small>` : `<small>${d.zar ? (d.zar.ok ? 'Bugün aranız iyi' : 'Bugün sana kırgın') : d.zd ? 'Pazarlık hakkın var' : 'Pazarlık etmez'}</small>`}</button>${D_ ? `<button class="sl${S.sil === d.id ? ' emin' : ''}" data-sil="${esc(d.id)}" aria-label="${esc(ilkAd(d))}: ${S.sil === d.id ? 'silmek için bir daha bas' : 'satıcıyı sil'}">${S.sil === d.id ? 'Gerçekten sil' : 'Sil'}</button>` : ''}</div>`).join('')}</div>
     ${D_ ? `<div class="yeni"><h2>${l.length ? 'Yeni satıcı' : 'İlk satıcını çağır'}</h2><div class="turler">${Object.entries(P.TUR).map(([k, t]) => `<div><b>${t.ad}</b><small>${t.yeni}</small><span class="sr"><button class="dg" data-yeni="${k}:e"${l.length >= 12 ? ' disabled' : ''}>Erkek</button><button class="dg" data-yeni="${k}:k"${l.length >= 12 ? ' disabled' : ''}>Kadın</button></span></div>`).join('')}</div></div>` : ''}</section>`;
 }
 /* ───────── tezgâh ───────── */
@@ -87,19 +87,20 @@ function hesCiz(d) {
 }
 
 /* ───────── sol: satıcı konuşur (DM'de: satıcının ya da malın ayarı) ───────── */
-const ayarSatir = (ad, ic) => `<div class="ay"><span>${ad}</span>${ic}</div>`;
+const neHTML = e => `<div class="ne">${e.anlat.map(([b, y]) => `<p>${b ? `<b>${esc(b)}</b> ` : ''}${esc(y)}</p>`).join('')}</div>`;
 function solCiz(d) {
   const el = $('#pz-sol'), id = S.bak || S.tan || S.sec, m = malBul(d, id);
   if (dm()) {
     const s = malBul(d, S.sec);
+    if (S.bak && S.bak !== S.sec) { const e = K.esya(S.bak); el.innerHTML = `<div class="bs"><h2>${esc(e.ad)}</h2><b class="fy">${para(m ? m.cp : e.cp)}</b></div>${neHTML(e)}`; return; }   // üstüne gelince: ne işe yarar
     if (s) {
       const e = K.esya(s.k);
-      el.innerHTML = `<div class="bs"><h2>${esc(e.ad)}</h2><button class="dg" data-i="birak">Tamam</button></div><p class="eh kisa">${esc(e.ozet)}</p>${ayarSatir('Fiyat', `<button data-f="-1" aria-label="Fiyatı düşür">${IK.eksi}</button><input id="pz-f" inputmode="decimal" value="${s.liste / 100}" aria-label="Fiyat, altın"><i>altın</i><button data-f="1" aria-label="Fiyatı artır">${IK.arti}</button>`)}${ayarSatir('Adet', `<button data-n="-1" aria-label="Adedi azalt">${IK.eksi}</button><input id="pz-n" inputmode="numeric" value="${s.stok === null ? '' : s.stok}" placeholder="bol" aria-label="Adet, boşsa sınırsız"><i>tane</i><button data-n="1" aria-label="Adedi artır">${IK.arti}</button>`)}
+      el.innerHTML = `<div class="bs"><h2>${esc(e.ad)}</h2><button class="dg" data-i="birak">Tamam</button></div>${neHTML(e)}<div class="ay"><button data-f="-1" aria-label="Fiyatı düşür">${IK.eksi}</button><input id="pz-f" inputmode="decimal" value="${s.liste / 100}" aria-label="Fiyat, altın"><i>altın</i><button data-f="1" aria-label="Fiyatı artır">${IK.arti}</button><u></u><button data-n="-1" aria-label="Adedi azalt">${IK.eksi}</button><input id="pz-n" inputmode="numeric" value="${s.stok === null ? '' : s.stok}" placeholder="bol" aria-label="Adet, boşsa sınırsız"><i>tane</i><button data-n="1" aria-label="Adedi artır">${IK.arti}</button></div>
         <div class="sr">${s.giz ? `<button class="dg ana" data-i="tanit"${d.acik ? '' : ' title="Tezgâh kapalı: oyuncular açılınca görür"'}>${d.acik ? 'Tanıt' : 'Gizliden çıkar'}</button>` : `${d.acik ? '<button class="dg" data-i="tanit">Göster</button>' : ''}<button class="dg" data-i="sakla">Gizle</button>`}<button class="dg" data-i="raf"${!s.raf && P.rafDolu({ esya: Object.fromEntries(d.mallar.map(x => [x.k, x])) }) ? ' disabled title="Rafta on iki mal var"' : ''}>${s.raf ? 'Raftan indir' : 'Rafa koy'}</button><button class="dg" data-i="kaldir">Kaldır</button></div>`; return;
     }
     el.innerHTML = `<div class="ikili"><label>Satıcı <input id="pz-kisi" maxlength="40" value="${esc(kisiAd(d))}"${d.bagli ? ' disabled title="Adı Kişiler’deki kişiden geliyor"' : ''}></label><label>Tezgâh <input id="pz-ad" maxlength="40" value="${esc(d.ad)}"></label></div>
       <div class="secim"><button data-cins="e" aria-pressed="${d.cins !== 'k'}">Erkek</button><button data-cins="k" aria-pressed="${d.cins === 'k'}">Kadın</button></div><div class="secim">${['hosnut', 'normal', 'kirgin'].map(k => `<button data-tavir="${k}" aria-pressed="${d.tavir === k}">${P.TAVIR[k].ad}</button>`).join('')}</div>
-      <p class="eh">${{ hosnut: 'Fiyatlar yirmide bir iner, pazarlık 2 kolaylaşır.', normal: 'Etiket fiyatı.', kirgin: 'Fiyatlar onda bir artar, pazarlık 2 zorlaşır.' }[d.tavir]} Bir mala bas: tanıt, gizle, fiyatını değiştir.</p>`; return;
+      <p class="eh">${{ hosnut: 'Fiyatlar yirmide bir iner, pazarlık 2 kolaylaşır.', normal: 'Etiket fiyatı.', kirgin: 'Fiyatlar onda bir artar, pazarlık 2 zorlaşır.' }[d.tavir]} Malın üstüne gel, ne işe yaradığını oku. Basınca tanıtır, gizler, fiyatını değiştirirsin.</p>`; return;
   }
   const h = hes(d), z = d.zar;
   if (S.mod === 'pazarlik') {
@@ -113,7 +114,7 @@ function solCiz(d) {
   if (bk && !S.bak) { el.innerHTML = `<h2>${esc(ilkAd(d))}</h2><div class="sz">${bk.karsi !== undefined ? `Bak yolcu, son sözüm bu: ${para(bk.karsi)}.` : 'Hele bir bakalım, hesap tamam mı.'}</div>`; return; }
   if (m) {
     const e = K.esya(m.k), ky = K.kiyas(m.k);
-    el.innerHTML = `${S.tan === m.k && !S.bak ? '<p class="tn">Tezgâha yeni çıktı</p>' : ''}<h2>${esc(e.ad)}</h2><div class="sz">${esc(P.soz(e))}</div><p class="kisa">${esc(e.ozet)}</p>${ky ? `<p class="eh">${esc(ky)}</p>` : ''}`; return;
+    el.innerHTML = `${S.tan === m.k && !S.bak ? '<p class="tn">Tezgâha yeni çıktı</p>' : ''}<h2>${esc(e.ad)}</h2><div class="sz">${esc(P.soz(e))}</div>${neHTML(e)}${ky ? `<p class="eh">${esc(ky)}</p>` : ''}`; return;
   }
   if (S.oldu === 'oldu') { el.innerHTML = `<h2>${esc(ilkAd(d))}</h2><div class="sz">Hayrını gör. Yolun yine düşerse ben buradayım.</div><p class="iyi">Hesap kapandı, çantan ve kesen güncel.</p>`; return; }
   if (S.oldu === 'red') { el.innerHTML = `<h2>${esc(ilkAd(d))}</h2><div class="sz">Bu hesap olmadı yolcu. Bir daha bakalım.</div><p class="eh">${esc(S.neden || 'Geri çevrildi.')} Kefeler duruyor, değiştirip yeniden el sıkışabilirsin.</p>`; return; }
@@ -144,7 +145,7 @@ function sagCiz(d) {
   } else {
     const giz = d.mallar.filter(m => m.giz).length;
     ic = `<div class="kur"><div class="alan"><div><label for="pz-yz">Pahalılık</label><output>%${d.yuzde}</output></div><input id="pz-yz" type="range" min="50" max="200" step="5" value="${d.yuzde}"></div><div class="yaz"><label>Pazarlık zarı <select id="pz-zd">${P.ZD.map(([n, a]) => `<option value="${n}"${n === d.zdHam ? ' selected' : ''}>${a}</option>`).join('')}</select></label></div><div class="yaz"><label>Satıcının kesesi <input id="pz-ks" inputmode="decimal" value="${d.kese === null ? '' : d.kese / 100}" placeholder="sınırsız"> altın</label></div><div class="yaz"><label>Parti kesesi <input id="pz-pk" inputmode="decimal" value="${K.parti() / 100}"> altın</label></div>
-      <div class="sr"><button class="dg" data-i="hepgiz">${giz === d.mallar.length && giz ? 'Hepsini çıkar' : 'Hepsini gizle'}</button><button class="dg" data-i="harita">${d.haritada ? 'Haritada taşı' : 'Haritaya koy'}</button>${d.haritada ? '<button class="dg" data-i="haritadan">Haritadan kaldır</button>' : ''}<button class="dg" data-i="diz">${S.sil === 'diz' ? 'Emin misin? Diz' : 'Baştan diz'}</button><button class="dg${S.sil === 'sil' ? ' kt' : ''}" data-i="sil">${S.sil === 'sil' ? 'Emin misin? Sil' : 'Satıcıyı sil'}</button></div></div>`;
+      <div class="sr"><button class="dg" data-i="hepgiz">${giz === d.mallar.length && giz ? 'Hepsini çıkar' : 'Hepsini gizle'}</button><button class="dg" data-i="harita">${d.haritada ? 'Haritada taşı' : 'Haritaya koy'}</button>${d.haritada ? '<button class="dg" data-i="haritadan">Haritadan kaldır</button>' : ''}<button class="dg" data-i="diz">${S.sil === 'diz' ? 'Emin misin? Diz' : 'Baştan diz'}</button></div></div>`;
   }
   el.innerHTML = `<div class="secim" role="tablist">${sek.map(([k, a]) => `<button role="tab" data-sekme="${k}" aria-selected="${S.sekme === k}">${a}</button>`).join('')}</div>${ic}`; const y = el.querySelector('.lst, .kur'); if (y) y.scrollTop = oy;
 }
@@ -154,7 +155,7 @@ const adet = (k, id, ad, n) => `<div class="sg">${n ? `<button class="ekle" data
 let cizili = '';
 function ustCiz(d) {
   const cok = dm() || K.dukkanlar().length > 1;
-  $('#pz-ust').innerHTML = `${d && cok ? `<button class="dg" data-i="carsi">${IK.geri}Çarşı</button>` : ''}${d && dm() ? `<button class="dg${d.acik ? '' : ' ana'}" data-i="kapi"${!d.acik && !d.mallar.length ? ' disabled' : ''}>${d.acik ? 'Tezgâhı kapat' : 'Tezgâhı aç'}</button><span class="drm">${d.acik ? 'Oyuncular görüyor' : 'Tezgâh kapalı'}</span>` : ''}<button class="dg kapa" data-i="kapa" aria-label="Pazardan çık" title="Çık (Esc)">${IK.kapa}</button>`;
+  $('#pz-ust').innerHTML = `${d && cok ? `<button class="dg" data-i="carsi">${IK.geri}Çarşı</button>` : ''}${d && dm() ? `<button class="dg${d.acik ? '' : ' ana'}" data-i="kapi"${!d.acik && !d.mallar.length ? ' disabled' : ''}>${d.acik ? 'Tezgâhı kapat' : 'Tezgâhı aç'}</button><button class="dg${S.sil === 'sil' ? ' emin' : ''}" data-i="sil">${S.sil === 'sil' ? 'Emin misin? Sil' : 'Satıcıyı sil'}</button><span class="drm">${d.acik ? 'Oyuncular görüyor' : 'Tezgâh kapalı'}</span>` : ''}<button class="dg kapa" data-i="kapa" aria-label="Pazardan çık" title="Çık (Esc)">${IK.kapa}</button>`;
   const o = $('#pz-orada'); if (o) { o.hidden = !d || !d.kimler.length; o.innerHTML = d ? d.kimler.map(x => `<span><i style="background:${esc(x.renk)}"></i>${esc(x.ad)}</span>`).join('') + '<span class="t">tezgâhta</span>' : ''; }
 }
 function ciz() {
@@ -197,7 +198,7 @@ const IS = {
 };
 function git(id) { S = Object.assign(yeniS(), { d: id, sekme: S.sekme, gizKoy: S.gizKoy, kim: S.kim }); K.bak(id); ciz(); if (id) S.para = true; }
 function bas(e) {
-  const b = e.target.closest('button'); if (!K || !b || b.disabled) return; const v = b.dataset, d = D(); if (v.i !== 'sil' && v.i !== 'diz') S.sil = '';
+  const b = e.target.closest('button'); if (!K || !b || b.disabled) return; const v = b.dataset, d = D(); if (v.sil) { if (S.sil === v.sil) { S.sil = ''; K.sil(v.sil); } else S.sil = v.sil; return ciz(); } if (v.i !== 'sil' && v.i !== 'diz') S.sil = '';
   if (v.i) { if (IS[v.i] && IS[v.i](d) !== true && K) { ciz(); if (v.i === 'bosalt') tart(); } if (v.i === 'karsi') { const y = $('#pz-kr'); if (y) y.select(); } return; }
   if (v.git) return git(v.git); if (v.yeni) { const [t, c] = v.yeni.split(':'), id = K.yeni(t, c); if (id) git(id); return; } if (!d) return;
   if (v.mal) {
@@ -207,7 +208,7 @@ function bas(e) {
   }
   if (v.sat) { const c = cBul(v.sat); if (!c || kilit() || (S.ver[v.sat] || 0) >= c.n) return; oynadi(); S.sec = ''; uc(b.querySelector('.rs'), 'ver'); S.ver[v.sat] = (S.ver[v.sat] || 0) + 1; ciz(); return tart(); }
   if (v.geri) { if (kilit()) return; const n = v.geri.indexOf(':'), k = v.geri.slice(0, n), id = v.geri.slice(n + 1); oynadi(); if (--S[k][id] <= 0) delete S[k][id]; ciz(); return tart(); }
-  if (v.koy) { K.mal(d.id, v.koy, { yeni: 1, giz: S.gizKoy ? 1 : 0 }); if (!S.gizKoy) K.tanit(d.id, v.koy); return ciz(); } if (v.tanit) { K.tanit(d.id, v.tanit); return ciz(); }
+  if (v.koy) { K.mal(d.id, v.koy, { yeni: 1, giz: S.gizKoy ? 1 : 0 }); if (!S.gizKoy) K.tanit(d.id, v.koy); S.bak = ''; S.sec = malBul(D(), v.koy) ? v.koy : ''; return ciz(); } if (v.tanit) { K.tanit(d.id, v.tanit); return ciz(); }
   if (v.f || v.n) { const m = malBul(d, S.sec); if (!m) return; if (v.f) K.mal(d.id, m.k, { cp: Math.max(0, m.liste + +v.f * (m.liste >= 10000 ? 1000 : m.liste >= 2000 ? 500 : m.liste >= 100 ? 100 : m.liste >= 10 ? 10 : 1)) }); else K.mal(d.id, m.k, { stok: m.stok === null ? (+v.n > 0 ? 1 : null) : m.stok + +v.n < 0 ? 0 : m.stok + +v.n }); return ciz(); }
   if (v.sekme) S.sekme = v.sekme; else if (v.kim) S.kim = v.kim; else if (v.yol) S.yol = v.yol; else if (v.pid) { S.pid = v.pid; S.mod = 'gez'; } else if (v.gk) S.gizKoy = v.gk === '1'; else if (v.tavir) K.ayar(d.id, { tavir: v.tavir }); else if (v.cins) K.ayar(d.id, { cins: v.cins }); else return; ciz();
 }
@@ -225,7 +226,7 @@ function degisti(e) {                                                  // yazıp
   else if (t.id === 'pz-yz') K.ayar(d.id, { yuzde: P.tam(t.value) }); else if (t.id === 'pz-zd') K.ayar(d.id, { zd: P.tam(t.value) }); else if (t.id === 'pz-ks') K.ayar(d.id, { kese: t.value.trim() === '' ? null : cp() }); else if (t.id === 'pz-pk') K.partiYaz(cp()); else if (t.id === 'pz-kat') { S.kat = t.value; } else if (t.id === 'pz-soz') { t.blur(); } else return; ciz();
 }
 function ustunde(e) {                                                  // üstüne gelince satıcı o malı anlatır
-  if (!K || dm() || S.mod === 'pazarlik' || (S.mod === 'zar' && !(S.zar && S.zar.acik))) return; const d = D(); if (!d) return; const b = e.target.closest && e.target.closest('[data-mal]'), k = b ? b.dataset.mal : ''; if (k === S.bak) return; if (!k && kap.contains(document.activeElement) && document.activeElement.id === 'pz-soz') return; S.bak = k; solCiz(d);
+  if (!K || S.mod === 'pazarlik' || (S.mod === 'zar' && !(S.zar && S.zar.acik))) return; const d = D(); if (!d) return; const b = e.target.closest && e.target.closest('[data-mal],[data-koy]'), k = b ? b.dataset.mal || b.dataset.koy : ''; if (k === S.bak) return; if (!k && kap.contains(document.activeElement) && (document.activeElement.id === 'pz-soz' || (dm() && document.activeElement.matches('#pz-sol input')))) return; S.bak = k; solCiz(d);
 }
 function tus(e) {
   if (!K || !document.getElementById('modal').hidden) return; const yazi = e.target.matches && e.target.matches('input:not([type=range]),select,textarea');

@@ -3284,6 +3284,12 @@ const KITAPLAR = [   // [ad, Türkçe, ikon, tür ('yet' yetenek +2, 'konu' zar 
   ['Book: Beasts and Herbs of the Wild', 'Yabani Otlar ve Hayvanlar', 'kdoga', 'konu', 'nature', 2500],
   ['Book: Gods and Temples', 'Tanrılar ve Tapınaklar', 'kdin', 'konu', 'religion', 2500],
 ];
+const KONU_NE = {   // bilgi kitabı: [neyi anlatır, ne zaman işe yarar, zarın adı]
+  history: ['Eski krallıkları, savaşları ve hükümdarları anlatır.', 'Geçmişte olan bir şeyi hatırlamak ya da bir harabenin kimden kaldığını anlamak', 'Tarih (History)'],
+  arcana: ['Büyünün nasıl işlediğini ve büyülü işaretleri anlatır.', 'Bir büyüyü, büyülü bir eşyayı ya da işareti tanımak', 'Büyü bilgisi (Arcana)'],
+  nature: ['Hayvanları, otları, havayı ve araziyi anlatır.', 'Bir hayvanı ya da bitkiyi tanımak', 'Doğa (Nature)'],
+  religion: ['Bu dünyanın inançlarını, tapınaklarını ve törenlerini anlatır.', 'Bir tapınağı, töreni ya da kutsal işareti tanımak', 'Din (Religion)'],
+};
 const YET_TR = { str: 'Güç (STR)', dex: 'Çeviklik (DEX)', con: 'Dayanıklılık (CON)', int: 'Zekâ (INT)', wis: 'Bilgelik (WIS)', cha: 'Karizma (CHA)' };
 const PAKET = {   // [ad, adet] SRD 5.2.1
   "Burglar's Pack": [['Backpack', 1], ['Ball Bearings', 1], ['Bell', 1], ['Candle', 10], ['Crowbar', 1], ['Lantern, Hooded', 1], ['Oil', 7], ['Rations', 5], ['Rope', 1], ['Tinderbox', 1], ['Waterskin', 1]],
@@ -3305,7 +3311,7 @@ ZIRHLAR.forEach(([en, trAd, alt, ac, dex, str, giz, lb, cp, ic]) => { ESYA[en] =
 ESYA_DIGER.forEach(([kat, en, trAd, lb, cp, ic, d]) => { ESYA[en] = { k: en, tr: trAd, kat, alt: '', lb, cp, ic, d }; });
 KITAPLAR.forEach(([en, trAd, ic, tur, x, cp]) => { ESYA[en] = { k: en, tr: trAd, kat: 'kitap', alt: tur === 'yet' ? 'buyulu' : 'konu', lb: 5, cp, ic, kitap: { tur, x },
   d: tur === 'yet' ? `Büyülü. ${KITAP_OKUMA} gün, her gün 8 saat okuyup çalışınca ${YET_TR[x]} 2 artar (en çok 30). Sonra büyüsü tükenir (yüz yılda geri gelir).`
-    : `Konusunu anlatır: ${x[0].toUpperCase() + x.slice(1)} zarına kitaba bakarak atınca +5.` }; });
+    : `${KONU_NE[x][0]} ${KONU_NE[x][1]} için ${KONU_NE[x][2]} zarı atarken bu kitaba bakarsan zara 5 eklersin. İstediğin kadar kullanırsın, tükenmez.` }; });
 const esyaFiyat = e => (e && e.cp !== null && e.cp !== undefined ? e.cp : 0);   // her eşyanın örnek fiyatı (kurallardaki fiyat)
 Object.entries(PAKET).forEach(([k, l]) => { ESYA[k].d = 'İçinde: ' + l.map(([a, n]) => (n > 1 ? n + ' ' : '') + ESYA[a].tr.toLowerCase()).join(', ') + '.'; });
 /* ───────── Büyülü eşyalar (2026-11-26, R4 "eskiden kalan: büyülü eşyalar"; kaynak SRD 5.2.1 "Magic Items A–Z", CC-BY-4.0) ─────────
@@ -5585,6 +5591,20 @@ function zirhOzet(e) {
   return [`AC ${z.ac}${z.dex >= 99 ? ' + DEX' : z.dex ? ` + DEX (en çok ${z.dex})` : ''}`, z.str ? `STR ${z.str} gerekir` : '', z.giz ? 'Gizlilikte dezavantaj' : ''].filter(Boolean).join(' · ');
 }
 const esyaOzet = e => e.silah ? silahOzet(e, true) : e.zirh ? zirhOzet(e) : e.d;
+// Pazarda uzun açıklama (2027-01-01, kullanıcı: "ne işe yaradığını detaylı görsün"): [başlık, cümle] satırları
+const ZIRH_TUR = { hafif: 'Hafif zırh', orta: 'Orta zırh', agir: 'Ağır zırh' };
+function esyaAnlat(e) {
+  if (e.silah) {
+    const s = e.silah, u = USTALIK[s.u];
+    return [['', `${e.alt[0] === 'b' ? 'Basit silah (Simple)' : 'Savaş silahı (Martial)'}, ${s.menzilli ? 'uzaktan vurur' : 'yakından vurur'}.`], ['Hasar', `Vurunca ${s.zar} ${HASAR_TR[s.h][1]}.`],
+      ...s.oz.map(([o, a, b]) => [SILAH_OZ[o][1], (o === 'cift' ? `İki elle tutunca hasar ${a} olur.` : SILAH_OZ[o][2]) + (o === 'cep' ? ` Menzil ${a} ft (${CEP_TR[b] || b}).` : o === 'firl' ? ` Menzil ${a} ft.` : '')]), ['Ustalık', `${u[0]} (${s.u}): ${u[1]}`]];
+  }
+  if (e.zirh) {
+    const z = e.zirh; if (e.alt === 'kalkan') return [['', 'Elinde taşırken zırh sınıfın (AC) 2 artar: düşmanın sana vurması zorlaşır. Bir elini doldurur.']];
+    return [['', `${ZIRH_TUR[e.alt] || 'Zırh'}. Giyince zırh sınıfın (AC) ${z.ac}${z.dex >= 99 ? ' + Çeviklik (DEX) bonusun' : z.dex ? ` + Çeviklik (DEX) bonusun (en çok ${z.dex})` : ''} olur. Düşman sana vurmak için bu sayıyı tutturmak zorunda.`], z.str ? ['Güç', `STR ${z.str} ister. Daha azsa hızın 10 ft düşer.`] : 0, z.giz ? ['', 'Gizlilik (Stealth) zarını dezavantajla atarsın: gürültü yapar.'] : 0].filter(Boolean);
+  }
+  return [['', e.d || '']];
+}
 // Masadaki saldırı satırı için silahın özellikleri (2026-11-17, kullanıcı: "Finesse, Two-Handed, Heavy karakter panelinde yazsın").
 // kisa: "İnce · Hafif · Fırlatılır 20/60 ft"; ipucu: her özelliğin açıklaması. Katalogda olmayan silahta oyuncunun notu.
 /* Sağ el / sol el (2026-11-25, R3 madde 42; kullanıcı: "sol ele ve sağ ele silah koyalım, iki elli silah iki elde dursun, iki hançerle
@@ -6820,7 +6840,7 @@ function hsBirak() { if (HS.benim) { send(net.conn, { t: 'hesap-iptal', id: HS.b
 function hsCevap(evet) { const b = HS.benim; if (!b || b.karsi === undefined) return; if (evet && b.karsi > (b.kim === 'parti' ? partiKese() : paraToplam(ownChar()))) return; send(net.conn, { t: 'hesap-cevap', id: b.id, evet: !!evet }); if (evet) { b.net = b.karsi; delete b.karsi; } else HS.benim = null; pzYenile(); }
 
 // ── Köprü: ekranın sorduğu her şey ──
-const pzKat = e => ({ k: e.k, ad: e.tr, kat: e.kat, ic: e.ic, cp: esyaFiyat(e), ozet: esyaOzet(e) || '' });
+const pzKat = e => ({ k: e.k, ad: e.tr, kat: e.kat, ic: e.ic, cp: esyaFiyat(e), anlat: esyaAnlat(e) });
 const PZK = {
   dm: pzDm, gun: () => (saatY() || { gun: 0 }).gun, esya: k => pzKat(ESYA[k]), katalog: () => Object.values(ESYA).map(pzKat), turler: () => ESYA_KAT.map(([k, , t]) => [k, t]), kapat: () => pzKapa(),
   dukkanlar: () => (pzDm() ? dkY().map(d => ({ id: d.id, tur: d.tur, ad: d.ad, cins: d.cins, satici: dkSatici(d), bagli: !!ksBul(d.calisan), tavir: d.tavir, acik: d.acik, kese: d.kese, yuzde: d.yuzde, zdHam: d.zd, zd: PVERI.zdHesap(d), haritada: !!d.yer, zar: null, kimler: pzKim(seated().filter(o => o.online && o.dk === d.id).map(o => o.seat)),
@@ -6841,7 +6861,11 @@ const PZK = {
   // DM
   ayar: dkAyar, mal: dkMal, tanit: dkTanit, yeni: dkYeni, karar: hsKarar, partiYaz: cp => { store.partiKese = clamp(int(cp), 0, 1e9); dkDegisti(); },
   hepsi: (id, giz) => { const d = dkBulDm(id); if (!d) return; Object.values(d.esya).forEach(x => { if (giz) x.giz = 1; else delete x.giz; }); dkDegisti(); }, diz: id => { const d = dkBulDm(id); if (!d) return; d.esya = PVERI.kur(d.tur, d.cins, ESYA).esya; dkDegisti(); notify(`${d.ad} baştan dizildi`, 'Mallar, fiyatlar ve adetler ilk hâline döndü.'); },
-  sil: id => { HS.gelen.filter(h => h.d === id).forEach(h => hsRed(h, 'Tezgâh kapandı.')); store.dukkanlar = dkY().filter(d => d.id !== id); dkDegisti(); },
+  sil: id => {
+    const l = dkY(), i = l.findIndex(d => d.id === id), d = l[i]; if (!d) return;
+    HS.gelen.filter(h => h.d === id).forEach(h => hsRed(h, 'Tezgâh kapandı.')); seated().forEach(p => { if (p.dk === id) p.dk = ''; }); l.splice(i, 1); dkDegisti();
+    notify(`${dkSatici(d) || PVERI.adi(d)} silindi`, d.ad, () => { const y = dkY(); if (y.length < 12 && !y.some(x => x.id === d.id)) { y.splice(Math.min(i, y.length), 0, d); dkDegisti(); } });
+  },
   harita: id => { if (!hrS().l.length) return notify('Önce bir harita kur', 'Çubuktaki "Harita"dan bir ülke kur, sonra tezgâhı koy.'); HR.dkKoy = id; pzKapa(); hrAc(true); },
 };
 const pzKim = l => (pzDm() ? seated().map(o => ({ s: o.seat, ad: ziAd(o) })) : net.roster.filter(r => r.id).map(r => ({ s: r.id, ad: r.char || r.name }))).filter(o => l.includes(o.s)).map(o => ({ ad: o.ad, renk: hrRenk(o.s) }));

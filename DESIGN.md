@@ -403,6 +403,8 @@ Tam ekran sahne: `pazar/ekran.js` (ekran), `pazar/veri.js` (satıcılar, hazır 
 - **Çarşı:** satıcılar yan yana, altında ad, tezgâh ve durum ("Pazarlık hakkın var"). DM'de altta altı satıcı çeşidi, her birinde Erkek ve Kadın düğmesi. Tek tezgâh açıksa oyuncu doğrudan ona girer.
 - **Satıcılar:** tüccar, silahçı, zırhçı, iksirci, kitapçı, büyülü eşya; her birinin erkeği, kadını ve üç yüzü (her zamanki, hoşnut, kırgın). Büst aynı kadrajda, sıcak mum ışığı soldan.
 - **Tezgâh:** solda satıcı, sağda iki basamakta en çok 12 mal (3D eşya, altında ad ve fiyat). Altta üç sütun: satıcının sözü, terazi ve tek hesap, liste. Mala basınca kefeye uçar; terazi ağır yana iner. Altın renkli düğme tek: oyuncuda "El sıkış", DM'de sıradaki iş.
+- **Malın açıklaması:** üstüne gelince (DM'de ve oyuncuda, "Mal koy" listesinde de) solda ne işe yaradığı düz cümleyle yazar; hiçbir yerde kesilmez, uzunsa kayar. Metni `esyaAnlat` kurar: silahta her özellik ve ustalık, zırhta AC'nin anlamı.
+- **Satıcı silmek:** çarşıda kartın köşesinde "Sil", tezgâhta üstte "Satıcıyı sil". İki basışta siler, bildirimden geri alınır.
 - **Gizli mal:** DM'de soluk ve "gizli" yazılı; oyuncunun tarayıcısına hiç gitmez. "Tanıt"a basınca oyuncularda mal rafa iner, satıcı onu anlatır.
 - **Pazarlık:** her satıcıda oyun gününde bir zar. Zar sonucu solda büyük sayıyla; tutunca fiyatı oyuncu yazar ya da sürgüyle çeker, sınır yanında yazar.
 - **Pazar kapalıyken** bekleyen hesap sol altta kart olur (`.tk`): DM'de Onayla ve Geri çevir, oyuncuda Geri çek ya da Kabul.
