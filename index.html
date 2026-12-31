@@ -3564,6 +3564,7 @@ function load() {
   delete store.element;                                 // dört element teması kalktı (2026-10-21)
   store.net = Object.assign({}, NET_DEFAULTS, store.net && typeof store.net === 'object' ? store.net : {});
   if (store.alan && window.ALAN) store.alan = ALAN.kayitOku(store.alan);   // savaş alanının kaydı (BÖLÜM 10k); bozuksa kartlı ekran
+  if (store.alanHz && window.ALAN) store.alanHz = ALAN.kayitOku(store.alanHz);   // DM'in hazırlığı
   if (!['', 'dm', 'player'].includes(store.net.role)) store.net.role = '';
   if (!store.net.pid) store.net.pid = uid() + uid();
   C = store.chars[store.activeId];
@@ -7109,7 +7110,7 @@ function stopNet(clearRole = true) {
   ZI.gelen = []; ZI.istek = [];                                      // zar istekleri (BÖLÜM 10j): kaydedilmez
   pzSifirla();                                                       // pazar: bekleyen hesaplar, açık tezgâhlar (BÖLÜM 10g); DM'inkiler store.dukkanlar'da kalır
   net.alan = null; net.alanN = 0; net.olay = null;
-  if (clearRole) store.sira = store.alan = null;                    // masa kapanınca savaş da biter
+  if (clearRole) store.sira = store.alan = store.alanHz = null;                    // masa kapanınca savaş da biter
   if (clearRole) { tvReset(); store.net.role = ''; save(); if (mode !== 'olustur') setMode('table'); }   // tek başına masaya
   setNet('off', '');
 }
@@ -7749,7 +7750,7 @@ const NPC_HAZIR = [
   { k:'ork', ad:'Ork', max:15, ac:13, ini:1, silah:'Greataxe', vur:5, hasar:'1d12+3 slashing', kz:{ str:3, dex:1, con:3, int:-2, wis:0, cha:0 } },
   { k:'iskelet', ad:'İskelet', max:13, ac:14, ini:3, silah:'Shortsword', vur:5, hasar:'1d6+3 piercing', kz:{ str:0, dex:3, con:2, int:-2, wis:-1, cha:-3 } },
   { k:'haydut', ad:'Haydut', max:11, ac:12, ini:1, silah:'Scimitar', vur:3, hasar:'1d6+1 slashing', kz:{ str:0, dex:1, con:1, int:0, wis:0, cha:0 } },
-  { k:'kurt', ad:'Kurt', max:11, ac:12, ini:2, silah:'Isırık', vur:4, hasar:'2d4+2 piercing', kz:{ str:2, dex:2, con:1, int:-4, wis:1, cha:-2 } },
+  { k:'kurt', ad:'Kurt', max:11, ac:12, ini:2, hiz:40, silah:'Isırık', vur:4, hasar:'2d4+2 piercing', kz:{ str:2, dex:2, con:1, int:-4, wis:1, cha:-2 } },
 ];
 const cleanNpcImg = v => (NPC_HAZIR.some(h => h.k === v) ? v : cleanImg(v));
 const npcSrc = img => (!img ? '' : img.startsWith('data:') ? img : `${ART}npc/${img}.webp`);
@@ -8052,7 +8053,7 @@ function npcYazildi(e) {                                            // düşman 
   const k = e.target.dataset.npc, row = e.target.closest('.npc'), n = row && npcler().find(x => x.id === row.dataset.id);
   if (!k || !n || k === 'img') return;
   if (k.startsWith('kz-')) { n.kz = Object.assign({}, n.kz, { [k.slice(3)]: clamp(int(e.target.value), -5, 20) }); save(); return; }
-  n[k] = k === 'ad' || k === 'silah' ? short(e.target.value, 40) : k === 'hasar' ? short(e.target.value, 30) : k === 'ini' || k === 'vur' ? clamp(int(e.target.value), -10, 30) : clamp(int(e.target.value), k === 'can' ? -999 : 0, 9999);
+  n[k] = k === 'ad' || k === 'silah' ? short(e.target.value, 40) : k === 'hasar' ? short(e.target.value, 30) : k === 'ini' || k === 'vur' ? clamp(int(e.target.value), -10, 30) : k === 'hiz' ? clamp(int(e.target.value), 0, 500) : k === 'erisim' ? clamp(int(e.target.value), 5, 60) : clamp(int(e.target.value), k === 'can' ? -999 : 0, 9999);
   if (k === 'silah' && !String(n.hasar || '').trim()) { const w = ESYA[ESYA_KUCUK[n.silah.trim().toLowerCase()]]; if (w && w.silah) { n.hasar = `${w.silah.zar} ${HASAR_TR[w.silah.h][0]}`; const h = $('input[data-npc="hasar"]', row); if (h) h.value = n.hasar; } }
   row.classList.toggle('dustu', int(n.max) > 0 && int(n.can) <= 0);
   save(); npcDegisti();
@@ -8227,12 +8228,14 @@ function savasBaslat() {
   const zar = npcler().filter(npcSavasir).map(n => ({ n, d: die(20) }));
   store.sira = { aktif: true, tur: 1, simdi: '', liste: seated().filter(p => savasDurum(p.seat) === 'katil').map(p => ({ id: p.seat, ini: null })).concat(zar.map(x => ({ id: x.n.id, ini: npcIni(x.n, x.d), z: x.d }))) };
   store.atan = '';
-  if (A3_YER) store.alan = ALAN.kur(A3_YER);                          // ?savas=zindan (BÖLÜM 10k)
+  const yer = A3_YER || savasYeri();                                  // ?savas=zindan ya da hazırlıkta seçilen yer (BÖLÜM 10k)
+  if (yer) store.alan = store.alanHz && store.alanHz.yer === yer ? Object.assign({}, store.alanHz, { tur: null, tk: '', geri: null, n: {} }) : ALAN.kur(yer);
+  store.alanHz = null;
   siraYay();
   zar.forEach(({ n, d }) => npcIniZar(n, d));
   if (!dbVar()) notify('Savaş başladı', 'Oyuncular inisiyatifini atınca sıra kendiliğinden dizilir. Hazır olunca "Sırayı başlat"a bas.');
 }
-function savasBitir() { store.sira = store.alan = null; store.atan = ''; DB.pan = ''; DB.vur = null; npcler().forEach(n => { if (n.gor) { n.gor = false; n.hzr = true; } }); hedefBirak(); siraYay(); notify('Savaş bitti'); }
+function savasBitir() { store.sira = store.alan = store.alanHz = null; store.atan = ''; DB.pan = ''; DB.vur = null; npcler().forEach(n => { if (n.gor) { n.gor = false; n.hzr = true; } }); hedefBirak(); siraYay(); notify('Savaş bitti'); }
 // Savaş bitince seçili hedef bırakılır (bir sonraki savaşta eski hedefe yanlışlıkla vurulmasın)
 function hedefBirak() { if (!store.hedef && !SAVAS.hasarSecili && !(store.hedefler || []).length) return; store.hedef = ''; store.hedefler = []; SAVAS.hasarSecili = false; save(); hedefUI(); }
 function siraIleri() {
@@ -8321,10 +8324,25 @@ function alanYuru(hedef) {                                            // oyuncud
 const ASKER_3D = true;
 const A3_YER = (() => { const k = new URLSearchParams(location.search).get('savas'); return window.ALAN && window.savasSahne && ALAN.kur(k || '') ? k : ''; })();
 const A3 = { s: null, hal: '', yer: '', no: 0, an: '', gezi: null };    // hal: '' / 'yukleniyor' / 'acik' / 'bozuk'
-const a3Alan = () => (store.net.role === 'dm' ? store.alan : store.net.role === 'player' ? net.alan : null);
+const a3Alan = () => (store.net.role === 'dm' ? store.alan || (hazirlikta() ? store.alanHz : null) : store.net.role === 'player' ? net.alan : null);
+/* DM'in hazırlığı (5. adım, 2027-01-01): savaş başlamadan önce yeri seçer, askerleri sürükleyip dizer. Dizilen hâl store.alanHz'de durur ve oyunculara
+   HİÇ gitmez (store.alan'dan ayrı olmasının nedeni bu); savaş başlayınca store.alan olur. store.savasYer: '' ise haritasız, kartlı ekran. */
+const savasYeri = () => (window.ALAN && window.savasSahne && ALAN.kur(store.savasYer || '') ? store.savasYer : '');
+const hazirlikta = () => store.net.role === 'dm' && !siraAktif() && mode === 'table' && (DB.pan === 'savas' || DB.pan === 'dusman') && !!savasYeri() && A3.hal !== 'bozuk' && dbVar();
+function hzEsitle() {
+  const yer = savasYeri(), once = JSON.stringify(store.alanHz || null), a = store.alanHz && store.alanHz.yer === yer ? store.alanHz : ALAN.kur(yer);
+  store.alanHz = ALAN.esitle(a, alanBilgi());
+  if (JSON.stringify(store.alanHz) !== once) save();
+}
+function a3Birak(id, k) {                                              // DM askeri tutup bıraktı (hazırlıkta ya da savaşta)
+  const hz = !store.alan, a = hz ? store.alanHz : store.alan, y = a && store.net.role === 'dm' ? ALAN.koy(a, alanBilgi(), id, k) : null;
+  if (!y) return false;
+  if (hz) store.alanHz = y; else { store.alan = y; net.players.forEach(o => alanYolla(o)); }
+  save(); svRender(); return true;
+}
 const a3Olur = () => !!a3Alan() && !!window.savasSahne && A3.hal !== 'bozuk';
 const a3Renk = v => { const m = /^var\((--[a-z-]+)\)$/.exec(v); return (m && getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()) || '#4b7bec'; };
-function a3Kapat() { if (A3.s) A3.s.kapat(); A3.s = null; A3.hal = A3.yer = A3.an = ''; A3.gezi = null; A3.no++; $('#a3').hidden = true; $('#a3').innerHTML = ''; }
+function a3Kapat() { if (A3.s) A3.s.kapat(); A3.s = null; A3.hal = A3.yer = A3.an = ''; A3.gezi = null; A3.genel = false; A3.no++; $('#a3').hidden = true; $('#a3').innerHTML = ''; }
 function a3Ciz() {                                                    // svRender'dan: true ise kartlar çizilmez
   if (!a3Olur()) { if (A3.yer && A3.hal !== 'bozuk') a3Kapat(); return false; }
   if (A3.yer !== a3Alan().yer) a3Ac(a3Alan().yer);
@@ -8338,9 +8356,9 @@ async function a3Ac(yer) {
   a3Kapat();
   const no = A3.no, kutu = $('#a3'), y = YERLER[yer]; A3.yer = yer; A3.hal = 'yukleniyor';
   $('#svKisiler').innerHTML = ''; SV.html = '';                       // savaş kartlarla başlamışsa kartlar altta kalıp tıklamayı kesmesin
-  kutu.innerHTML = `<canvas aria-label="${esc(y.ad)}: 3D savaş alanı"></canvas><div class="a3-etiket"></div><div class="a3-perde" role="status">${esc(y.ad)} hazırlanıyor</div>${A3_YER ? '<div class="a3-olcu" aria-hidden="true"></div>' : ''}`;
+  kutu.innerHTML = `<canvas aria-label="${esc(y.ad)}: 3D savaş alanı"></canvas><div class="a3-etiket"></div><div class="a3-hazirlik" hidden>Oyuncular henüz görmüyor<small>Askerleri tutup yerine koy. Boş yerden sürükleyince harita kayar.</small></div><div class="a3-perde" role="status">${esc(y.ad)} hazırlanıyor</div>${A3_YER ? '<div class="a3-olcu" aria-hidden="true"></div>' : ''}`;
   kutu.hidden = false;
-  const bozuk = e => { if (no !== A3.no) return; console.warn('3D savaş alanı açılamadı:', e); a3Kapat(); A3.hal = 'bozuk'; notify('3D savaş alanı açılamadı', 'Savaş kartlı ekranda sürüyor.'); svOrmanBoya(); svRender(); };
+  const bozuk = e => { if (no !== A3.no) return; console.warn('3D savaş alanı açılamadı:', e); a3Kapat(); A3.hal = 'bozuk'; notify('3D savaş alanı açılamadı', siraAktif() ? 'Savaş kartlı ekranda sürüyor.' : 'Savaş kartlı ekranda olacak.'); svOrmanBoya(); svRender(); };
   try {
     const [THREE, { GLTFLoader }] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js')]);
     if (no !== A3.no) return;
@@ -8349,13 +8367,13 @@ async function a3Ac(yer) {
       etiket: $('.a3-etiket', kutu), asker3d: ASKER_3D, azalt: () => reduceMotion.matches, kalite,
       ac: ad => tavVeri('savas/' + ad, ad.toUpperCase() + (YERLER[ad] ? '_YER_GLB' : '_ASKER_GLB')).then(b => new Promise((ok, fail) => L.parse(b, '', ok, fail))),
       doku: async ad => (location.protocol !== 'file:' ? `${ART}savas/doku/${ad}.webp` : (await a3DokuDosya(), SAVAS_DOKU[ad])),
-      olay: { ses: ad => ses('v-' + ad), altigen: a3Bas, kisi: id => { if (!hedefler().some(x => x.id === id)) return; if (dbVar() && !store.hedefCok) kisiAc(id, { left: DB.x, top: DB.y, bottom: DB.y, width: 0 }); else ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
+      olay: { ses: ad => ses('v-' + ad), altigen: a3Bas, ...(store.net.role === 'dm' && { tasinir: id => !!(a3Alan() && a3Alan().kisi[id]), birak: a3Birak }), kisi: id => { if (hazirlikta()) { if (dbNpc(id)) dbPan('dusman', id); return; } if (!hedefler().some(x => x.id === id)) return; if (dbVar() && !store.hedefCok) kisiAc(id, { left: DB.x, top: DB.y, bottom: DB.y, width: 0 }); else ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
         olcu: o => { if (olc) olc.textContent = o.kare ? `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms` : 'dinleniyor'; } } });
     A3.s = s;
     if (SES.ctx && sesAyar().efekt) savasSahne.SESLER.forEach(ad => sesYukle('v-' + ad));   // ~200 KB; ilk vuruşta gecikmesin
     await s.yer(y);
     if (no !== A3.no || !a3Alan()) return;                              // yüklenirken savaş bitti: hata değil, sahne birazdan kapanır
-    A3.hal = 'acik'; const hazir = a3Ver(); s.calis(true);
+    A3.hal = 'acik'; const hazir = a3Ver(); svRender(); s.calis(true);
     await hazir;
     if (no !== A3.no) return;
     $('.a3-perde', kutu).classList.add('git');
@@ -8541,14 +8559,14 @@ const svAcik = () => SV.acik;
 function svListe() {
   const role = store.net.role, dm = role === 'dm';
   const sl = dm ? siraSirali(false) : net.sira ? net.sira.liste : [];
-  const icerde = new Set(sl.map(e => e.id));                         // savaştaki oyuncular (izleyen ve dışarıdaki yok)
+  const icerde = new Set(hazirlikta() ? seated().filter(p => savasDurum(p.seat) === 'katil').map(p => p.seat) : sl.map(e => e.id));   // savaştaki oyuncular (izleyen ve dışarıdaki yok)
   const siraOlu = new Set(sl.filter(e => e.olu).map(e => e.id));     // 2026-12-22: canı gizli düşman da ölünce yere düşsün (sıra şeridi biliyordu, kart bilmiyordu)
   const oyuncu = seatList().filter(s => !s.dm && icerde.has(s.id)).map(s => {
     const hp = s.me ? ownChar().hp : s.hp || null;                    // 2026-11-25: oyuncular da birbirinin canını görür (masa listesinden)
     return { id: s.id, tip: 'oyuncu', ad: s.char || s.name, img: s.img || '', cls: s.cls || '', me: !!s.me, off: !s.on, ac: s.me ? int(ownChar().ac) : int(s.ac), olu: !!s.olu,
       can: hp && int(hp.max) ? int(hp.cur) : null, max: hp && int(hp.max) ? int(hp.max) : null, yr: !!hp && yaraliMi(hp.cur, hp.max) };
   });
-  const kaynak = dm ? npcler().map(n => ({ id: n.id, ad: n.ad, img: n.img, can: n.can, max: n.max, ac: n.ac, gizli: !n.gor, dost: !!n.dost }))
+  const kaynak = dm ? npcler().map(n => ({ id: n.id, ad: n.ad, img: n.img, can: n.can, max: n.max, ac: n.ac, gizli: !n.gor && !n.hzr, dost: !!n.dost }))
     : role === 'player' ? net.npcs : [];
   const dus = kaynak.map(n => ({ id: n.id, tip: 'npc', ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), img: npcSrc(n.img), cls: NPC_HAZIR.some(h => h.k === n.img) ? n.img : '', gizli: !!n.gizli, ac: int(n.ac), dost: !!n.dost,
     can: int(n.max) ? int(n.can) : null, max: int(n.max) ? int(n.max) : null, yr: !!n.yr || yaraliMi(n.can, n.max), dustu: siraOlu.has(n.id) || (int(n.max) > 0 && int(n.can) <= 0) || !!n.olu }));
@@ -8566,14 +8584,19 @@ function svYerler(n, l, r, H, kw, alt = H * 0.91) {
   return out;
 }
 function svRender() {
-  const ac = siraAktif() && !!store.net.role;
-  if (ac !== SV.acik) { SV.acik = ac; svGecis(ac); }
+  const hz = hazirlikta(), ac = (siraAktif() || hz) && !!store.net.role, basla = SV.hz && ac && !hz; SV.hz = hz;
+  if (hz) hzEsitle();
+  $('.tv-wrap').classList.toggle('savas-hz', hz);
+  if (ac !== SV.acik) { SV.acik = ac; svGecis(ac); } else if (basla) svBaslikGoster();
   if (!ac || (mode !== 'table' && !kagitUstte)) return;
   const st = $('#tvStage').getBoundingClientRect(), W = st.width, H = st.height;
   if (!W) return;
   if (a3Ciz()) {                                                       // 3D savaş alanı (BÖLÜM 10k); açılamazsa kartlar
-    const m = $('#tvMe'), b = m && !m.hidden && m.offsetParent ? st.bottom - m.getBoundingClientRect().top : 0;
-    if (A3.s) A3.s.altBosluk(b);                                       // kendi camın askerini örtmesin
+    const m = $('#tvMe'), b = m && !m.hidden && m.offsetParent ? st.bottom - m.getBoundingClientRect().top : 0, pn = hz && $('#dbPan'), sol = pn && !pn.hidden ? Math.max(0, pn.getBoundingClientRect().right - st.left) : 0;
+    $('.tv-wrap').style.setProperty('--hz-sol', sol + 'px'); { const u = $('.a3-hazirlik'); if (u) u.hidden = !hz; }
+    if (A3.s) A3.s.altBosluk(b, sol);
+    if (A3.hal === 'acik' && A3.genel !== hz) { A3.genel = hz; A3.s.genel(hz); }   // hazırlıkta bütün harita görünür, savaş başlayınca kamera yaklaşır
+                                         // kendi camın askerini örtmesin
     SV.mid = W * 0.24; svMerkez(); return;                             // zar yana iner: ortadaki askerin üstünü kapatmasın
   }
   const { oyuncu, dus } = svListe(), u = Math.min(W / 100, H / 56.25), kw = 9.5 * u;
@@ -8647,17 +8670,19 @@ function svKaynak(item) {
   const r = el ? el.getBoundingClientRect() : { left: st.left + SV.mid, width: 0, top: st.top - st.height * 0.1, height: 0 };
   return [(r.left + r.width / 2 - sc.left) / u, (r.top + r.height * 0.4 - sc.top) / u];
 }
+const svBaslikGoster = () => { const b = $('#svBaslik'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); };
 function svGecis(ac) {
   const wrap = $('.tv-wrap'), sah = $('#svSahne'), bas = $('#svBaslik');
   clearTimeout(SV.t);
   wrap.classList.toggle('savas-on', ac);
   if (ac) {
     sah.hidden = false; sah.classList.remove('cik', 'gir'); void sah.offsetWidth; sah.classList.add('gir');
-    bas.classList.remove('on'); void bas.offsetWidth; bas.classList.add('on');
+    clearTimeout(A3.bek); if (A3.hal === 'acik') A3.s.calis(true);
+    bas.classList.remove('on'); if (!SV.hz) svBaslikGoster();
     svResimDene(); svBocekler(); if (!a3Olur()) requestAnimationFrame(svOrmanBoya);
   } else {
     sah.classList.remove('gir'); sah.classList.add('cik');
-    SV.t = setTimeout(() => { sah.hidden = true; sah.classList.remove('cik'); $('#svKisiler').innerHTML = ''; SV.html = ''; a3Kapat(); }, 500);
+    SV.t = setTimeout(() => { sah.hidden = true; sah.classList.remove('cik'); $('#svKisiler').innerHTML = ''; SV.html = ''; if (A3.hal === 'acik' && savasYeri()) { A3.s.calis(false); A3.bek = setTimeout(a3Kapat, 60000); } else a3Kapat(); }, 500);   // hazırlık yeniden açılınca beklemesin
     SV.can.clear();
   }
   svMerkez(); povGoster(); tavKick(); saPanoYer();                    // sahne panosu savaşta sağ sütunda
@@ -10759,10 +10784,11 @@ function dbPanel() {
   if (DB.pan === 'kisi') { const k = ksBul(DB.kisi), dk = dkY(); return D.insan({ id: k.id, ad: k.ad || '', unvan: k.unvan || '', resim: k.img || '', konus: store.konus === k.id, sil: KS.sil === k.id, dukkan: dk.map(d => ({ id: d.id, ad: d.ad, sec: d.calisan === k.id, dolu: d.calisan && d.calisan !== k.id ? (ksBul(d.calisan) || {}).ad || '' : '' })) }); }
   if (DB.pan === 'muzik') { const Y = mzY(), x = mzSimdi(Y), a = sesAyar(); return D.muzik({ link: DB.link, simdi: x ? { ad: x.ad || 'YouTube videosu', cal: !!Y.cal, alt: Y.son || (x.kim ? x.kim + ' ekledi' : '') } : null, not: MZ.not || '', engel: MZ.engel, ses: a.on ? Math.round(a.muzik * 100) : 0, sira: Y.sira.map(o => ({ id: o.id, ad: o.ad || 'YouTube videosu', kim: o.hata ? 'çalınamıyor' : o.kim, simdi: o.id === Y.simdi, hata: !!o.hata })) }); }
   if (DB.pan === 'zar') return D.zar({ z: S.z, acik: DB.hepsi, hepsi: ZAR_LISTE, ab: ABIL, kisiler: ziMasa().map(p => ({ id: p.seat, ad: ziAd(p), resim: dbResim(p), sec: S.kime.has(p.seat) })), zd: S.zd, neden: S.neden, gizli: S.gizli });
-  if (DB.pan === 'savas') return D.savas({ aktif: siraAktif(), hazir: NPC_HAZIR.map(h => ({ k: h.k, ad: h.ad, alt: `${h.max} can, AC ${h.ac}`, resim: npcSrc(h.k), n: npcler().filter(n => n.img === h.k && !n.dost).length })),
+  if (DB.pan === 'savas') return D.savas({ aktif: siraAktif(), hazir: NPC_HAZIR.map(h => ({ k: h.k, ad: h.ad, alt: `${h.max} can, AC ${h.ac}`, resim: npcSrc(h.k), n: npcEs(h.k).length })),
+    benim: kaliplar().map(h => ({ k: 'k:' + h.id, ad: h.ad, alt: [h.dost ? 'dost' : '', `${int(h.max)} can, AC ${int(h.ac)}`].filter(Boolean).join(', '), resim: npcSrc(h.img), n: npcEs('k:' + h.id).length })), yer: savasYerler(),
     l: npcler().map(n => ({ id: n.id, ad: n.ad || (n.dost ? 'İsimsiz dost' : 'İsimsiz düşman'), alt: [int(n.max) ? `${Math.max(0, int(n.can))} / ${int(n.max)} can` : '', int(n.ac) ? `AC ${int(n.ac)}` : '', n.dost ? 'dost' : '', !n.gor && !n.hzr ? 'gizli' : '', ...dbDurum(n.dr)].filter(Boolean).join(', '), resim: npcSrc(n.img), dost: !!n.dost, olu: npcYerde(n) })),
     yolcu: seated().map(p => ({ id: p.seat, ad: ziAd(p), resim: dbResim(p), d: savasDurum(p.seat) })), gizli: npcler().filter(n => !n.gor && !n.hzr).length });
-  if (DB.pan === 'dusman') { const n = dbNpc(DB.npc); npcSilahListe(); return D.dusman(Object.assign({}, n, { can: int(n.can), max: int(n.max), ac: int(n.ac), ini: int(n.ini), vur: int(n.vur) }), { img: npcSecenek(n), resim: npcSrc(n.img), kurt: KURT_AB, durumlar: CONDS }); }
+  if (DB.pan === 'dusman') { const n = dbNpc(DB.npc); npcSilahListe(); return D.dusman(Object.assign({}, n, { can: int(n.can), max: int(n.max), ac: int(n.ac), ini: int(n.ini), vur: int(n.vur), hiz: n.hiz === undefined ? 30 : int(n.hiz), erisim: int(n.erisim) || 5 }), { img: npcSecenek(n), resim: npcSrc(n.img), kurt: KURT_AB, durumlar: CONDS }); }
   if (DB.pan === 'esya') return D.esya(seated().map(p => ({ id: p.seat, ad: ziAd(p), resim: dbResim(p) })));
   if (DB.pan === 'zarlar') return D.zarlar(net.feed.filter(e => Date.now() - e.ts >= SAVAS.gecikme).map(e => ({ top: e.total, kim: e.who, ne: e.label + (e.char && e.char !== 'DM' && e.char !== e.who ? ` (${e.char})` : ''), nasil: [e.detail, e.note].filter(Boolean).join(' '), flag: e.flag, gizli: !!e.secret, t: hhmm(e.ts) })));
   if (DB.pan === 'masa') {
@@ -10788,6 +10814,7 @@ function dbPan(k, npc) {                                               // panel 
   if (k && !$('#duzenPop').hidden) duzenAc(false);
   DB.pan = k; if (npc !== undefined) DB.npc = npc; if (k !== 'zar') DB.hepsi = false;
   koltukKapa(); if (dbVar()) dbCiz();
+  if (hazirlikta() !== !!SV.hz) svRender();                           // savaşın hazırlığı açıldı ya da kapandı (BÖLÜM 10k)
 }
 const dbOdak = q => { const e = $(q); if (e) { e.focus({ preventScroll: true }); if (e.select) e.select(); } };
 const dbDokunma = () => matchMedia('(hover:hover)').matches;           // dokunmatikte klavye kendiliğinden açılmasın
@@ -10837,12 +10864,28 @@ function npcCan(n, v) {                                                // DM can
   const once = npcYerde(n); n.can = clamp(v, 0, int(n.max) || 9999); save(); npcDegisti(true);
   if (once !== npcYerde(n)) olayYay(once ? 'kalk' : 'dus', '', n.id);
 }
+/* DM'in kendi kalıpları (store.npcKalip, en çok 60): "Benimkilere kaydet" ile bir düşman ya da dost saklanır, sonraki savaşta bir basışta eklenir.
+   Savaştaki kopya kalıptan bağımsızdır: birine vurmak öbürünü ve kalıbı değiştirmez. */
+const KALIP_ALAN = ['ad', 'max', 'ac', 'ini', 'silah', 'vur', 'hasar', 'img', 'hiz', 'erisim'], KALIP_EN = 60;
+const kaliplar = () => (Array.isArray(store.npcKalip) ? store.npcKalip : (store.npcKalip = []));
+const npcEs = k => (k.startsWith('k:') ? npcler().filter(n => 'k:' + n.kalip === k) : npcler().filter(n => n.img === k && !n.dost && !n.kalip));   // bu satırdan eklenenler
+function kalipEkle(n) {
+  const l = kaliplar(), ad = String(n.ad || '').trim().replace(/ \d{1,2}$/, '') || String(n.ad || '').trim(), o = { id: uid(), ad, dost: !!n.dost, kz: Object.assign({}, n.kz || {}) };
+  if (!ad) return;
+  KALIP_ALAN.forEach(k => { if (k !== 'ad' && n[k] !== undefined) o[k] = n[k]; });
+  const i = l.findIndex(x => x.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr') && !!x.dost === !!n.dost);   // aynı adlıysa yenilenir
+  if (i < 0 && l.length >= KALIP_EN) { notify(`En çok ${KALIP_EN} tane saklanır`, 'Savaş panelinde kullanmadığın birini sil.'); return; }
+  if (i >= 0) { o.id = l[i].id; l[i] = o; } else l.push(o);
+  n.kalip = o.id; save(); notify(`${ad} ${i >= 0 ? 'yenilendi' : 'kaydedildi'}`, 'Savaş panelinde "Benimkiler" altında durur.'); dbYenile();
+}
+// Savaşın yapılabileceği yerler: 3D haritalar ve haritasız (kartlı) ekran
+const savasYerler = () => (window.ALAN && window.savasSahne && A3.hal !== 'bozuk' ? Object.values(YERLER).map(y => ({ k: y.k, ad: y.ad, alt: '3D savaş alanı', resim: `${ART}savas/yer-${y.k}.webp`, sec: savasYeri() === y.k })).concat({ k: '', ad: 'Haritasız', alt: 'Kartlarla: kimin nerede durduğunu siz konuşursunuz', resim: '', sec: !savasYeri() }) : []);
 function npcHazir(k, dost) {                                           // savaş başlamadan eklenen gizli bekler (hzr), başlayınca görünür
-  const h = NPC_HAZIR.find(x => x.k === k), ac = siraAktif(), n = { id: 'n' + newCode().toLowerCase(), ad: '', can: 10, max: 10, ac: 12, ini: 0, img: '', gor: ac, canGor: false, dost: !!dost };
+  const kl = kaliplar().find(x => 'k:' + x.id === k), h = kl || NPC_HAZIR.find(x => x.k === k), ac = siraAktif(), n = { id: 'n' + newCode().toLowerCase(), ad: '', can: 10, max: 10, ac: 12, ini: 0, img: '', gor: ac, canGor: false, dost: !!(dost || (kl && kl.dost)) };
   if (!ac) n.hzr = true;
   if (h) {
     const adlar = npcler().map(x => x.ad); let ad = h.ad; for (let i = 2; adlar.includes(ad); i++) ad = `${h.ad} ${i}`;   // ikinci goblin "Goblin 2" olur
-    Object.assign(n, { ad, can: h.max, max: h.max, ac: h.ac, ini: h.ini, img: h.k, silah: h.silah || '', vur: h.vur || 0, hasar: h.hasar || '', kz: Object.assign({}, h.kz || {}) });
+    Object.assign(n, { ad, can: h.max, max: h.max, ac: h.ac, ini: h.ini, img: kl ? kl.img || '' : h.k, silah: h.silah || '', vur: h.vur || 0, hasar: h.hasar || '', kz: Object.assign({}, h.kz || {}) }, h.hiz === undefined ? {} : { hiz: h.hiz }, h.erisim ? { erisim: h.erisim } : {}, kl ? { kalip: kl.id } : {});
   }
   npcler().push(n); save(); npcDegisti(true); return n;
 }
@@ -10870,7 +10913,10 @@ Object.assign(ACTIONS, {
   'db-kapat': () => { const k = DB.pan, od = document.activeElement, kl = od && od.matches('button:focus-visible'); dbPan(''); if (!kl) return; const e = $(`#tvMe [data-act="${{ zar: 'zi-ac', kisiler: 'ks-ac', kisi: 'ks-ac', muzik: 'db-muzik' }[k] || 'db-pan'}"]${['zar', 'kisiler', 'kisi', 'muzik'].includes(k) ? '' : `[data-k="${k === 'dusman' ? 'savas' : k}"]`}`); if (e) e.focus({ preventScroll: true }); },
   'db-duz': b => dbPan('dusman', b.dataset.id),
   'db-can': b => { const n = dbNpc(b.dataset.id); if (n) npcCan(n, Math.max(0, int(n.can)) + int(b.dataset.d)); },
-  'db-azalt': b => { const l = npcler().filter(n => n.img === b.dataset.k && !n.dost), n = l.filter(npcYerde).pop() || l.pop(); if (n) ACTIONS['npc-sil']({ dataset: { id: n.id } }); },
+  'db-azalt': b => { const l = npcEs(b.dataset.k), n = l.filter(npcYerde).pop() || l.pop(); if (n) ACTIONS['npc-sil']({ dataset: { id: n.id } }); },
+  'savas-yer': b => { store.savasYer = b.dataset.k; save(); dbCiz(); svRender(); },
+  'kalip-ekle': b => { const n = dbNpc(b.dataset.id); if (n) kalipEkle(n); },
+  'kalip-sil': b => { const l = kaliplar(), i = l.findIndex(x => 'k:' + x.id === b.dataset.k); if (i < 0) return; const o = l.splice(i, 1)[0]; save(); dbYenile(); notify(`${o.ad} listeden silindi`, 'Savaşta olanlar kalır.'); },
   'db-muzik': () => { dbPan(DB.pan === 'muzik' ? '' : 'muzik'); if (DB.pan && dbDokunma()) dbOdak('#dbLink'); },
   'db-not': () => { ACTIONS['pano-kapa']({ dataset: { p: 'not' } }); if (panoAcik('not') && dbDokunma()) dbOdak('#notIn'); },
   'db-oneri': b => dbYap(DB.oner[int(b.dataset.i)]),

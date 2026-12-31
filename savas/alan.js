@@ -59,6 +59,14 @@
     if (!h.ok) return yok(h.neden, B);
     return { ...y, alan: { ...B, tur: h.tur, geri: { id, yer: A.kisi[id], bedel: y.ft }, kisi: { ...A.kisi, [id]: y.yol[y.yol.length - 1] } } };
   }
+  /* DM bir askeri eliyle koyar (hazırlıkta ya da savaşta; hak harcamaz): yeni kayıt, yer dolu ya da kapalıysa null. */
+  function koy(A, bilgi, id, k) {
+    if (!varMi(A.kisi, id) || !varMi(bilgi, id) || typeof k !== 'string') return null;
+    if (Object.keys(A.kisi).some(x => x !== id && A.kisi[x] === k)) return null;
+    const kisi = { ...A.kisi, [id]: k };
+    if (H.dizil(yerBul(A.yer), [{ id, taraf: bilgi[id].taraf }], { [id]: k })[id] !== k) return null;   // duvar, sütun ya da haritanın dışı
+    return { ...A, kisi, geri: A.geri && A.geri.id === id ? null : A.geri };
+  }
   /* Olay kime nasıl gider: { ne, id, hedef } ya da null; vuruşta { kritik, iska, silah } da olabilir (silah yalnızca vuran görünüyorsa). Oyuncunun görmediği taraf boş yazılır ("bir yerden vuruldun"). */
   const NE = ['vur', 'hasar', 'dus', 'kalk'];
   function olay(A, bilgi, seat, o) {
@@ -87,5 +95,5 @@
     return { yer: a.yer, gorus: a.gorus, kisi: a.kisi, tur: a.tur, tk: typeof v.tk === 'string' ? v.tk.slice(0, 20) : '', geri, n };
   }
 
-  kok.ALAN = { kur, esitle, gorduk, taninmaz, paket, yuru, olay, olayOku, oku, kayitOku };
+  kok.ALAN = { kur, esitle, gorduk, taninmaz, paket, yuru, koy, olay, olayOku, oku, kayitOku };
 })(typeof window !== 'undefined' ? window : globalThis);

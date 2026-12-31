@@ -75,7 +75,7 @@ mat3 bukM(float y){ float h=clamp(y,0.,1.),a=uBuk.x*h,b=-uBuk.y*h,c=uBuk.z*smoot
     /* Kamera dört sabit açıdan birinde durur, aralarında yumuşakça geçer (kullanıcının kararı, 2026-12-29). Mercek dardır (izometriğe yakın)
        ve ay ışığı kamerayla birlikte döner: her açının ışığı aynı biçimde kurulur. uz: 38 derecelik mercekte ne kadar uzaktan bakılıyorsa o */
     const ACI = [-3, -1, 1, 3].map(k => k * PI / 4), SABIT = { mercek: 25, eg: 0.8, sure: 0.55, ay: 1.03 }, oran = Math.tan(19 * D) / Math.tan(SABIT.mercek / 2 * D);
-    let yaw = ACI[1], uz = 17, eg = SABIT.eg, odak = '', eskiYaw = null, W = 1, Y = 1, gecis = null, poz = 1, kamDug = null;
+    let yaw = ACI[1], uz = 17, eg = SABIT.eg, odak = '', serbest = false, eskiYaw = null, W = 1, Y = 1, gecis = null, poz = 1, kamDug = null;
     let kapandi = false, calisiyor = false, kirli = true, raf = 0;
     const atilacak = [];                                               // kapanınca bellekten silinecekler
     const V = new T.Vector3(), PV = new T.Vector3(), Q1 = new T.Quaternion(), Q2 = new T.Quaternion(), Y1 = new T.Vector3(0, 1, 0);
@@ -216,7 +216,7 @@ mapN.xy*=normalScale;normal=normalize(tbn*mapN);if(uCap.w>.5)normal=normalize(no
     }
     const kat = (r, o) => { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: r, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide, toneMapped: false })); S.add(m); return m; };
     const koyGeo = (m, g) => { m.geometry.dispose(); m.geometry = g; };
-    const kIzgara = kat('#000', 0.3), kGit = kat('#7fa2ff', 0.13), kSinir = kat('#9db8ff', 0.42), kYol = kat('#dfe8ff', 0.7);
+    const kIzgara = kat('#000', 0.3), kGit = kat('#7fa2ff', 0.13), kSinir = kat('#9db8ff', 0.42), kYol = kat('#dfe8ff', 0.7), kKir = kat('#ff4a4a', 0.2);
 
     // Dokuyu yükler; gelmezse düz renk kalır
     const dokuAl = async (ad, renkli) => {
@@ -471,7 +471,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
           else if (f > 0) { const c = Math.max(t, bitis(p)); yazi(p, '+' + f, 'iyi', c); sonra(c, u => iyilesir(p, u)); }
           if (!v.olu && once.olu) kalk(p, t);
         }
-        if (v.simdi && !(once && once.simdi)) { p.siraT = t; odak = ''; }
+        if (v.simdi && !(once && once.simdi)) { p.siraT = t; odak = ''; serbest = false; }
         giydir(p);
       });
       // İlk dizilişte herkes karşı taraftakilerin en yakınına bakar
@@ -611,7 +611,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
         const w = H.yuru(t - p.yuru.t, p.yuru.Y);
         if (w) { p.x = w.x; p.z = w.z; p.yuru.y = p.yuru.a + acisi(w.yon - p.yuru.a) * yum((t - p.yuru.t) / 0.16); } else p.yuru = null;
       }
-      if (!p.yuru) { if (p.gider && p.k0) [p.x, p.z] = HX.konum(p.k0); else [p.x, p.z] = HX.konum(p.k); }
+      if (p.tut) { p.yuru = null; [p.x, p.z] = p.tut; } else if (!p.yuru) { if (p.gider && p.k0) [p.x, p.z] = HX.konum(p.k0); else [p.x, p.z] = HX.konum(p.k); }
       const y = yaw0(p, t), v = durus(p, t);
       // Beklerken hareket: sırası gelen, dövüşen, yürüyen ve ölen kıpırdamaz; geçişler yumuşak
       const ist = p.v.simdi || !ayakta(p) || p.yuru || p.saldiri || p.darbe || azalt() ? 0 : A.beklerken.cok, B = p.bekI, gc = B ? B.a + (B.b - B.a) * yum((t - B.t) / A.beklerken.gecis) : 0;
@@ -624,7 +624,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
         p.uBuk.value.set(v.bx * s + v.bz * c + b.buk, v.bx * c - v.bz * s + b.bukYan, v.burul + b.burul, b.nefes || 0);
       }
       // Taban, eğildiği yöndeki kenarının üstünde döner
-      const e = Math.hypot(v.ex, v.ez); p.g.position.set(p.x + v.x, 0, p.z + v.z); Q2.setFromAxisAngle(Y1, y);
+      const e = Math.hypot(v.ex, v.ez); p.g.position.set(p.x + v.x, p.tut ? 0.4 : 0, p.z + v.z); Q2.setFromAxisAngle(Y1, y);
       if (e > 1e-6) { const dx = v.ex / e, dz = v.ez / e; Q1.setFromAxisAngle(V.set(dz, 0, -dx), e); PV.set(dx * R, 0, dz * R); V.copy(PV).applyQuaternion(Q1); p.ic.position.copy(PV).sub(V); p.ic.quaternion.copy(Q1).multiply(Q2); }
       else { p.ic.position.set(0, 0, 0); p.ic.quaternion.copy(Q2); }
       let g = 0; if (p.parla) { const u = (t - p.parla.t) / A.darbe.isik; g = u < 0 ? 0 : (u < 0.35 ? 1 : 1 - yum((u - 0.35) / 1.6)) * p.parla.g; p.uIsik.value.fromArray(p.parla.r).multiplyScalar(g); if (u > 2) p.parla = null; } else p.uIsik.value.set(0, 0, 0);
@@ -875,7 +875,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       { const l = [...kisi.values()].filter(p => !p.v.dusman && ayakta(p) && !p.gider).map(p => HX.bul(p.x, p.z)); kisi.forEach(p => { const k = !!(bakan && uCap.value.z && p.v.dusman && !HK.isikta(l, HX.bul(p.x, p.z))); if (k !== p.karanlik) { p.karanlik = k; giydir(p); } }); }
       canli(t); if (tozB) tozB.material.uniforms.uPx.value = Y * G.getPixelRatio() * 1.4;
       // Kamera, sırası gelen (ya da kamera() ile seçilen) görünüyorsa onu izler
-      const o = kisi.get(odak) || [...kisi.values()].find(p => p.v.simdi), x = o && o.goz > 0 ? o.g.position.x : bak.x, z = o && o.goz > 0 ? o.g.position.z : bak.z, k = azalt() ? 1 : 1 - Math.exp(-dt * 4.5);
+      const o = serbest ? null : kisi.get(odak) || [...kisi.values()].find(p => p.v.simdi), x = o && o.goz > 0 ? o.g.position.x : bak.x, z = o && o.goz > 0 ? o.g.position.z : bak.z, k = azalt() ? 1 : 1 - Math.exp(-dt * 4.5);
       bak.x += (x - bak.x) * k; bak.z += (z - bak.z) * k; if (Math.hypot(x - bak.x, z - bak.z) > 0.01) h = true;
       if (gecis) { const u = (t - gecis.t) / SABIT.sure; yaw = gecis.a + (gecis.b - gecis.a) * yum(u); if (u >= 1) { yaw = acisi(gecis.b); gecis = null; } h = true; }
       ay.position.set(Math.sin(yaw + SABIT.ay) * 12, 18, Math.cos(yaw + SABIT.ay) * 12);
@@ -884,6 +884,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       let L = uz * oran, ix = 0, iz_ = 0; if (tekme) { const u = t - tekme.t; if (u > 0.6) tekme = null; else if (u >= 0) { h = true; L *= 1 - tekme.yakin * Math.min(1, u / 0.05) * (1 - yum((u - 0.16) / 0.44)); const q = tekme.g * Math.exp(-u * 11) * Math.cos(u * 46); ix = tekme.d[0] * q; iz_ = tekme.d[1] * q; } }
       K.position.set(bak.x + Math.sin(yaw) * Math.cos(eg) * L, bak.y + Math.sin(eg) * L, bak.z + Math.cos(yaw) * Math.cos(eg) * L); K.lookAt(bak); K.position.x += ix; K.position.z += iz_; K.updateMatrixWorld();
       kisi.forEach(p => { if (p.goz <= 0.5) return; const y = p.olum ? p.M.boy * 0.55 : 0; koy(p.et, p.g.position.x + (y && p.olum.d[0] * y), y ? 0.75 : p.M.boy + 0.3, p.g.position.z + (y && p.olum.d[1] * y)); });
+      if (!yolEt.hidden && yolEt.yer) koy(yolEt, yolEt.yer[0], 0.35, yolEt.yer[1]);
       yazilar = yazilar.filter(y => {
         const u = (t - y.t) / 1.5; if (u >= 1 || !kisi.has(y.p.id)) { y.el.remove(); return false; }
         h = true; y.el.hidden = u < 0 || y.p.goz <= 0.5; if (!y.el.hidden) { koy(y.el, y.p.g.position.x, y.p.M.boy + 0.7 + (azalt() ? 0 : 0.45 * H.yavas(u * 1.3)), y.p.g.position.z); y.el.style.opacity = 1 - yum((u - 0.6) / 0.4); y.el.style.scale = azalt() ? 1 : (1 + 0.7 * (1 - yum(u * 1.5 / 0.16))).toFixed(3); } return true;
@@ -908,9 +909,9 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       W = r.width; Y = r.height; G.setPixelRatio(o); G.setSize(W, Y, false); K.aspect = W / Y; gorus();
     }
     // Altta arayüzün örttüğü yükseklik (piksel): sahnenin ortası, kalan alanın ortasına kayar
-    let pay = 0;
-    function gorus() { K.setViewOffset(W, Y, 0, Math.round(Math.min(pay, Y * 0.5) / 2), W, Y); K.updateProjectionMatrix(); kirli = true; }
-    function altBosluk(px) { px = Math.max(0, Math.round(px) || 0); if (px !== pay) { pay = px; gorus(); } }
+    let pay = 0, solPay = 0;
+    function gorus() { K.setViewOffset(W, Y, -Math.round(Math.min(solPay, W * 0.6) / 2), Math.round(Math.min(pay, Y * 0.5) / 2), W, Y); K.updateProjectionMatrix(); kirli = true; }
+    function altBosluk(px, sol) { px = Math.max(0, Math.round(px) || 0); sol = Math.max(0, Math.round(sol) || 0); if (px !== pay || sol !== solPay) { pay = px; solPay = sol; gorus(); } }
 
     function don(yon) {                                                // kamerayı bir açı çevirir
       const son = gecis ? gecis.b : yaw, i = ACI.reduce((x, a, n) => (Math.abs(acisi(a - son)) < Math.abs(acisi(ACI[x] - son)) ? n : x), 0), b = son + acisi(ACI[(i + (yon > 0 ? 1 : 3)) % 4] - son);
@@ -918,30 +919,46 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     }
 
     /* ───────── İşaretler ve fare ───────── */
-    let gezi = null, ustunde = null;
+    let gezi = null, ustunde = null, soz = null;
+    const yolEt = document.createElement('div'); yolEt.className = 'a3-yol'; yolEt.hidden = true; et.append(yolEt);
     // gezi: hakem.js'in ulas'ı (gidilebilen yerler) ya da null · benim: sıra bu ekranda oynayanda mı (değilse soluk)
-    function isaret({ gezi: g = null, benim = false } = {}) {
-      gezi = g; const u = g ? [...g.keys()].filter(k => g.get(k).bedel > 0 && g.get(k).dur) : [], bas = g ? [...g.keys()].find(k => g.get(k).once === null) : '';
+    // kirmizi: düşmanların vurabildiği altıgenler · yazi(k): üstüne gelinen yer için { ad, alt, kt } ya da null
+    function isaret({ gezi: g = null, benim = false, kirmizi = null, yazi: y = null } = {}) {
+      gezi = g; soz = y; yolEt.hidden = true; koyGeo(kKir, dolgu(kirmizi ? [...kirmizi].filter(k => alan.has(k) && !kapali.has(k)) : [], 0.024, 0.8)); const u = g ? [...g.keys()].filter(k => g.get(k).bedel > 0 && g.get(k).dur) : [], bas = g ? [...g.keys()].find(k => g.get(k).once === null) : '';
       koyGeo(kGit, dolgu(u, 0.018, 0.93)); koyGeo(kSinir, u.length ? sinir([...u, bas], 0.03, 0.05) : geo([])); koyGeo(kYol, geo([])); ustunde = null;
       kGit.material.opacity = benim ? 0.13 : 0.06; kSinir.material.opacity = benim ? 0.42 : 0.18; kirli = true;
     }
     const isin = new T.Raycaster(), nokta = new T.Vector2(); let bas = null;
     const isinla = e => { const r = tuval.getBoundingClientRect(); isin.setFromCamera(nokta.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), K); };
+    /* Tutup taşımak: olay.tasinir(id) izin verirse asker farenin altında gider, bırakınca olay.birak(id, yer) söylenir (false: yerine döner).
+       Boş yerden sürüklemek haritayı kaydırır; sıra değişince kamera yine sırası gelene döner. */
+    const yerDz = new T.Plane(new T.Vector3(0, 1, 0), 0), V3a = new T.Vector3(), V3b = new T.Vector3(), yerNokta = (e, v) => { isinla(e); return isin.ray.intersectPlane(yerDz, v); };
+    const kimVar = () => { const v = isin.intersectObjects([...kisi.values()].filter(p => p.goz > 0.5).map(p => p.g), true)[0]; return v && kisi.get(v.object.userData.kim); };
+    const tasinir = p => !!p && !p.gider && !!olay.tasinir && !!olay.tasinir(p.id);
+    const bosMu = (k, p) => !!k && !kapali.has(k) && ![...kisi.values()].some(x => x !== p && !x.gider && x.k === k);
+    function birak(k) { const p = bas.kim; koyGeo(kYol, geo([])); kirli = true; if (!p) return; const o = p.k; p.tut = null; if (!bosMu(k, p) || k === o) return; p.k = k; if (olay.birak(p.id, k) === false) p.k = o; }
     const yerde = () => { const z = isin.intersectObject(zemin)[0], k = z && HX.bul(z.point.x, z.point.z); return k && alan.has(k) ? k : ''; };
     tuval.style.touchAction = 'none';
-    tuval.addEventListener('pointerdown', e => { if (bas || e.button > 0) return; bas = { id: e.pointerId, x: e.clientX, y: e.clientY, s: false }; try { tuval.setPointerCapture(e.pointerId); } catch (h) { /* parmak çoktan kalkmış */ } });
+    tuval.addEventListener('pointerdown', e => { if (bas || e.button > 0) return; isinla(e); const kim = kimVar(); bas = { id: e.pointerId, x: e.clientX, y: e.clientY, s: false, kim: tasinir(kim) ? kim : null, on: e }; yolEt.hidden = true; try { tuval.setPointerCapture(e.pointerId); } catch (h) { /* parmak çoktan kalkmış */ } });
     tuval.addEventListener('pointermove', e => {
       if (bas) {
         if (e.pointerId !== bas.id) return;
         const dx = e.clientX - bas.x, dy = e.clientY - bas.y; if (Math.hypot(dx, dy) > 6) bas.s = true;
-        return;                                                        // sürüklemek tıklama sayılmaz; kamerayı yalnızca oklar çevirir
+        if (!bas.s) return;                                            // sürüklemek tıklama sayılmaz; kamerayı yalnızca oklar çevirir
+        if (bas.kim) { if (!kisi.has(bas.kim.id)) { bas.kim = null; return; } if (yerNokta(e, V3a)) { bas.kim.tut = [V3a.x, V3a.z]; const k = yerde(); kYol.material.color.set(bosMu(k, bas.kim) ? '#dfe8ff' : '#ff4a4a'); koyGeo(kYol, dolgu(k ? [k] : [], 0.05, 0.9)); } tuval.style.cursor = 'grabbing'; }
+        else if (yerNokta(bas.on, V3a) && yerNokta(e, V3b)) { serbest = true; const d = Math.min(1, 3 / (V3a.distanceTo(V3b) || 1)); bak.x = Math.min(kutu.x + kutu.z, Math.max(kutu.x, bak.x + (V3a.x - V3b.x) * d)); bak.z = Math.min(kutu.y + kutu.w, Math.max(kutu.y, bak.z + (V3a.z - V3b.z) * d)); }
+        bas.on = e; kirli = true; return;
       }
-      if (!gezi) return; isinla(e); const k = yerde(); if (k === ustunde) return; ustunde = k; koyGeo(kYol, dolgu(k && gezi.has(k) ? HX.yol(gezi, k) : [], 0.04, 0.36)); kirli = true;
+      isinla(e); if (olay.tasinir) tuval.style.cursor = tasinir(kimVar()) ? 'grab' : '';
+      if (!gezi) return; const k = yerde(); if (k === ustunde) return; ustunde = k; kYol.material.color.set('#dfe8ff');
+      { const s = soz && k && gezi.has(k) ? soz(k) : null; yolEt.hidden = !s; if (s) { yolEt.innerHTML = '<b></b><small></small>'; yolEt.firstChild.textContent = s.ad; yolEt.lastChild.textContent = s.alt || ''; yolEt.classList.toggle('kt', !!s.kt); yolEt.yer = HX.konum(k); } }
+      koyGeo(kYol, dolgu(k && gezi.has(k) ? HX.yol(gezi, k) : [], 0.04, 0.36)); kirli = true;
     });
-    tuval.addEventListener('pointercancel', () => { bas = null; });
+    tuval.addEventListener('pointercancel', () => { if (bas && bas.kim) bas.kim.tut = null; bas = null; koyGeo(kYol, geo([])); kirli = true; });
+    tuval.addEventListener('pointerleave', () => { if (bas) return; ustunde = null; yolEt.hidden = true; koyGeo(kYol, geo([])); kirli = true; });
     tuval.addEventListener('pointerup', e => {
-      const b = bas; if (!b || e.pointerId !== b.id) return; bas = null; if (b.s) return;
-      isinla(e); const v = isin.intersectObjects([...kisi.values()].filter(p => p.goz > 0.5).map(p => p.g), true)[0], k = yerde(), kim = v && kisi.get(v.object.userData.kim);
+      const b = bas; if (!b || e.pointerId !== b.id) return; isinla(e); if (b.s) { tuval.style.cursor = ''; birak(yerde()); bas = null; return; } bas = null;
+      const k = yerde(), kim = kimVar();
       if (kim && !kim.v.ben) { if (olay.kisi) olay.kisi(kim.id); } else if (k && olay.altigen) olay.altigen(k);
     });
     tuval.addEventListener('wheel', e => { e.preventDefault(); uz = Math.min(36, Math.max(7, uz * (e.deltaY > 0 ? 1.08 : 0.926))); kirli = true; }, { passive: false });
@@ -959,7 +976,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     // Kamerayı çeviren iki düğme (tek yolu bu)
     { const k = document.createElement('div'); k.className = 'a3-kam'; [[-1, 'sola', 'M15 5l-7 7 7 7'], [1, 'sağa', 'M9 5l7 7-7 7']].forEach(([y, ad, c]) => { const b = document.createElement('button'); b.type = 'button'; b.title = `Kamerayı ${ad} çevir`; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c}" fill="none" stroke="currentColor" stroke-width="3"/></svg>`; b.onclick = () => don(y); k.append(b); }); et.append(k); kamDug = k; }
     boyut();
-    return { yer, kisiler, isaret, oynat, boyut, kalite() { golgeKur(); boyut(); kirli = true; }, altBosluk, calis, kapat, don, kamera: id => { odak = id; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
+    return { yer, kisiler, isaret, oynat, boyut, kalite() { golgeKur(); boyut(); kirli = true; }, altBosluk, calis, kapat, don, genel: ac => { if (ac) { serbest = true; uz = 34; bak.set(kutu.x + kutu.z / 2, 0.5, kutu.y + kutu.w / 2); } else { serbest = false; uz = 17; } kirli = true; }, kamera: id => { odak = id; serbest = false; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
       ekran: id => { const p = kisi.get(id); if (!p || p.goz <= 0.5) return null; const r = tuval.getBoundingClientRect(); V.set(p.g.position.x, p.M.boy * 0.9, p.g.position.z).project(K); return [r.left + (V.x + 1) / 2 * r.width, r.top + (1 - V.y) / 2 * r.height]; },
       deneme: { kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, vurgu: () => vurgu, sifa: () => ({ acik: sfAg.visible, kisi: sifa.length, tane: sfP.filter((y, i) => i % 3 === 1 && y > 0).length }), yon: () => yaw, cizer: G, goz: K, sahne: S } };
   }
