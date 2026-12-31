@@ -6,6 +6,8 @@
 
 web
 
+**Yalnızca bilgisayar (2026-12-31, sahibinin kararı).** Bu artık bir oyun: çok penceresi var, telefona sığdırılmaz. Sıra: bilgisayardaki site → Steam uygulaması → ondan sonra belki telefon / tablet için ayrı bir uygulama. Yeni ekranlar 1280×720 ve üstü için tasarlanır, 1024 px genişlikteki pencerede bozulmaz; 1280×800 (Steam Deck) ve kolla oynanabilirlik unutulmaz. Eski dar ekran stilleri durur ama geliştirilmez ve denenmez.
+
 ## Users
 
 - **Şimdi:** sahibi ve arkadaş grubu. Haftalık D&D 2024 oturumlarını bu siteyle, çevrim içi bir masada oynuyorlar.
@@ -35,7 +37,7 @@ Yayılma planı: önce arkadaş grubu, sonra Reddit ve LinkedIn'de paylaşım.
 
 ## Operating Context
 
-- **Oturum sırasında:** oyuncular kendi tarayıcılarında (çoğu bilgisayar, bazısı telefon); DM de kendi tarayıcısında masayı açık tutar. DM'in sekmesi kapanınca masa kapanır, oyuncular DM dönünce kendiliğinden geri bağlanır.
+- **Oturum sırasında:** oyuncular kendi tarayıcılarında (bilgisayarda; telefon desteklenmez); DM de kendi tarayıcısında masayı açık tutar. DM'in sekmesi kapanınca masa kapanır, oyuncular DM dönünce kendiliğinden geri bağlanır.
 - **Yayında:** DM'in ekranı seyirciye gösterilebilir; bu ekranda arayüzün az yer kaplaması ve zar sonuçlarının okunur olması önemli.
 - **Oturum dışında:** oyuncu karakterini doldurur, birden çok karakter tutar, dosyaya dışa ve içe aktarır.
 
@@ -84,5 +86,5 @@ Yayılma planı: önce arkadaş grubu, sonra Reddit ve LinkedIn'de paylaşım.
 ## Accessibility & Inclusion
 
 - "Hareket azaltma" ayarı açıkken zar animasyonu atlanır, sonuç doğrudan gösterilir.
-- Hedef: metin zıtlığı en az 4,5:1, dokunma hedefleri en az 44 px (2026-10-17 kritiğinde bunların altında kalan yerler bulundu).
+- Hedef: metin zıtlığı en az 4,5:1, tıklama hedefleri en az 32 px, ana düğmeler 44 px (2026-10-17 kritiğinde bunların altında kalan yerler bulundu).
 - Kitle zamanla çok dilli olacak; metinler koda gömülü kalmamalı (açık karar, bkz. Dil).

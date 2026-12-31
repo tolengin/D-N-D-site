@@ -103,7 +103,7 @@ try {
     await J(kahraman('Wizard')); await J(`(()=>{const c=DT.ownChar();c.name='Bartholomeus Demirpençe';c.species='Dragonborn';c.background='Soldier';c.spellAbility='int';c.hp.max=128;c.hp.cur=101;c.conds=['poisoned','prone'];c.slots.forEach((s,i)=>{s.t=i<5?4:0});for(const [n,l] of [['Fire Bolt',0],['Magic Missile',1],['Alarm',1],['Misty Step',2],['Büyükannemdenkalmaçokuzunadlıbirbüyüdenemesi',3]])c.spells.push({lvl:l,name:n,cast:'1 action',range:'60 ft',prep:true,c:true,r:false,m:false,note:''});c.items.push({name:'Büyükannemdenkalmaçokuzunadlıbireşyadenemesi',qty:12,wt:3});c.features='uzunkelime'.repeat(14);c.feats.push({name:'Alert (Tetikte)',desc:'İnisiyatifine yetkinlik bonusun eklenir.'});c.backstory='Dağda büyüdüm. '.repeat(20);c.notes='Hancıya borcum var. '.repeat(12);DT.save();DT.setMode('table')})()`); await uyu(800); await tus('k', 'KeyK'); await uyu(400);
     await J(`(()=>{const c=DT.ownChar();c.xp=999999;DT.LV.geri={id:c.id,json:JSON.stringify(c),l:c.level};DT.save()})()`);   // Hikâye'de iki seviye düğmesi birden görünsün
     await J(`KARAKTER.hizli=true;const _m=Element.prototype.animate;Element.prototype.animate=function(k,o){return _m.call(this,k,{duration:1})}`);
-    for (const [w, g] of [[1920, 1080], [1366, 768], [1280, 720], [1280, 610], [1024, 768], [768, 1024], [390, 844], [360, 640], [844, 390]]) {
+    for (const [w, g] of [[1920, 1080], [1366, 768], [1280, 720], [1280, 610], [1024, 768]]) {
       await boy(w, g); await uyu(200);
       for (const k of ['savas', 'buyu', 'envanter', 'ozellik', 'hikaye', 'not']) {
         await J(`KARAKTER.bolAc('${k}')`); await uyu(110); const olc = () => J(`(()=>{const k=${df('.kg')},gor=e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('details:not([open])>:not(summary)')&&!e.closest('.kg-cev')},l=[...k.querySelectorAll('button,input,select,textarea,b,strong,small,h2,h3,p,span')].filter(gor),h=[];
@@ -183,7 +183,7 @@ try {
     await J(`(()=>{const c=DT.addChar(DT.blankChar());DT.switchChar(c.id)})()`); await ts('k'); await uyu(200); ok('eski zar yazılmaz', !/\d/.test(await yz('.kg-not')), await yz('.kg-not')); ok('boş karakter: ne yapacağını söyler', (await yz('.kg-kim')).includes('Karakterini oluştur'), await yz('.kg-kim')); await foto('kagit-bos'); await tikla('[data-ke=olustur]'); await uyu(400); ok('oluşturma açılır', await J(`!KARAKTER.acik()&&!document.querySelector('#olusturKat').hidden&&DT.mode==='olustur'`));
   // Ekran boyları: taşma, üst üste binme, yazı boyu
     await J(kahraman('Fighter')); await J(`(()=>{const c=DT.ownChar();c.name='Bartholomeus Demirpençe Karanlıkorman';c.species='Dragonborn';c.background='Entertainer';c.xp=99999;c.hp.max=128;c.skills.animalHandling=2;DT.save();DT.setMode('table')})()`); await uyu(300); await ts('k');
-    for (const [w, g] of [[1920, 1080], [2560, 1440], [3440, 1440], [1600, 900], [1366, 768], [1280, 720], [1200, 700], [1366, 640], [1280, 610], [1024, 768], [960, 1000], [768, 1024], [390, 844], [360, 640], [844, 390]]) {
+    for (const [w, g] of [[1920, 1080], [2560, 1440], [3440, 1440], [1600, 900], [1366, 768], [1280, 720], [1200, 700], [1366, 640], [1280, 610], [1024, 768], [960, 1000]]) {
       await boy(w, g); await uyu(300);
       for (const s of ['a', 'b']) {
         if (await J(`getComputedStyle(${df('.kg-sk')}).display!=='none'`)) await J(`${df(`.kg-sk [data-k=${s}]`)}.click()`); else if (s === 'b') continue; await uyu(60);
@@ -263,7 +263,7 @@ try {
     const OLY = `(()=>{const p=${m('#yetPen')},r=p.getBoundingClientRect(),d=[],B=[...p.querySelectorAll('button,input')];if(r.left<-1||r.right>innerWidth+1)d.push('yandan taşıyor '+[r.left,r.right]);if(p.scrollWidth>p.clientWidth+1)d.push('içi yana taşıyor');const ust=document.querySelector('.tv-me').getBoundingClientRect();if(ust.top<-1)d.push('üstten taşıyor '+ust.top);if(r.height<110)d.push('çok kısa '+r.height);
       for(const b of B){b.scrollIntoView({block:'nearest'});const q=b.getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(!e||!(b===e||b.contains(e)))d.push('örtülü: '+(b.getAttribute('aria-label')||b.innerText)+' <- '+(e&&(e.className||e.id)));for(const x of b.querySelectorAll('*'))if((x.innerText||'').trim()&&x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).display!=='inline'&&getComputedStyle(x).display!=='contents')d.push('yazı taşıyor: '+x.innerText)}
       p.scrollTop=0;return{d:d.slice(0,6),kay:p.scrollHeight>p.clientHeight+1,h:Math.round(r.height),yazi:Math.round(Math.min(...[...p.querySelectorAll('span,b,small,p,button,h3')].filter(e=>e.innerText).map(e=>parseFloat(getComputedStyle(e).fontSize)*(e.currentCSSZoom||1)))*10)/10}})()`;
-    if (PARCA === 'yetboy') for (const [w, h] of [[1280, 560], [1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [2560, 1440], [1024, 768], [768, 1024], [390, 844], [360, 640], [844, 390]]) {
+    if (PARCA === 'yetboy') for (const [w, h] of [[1280, 560], [1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [2560, 1440], [1024, 768]]) {
       await boy(w, h); await uyu(500); if (await acik()) await J(`DT.ACTIONS['yet-kapat']()`); await J(`DT.ACTIONS['yet-ac']()`); await uyu(400);
       const a = await J(OLY); ok(`${w}x${h} liste`, a.d?.length === 0, a); if (process.env.KAR_OLC) console.log(w, h, JSON.stringify(a)); if (FOTO && [1280, 1366, 1920, 390, 844].includes(w)) await foto(`yet-${w}x${h}`);
       await kutu('yalan'); const b2 = await J(OLY); ok(`${w}x${h} sonuç`, b2.d?.length === 0, b2);
@@ -271,7 +271,7 @@ try {
   }
   if (PARCA === 'boy') {
     await J(kahraman('Fighter')); await J(`DT.ownChar().slots[0]={t:4,u:1};DT.ownChar().slots[1]={t:2,u:0};DT.setMode('table');DT.tv.recent.push({who:'Elif',label:'Arcana',total:'17',ts:1,flag:'',seat:''},{who:'Kerem',label:'Stealth (gizlenme)',total:'21',ts:2,flag:'',seat:''},{mine:true,who:'Ben',label:'Athletics',total:'14',ts:3,flag:'',seat:''})`);
-    for (const [w, h] of [[1200, 700], [1280, 720], [1280, 560], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [2560, 1440], [1024, 768], [768, 1024], [390, 844], [360, 640], [844, 390]]) {
+    for (const [w, h] of [[1200, 700], [1280, 720], [1280, 560], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [2560, 1440], [1024, 768]]) {
       await boy(w, h); await uyu(400); await J(`if(KARAKTER.acik())KARAKTER.kapat();DT.ACTIONS.karakter()`); await bekle3(); await uyu(300);
       for (const s of ['ben', 'canta', 'hak', 'defter']) {
         if (!await J(`!!${df('#keS-' + s)}`)) continue; await J(`KARAKTER.sekmeAc('${s}')`); await uyu(250);
@@ -316,7 +316,7 @@ try {
   }
   if (PARCA === 'svboy') {
     await J(`DT.setMode('table')`);
-    for (const [w, g] of [[1200, 700], [1280, 720], [1280, 560], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [2560, 1440], [1024, 768], [768, 1024], [390, 844], [360, 640], [844, 390]]) {
+    for (const [w, g] of [[1200, 700], [1280, 720], [1280, 560], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [2560, 1440], [1024, 768]]) {
       const kur = async () => { await J(`if(KARAKTER.acik())KARAKTER.kapat();0`); await J(kahraman('Fighter')); await J(`DT.ownChar().xp=999999;DT.save();DT.ACTIONS.karakter()`); await uyu(150); };
       await boy(w, g); await uyu(300); await kur('Fighter', 3); await uyu(200); const o1 = await J(OLC); ok(`${w}x${g} çanta, düğmeli`, o1.d?.length === 0 && await J(`[...document.querySelectorAll('#karakterKat .atla')].some(e=>e.offsetParent)`), o1);
       await J(`DT.lvAc()`); await uyu(250); const alt = await J(`document.querySelector('.ke').classList.contains('dar')`) ? '.ke-lv .ke-alti' : '.ke-alti'; await J(`${df(alt + ' [data-k=str][data-n="1"]')}.scrollIntoView({block:'center'})`); await tikla(alt + ' [data-k=str][data-n="1"]'); for (const son of [0, 1]) { await J(`(()=>{const e=${df('.lv-govde')};e.scrollTop=${son}?1e5:0})()`); await uyu(60); const o = await J(OLC); ok(`${w}x${g} seviye ${son ? 'alt' : 'üst'}`, o.d?.length === 0 && o.kucuk.length === 0 && await J(`(()=>{const e=${df('.lv-govde')};return e.scrollWidth<=e.clientWidth+1&&e.clientHeight>110})()`), o); if ([1280, 1024, 390, 844, 2560, 768, 1920].includes(w)) await foto(`svb-${w}x${g}-${son}`); }
@@ -398,7 +398,7 @@ try {
       for(let i=0;i<kt.length;i++)for(let j=i+1;j<kt.length;j++){const[a,p]=kt[i],[b,q]=kt[j];if(!a.startsWith('.cb')&&!b.startsWith('.cb'))continue;const x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>3&&y>3)d.push(a+' x '+b+' '+Math.round(x)+','+Math.round(y))}}
     const t=r(k).top;return{d:[...new Set(d)].slice(0,9),kucuk:kucuk.slice(0,6),mb:document.querySelector('.tv-wrap').style.getPropertyValue('--mb')}})()`;   // çubukta taşan, örtülen, üst üste binen, küçük yazılar
   if (PARCA.startsWith('cbboy')) {
-    for (const [w, h] of PARCA === 'cbboy' ? [[1280, 560], [1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]] : [[2560, 1080], [1024, 768], [768, 1024], [390, 844], [360, 640], [844, 390]]) {
+    for (const [w, h] of PARCA === 'cbboy' ? [[1280, 560], [1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]] : [[2560, 1080], [1024, 768]]) {
       await boy(w, h); await uyu(250); await J(savasta.replace(/sira:\{aktif.*\]\},savas:'katil'/,"sira:null,savas:''")); await kurCb('Wizard', 5, BUYUCU + ";c.portrait='masa/karakter/buyucu-1.webp';c.kons='Web'"); await uyu(150);
       const bak = async ad => { await J(`document.querySelector('#toast').style.display='none';document.querySelector('#tvMe .cb-sira').scrollLeft=0`); const a = await J(OLB); ok(`${w}x${h} ${ad}`, a.d?.length === 0 && a.kucuk.length === 0, a); if (FOTO && ([1366, 1920, 768, 390, 844].includes(w))) await foto(`cbb-${w}x${h}-${ad}`); };
       await bak('han'); await J(`DT.ACTIONS['cb-ust']()`); await uyu(60); await bak('saldir'); await J(`DT.ACTIONS['cb-ust']()`);

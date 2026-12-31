@@ -76,7 +76,7 @@ try {
   // ── Ekran boyları ──
   if (PARCA === 'boy') {
   await J(`{const c=DT.ownChar();c.name='Tibo';c.cls='Fighter';DT.setMode('table');const d=c.defter;["Kervansaray'a vardım. Masada Elif ve Kerem oturuyordu.",'Hancı bir iş verdi: eski sarnıçtan sesler geliyor.','Kerem bir şey saklıyor. Gözüm üstünde olsun.','Sarnıcın kapısı kuzeydeki kuyunun altında.'].forEach(m=>DEFTER.yaz(d,1,m));DEFTER.oto(d,1,'i-d20','Doğal 20! Longsword: 26.',{on:true});d.g[0].y='Kervansaray';d.g[0].z=14;d.g[0].k=1;for(let i=3;i<=12;i++)DEFTER.yaz(d,i,'Gün '+i);DEFTER.gorunur(d,d.g[0].l[2].id,'dm');DEFTER.gorunur(d,d.g[0].l[3].id,'masa');DT.ownChar().gun=11}`);
-  for (const [w, h] of [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [1280, 560], [1024, 768], [768, 1024], [390, 844], [360, 640], [844, 390]]) {
+  for (const [w, h] of [[1280, 720], [1280, 800], [1366, 768], [1600, 900], [1920, 1080], [2560, 1080], [1280, 560], [1024, 768]]) {
     await boy(w, h); await uyu(500); await J(`if(KARAKTER.acik())KARAKTER.kapat();DT.ACTIONS.defter()`); for (let i = 0; i < 4 && !await J(`!!${df('.df-ayrac [data-n="1"]:not(.ok)')}`); i++) await bas('.df-ayrac button'); await bas('.df-ayrac [data-n="1"]:not(.ok)'); await uyu(900); await bas('li:nth-child(3) .df-kil'); await uyu(100);
     ok(`${w}x${h}: 5 satır, seçenekler açık`, await J(`document.querySelectorAll('#karakterKat ol>li').length===5&&!!${df('.df-sec')}&&document.querySelectorAll('.df-ayrac button').length===8`));
     const o = await J(`(()=>{const k=document.querySelector('#karakterKat .ke-pn'),r=e=>e.getBoundingClientRect(),d=[];

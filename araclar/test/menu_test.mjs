@@ -54,7 +54,7 @@ try {
   await git(URL_); await J('localStorage.clear();sessionStorage.clear()'); await C('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   // Küçültülmüş tarayıcı pencereleri de var (kullanıcı Opera'da kupayı ve kitabı göremiyordu, 2026-12-30)
   await git(URL_); await bekle(buguda); await tik(1500, 850); await uyu(600);
-  for (const [w, h] of [[1366, 768], [1860, 940], [1280, 560], [1000, 430], [2560, 1080], [1250, 900], [1024, 768], [1000, 820], [900, 950], [640, 620], [390, 844]].filter((_, i) => i % 2 === (PARCA === 'boy1' ? 0 : 1))) {
+  for (const [w, h] of [[1366, 768], [1860, 940], [1280, 800], [1280, 560], [1000, 430], [2560, 1080], [1250, 900], [1024, 768], [1000, 820], [900, 950]].filter((_, i) => i % 2 === (PARCA === 'boy1' ? 0 : 1))) {
     await boy(w, h); await uyu(350);
     const g = await J(`(()=>{const r=document.querySelector('.mn-sahne').getBoundingClientRect(),X=x=>r.left+x*r.width,Y=y=>r.top+y*r.height;const alt=innerWidth/innerHeight<=1.25?Math.max(innerHeight-390,innerWidth*.43)+2:innerHeight+1;return{esik:r.bottom<=alt,kupa:X(.5)>=0&&Y(.94)<=innerHeight,kitap:X(.83)<=innerWidth&&Y(.95)<=innerHeight,tepe:Math.abs(document.querySelector('.mn-sahne img').getBoundingClientRect().top)<1.5,mum:X(.965)<=innerWidth,bosluk:r.left/r.width<.76}})()`);
     const mumsuz = w / h > 1.25 && w / h < 1.5; ok(`${w}x${h}: kupa, kitap${mumsuz ? '' : ', mum'} ve pencere bütün görünür`, g.esik && g.kupa && g.kitap && g.tepe && g.bosluk && (g.mum || mumsuz), g);
