@@ -41,14 +41,12 @@ button.sa-gor{cursor:pointer}button.sa-gor:is(:hover,[aria-expanded="true"]){bac
 @container (max-width:38rem){.ay{grid-template-columns:minmax(0,1fr);gap:1.1rem}.ay-sol{gap:.9rem}.ay-sol>div{display:flex;flex-wrap:wrap;gap:.1rem 1.4rem}.ay-sol [role=tab]{font-size:1.2rem}.ay-git{order:2;padding-top:.5rem}.ay-sag>.kapali{display:none}}
 @media (pointer:coarse){.ay-sol button{min-height:44px}.ses-ic{width:44px;height:44px}}
 /* Dik telefonda sayfa kayar: menü ekrana sabit, alttan açılan bir sayfa olur ve çubuğu da örter */
-@media (max-width:640px) and (orientation:portrait){.duzen-pop:not(.gor-pop){position:fixed;z-index:40;left:.5rem;right:.5rem;bottom:.5rem!important;translate:none;width:auto;max-width:none;padding:1rem 1.1rem 1.2rem}.duzen-pop header p{display:none}}
+@media (max-width:640px) and (orientation:portrait){.duzen-pop{position:fixed;z-index:40;left:.5rem;right:.5rem;bottom:.5rem!important;translate:none;width:auto;max-width:none;padding:1rem 1.1rem 1.2rem}.duzen-pop header p{display:none}}
 /* Durum şeridi: bağlantı yokken */
 .tv-on .tablebar{padding:.55rem .9rem;border:0;border-radius:0;background:rgba(11,18,14,.96);color:#e9edf1;font:600 15px/1.35 var(--font-ui)}.tv-on .tablebar[data-s=wait]{box-shadow:inset 3px 0 #e9bd7c}.tv-on .tablebar[data-s=err]{box-shadow:inset 3px 0 #e0705f}
 .pn section{display:grid;gap:1.6rem}.pn section>div>p{margin:.6rem 0 0;color:var(--tas);text-wrap:pretty}
 .hud-dug{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.pn .hud-dug .btn{padding-inline:.3rem}.pn .ses-sur{margin:0 0 .6rem;--accent:var(--mum)}
 .duzen-sec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--cizgi);cursor:pointer}.duzen-sec>span{font-weight:600;color:var(--ak)}.duzen-sec small{grid-column:1;font-size:.95rem;color:var(--tas)}.duzen-sec .db-an{grid-area:1/2/3/3;--mum:#e9bd7c}.duzen-sec+.btn{margin-top:1rem}
-/* Telefonda "Görünüm" */
-.gor-pop{left:auto;right:8px;bottom:auto;translate:none;width:15rem;padding:.8rem 0}.gor-pop h3{padding:0 1rem}.pn.gor-pop .btn{justify-content:flex-start;width:100%;min-height:44px;background:none}.pn.gor-pop .btn:hover{background:var(--orman)}.pn.gor-pop .btn[aria-pressed="true"]{background:var(--mum)}
 
 /* ── Sağ sütundaki camlar ve sahne panosu: aynı renkler, çerçevesiz ── */
 .tv-wrap :is(.tv-mz,.sa-pano,.tv-log,.tv-dus){--gumus:#cdd6e0;--lead:transparent;--surface:transparent;--surface-2:rgba(205,214,224,.09);--bar:transparent;--field:rgba(205,214,224,.09);--line:rgba(205,214,224,.18);--text:#e9edf1;--muted:#b9b1a4;--accent:#e9bd7c;--on-accent:#1b1206;--lit:#14301f;border:0;box-shadow:none;background:rgba(11,18,14,.92);color:var(--text)}

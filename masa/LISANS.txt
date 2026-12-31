@@ -20,7 +20,7 @@ cizim/ (*.svg)
   Degisiklik: siyah zeminleri kaldirildi, sitede renklendiriliyor.
 
 cubuk/ (*.webp)
-  Ne icin : Cubuktaki silah, zar, canta ve mum resimleri (2026-12-30)
+  Ne icin : Cubuktaki silah, zar, canta, mum, harita ve tezgah resimleri (2026-12-30, 31)
   Kaynak  : bize ait (kendi modellerimizin Blender resimleri)
 
 dm-iskelet.glb, dm-iskelet.js

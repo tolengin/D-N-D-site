@@ -38,7 +38,7 @@
 .cb-es b{font:600 1.45rem/1 var(--font-display);color:var(--ak);margin-top:.15rem;white-space:nowrap}.cb-es span{font-size:max(.88rem,11.6px/var(--mek,1));font-weight:600;line-height:1.15;min-height:2.3em;overflow-wrap:break-word;max-width:100%}.cb-es kbd{position:absolute;left:.1rem;top:.1rem;z-index:1}
 .cb .cb-es:hover,.cb .cb-es.ac{color:var(--mum)}.cb-es:hover img,.cb-es.ac img{scale:1.13;filter:drop-shadow(0 .35rem .35rem rgba(0,0,0,.65)) brightness(1.18)}
 .cb .cb-es.bitti{color:#98a098}.cb-es.bitti img{filter:grayscale(1) brightness(.5)}.cb-es.bitti b{color:#a3aaa4}
-.cb .cb-tr .cb-es{width:6.9rem}.cb-tr .cb-es img{width:4.6rem;height:4.6rem}.cb-tr .cb-es span{font:600 1.12rem/1.2 var(--font-display);min-height:0}
+.cb .cb-ns.isik span{background:var(--mum);color:#1b1206;padding:0 .5rem}.cb .cb-tr .cb-es{width:var(--est,6.9rem)}.cb-tr .cb-es img{width:4.6rem;height:4.6rem}.cb-tr .cb-es span{font:600 1.12rem/1.2 var(--font-display);min-height:0}
 .cb-yuv{display:flex;gap:1.1rem;font-size:.9rem;color:var(--tas);white-space:nowrap}.cb-al{display:inline-flex;gap:.12rem;vertical-align:-.15rem}.cb-al svg{width:.72rem;height:1.1rem}.cb-al .s{opacity:.3;filter:grayscale(1)}
 .cb-ust{display:flex;flex-wrap:wrap;justify-content:center;max-width:44rem;padding:.5rem 1rem .3rem;background:rgba(11,18,14,.92);animation:cbCik .25s var(--akis)}
 @keyframes cbCik{from{translate:0 .8rem;opacity:0}}
@@ -93,7 +93,7 @@
 #fisYaz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;margin:0}#fisIn{min-width:0;padding:.55rem .75rem;background:rgba(205,214,224,.1);border:0;border-bottom:1px solid var(--tas);border-radius:0;color:var(--ak);font:1.05rem/1.4 var(--font-ui)}#fisIn::placeholder{color:var(--tas);opacity:1}.fis #fisYaz button{padding:0 1.1rem;background:var(--mum);color:#1b1206}.fis #fisYaz button:hover{background:#f3cf98}.fis #fisYaz button:disabled,#fisIn:disabled{opacity:.6;cursor:not-allowed}
 .fis-say{min-width:1.5em;padding:0 .35em;background:#e9bd7c;color:#1b1206;font-size:.85em;text-align:center}
 /* Masadaki öbür parçalar çubuğun üstünde kalır */
-.tv-wrap.has-me .tv-zoom{bottom:calc((var(--mbs,0px) + 12px)/var(--hud,1))}.tv-wrap.has-me .tv-ust{top:calc((100% - var(--mbs,0px))/2)}
+.tv-wrap.has-me .tv-zoom{bottom:calc((var(--mbs,0px) + 12px)/var(--hud,1))}
 @media not ((max-width:640px) and (orientation:portrait)){.tv-wrap.has-me .tv-sag{max-height:calc(100% - 24px - var(--mb,0px)/var(--hud,1))}.tv-wrap.has-me .cam.varsayilan{bottom:calc((var(--mbs,0px) + 12px)/var(--hud,1))}.tv-wrap.has-me .cam.varsayilan.kapali{width:max-content;min-width:0}.tv-wrap.has-me .cam.varsayilan.kapali h2{padding-right:3.4em}}
 body.tv-on:not(.kagit-ustte):has(.tv-wrap.has-me) :is(.fab,.hedef-chip){display:none}
 /* Dar ekran: dik tablet, telefon. Üstte resim, ad ve ekranlar; altında yetenekler; en altta eşyalar */

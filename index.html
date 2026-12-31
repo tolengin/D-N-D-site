@@ -474,7 +474,6 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .sec-pop button small{color:var(--muted);font-weight:500}
 .sec-pop button:is(:hover,.on){background:var(--lit)}
 .sec-pop button[aria-selected="true"]{color:var(--accent)}
-/* Görünüm menüsü (2026-11-12): araç şeridindeki "Görünüm" düğmesinin sağında; Düzen kutusunun kalıbı */
 /* Büyü seçme penceresi ve kağıttaki büyü satırları (2026-11-12, BÖLÜM 8e). Pencere katalog penceresinin kalıbını kullanır. */
 .by-say{display:flex;flex-wrap:wrap;gap:6px}
 .by-say>span{display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px;border:1px solid var(--line);background:var(--surface-2);font:600 13px var(--font-ui);color:var(--muted)}
@@ -828,7 +827,6 @@ body:has(#katModal:not([hidden])) .tk-kartlar{left:auto;right:20px;bottom:96px;w
 .pz-ad input{width:150px;padding:5px 8px}
 .kat-box .modal-act{flex-wrap:wrap}
 #katAlt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-#tvPazar.pz-acik .ic{color:var(--good)}
 @media (max-width:560px){.pz-dm{flex-wrap:wrap;justify-content:flex-end}}
 .ol-bec{display:grid;gap:8px;margin-top:18px}
 .ol-bec .chip:hover{border-color:var(--accent)}
@@ -869,8 +867,8 @@ body:has(#katModal:not([hidden])) .tk-kartlar{left:auto;right:20px;bottom:96px;w
   body.kagit-ustte .kagit-ust.kagit-ust{flex-wrap:wrap}
   body .kagit-ust .ku-ad{flex:1 1 100%}                                  /* telefonda ad kendi satırında, düğmeler altında */
   body .kagit-ust .ku-sag{flex:1;justify-content:flex-end}
-  body :is(.tv-ust,.tv-zoom,.hr-zoom) .btn{--h:34px}                          /* sahnenin köşesindeki düğmeler de küçük: sahne daha az örtülür */
-  body :is(.tv-ust,.tv-zoom,.hr-zoom) .btn .ic{width:16px;height:16px}
+  body :is(.tv-zoom,.hr-zoom) .btn{--h:34px}                          /* sahnenin köşesindeki düğmeler de küçük: sahne daha az örtülür */
+  body :is(.tv-zoom,.hr-zoom) .btn .ic{width:16px;height:16px}
 
   .ac{width:76px;height:84px}
   .ac input{font-size:30px}
@@ -992,26 +990,23 @@ body.kagit-ustte #tableView .tv-wrap{filter:blur(7px) brightness(.45) saturate(.
 .tv-stage.tav :is(.tv-chairw,.tv-figw){z-index:4;filter:drop-shadow(0 .15cqw .25cqw rgba(0,0,0,.45))}
 .tv-stage.tav .tv-seat.back :is(.tv-chairw,.tv-figw){z-index:2}
 .tv-stage.fig3d :is(.tv-chairw,.tv-figw,.tav-masa){display:none}      /* karakter modeli geldi: figürler ve sandalyeler 3D'de çizilir (tavBuyucu) */
-/* Araç şeridi (2026-10-21, vitray): sahnenin solunda (POV paneli açıksa onun sağında) dik bir kurşun şerit; içinde yalnız
-   ikonlu kare camlar. Adları üstlerine gelince (title) ve ekran okuyucuda (görünmez yazı) okunur. Yakınlaştırma sol altta. */
-.tv-ust{position:absolute;z-index:9;left:calc(var(--povw) / var(--hud,1) + 12px);top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:var(--lw);
-  padding:var(--lw);background:var(--lead);box-shadow:var(--shadow)}
-.tv-arac{display:flex;flex-direction:column;gap:var(--lw)}
+/* Yakınlaştırma düğmeleri: yalnızca dokunmatikte (farede tekerlek var). Eski araç şeridi 2026-12-31'de kalktı: bakışlar Ayarlar'da, Harita ve Pazar çubukta */
 /* Arayüz gizli (2026-10-27): masa ekranında yalnızca han ve geri getirme düğmesi kalır */
 body.hud-yok :is(.tv-zoom,.tv-me,.tv-saat,.tv-son,.tv-sag,.tv-camlar,.tv-sira,.tv-tag,.tv-center,.fab,#toast){display:none!important}
 body.hud-yok .tv-wrap:not(.pov-tek) .tv-pov{display:none!important}        /* Yalnız POV'da sahne POV'un kendisidir: kalır */
-body.hud-yok .tv-ust>:not(.tv-arac),body.hud-yok .tv-arac>:not(#tvHud){display:none!important}
-body.hud-yok .tv-ust{opacity:.55;transition:opacity .2s}
-body.hud-yok .tv-ust:hover,body.hud-yok .tv-ust:focus-within{opacity:1}
-#tvHud[aria-pressed="true"]{background:var(--lit);border-color:var(--accent)}
-.tv-arac[hidden],.tv-zoom[hidden]{display:none}
-:is(.tv-ust,.tv-zoom,.hr-zoom) .btn{--h:44px;width:var(--h);padding:0;border:0;background:var(--surface);color:var(--muted)}
-:is(.tv-ust,.tv-zoom,.hr-zoom) .btn .ic{width:20px;height:20px}
-:is(.tv-ust,.tv-zoom,.hr-zoom) .btn:hover{background:var(--lit);color:var(--text)}
-:is(.tv-ust,.tv-zoom) .btn:is([aria-pressed="true"],[aria-expanded="true"]){background:var(--lit);color:var(--text)}
-:is(.tv-ust,.tv-zoom) .btn[aria-pressed="true"] .ic{color:color-mix(in srgb,var(--accent) 55%,#fff)}
-.tv-ust .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}   /* yazı yalnızca ekran okuyucu için */
+body:not(.hud-yok) .hud-geri{display:none}
+.hud-geri{position:absolute;z-index:9;right:12px;bottom:12px;min-height:44px;padding:.5rem 1rem;border:0;background:rgba(11,18,14,.82);color:#cdd6e0;font:600 15px/1.3 var(--font-ui);cursor:pointer;opacity:.7;transition:opacity .2s,color .2s}
+.hud-geri:is(:hover,:focus-visible){opacity:1;color:#e9bd7c}
+.hud-geri kbd{margin-left:.5rem;font:inherit;color:#b9b1a4}
+@media (pointer:coarse){.hud-geri kbd{display:none}}
+.tv-zoom[hidden]{display:none}
+:is(.tv-zoom,.hr-zoom) .btn{--h:44px;width:var(--h);padding:0;border:0;background:var(--surface);color:var(--muted)}
+:is(.tv-zoom,.hr-zoom) .btn .ic{width:20px;height:20px}
+:is(.tv-zoom,.hr-zoom) .btn:hover{background:var(--lit);color:var(--text)}
+.tv-zoom .btn:is([aria-pressed="true"],[aria-expanded="true"]){background:var(--lit);color:var(--text)}
+.tv-zoom .btn[aria-pressed="true"] .ic{color:color-mix(in srgb,var(--accent) 55%,#fff)}
 .tv-zoom{position:absolute;z-index:9;left:calc(var(--povw) / var(--hud,1) + 12px);bottom:16px;display:flex;flex-direction:column;gap:var(--lw);padding:var(--lw);background:var(--lead)}
+@media (pointer:fine){.tv-zoom{display:none}}
 /* POV paneli yalnızca 3D taverna açıkken ve "POV" düğmesi basılıyken görünür (.pov-on); uzaklaşıp yakınlaşınca kendiliğinden kapanmaz */
 .tv-wrap:not(.pov-on) .tv-pov{display:none}
 
@@ -1211,15 +1206,15 @@ body.role-dm .tv-seat:not(.dm) .tv-tag{cursor:pointer}
 /* Solma (2026-10-30): dokunulmayan cam ve araç şeridi 12 sn sonra %20'ye iner; üstüne gelince, içinde yazarken ya da
    başına bir şey gelince (yeni atış, mesaj) geri gelir. Düzen kutusundan kapatılır. Telefonda yok. */
 @media (hover:hover){
-  :is(.cam,.tv-ust,.tv-zoom){transition:opacity .25s}
-  :is(.cam,.tv-ust,.tv-zoom).uyku{opacity:.2;transition:opacity .9s}
+  :is(.cam,.tv-zoom){transition:opacity .25s}
+  :is(.cam,.tv-zoom).uyku{opacity:.2;transition:opacity .9s}
 }
 /* Arayüz boyutu (2026-11-26, kullanıcı: "bütün HUD bana büyük; direkt küçültmeyelim, isteyen küçültsün"): Ayarlar'daki sürgü
    --hud'u değiştirir (0,6–1,3; varsayılan 1, yani eskisi gibi). Masanın arayüz parçaları zoom'la birlikte küçülür ya da büyür:
    zoom, birimle (--u) ölçülenleri de pikselle ölçülenleri de aynı oranda değiştirir (Edge'de ölçüldü); yüzdeyle verilen yerler
    kaymaz, pikselle verilenler küçülür. Bu yüzden POV paneline (--povw) ve koltuğa (--px, --py) göre verilen yerler --hud'a bölünür.
    Kendi camın zaten zoom'lu (--mek: tvLayout --hud'u da katar). Ayarlar kutusunun kendisi küçülmez: sürgü elin altında kaymasın. */
-:is(.tv-sag,.tv-camlar>.cam,.tv-ust,.tv-zoom,.tv-konus,.tv-sira,.tv-tag){zoom:var(--hud,1)}
+:is(.tv-sag,.tv-camlar>.cam,.tv-zoom,.tv-konus,.tv-sira,.tv-tag){zoom:var(--hud,1)}
 body.tv-on:not(.kagit-ustte) :is(.fab,.tray,.hedef-chip,.hasar-bekle){zoom:var(--hud,1)}
 .tv-sag>*{pointer-events:auto}
 /* Büyütme tutamağı (madde 11): POV panelinin sağ alt, sağ sütunun sol alt köşesinde; sürükleyince büyür ya da küçülür */
@@ -1548,8 +1543,8 @@ button.sv-kisi:focus-visible .sv-kart{outline:2px solid var(--accent);outline-of
 .hr-bas h2{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:18px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr-bas h2 small{margin-left:8px;font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--muted)}
 .hr-dugmeler{display:flex;align-items:center;gap:4px;flex:none}
-:is(.hr-dugmeler .btn.on,#tvHarita.ping){background:var(--accent);color:var(--on-accent)}
-:is(.hr-dugmeler .btn.on,#tvHarita.ping) .ic{color:var(--on-accent);stroke:var(--on-accent)}
+.hr-dugmeler .btn.on{background:var(--accent);color:var(--on-accent)}
+.hr-dugmeler .btn.on .ic{color:var(--on-accent);stroke:var(--on-accent)}
 .hr-cep{display:flex;align-items:center;gap:8px;flex:none;font-size:12px;font-weight:700;color:var(--muted)}
 .hr-govde{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;background:#110c09;touch-action:none}
 .hr-sahne{position:absolute;left:0;top:0}                              /* yeri ve boyu hrSigdir'den (yakınlık + kayma) */
@@ -1662,9 +1657,7 @@ body.tv-full #tableView{height:100dvh}
   /* Büyütülen tablo, masanın merkezi (64,6 ; 27,9 birim) sahnenin ortasına gelecek şekilde kaydırılır */
   .tv-scene{left:calc(50% - var(--z) * 64.6%);top:calc(41.667cqw - var(--z) * 27.9cqw)}
   .mc-esya{grid-template-columns:minmax(0,1fr)}
-  .tv-ust{display:contents}
   .tv-zoom,#tvAll,#tvSahne,#tvPovTek{display:none}                     /* telefonda tavernada gezinme ve POV düğmesi yok */
-  .tv-arac{position:absolute;z-index:9;top:8px;right:8px}     /* yalnızca "Görünüm" ve "Arayüzü gizle" kalır, sağ üstte */
   .tv-stage.tav{cursor:auto;touch-action:auto}
   /* Panel sürekli görünmez; yalnızca kendi zarımı atınca sahnenin sol altında küçük bir kutu olarak açılır (.pop).
      Sahne 6:5'tir, yüksekliği 83,33 birim; kutu 40 birim genişliğinde, 53,33 birim yüksekliğindedir. */
@@ -1753,8 +1746,6 @@ body.tv-full #tableView{height:100dvh}
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-harita" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5zM9 4v13.5M15 6.5V20"/></symbol>
-  <symbol id="i-tepe" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM12 10v4.5M12 17.5V20M4 15h5"/><path d="M12 2.5v5M9.5 5.5 12 8l2.5-2.5"/></symbol>
-  <symbol id="i-povtek" viewBox="0 0 24 24"><path d="M3.5 8V3.5H8M16 3.5h4.5V8M20.5 16v4.5H16M8 20.5H3.5V16"/><path d="M6 12s2.4-3.8 6-3.8 6 3.8 6 3.8-2.4 3.8-6 3.8S6 12 6 12z"/><circle cx="12" cy="12" r="1.6"/></symbol>
   <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
   <symbol id="i-ses" viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L12 5.3v13.4l-4.9-4.2H3.5zM15.6 9.2a4 4 0 0 1 0 5.6M18.4 6.4a8 8 0 0 1 0 11.2"/></symbol>
   <symbol id="i-ses-yok" viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L12 5.3v13.4l-4.9-4.2H3.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
@@ -1783,10 +1774,9 @@ body.tv-full #tableView{height:100dvh}
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <!-- Arayüzü gizle / göster (2026-10-27): çerçeve içinde dört köşe = ekran, ortası boş -->
-  <symbol id="i-hud" viewBox="0 0 24 24"><path d="M3.5 7.5v-4h4M16.5 3.5h4v4M20.5 16.5v4h-4M7.5 20.5h-4v-4"/><path d="M8 9h8M8 12h5"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.5 3-5.4 3.6-9.4 2.6 1.6 3.4 4 3.2 5.8 1-.6 1.7-1.7 1.9-3 1.7 1.6 3.3 4 3.3 6.6 0 3.2-2.4 5.6-6 5.6z"/></symbol>
   <!-- Masa: kalın tahtalı, iki ayaklı taverna masası ve üstünde bir bira kupası -->
-  <symbol id="i-table" viewBox="0 0 24 24"><path d="M2.5 10h19v2.6h-19zM5.6 12.6l-1 7.9M18.4 12.6l1 7.9M5.1 16.6h13.8M9.4 10V5.2h4.4V10M13.8 6.1h1.1a1.2 1.2 0 0 1 1.2 1.2v.4a1.2 1.2 0 0 1-1.2 1.2h-1.1"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><ellipse cx="12" cy="7.4" rx="8" ry="3"/><path d="M4 7.4v1.5c0 1.7 3.6 3 8 3s8-1.3 8-3V7.4M12 11.9v6.4M8.4 20.6l3.6-2.3 3.6 2.3"/><path d="M1.4 14.4h4.4M2.3 14.4l-.7 6.2M4.9 14.4l.7 6.2M18.2 14.4h4.4M19.1 14.4l-.7 6.2M21.7 14.4l.7 6.2"/></symbol>
   <!-- Eşya ikonları (2026-11-10; pazar, ekipman seçimi, envanter): #e-<ESYA[k].ic>. Silahlar dik çizilip 45° döndürülür. Kaynağı araclar/esya_ikonlari.py -->
   <symbol id="e-sopa" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><path d="M12 23v-5"/><path d="M11 18.3 9.7 5.6Q12 1.4 14.3 5.6L13 18.3z" fill="currentColor" fill-opacity=".22"/><path d="M10.7 10.5h1.4M12.5 7.5h1.2"/></g></symbol>
   <symbol id="e-hancer" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><circle cx="12" cy="19.6" r="1.1"/><path d="M12 18.5v-3.2M9.2 15.3h5.6"/><path d="M10.7 15.3V6.6L12 3.4l1.3 3.2v8.7z" fill="currentColor" fill-opacity=".22"/></g></symbol>
@@ -1954,6 +1944,7 @@ body.tv-full #tableView{height:100dvh}
           <div role="tablist" aria-orientation="vertical" aria-label="Ayar türü">
             <button type="button" role="tab" id="ayT-ses" data-act="ay-sek" data-k="ses" aria-controls="ay-ses" aria-selected="true">Ses</button>
             <button type="button" role="tab" id="ayT-goruntu" data-act="ay-sek" data-k="goruntu" aria-controls="ay-goruntu" aria-selected="false">Görüntü</button>
+            <button type="button" role="tab" id="ayT-bakis" data-act="ay-sek" data-k="bakis" aria-controls="ay-bakis" aria-selected="false">Bakış</button>
             <button type="button" role="tab" id="ayT-pencere" data-act="ay-sek" data-k="pencere" aria-controls="ay-pencere" aria-selected="false">Pencereler</button>
             <button type="button" role="tab" id="ayT-kayit" data-act="ay-sek" data-k="kayit" aria-controls="ay-kayit" aria-selected="false">Kayıt ve yardım</button>
           </div>
@@ -1989,7 +1980,20 @@ body.tv-full #tableView{height:100dvh}
               <button class="btn" type="button" data-kalite="1" aria-pressed="false">Orta</button>
               <button class="btn" type="button" data-kalite="2" aria-pressed="true">Yüksek</button>
             </div><p>Bilgisayarın kasıyorsa düşür: 3D görüntü yumuşar, savaşta gölgeler azalır. Yazılar keskin kalır.</p></div>
+          <div><label class="duzen-sec"><span>Canlı ışıklar</span><small>Mumlar ve ateş titrer. Kapatınca bilgisayar daha az yorulur.</small><span class="db-an"><input type="checkbox" id="tvCanli"><span></span></span></label></div>
           <div><button class="btn" type="button" id="tvFull" data-act="tv-full" aria-pressed="false" hidden><svg class="ic"><use href="#i-expand"/></svg><span>Tam ekran</span></button></div>
+          </section>
+          <!-- Bakış (2026-12-31): soldaki eski şeridin göz düğmesi ve DM'in Masa panelindeki "Görünüm" burada birleşti -->
+          <section id="ay-bakis" role="tabpanel" aria-labelledby="ayT-bakis">
+          <div id="tvArac" hidden><h3>Hana nereden bakıyorsun?</h3>
+            <div class="hud-dug" role="group" aria-label="Bakış">
+              <button class="btn" type="button" id="tvYandan" data-act="gor-masa" aria-pressed="true">Masadan</button>
+              <button class="btn" type="button" id="tvPovTek" data-act="pov-tek" aria-pressed="false">Kendi gözümden</button>
+              <button class="btn" type="button" id="tvTepe" data-act="tav-tepe" aria-pressed="false">Kuş bakışı</button>
+              <button class="btn" type="button" id="tvAll" data-act="tav-all" aria-pressed="false">Bütün han</button>
+              <button class="btn" type="button" id="tvSahne" data-act="tav-sahne" aria-pressed="false">Sahne</button>
+            </div><p>Handayken sürükleyerek gezebilir, tekerlekle yaklaşabilirsin.</p></div>
+          <div><h3>Yalnızca han</h3><p>Çubuk, notlar ve saat gizlenir. Esc ya da köşedeki düğme geri getirir.</p><button class="btn" type="button" data-act="hud">Arayüzü gizle</button></div>
           </section>
           <section id="ay-pencere" role="tabpanel" aria-labelledby="ayT-pencere">
           <!-- Yapışma (2026-11-10, kullanıcının isteği): taşırken kenara, köşeye ya da başka bir cama yaklaşınca yerine oturur (camYapistir) -->
@@ -1997,6 +2001,7 @@ body.tv-full #tableView{height:100dvh}
             <label class="duzen-sec"><span>Kenarlara yapışsın</span><small>Taşırken Alt'a basılı tutarsan yapışmaz.</small><span class="db-an"><input type="checkbox" id="duzenYapis"><span></span></span></label>
             <label class="duzen-sec"><span>Dokunmadıklarım solsun</span><small>12 saniye sonra solar; üstüne gelince ya da yeni bir şey olunca geri gelir.</small><span class="db-an"><input type="checkbox" id="duzenSolma"><span></span></span></label>
             <button class="btn" type="button" data-act="duzen-sifirla">Hepsini eski yerine koy</button></div>
+          <div id="tvSahneAc" hidden><h3>Sahne panosu</h3><p>Müzik linki ve sıradaki şarkılar. Kapatmışsın.</p><button class="btn" type="button" data-act="sa-ac">Panoyu geri getir</button></div>
           </section>
           <section id="ay-kayit" role="tabpanel" aria-labelledby="ayT-kayit">
             <div><h3>Kayıt<output id="saveState" role="status">Otomatik kayıt açık</output></h3><p id="saveNot"></p><button class="btn" type="button" data-act="kaydet">Şimdi kaydet</button></div>
@@ -2004,36 +2009,13 @@ body.tv-full #tableView{height:100dvh}
           </section>
         </div></div>
       </div>
-      <div class="pn duzen-pop gor-pop" id="gorPop" role="dialog" aria-label="Görünüm" hidden>
-        <h3>Görünüm</h3>
-        <button class="btn sm" id="tvYandan" data-act="gor-masa" aria-pressed="true" title="Masaya yandan (eğik) bak: oyunun olağan görünümü"><svg class="ic"><use href="#i-table"/></svg><span>Yandan (masa)</span></button>
-        <button class="btn sm" id="tvTepe" data-act="tav-tepe" aria-pressed="false" title="Kuş bakışı: hanı tam tepeden, harita gibi gör"><svg class="ic"><use href="#i-tepe"/></svg><span>Kuş bakışı</span></button>
-        <button class="btn sm" id="tvPovTek" data-act="pov-tek" aria-pressed="false" title="POV: oyunu karakterinin gözünden oyna (bütün ekran)"><svg class="ic"><use href="#i-povtek"/></svg><span>POV</span></button>
-        <button class="btn sm" id="tvAll" data-act="tav-all" aria-pressed="false" title="Bütün tavernaya bak"><svg class="ic"><use href="#i-harita"/></svg><span>Bütün taverna</span></button>
-        <button class="btn sm" id="tvSahne" data-act="tav-sahne" aria-pressed="false" title="Sahneye git: müziği buradan başlat"><svg class="ic"><use href="#i-nota"/></svg><span>Sahne</span></button>
-        <button class="btn sm" id="tvCanli" data-act="tav-canli" aria-pressed="true" title="Sahne sürekli çizilsin, ışıklar titresin (kapatınca bilgisayar daha az yorulur)"><svg class="ic"><use href="#i-flame"/></svg><span>Canlı</span></button>
-      </div>
       <input type="file" id="hrDosya" accept="image/*" hidden>
       <input type="file" id="ksResimIn" accept="image/*" hidden>
       <!-- Konuşma (2026-11-26, R4 madde 30): DM bir NPC'yle konuşmayı başlatınca herkesin ekranında sol üstte (ksKartCiz) -->
       <div class="tv-konus" id="tvKonus" role="status" aria-live="polite" hidden></div>
       <!-- Oyun içi saat (2026-12-22, yol haritası 34'ün ilk adımı): DM ayarlar, herkes görür (BÖLÜM 10i) -->
       <div class="tv-saat" id="tvSaat" hidden></div>
-      <div class="tv-ust">
-        <!-- Harita (BÖLÜM 10d): DM yükler, herkes görür; oyuncuda DM bir harita paylaşınca görünür -->
-        <button class="btn sm" id="tvHarita" data-act="hr-ac" aria-pressed="false" hidden><svg class="ic"><use href="#i-konum"/></svg><span>Harita</span></button>
-        <!-- Pazar (2026-11-10, BÖLÜM 10g): DM'de hep (pazarı kurar), oyuncuda DM pazarı açınca görünür -->
-        <button class="btn sm" id="tvPazar" data-act="pazar" aria-pressed="false" hidden><svg class="ic"><use href="#e-kese"/></svg><span>Pazar</span></button>
-        <!-- Sahne (2026-11-17): savaşta kapatılan sahne panosunu (müzik linki, sıra) geri açar; yalnızca pano kapalıyken görünür -->
-        <button class="btn sm" id="tvSahneAc" data-act="sa-ac" title="Sahneyi aç: müzik linki ve sıradaki şarkılar" hidden><svg class="ic"><use href="#i-nota"/></svg><span>Sahne</span></button>
-        <!-- NPR taverna yüklenince görünür: bütün tavernaya bakmak / masaya dönmek -->
-        <div class="tv-arac" id="tvArac" hidden>
-          <!-- Görünüm (2026-11-12, kullanıcının isteği): yandan / kuş bakışı / POV / bütün han / sahne ve "Canlı" tek düğmenin menüsünde (gorAc) -->
-          <button class="btn sm" id="tvGorunum" data-act="gor-ac" aria-expanded="false" aria-controls="gorPop" title="Görünüm: yandan, kuş bakışı, POV, bütün han"><svg class="ic"><use href="#i-eye"/></svg><span>Görünüm</span></button>
-          <!-- Arayüzü gizle: yalnızca han kalır (sürükleyip tekerlekle gezinilir); yine bu düğme ya da Esc geri getirir -->
-          <button class="btn sm" id="tvHud" data-act="hud" aria-pressed="false" title="Arayüzü gizle: yalnızca hana bak (geri getirmek için yine bu düğme ya da Esc)"><svg class="ic"><use href="#i-hud"/></svg><span>Arayüzü gizle</span></button>
-        </div>
-      </div>
+      <button type="button" class="hud-geri" data-act="hud">Arayüzü göster <kbd>Esc</kbd></button>
       <div class="tv-zoom" id="tvZoom" hidden>
         <button class="btn icon" data-act="tav-yakin" title="Yakınlaştır" aria-label="Yakınlaştır"><svg class="ic"><use href="#i-plus"/></svg></button>
         <button class="btn icon" data-act="tav-uzak" title="Uzaklaştır" aria-label="Uzaklaştır"><svg class="ic"><use href="#i-minus"/></svg></button>
@@ -6819,14 +6801,8 @@ function dkYay(p) { if (!pzDm()) return; const m = dkPaket(); if (p) send(p.conn
 const dkDegisti = () => { save(); dkYay(); hrCiz(); pzDugme(); pzYenile(); };
 // Oyuncunun gördüğü bir dükkanın satırı: [ad, cp, stok]
 const pzKayit = k => { const d = dkBul(KAT.dukkan); return d && Array.isArray(d.esya) ? d.esya.find(x => x[0] === k) : null; };
-function pzDugme() {                                                   // araç şeridindeki "Pazar": DM'de hep, oyuncuda açık dükkan varsa
-  const b = $('#tvPazar'); if (!b) return;
-  const acik = pzDm() ? dkY().some(d => d.acik) : store.net.role === 'player' && !!(net.dukkan && net.dukkan.length);
-  b.hidden = !(pzDm() || acik);
-  b.classList.toggle('pz-acik', acik);
-  b.title = pzDm() ? 'Dükkanlar: pazar ve kütüphane kur, eşya ve fiyat seç, haritaya koy, aç / kapa' : 'Dükkanlar: DM\'in açtığı pazar ve kütüphaneler';
-  b.setAttribute('aria-pressed', String(!$('#katModal').hidden && /^(pazar|dukkan)/.test(KAT.mod)));
-}
+const pzAcik = () => !$('#katModal').hidden && /^(pazar|dukkan)/.test(KAT.mod);
+const pzDugme = () => cbDisBak();                                      // oyuncunun çubuğundaki "Pazar": DM bir dükkân açınca görünür
 const pzYenile = () => { if (!$('#katModal').hidden && /^(pazar|dukkan)/.test(KAT.mod)) { if (KAT.mod === 'pazar') tcYenile(); else katCiz(); } };
 
 // ── DM: dükkan listesi ──
@@ -6899,7 +6875,7 @@ function dkAl(msg) {                                                   // DM'in 
     yer: d.yer && typeof d.yer === 'object' && hrTemiz(d.yer.h) ? { h: hrTemiz(d.yer.h), x: clamp(num(d.yer.x), 0, 1), y: clamp(num(d.yer.y), 0, 1) } : null,
     esya: (Array.isArray(d.esya) ? d.esya : []).slice(0, PZ_SINIR).filter(x => Array.isArray(x) && ESYA[x[0]])
       .map(([k, cp, stok]) => [k, clamp(int(cp), 0, 10000000), stok === null || stok === undefined ? null : clamp(int(stok), 0, 9999)]) })).filter(d => d.id);
-  net.dukkan.filter(d => !once.has(d.id)).forEach(d => notify(`${d.ad} açıldı`, `DM bir ${DUKKAN_TUR[d.tur].ad.toLocaleLowerCase('tr')} açtı. ${d.yer ? 'Haritadaki ikonuna ya da ' : ''}Araç şeridindeki "Pazar"a bas.`));
+  net.dukkan.filter(d => !once.has(d.id)).forEach(d => notify(`${d.ad} açıldı`, `DM bir ${DUKKAN_TUR[d.tur].ad.toLocaleLowerCase('tr')} açtı. ${d.yer ? 'Haritadaki ikonuna ya da ' : ''}Çubuğundaki "Pazar"a bas (P).`));
   [...once.values()].filter(d => !net.dukkan.some(x => x.id === d.id)).forEach(d => {
     if (!$('#katModal').hidden && KAT.dukkan === d.id) katKapa();
     notify(`${d.ad} kapandı`);
@@ -7070,7 +7046,7 @@ Object.assign(ACTIONS, {
   'dk-acik': b => {
     const d = dkY().find(x => x.id === b.dataset.id); if (!d) return;
     d.acik = !d.acik; dkDegisti();
-    notify(d.acik ? `${d.ad} açıldı` : `${d.ad} kapandı`, d.acik ? `${Object.keys(d.esya).length} eşya satışta; oyuncuların araç şeridinde "Pazar" var${d.yer ? ', haritada ikonu görünüyor' : ''}.` : 'Oyuncular artık bu dükkanı görmüyor.');
+    notify(d.acik ? `${d.ad} açıldı` : `${d.ad} kapandı`, d.acik ? `${Object.keys(d.esya).length} eşya satışta; oyuncuların çubuğunda "Pazar" var${d.yer ? ', haritada ikonu görünüyor' : ''}.` : 'Oyuncular artık bu dükkanı görmüyor.');
   },
   'dk-sil': b => {
     const id = b.dataset.id;
@@ -7079,7 +7055,7 @@ Object.assign(ACTIONS, {
   },
   'dk-harita': b => {
     const d = dkY().find(x => x.id === b.dataset.id); if (!d) return;
-    if (!hrY().kok) { notify('Önce bir harita yükle', 'Araç şeridindeki "Harita"dan ülke ya da şehir haritasını yükle, sonra dükkanı koy.'); return; }
+    if (!hrY().kok) { notify('Önce bir harita yükle', 'Çubuktaki "Harita"dan ülke ya da şehir haritasını yükle, sonra dükkanı koy.'); return; }
     HR.dkKoy = d.id; katKapa(); hrAc(true);
     notify(`${d.ad}: haritada yerine bas`, 'Hangi haritaya (ülke ya da şehir) koymak istiyorsan onu aç, sonra yere bas.');
   },
@@ -8043,10 +8019,7 @@ function showRemoteRoll(e) {
 /* Arayüzü gizle / göster (2026-10-27): masa ekranında yalnızca han kalsın diye (CSS: body.hud-yok). Esc de geri getirir. */
 function hudGizle(gizli) {
   document.body.classList.toggle('hud-yok', !!gizli);
-  const b = $('#tvHud'); if (!b) return;
-  b.setAttribute('aria-pressed', String(!!gizli));
-  b.title = gizli ? 'Arayüzü geri getir (Esc)' : 'Arayüzü gizle: yalnızca hana bak (geri getirmek için yine bu düğme ya da Esc)';
-  $('span', b).textContent = gizli ? 'Arayüzü göster' : 'Arayüzü gizle';
+  if (gizli && !$('#duzenPop').hidden) duzenAc(false);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('hud-yok')) hudGizle(false); });
 
@@ -9544,7 +9517,7 @@ function hrAl(msg) {                                                      // oyu
   const ilk = !(net.harita && net.harita.kok);
   net.harita = { kok: hrTemiz(y.kok), h, p };
   if (HR.goster && !hrAcikMi(HR.goster)) HR.goster = net.harita.kok;     // girdiği şehir kilitlendiyse ülkeye döner
-  if (ilk && net.harita.kok) notify('DM bir harita paylaştı', 'Masada soldaki "Harita" düğmesiyle açılır.');
+  if (ilk && net.harita.kok) notify('DM bir harita paylaştı', 'Çubuğundaki "Harita" ile açılır (H).');
   hrCiz();
 }
 function hrParcaAl(msg) {                                                 // oyuncu: resim parçaları birleşince haritaya konur
@@ -9628,10 +9601,9 @@ function hrIsHTML(id) {                                                   // har
   }).join('') + HR.ping.map(k => { const p = hrPingYer(k, id); return p ? hrPingEl(k, p, yer(p)) : ''; }).join('');
 }
 function hrIsCiz() {                                                      // yalnızca işaret katmanı, masadaki harita ve düğmenin ışığı
-  const el = $('#hrIsaretler'), btn = $('#tvHarita');
+  const el = $('#hrIsaretler');
   if (el) el.innerHTML = hrIsHTML(HR.goster);
-  if (btn) btn.classList.toggle('ping', !HR.acik && HR.ping.length > 0);
-  tavHarita();
+  cbDisBak(); tavHarita();
 }
 function hrIsKoy() {                                                      // DM: formdaki işareti koyar ya da değiştirir
   const f = HR.isForm, h = f && hrY().h[f.h]; if (!h) return;
@@ -9670,15 +9642,10 @@ function hrPiyonHTML(s, xy, cep) {
 }
 function hrCiz() {
   dbYenile();
-  const pano = $('#hrPano'), btn = $('#tvHarita');
-  const Y = hrY(), var_ = !!(Y.kok && Y.h[Y.kok]);
+  const pano = $('#hrPano');
+  const Y = hrY();
   tavHarita();                                                            // masadaki harita ve piyonlar (BÖLÜM 11b), cam kapalıyken de
-  if (btn) {
-    btn.hidden = !var_ && !hrDM();
-    btn.setAttribute('aria-pressed', String(HR.acik));
-    btn.classList.toggle('ping', !HR.acik && HR.ping.length > 0);
-    btn.title = var_ ? 'Haritayı aç ya da kapat' : 'Harita yükle: ülke ve şehir haritaları, piyonlar';
-  }
+  cbDisBak();
   if (!pano) return;
   pano.hidden = !HR.acik || mode !== 'table';
   if (pano.hidden) return;
@@ -11114,12 +11081,21 @@ function cbCipler(c) {
   if (int(c.exh)) e(`Bitkinlik ${int(c.exh)}`, `d20 zarların −${2 * int(c.exh)}, hızın −${5 * int(c.exh)} ft`, '', 'kt');
   return l;
 }
+/* Harita ve Pazar oyuncunun çubuğunda yalnızca varken durur (2026-12-31, eski sol şeridin yerine). Açık olmayan haritada yeni işaret varsa "Harita" yanar. */
+function cbDis() {
+  const Y = hrY(), hr = !!(Y.kok && Y.h[Y.kok]);
+  return { hr: hr || hrDM(), hrVar: hr, hrA: HR.acik, isik: !HR.acik && HR.ping.length > 0, pz: store.net.role === 'player' && !!(net.dukkan && net.dukkan.length), pzA: pzAcik() };
+}
+function cbDisBak() { if (mode === 'table' && !dbVar() && CB.dis !== undefined && JSON.stringify(cbDis()) !== CB.dis) renderMe(); }   // yalnızca değişince çizilir
 function cbVeri(c) {
   const sav = cbSavas(), sek = CB_SEK.includes(store.meSek) ? store.meSek : '', hak = cbHaklar(c), sh = cbSilahlar(c), by = byKullan(c), buyucu = by.length > 0 || c.spells.some(s => String(s.name || '').trim());
   const kitap = cbNesne('me-sek', 'buyu', CUBUK.esya('s-kitap'), sav ? 'Büyülerim' : 'Büyü yap', { menu: 1, acik: sek === 'buyu', tus: 'B', ip: 'Bütün hazır büyülerin' });
   const hakN = calc(c, () => hakListe().length), ns = [cbNesne('yet-ac', '', CUBUK.esya('b-zar'), 'Zar at', { menu: 1, acik: sek === 'beceri', tus: 'Y', ip: 'Bütün zarların; ne yapmak istediğini yazarsan zarını bulur' }),
     cbNesne('cb-ust', '', cbEsya(c, sh.one[0]).img, 'Saldır', { menu: 1, acik: CB.ust, ip: 'Silahların: basınca vuruş zarını atarsın' }), ...(buyucu ? [kitap] : []),
-    cbNesne('me-sek', 'hak', CUBUK.esya('b-mum'), hakN ? 'Haklarım' : 'Dinlen', { menu: 1, acik: sek === 'hak', ip: hakN ? 'Sınıf hakların ve dinlenme' : 'Kısa ve uzun dinlenme' }), cbNesne('me-sek', 'envanter', CUBUK.esya('b-canta'), 'Çantam', { menu: 1, acik: sek === 'envanter', ip: 'Eşyaların ve paran' })];
+    cbNesne('me-sek', 'hak', CUBUK.esya('b-mum'), hakN ? 'Haklarım' : 'Dinlen', { menu: 1, acik: sek === 'hak', ip: hakN ? 'Sınıf hakların ve dinlenme' : 'Kısa ve uzun dinlenme' }), cbNesne('me-sek', 'envanter', CUBUK.esya('b-canta'), 'Çantam', { menu: 1, acik: sek === 'envanter', ip: 'Eşyaların ve paran' })], dis = cbDis();
+  CB.dis = JSON.stringify(dis);
+  if (dis.hr) ns.push(cbNesne('hr-ac', '', CUBUK.esya('b-harita'), 'Harita', { menu: 1, acik: dis.hrA, isik: dis.isik, tus: 'H', ip: dis.isik ? 'Haritada yeni bir işaret var' : dis.hrVar ? 'Ülke ve şehir haritası' : 'Harita yükle' }));
+  if (dis.pz) ns.push(cbNesne('pazar', '', CUBUK.esya('b-tezgah'), 'Pazar', { menu: 1, acik: dis.pzA, tus: 'P', ip: "DM'in açtığı dükkânlar" }));
   let es = [];
   if (sav) {
     const g1 = cbListe(c, sh.one), kalan = sh.hep.filter(k => !sh.one.includes(k) && !k.startsWith('f:')).length;
@@ -11353,6 +11329,8 @@ document.addEventListener('keydown', e => {                           // masadak
   if (e.target.closest('input, textarea, select, [contenteditable]')) return;
   if (/^[1-9]$/.test(e.key)) { const b = $$('#tvMe .cb-es[data-act="cb"]').filter(x => !x.closest('.cb-pan'))[int(e.key) - 1]; if (b) { e.preventDefault(); cbBas(b.dataset.k); } }
   else if (e.key.toLowerCase() === 'b') { const b = $('#tvMe [data-act="me-sek"][data-k="buyu"]'); if (b) { e.preventDefault(); b.click(); } }
+  else if (e.key.toLowerCase() === 'h' && cbDis().hr) { e.preventDefault(); ACTIONS['hr-ac'](); }
+  else if (e.key.toLowerCase() === 'p' && cbDis().pz) { e.preventDefault(); ACTIONS.pazar(); }
   else if (e.key === 'Enter' && ZI.gelen.length && !e.target.closest('button, a, summary')) { e.preventDefault(); ziAt(ZI.gelen[0].id); }
 });
 
@@ -11421,11 +11399,10 @@ function dbPanel() {
   if (DB.pan === 'esya') return D.esya(seated().map(p => ({ id: p.seat, ad: ziAd(p), resim: dbResim(p) })));
   if (DB.pan === 'zarlar') return D.zarlar(net.feed.filter(e => Date.now() - e.ts >= SAVAS.gecikme).map(e => ({ top: e.total, kim: e.who, ne: e.label + (e.char && e.char !== 'DM' && e.char !== e.who ? ` (${e.char})` : ''), nasil: [e.detail, e.note].filter(Boolean).join(' '), flag: e.flag, gizli: !!e.secret, t: hhmm(e.ts) })));
   if (DB.pan === 'masa') {
-    const s = saatY(), v = tav.state === 'on';
+    const s = saatY();
     if (!DB.portre) { DB.portre = []; DM_PORTRE.forEach(k => { const i = new Image(); i.onload = () => { DB.portre.push(k); dbYenile(); }; i.src = portreYol(k); }); }   // resmi olmayan seçenek görünmez
     return D.masa({ kod: prettyCode(store.net.code), durum: net.status === 'open' ? (onlineCount() ? `Masa açık, ${onlineCount()} oyuncu bağlı` : 'Masa açık, oyuncu bekleniyor') : net.note || 'Bağlanılıyor', link: location.protocol === 'https:', gizli: !!store.net.dmSecret, acik: !!store.net.publicRolls,
       saat: { gun: s.gun, saat: saatYaz(s.dk), vakit: saatVakit(s.dk)[0] }, l: seated().map(p => ({ pid: p.pid, ad: ziAd(p), alt: `${p.name}${p.online ? '' : ', bağlı değil'}` })),
-      gor: [...(v ? [['gor-masa', 'Masadan', !tav.tepe && !tav.all && !tav.sahnede && !store.povTek], ['tav-tepe', 'Kuş bakışı', !!tav.tepe], ['pov-tek', 'Benim gözümden', !!store.povTek], ['tav-all', 'Bütün han', !!tav.all], ['tav-sahne', 'Sahne', !!tav.sahnede], ['tav-canli', 'Canlı ışıklar', tavCanli()]] : []), ...(fsSupported() ? [['tv-full', 'Tam ekran', !!fsElement()]] : []), ['hud', 'Arayüzü gizle', false]].map(([act, ad, on]) => ({ act, ad, on })),
       isimlik: DB.portre.length ? ['', ...DB.portre].map(k => ({ k, ad: !k ? 'Zar' : k === 'dm-kadin' ? 'Kadın DM' : 'Erkek DM', resim: k ? portreYol(k) : '', sec: (store.net.dmPortre || '') === k })) : [] });
   }
   return '';
@@ -11957,7 +11934,7 @@ function camYapistir(el, xp, yp, A) {
   const W = A.width, H = A.height, r = el.getBoundingClientRect(), w = camGen(el), h = r.height;
   const px = xp / 100 * W, py = yp / 100 * H;
   const xs = [CAM_ARA, W - w - CAM_ARA], ys = [CAM_ARA, H - h - CAM_ARA];   // ekranın kenarları (köşeler bunların birleşimi)
-  const hedefler = [...$$('.cam'), $('.tv-ust'), $('#tvMe'), $('.tv-sag')].filter(t => t && t !== el && !el.contains(t) && !t.contains(el) && t.offsetParent);
+  const hedefler = [...$$('.cam'), $('#tvMe'), $('.tv-sag')].filter(t => t && t !== el && !el.contains(t) && !t.contains(el) && t.offsetParent);
   hedefler.forEach(t => {
     const q = t.getBoundingClientRect(); if (!q.width || !q.height) return;
     const L = q.left - A.left, R = q.right - A.left, T = q.top - A.top, B = q.bottom - A.top;
@@ -12041,8 +12018,8 @@ function uyandir(el, tut) {
     else el.classList.add('uyku');
   }, SOLMA);
 }
-function solmaBasla() { $$('.cam, .tv-ust, .tv-zoom').forEach(el => uyandir(el)); }
-$$('.cam, .tv-ust, .tv-zoom').forEach(el => {
+function solmaBasla() { $$('.cam, .tv-zoom').forEach(el => uyandir(el)); }
+$$('.cam, .tv-zoom').forEach(el => {
   el.addEventListener('pointerenter', () => uyandir(el, true));
   el.addEventListener('pointerleave', () => uyandir(el));
   el.addEventListener('focusin', () => uyandir(el, true));
@@ -12062,44 +12039,28 @@ function duzenAc(ac) {
   pop.hidden = !ac; if (acikti !== ac) renderMe();                     // çubuktaki dişli basılı görünsün
   if (!ac) return;
   if (dbVar() && DB.pan) dbPan('');
-  aySek(AY.sek); sesUI();
+  aySek(AY.sek); sesUI(); gorDurum();
   $('#duzenSolma').checked = store.solma !== false;
   $('#duzenYapis').checked = store.camYapis !== false;
   const w = $('.tv-wrap'), h = w.clientHeight, boy = pop.getBoundingClientRect().height, z = parseFloat(getComputedStyle(pop).zoom) || 1;
   pop.style.bottom = Math.max(12, Math.min(h - boy - 12, (parseFloat(getComputedStyle(w).getPropertyValue('--mb')) || 0) + 8)) / z + 'px';   // çubuğun üstünde; boyut sürgüsü çekilirken yerinden oynamaz
   pop.tabIndex = -1; pop.focus({ preventScroll: true });             // not kutusunda yazarken açılsa da Esc bunu kapatsın
 }
-/* Görünüm menüsü (2026-11-12, kullanıcının isteği: sol şerit sadeleşsin). Düğmelerin kendi işleri (tav-tepe, pov-tek, tav-all,
-   tav-sahne, tav-canli) aynı; "Yandan (masa)" hepsini kapatıp masaya eğik bakışa döner. Görünüm seçince menü kapanır, Canlı'da açık kalır. */
+/* Bakış (Ayarlar'da): düğmelerin kendi işleri (tav-tepe, pov-tek, tav-all, tav-sahne) kendi yerinde; "Masadan" hepsini kapatıp masaya eğik bakışa döner */
 function gorDurum() {
   const v = tav.state === 'on';
   $('#tvYandan').setAttribute('aria-pressed', String(v && !tav.tepe && !tav.all && !tav.sahnede && !store.povTek));
 }
-function gorAc(ac) {
-  const pop = $('#gorPop'), b = $('#tvGorunum');
-  pop.hidden = !ac; b.setAttribute('aria-expanded', String(ac));
-  if (!ac) return;
-  if (!$('#duzenPop').hidden) duzenAc(false);
-  gorDurum();
-  const w = $('.tv-wrap').getBoundingClientRect(), r = b.getBoundingClientRect();
-  if (matchMedia('(max-width:640px) and (orientation:portrait)').matches) { pop.style.top = (r.bottom - w.top + 6) + 'px'; return; }
-  pop.style.top = clamp(r.top - w.top - 10, 8, Math.max(8, w.height - pop.offsetHeight - 8)) + 'px';
-}
-$('#gorPop').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  setTimeout(() => { gorDurum(); if (b.id !== 'tvCanli') gorAc(false); }, 0);
-});
-document.addEventListener('pointerdown', e => { if (!$('#gorPop').hidden && !e.target.closest('#gorPop, #tvGorunum')) gorAc(false); }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#gorPop').hidden) { e.stopPropagation(); gorAc(false); } }, true);
+$('#ay-bakis').addEventListener('click', e => { if (e.target.closest('[data-act]')) setTimeout(gorDurum, 0); });
+$('#tvCanli').addEventListener('change', () => ACTIONS['tav-canli']());
 Object.assign(ACTIONS, {
-  'gor-ac': () => gorAc($('#gorPop').hidden),
   'gor-masa': () => {
     if (store.povTek) ACTIONS['pov-tek']();
     if (tav.tepe) tavTepe(false);
     if (tav.all || tav.sahnede) tavOverview(false);
   },
   'ay-sek': b => aySek(b.dataset.k),
-  'duzen': () => { gorAc(false); duzenAc($('#duzenPop').hidden); },
+  'duzen': () => duzenAc($('#duzenPop').hidden),
   'duzen-kapa': () => duzenAc(false),
   'duzen-sifirla': () => { store.cam = {}; save(); camYerlestir(); renderTable(); duzenAc(false); notify('Hepsi eski yerinde'); },
 });
@@ -12152,7 +12113,7 @@ $('#duzenPop').addEventListener('keydown', e => {                      // ok tu�
 /* Esc: açık bir şey varsa onu kapatır (her parçanın kendi dinleyicisi); hiçbir şey açık değilse oyunlardaki gibi Ayarlar'ı açar.
    Bakış tuşa basılır basılmaz (window, capture) yapılır: sonra bakılsa Esc'nin az önce kapattığı şey de "açık değil" sayılırdı. */
 const masaBos = () => mode === 'table' && !ustAcik() && $('#menu').hidden && !fsElement() && !document.body.matches('.hud-yok, .kagit-iner')
-  && !$('.modal:not([hidden]), .drawer.open, #tray.open, #gorPop:not([hidden]), #duzenPop:not([hidden]), #koltukPop:not([hidden]), .ss-liste:not([hidden]), #dbOne:not([hidden]) button, #tvLogBox.open, #acilis.oynuyor')
+  && !$('.modal:not([hidden]), .drawer.open, #tray.open, #duzenPop:not([hidden]), #koltukPop:not([hidden]), .ss-liste:not([hidden]), #dbOne:not([hidden]) button, #tvLogBox.open, #acilis.oynuyor')
   && $('#modal').hidden && $('#defterKat').hidden && !SAAT.acik && !FIS.acik && !HR.buyuk && !DB.pan && !(store.meSek && store.meSek !== 'beceri') && !yetAcik() && !CB.kart && !CB.ust
   && !(document.activeElement && document.activeElement.matches('input, textarea, select, [contenteditable]'));
 let escBos = false;
@@ -13336,7 +13297,7 @@ if (window.ResizeObserver) new ResizeObserver(() => {             // pencere boy
 
 // Düğmeler: Canlı ve POV (seçim tarayıcıda hatırlanır), yakınlaştır / uzaklaştır
 function tavButonlar() {
-  $('#tvCanli').setAttribute('aria-pressed', String(tavCanli()));
+  $('#tvCanli').checked = tavCanli();
   $('#tvPovTek').setAttribute('aria-pressed', String(!!store.povTek));
 }
 function tavZoom(k) {
@@ -13442,14 +13403,11 @@ function tavSetView(s, x, y, ease) {
   tav.all = s < Math.max(0.7, (tavBounds(1).sMin + 1) / 2);              // epey uzaklaşınca düğme "Masaya dön" olur (POV paneli açık kalır)
   const btn = $('#tvAll');
   btn.setAttribute('aria-pressed', tav.all);
-  $('span', btn).textContent = tav.all ? 'Masaya dön' : 'Bütün taverna';
-  $('use', btn).setAttribute('href', tav.all ? '#i-table' : '#i-harita');   // uzaktayken masa ikonu: "masaya dön"
   if (SAHNE.ozan) {                                                     // "Sahne" düğmesi: kamera sahnenin önündeyse basılı
     const h = tavSahneBakis(), B = tavBounds(h[0]), v = tav.view;
     tav.sahnede = Math.abs(v.s - h[0]) < 0.02 && Math.abs(v.x - clamp(h[1], Math.min(B.x0, B.x1), Math.max(B.x0, B.x1))) < 4 && Math.abs(v.y - clamp(h[2], Math.min(B.y0, B.y1), Math.max(B.y0, B.y1))) < 4;
     $('#tvSahne').setAttribute('aria-pressed', String(tav.sahnede));
   }
-  btn.title = tav.all ? 'Oyun masasına yaklaş' : 'Bütün tavernaya bak (sürükleyerek de gezinebilirsin)';
   tavKick();
 }
 // Sahneye bakış: kamera ozan sahnesini panonun soluna alır; sahnedeyken masaya döner

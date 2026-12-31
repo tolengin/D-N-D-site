@@ -23,7 +23,7 @@ const alev = (n, m) => `<span class="cb-al" role="img" aria-label="${m} mumdan $
 
 // Bir eşya: resim, büyük sayı, ad. Bitmişse soluk durur ama basılır: neden olmadığını kart söyler
 const es = (x, t) => `<button class="cb-es${x.bitti ? ' bitti' : ''}${x.acik ? ' ac' : ''}" data-act="cb" data-k="${h(x.k)}"${x.bitti ? ' aria-disabled="true"' : ''}${x.acik === undefined ? '' : ` aria-pressed="${!!x.acik}"`} aria-label="${h(x.ad)}${x.say ? ', ' + h(x.say) : ''}${x.bitti ? ', bitti' : ''}">${t ? `<kbd>${t}</kbd>` : ''}${img(x.img)}<b>${h(x.say)}</b><span>${h(x.ad)}</span></button>`;
-const nesne = (n, no) => `<button class="cb-es cb-ns${n.acik ? ' ac' : ''}" data-act="${n.act}"${n.d ? ` data-k="${n.d}"` : ''}${n.menu ? ` aria-expanded="${!!n.acik}"` : ''} title="${h(n.ip)}">${n.tus ? `<kbd>${n.tus}</kbd>` : no ? `<kbd>${no}</kbd>` : ''}${img(n.img)}${n.say ? `<b>${h(n.say)}</b>` : ''}<span>${h(n.ad)}</span></button>`;
+const nesne = (n, no) => `<button class="cb-es cb-ns${n.acik ? ' ac' : ''}${n.isik ? ' isik' : ''}" data-act="${n.act}"${n.d ? ` data-k="${n.d}"` : ''}${n.menu ? ` aria-expanded="${!!n.acik}"` : ''} title="${h(n.ip)}">${n.tus ? `<kbd>${n.tus}</kbd>` : no ? `<kbd>${no}</kbd>` : ''}${img(n.img)}${n.say ? `<b>${h(n.say)}</b>` : ''}<span>${h(n.ad)}</span></button>`;
 
 /* Altı yetenek: basınca o yeteneğin zarı; fareyle üstüne gelince ya da klavyeyle içine girince becerileri ve kurtarması açılır */
 const IM = '<i class="yt-im" aria-hidden="true"></i>', im = p => (p ? `<span class="yt-ims">${IM.repeat(p)}</span>` : '');
@@ -53,7 +53,7 @@ const NAV = [['karakter', 'i-kalkan', 'Karakterim', 'C', 'Üstündekiler, çanta
 /* v: { ad, can, max, gec, ac, resim, sinif, cip: [{ ad (html), act, d, ip, cls }], sek, sav, ab, satir (html), es: [[…]…], ns, ust, yuva: [{ s, n, m }], fis: bool, fisN, atla, panel (html), kart } */
 function html(v) {
   let t = 0; const no = () => (++t < 10 ? t : 0);
-  const sira = v.sav ? v.es.filter(g => g.length).map(g => `<div class="cb-gr">${g.map(x => (x.act ? nesne(x) : es(x, no()))).join('')}</div>`).join('') : `<div class="cb-gr cb-tr">${v.ns.map(n => nesne(n)).join('')}</div>`;
+  const sira = v.sav ? v.es.filter(g => g.length).map(g => `<div class="cb-gr">${g.map(x => (x.act ? nesne(x) : es(x, no()))).join('')}</div>`).join('') : `<div class="cb-gr cb-tr"${v.ns.length > 5 ? ` style="--est:${(40.6 / v.ns.length).toFixed(2)}rem"` : ''}>${v.ns.map(n => nesne(n)).join('')}</div>`;
   const n = v.sav ? v.es.reduce((a, g) => a + g.length, 0) : 0;
   return `<div class="cb${v.sav ? ' sav' : ' han'}${v.resim ? '' : ' resimsiz'}"><svg hidden>${ALEV}</svg><div class="cb-golge"></div>${resim(v)}${kim(v)}
     <div class="cb-or"><div class="cb-kartyer" id="cbKart">${kart(v.kart)}</div>${v.ust && v.ust.length ? `<div class="cb-ust">${v.ust.map(x => es(x, no())).join('')}</div>` : v.satir ? `<div class="cb-sr">${v.satir}</div>` : ''}${yet(v)}<div class="cb-sira"${n > 7 ? ` style="--es:${(40.6 / n).toFixed(2)}rem"` : ''}>${sira}</div>${v.sav && v.yuva.length ? `<div class="cb-yuv">${v.yuva.map(y => `<span>${y.s}. seviye ${alev(y.n, y.m)}</span>`).join('')}</div>` : ''}</div>
