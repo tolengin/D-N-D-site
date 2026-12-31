@@ -28,7 +28,8 @@ function ilkKayit() {
     s.npcs = [npc('ndene1', 'Goblin', 'goblin', 10, 10, 15, 2, 'Scimitar', 4, '1d6+2 slashing'), npc('ndene2', 'Goblin 2', 'goblin', 4, 10, 15, 2, 'Scimitar', 4, '1d6+2 slashing', { canGor: true }),
       npc('ndene3', 'Ork', 'ork', 15, 15, 13, 1, 'Greataxe', 5, '1d12+3 slashing', { gor: false }), npc('ndene4', 'Muhafız Kaya', '', 11, 11, 16, 1, 'Spear', 3, '1d6+1 piercing', { dost: true })];
     s.kisiler = [{ id: 'kdene1', ad: 'Hancı Halil', unvan: 'Kervansaray’ın sahibi', img: '', kucuk: '' }, { id: 'kdene2', ad: 'Tüccar Mirza', unvan: 'Doğudan yeni geldi', img: '', kucuk: '' }];
-    s.dukkanlar = [{ id: 'ddene1', tur: 'pazar', ad: 'Mirza’nın tezgâhı', acik: true, calisan: 'kdene2', esya: { Dagger: { cp: 200, stok: 5 }, Rope: { cp: 100, stok: 3 }, Torch: { cp: 1, stok: 20 }, 'Potion of Healing': { cp: 5000, stok: 2 } }, yer: null }];
+    s.dukkanlar = [{ id: 'ddene1', tur: 'pazar', ad: 'Mirza’nın tezgâhı', acik: true, calisan: 'kdene2' }, { id: 'ddene2', tur: 'silah', ad: 'Demirciler sokağı', acik: true, cins: 'k' }, { id: 'ddene3', tur: 'iksir', ad: 'Şifa kapısı', acik: true, cins: 'e' }, { id: 'ddene4', tur: 'buyu', ad: 'Kapalı sandık', acik: false, cins: 'k' }];   // mallar masa açılınca dizilir (baslat)
+    s.partiKese = 21000;
     s.notlar = [{ id: 'notdene1', kim: 'dm', ad: 'Usta', m: 'Üçüncü kapı yalan söyler.', ts: Date.now(), ipucu: true }];
   } else {
     let c = null; try { c = JSON.parse(decodeURIComponent(GELEN.slice(3))); } catch (e) { /* adresle gelmedi: baştaki hâli */ }
@@ -108,6 +109,9 @@ function duy(o, m) {                                                   // DM'den
   else if (m.t === 'xp') { c.xp += m.miktar; kagit(o); }
   else if (m.t === 'insp') { c.insp = !!m.on; kagit(o); }
   else if (m.t === 'esya-ver') { c.items.push({ qty: m.n || 1, name: m.k || (m.o && m.o.name) || 'Eşya', wt: 0, eq: false }); kagit(o); }
+  else if (o.hesap && /^hesap-/.test(m.t) && m.id === o.hesap.id) {     // pazar: DM onayladı, geri çevirdi ya da başka fiyat söyledi
+    if (m.t === 'hesap-karsi') sonra(() => soyle(o, { t: 'hesap-cevap', id: m.id, evet: true })); else { if (m.t === 'hesap-ok') { c.coins.gp = Math.max(0, (+c.coins.gp || 0) - Math.round(m.net / 100)); o.hesap.ver.forEach(([ad]) => { const i = c.items.findIndex(x => x.name === ad); if (i >= 0 && --c.items[i].qty <= 0) c.items.splice(i, 1); }); o.hesap.al.forEach(([k]) => c.items.push({ qty: 1, name: k, wt: 0, eq: false })); kagit(o); } o.hesap = null; soyle(o, { t: 'dukkan-bak', d: '' }); }
+  }
   else if (m.t === 'kurt-sor') sonra(() => zar(o, 'save:' + m.sv));
   else if (m.t === 'soz') sonra(() => soyle(o, { t: 'soz', m: /\?\s*$/.test(m.m) ? 'Evet, öyle yapıyorum.' : 'Anladım. Kimseye belli etmem.' }), 1800, 3500);
   else if (m.t === 'vurus') { if (m.tuttu) sonra(() => hasarAt(o)); else o.vurus = null; }
@@ -156,7 +160,7 @@ const IS = {
   soz: ['Biri fısıldasın', 'Sırayla bir yolcu sana gizlice yazar', () => { const l = hazir().filter(o => o.y.soz), o = l[(IS.n = (IS.n || 0) + 1) % l.length]; if (o) soyle(o, { t: 'soz', m: o.y.soz[o.sozNo++ % o.y.soz.length] }); }],
   yara: ['Yaralansınlar', 'Herkes canının üçte birini yitirir', () => hazir().forEach(o => { A.hasarDus(o.c, Math.ceil(o.c.hp.max / 3)); kagit(o); })],
   iyi: ['İyileşsinler', 'Herkesin canı dolar, durumları kalkar', () => hazir().forEach(o => { Object.assign(o.c.hp, { cur: o.c.hp.max }); o.c.conds = []; o.c.exh = 0; o.c.ds = { s: 0, f: 0 }; kagit(o); })],
-  sat: ['Biri eşya satsın', 'Açık bir dükkâna satış teklifi gelir', () => { const d = (A.store.dukkanlar || []).find(x => x.acik), o = hazir().find(x => x.c.items.length); if (!d) A.notify('Açık dükkân yok', 'Önce Dükkânlar’dan bir dükkân aç.'); else if (o) soyle(o, { t: 'teklif', id: A.kod().toLowerCase(), d: d.id, ad: o.c.items[0].name, k: o.c.items[0].name, n: 1, cp: 700 }); }],
+  sat: ['Biri el sıkışsın', 'Açık bir tezgâhta bir yolcu mal alır ve çantasından satar', () => { const l = (A.store.dukkanlar || []).filter(x => x.acik), d = l[(IS.s = (IS.s || 0) + 1) % (l.length || 1)], o = hazir().find(x => x.c.items.length && !x.hesap); if (!d) return A.notify('Açık tezgâh yok', 'Önce Pazar’dan bir tezgâh aç.'); if (!o) return; const k = Object.keys(d.esya).filter(x => !d.esya[x].giz && d.esya[x].stok !== 0 && d.esya[x].cp <= 1500)[0], it = o.c.items[0]; o.hesap = { id: A.kod().toLowerCase(), d: d.id, al: k ? [[k, 1]] : [], ver: [[it.name, 1]] }; soyle(o, { t: 'dukkan-bak', d: d.id }); soyle(o, Object.assign({ t: 'hesap', kim: 'ben', net: 1e8 }, o.hesap)); }],
   not: ['Defter açılsın', 'Bir yolcu defterinden sana yeni bir satır açar', () => { const o = hazir()[(IS.d = (IS.d || 0) + 1) % (hazir().length || 1)]; if (!o) return; const s = window.DEFTER.yaz(o.c.defter, 3, `Bu geceyi unutmayacağım. (${IS.d}. deneme satırı)`); if (s) s.g = 'dm'; kagit(o); }],
   kop: ['Biri kopsun', 'Sıradaki yolcunun bağlantısı gider; yeniden basınca döner', () => { const g = masada().find(o => o.koptu); if (g) { g.koptu = false; otur(g); } else { const o = hazir().pop(); if (o) { o.koptu = true; o.bag.close(); } } }],
   yeni: ['Yeni yolcu gelsin', 'En çok sekiz yolcu; sonuncusunun kâğıdı bomboş', () => { if (dolu < YOL.length) otur(yolcular[dolu++]); }],

@@ -25,6 +25,7 @@ html.perde body::before{content:"";position:fixed;inset:0;z-index:199;background
 @keyframes perdeKalk{to{visibility:hidden}}
 </style>
 <script>document.documentElement.classList.add('perde');</script>
+<link rel="stylesheet" href="pazar/pazar.css"><!-- pazar (BÖLÜM 10g) -->
 <link rel="stylesheet" href="harita/harita.css"><!-- harita ekranı (BÖLÜM 10d) -->
 <link rel="stylesheet" href="savas/savas.css"><!-- 3D savaş alanı (BÖLÜM 10k) -->
 <!-- Kütüphaneler (2026-11-10'dan beri sitenin kendi klasöründe: kutuphaneler/, MIT lisansları yanında; dışarıdan çekilmez):
@@ -717,77 +718,17 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .ol-alinan small{color:var(--muted)}
 .kat-yok{font-size:12px;color:var(--muted)}
 .kat-not{margin:0 0 6px;font-size:13px;color:var(--muted)}
-/* Satış teklif kartları (2026-11-10, BÖLÜM 10h): sol altta, araç şeridinin yanında; pencerelerin de üstünde */
+/* Bekleyen hesap (BÖLÜM 10g): pazar kapalıyken sol altta */
 .tk-kartlar{position:fixed;left:72px;bottom:20px;z-index:75;width:min(340px,calc(100vw - 92px));display:grid;gap:10px}
 .tk-kartlar[hidden]{display:none}
-body:has(#katModal:not([hidden])) .tk-kartlar{left:auto;right:20px;bottom:96px;width:min(320px,calc(100vw - 40px))}   /* pencere açıkken onun yanında, üstüne binmesin */
-.tk{display:grid;gap:8px;padding:12px 14px;color:var(--text);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:var(--lw) solid var(--lead);box-shadow:var(--shadow)}
+.tk{display:grid;gap:8px;padding:12px 14px;color:#cdd6e0;background:#14301f;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .tk-ust{display:flex;gap:10px;align-items:center}
 .tk-ust .esya-ic{width:30px;height:30px;flex:none}
-.tk-ust b{display:block;font-family:var(--font-display);font-weight:600;font-size:17px;line-height:1.15}
-.tk-ust small{display:block;font-size:12.5px;color:var(--muted)}
-.tk p{margin:0;font-size:13px;line-height:1.4}
-.tk-esya i{font-style:normal;color:var(--muted)}
-.tk-bekle{color:var(--muted)}
-.tk-zar.iyi b{color:var(--good)}
-.tk-zar.kotu b{color:var(--bad)}
+.tk-ust b{display:block;font-family:var(--font-display);font-weight:600;font-size:17px;line-height:1.15;color:#e9edf1}
+.tk-ust small{display:block;font-size:13px;color:#b9b1a4}
+.tk p{margin:0;font-size:14px;line-height:1.4}
+.tk p b{color:#e9edf1}
 .tk-is{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.tk-is select{width:auto;padding:5px 6px}
-.tk-is .pz-say input{width:64px}
-@media (max-width:640px){.tk-kartlar{left:12px;bottom:84px;width:calc(100vw - 24px)}}
-/* Tüccar penceresi (2026-11-26, R4 madde 47–50): oyunlardaki gibi iki sütun. Üstte tüccar (NPC portresi, adı, işi) ve kesen (beş
-   para); solda tüccarın malları (kalan adet, fiyat, Al / Teklif), sağda çantan (Sat). Teklif satırın altında açılır: adet, miktar,
-   para türü. Dar ekranda sütunlar alt alta. */
-.kat-modal.tuccar .kat-box{max-width:1100px}
-.kat-liste:has(>.tc){overflow:hidden;padding-right:0}
-.tc{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
-.tc-ust{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:8px 10px;border:1px solid var(--line);background:var(--surface-2)}
-.tc-av{display:grid;place-items:center;width:56px;height:56px;flex:none;overflow:hidden;background:color-mix(in srgb,var(--g-dm) 30%,var(--lead));outline:2px solid var(--g-dm);outline-offset:-4px;
-  font-family:var(--font-display);font-size:24px;font-weight:700}
-.tc-av img{width:100%;height:100%;object-fit:cover;display:block}
-.tc-kim{display:grid;min-width:0}
-.tc-kim small,.tc-kese small{font-size:12px;font-weight:600;color:var(--muted)}
-.tc-kim b{font-family:var(--font-display);font-size:20px;line-height:1.1}
-.tc-kim em{font-style:normal;font-size:13px;color:color-mix(in srgb,var(--g-dm) 50%,var(--text))}
-.tc-kese{margin-left:auto;display:grid;gap:2px;text-align:right}
-.tc-para{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 12px;font-size:14px}
-.tc-para b{font-family:var(--font-display);font-size:17px}
-.tc-para .sifir{color:var(--muted)}
-.tc-sutunlar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;min-height:0}
-.tc-sut{display:flex;flex-direction:column;gap:6px;min-height:0}
-.tc-sut>h3{display:flex;align-items:baseline;gap:8px;margin:0;font-family:var(--font-display);font-size:19px}
-.tc-sut>h3 small{font-family:var(--font-ui);font-size:12.5px;font-weight:600;color:var(--muted)}
-.tc-ara{padding:6px 9px;font-size:14px}
-.tc-liste{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:4px;padding-right:4px}
-.tc-satir{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);background:var(--surface-2)}
-.tc-satir.bitti{opacity:.55}
-.tc-satir .esya-ic{width:26px;height:26px}
-.tc-ad{min-width:0}
-.tc-ad b{display:block;font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tc-ad small{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tc-stok{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
-.tc-stok.az{color:var(--text)}
-.tc-fiyat{font-family:var(--font-display);font-size:16px;font-weight:600;white-space:nowrap;text-align:right}
-.tc-is{display:flex;gap:4px}
-.tc-sut.canta .tc-satir{grid-template-columns:30px minmax(0,1fr) auto}
-.tc-teklif{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0 2px;border-top:1px dashed var(--line);font-size:13px;font-weight:600;color:var(--muted)}
-.tc-teklif label{display:inline-flex;align-items:center;gap:6px}
-.tc-teklif input{width:76px;padding:5px 6px;text-align:right}
-.tc-teklif select{padding:4px 6px}
-.tc-teklif p{flex-basis:100%;margin:0;font-weight:500}
-.tc-bos{margin:0;padding:12px;color:var(--muted);font-size:14px;border:1px dashed var(--line)}
-@media (max-width:760px){
-  .kat-liste:has(>.tc){overflow:auto}
-  .tc{flex:none;grid-template-rows:auto auto}
-  .tc-sut{min-height:auto}
-  .tc-sutunlar{grid-template-columns:minmax(0,1fr)}
-  .tc-liste{overflow:visible}
-  .tc-satir{grid-template-columns:28px minmax(0,1fr) auto}
-  .tc-satir .tc-stok,.tc-satir .tc-fiyat{grid-column:2}
-  .tc-satir .tc-is{grid-column:2 / -1;justify-content:flex-start}
-  .tc-kese{margin-left:0;text-align:left}.tc-para{justify-content:flex-start}
-}
-.tk-is select{padding:4px 6px}
 /* Kitap okuma (2026-11-10, BÖLÜM 8d): kitap satırı, 6 bölmeli okuma çubuğu (dolanlar senin renginde, bitince yeşil) */
 .kitaplar{display:grid;gap:8px;margin-bottom:14px}
 .kt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:var(--surface-2)}
@@ -803,29 +744,12 @@ body:has(#katModal:not([hidden])) .tk-kartlar{left:auto;right:20px;bottom:96px;w
 .kt.masa .esya-ic{width:26px;height:26px}
 .kt.masa b{font-size:14px}
 .kt.masa>div>i{display:none}
-/* Dükkanlar (2026-11-10, BÖLÜM 10g): DM'in listesi ve oyuncunun seçimi; haritadaki dükkan ikonu */
-.dk-kartlar{display:grid;gap:8px}
-.dk-kart{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:var(--surface-2)}
-.dk-kart.acik{box-shadow:inset 3px 0 0 var(--good)}
-.dk-kart .esya-ic{width:34px;height:34px}
-.dk-kart b{font-family:var(--font-display);font-size:19px;font-weight:600}
-.dk-kart small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
-.dk-is{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-#katAlt .btn .esya-ic{width:18px;height:18px;color:inherit}
-@media (max-width:560px){.dk-kart{grid-template-columns:34px minmax(0,1fr)}.dk-is{grid-column:1/-1;justify-content:flex-start}}
 .kat-sag{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-/* Pazar (2026-11-10, BÖLÜM 10g): DM'in satırında satışta / fiyat / adet; altta pazarın adı ve aç-kapa */
-.pz-dm{display:flex;align-items:center;gap:8px}
-.pz-sat{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;cursor:pointer}
-.pz-say{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
-.pz-say input{width:70px;padding:5px 6px;text-align:right}
-.pz-say input[data-pz="stok"]{width:52px}
-.pz-say input:disabled{opacity:.45}
-.pz-ad{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--text)}
-.pz-ad input{width:150px;padding:5px 8px}
 .kat-box .modal-act{flex-wrap:wrap}
 #katAlt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-@media (max-width:560px){.pz-dm{flex-wrap:wrap;justify-content:flex-end}}
+#katAlt .btn .esya-ic{width:18px;height:18px;color:inherit}
+.pz-say{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}   /* DM eşya verirken adet kutusu */
+.pz-say input{width:70px;padding:5px 6px;text-align:right}
 .ol-bec{display:grid;gap:8px;margin-top:18px}
 .ol-bec .chip:hover{border-color:var(--accent)}
 .ol-bec .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,var(--field));border-color:var(--accent);color:var(--text)}
@@ -1633,12 +1557,25 @@ body.tv-full #tableView{height:100dvh}
 </head>
 <body class="guide">
 
+<!-- Telefonla açana kısa not (kullanıcı, 2026-12-31): site yalnızca bilgisayar için. Dokunmatik ve kısa kenarı 600'den dar ekran; Steam Deck ve tablet buraya düşmez -->
+<div id="telNot" role="dialog" aria-modal="true" aria-labelledby="telNotB" hidden><div><h1 id="telNotB">Bu masa bilgisayarda oynanır</h1><p>Ekranı, zarları ve haritası büyük ekran için yapıldı. Aynı bağlantıyı bilgisayarında aç.</p><button type="button" data-t="al">Bağlantıyı kopyala</button><button type="button" data-t="gec">Yine de bak</button></div></div>
+<style>#telNot{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:28px;background:#0b120e;color:#cdd6e0;font:500 17px/1.5 Figtree,sans-serif}#telNot[hidden]{display:none}#telNot>div{display:grid;gap:14px;max-width:340px}#telNot h1{margin:0;font:600 28px/1.15 Eczar,serif;color:#e9edf1;letter-spacing:0;text-wrap:balance}#telNot p{margin:0 0 6px}#telNot button{min-height:48px;padding:10px 18px;border:0;border-radius:0;font:600 17px Figtree,sans-serif;background:#e9bd7c;color:#17120a}#telNot button+button{background:#1e4530;color:#e9edf1}</style>
+<script>
+(() => {
+  const k = document.getElementById('telNot'); if (!matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) >= 600) return; k.hidden = false;
+  k.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return; if (b.dataset.t === 'gec') { k.remove(); return; }
+    try { await navigator.clipboard.writeText(location.href); b.textContent = 'Kopyalandı'; } catch (h) { b.textContent = 'Adres çubuğundan kopyala'; }
+  });
+})();
+</script>
 <!-- ═════════ ANA MENÜ (menu/menu.js doldurur; BÖLÜM 11d) ═════════ -->
 <div id="menu" role="dialog" aria-label="Ana menü" hidden></div>
 <div id="karakterKat" class="ke-kat" role="dialog" aria-modal="true" aria-label="Karakterin" hidden></div><!-- karakter ekranı (karakter/ekran.js) -->
 <div class="sec-pop" id="secPop" role="listbox" hidden></div><!-- Tür / sınıf / geçmiş listesi (2026-11-12, secAc): hem kâğıtta hem Kâğıdım'da açılır; yazılı değer tam eşleşiyorsa hepsi görünür -->
 <div id="defterKat" class="df-kat" hidden></div><!-- DM'in okuduğu defter (karakter/defter.js) -->
 <div id="haritaKat" role="region" aria-label="Harita" hidden></div><!-- harita ekranı (harita/ekran.js; BÖLÜM 10d) -->
+<div id="pazarKat" role="region" aria-label="Pazar" hidden></div><!-- pazar (pazar/ekran.js; BÖLÜM 10g) -->
 <div id="bildiriKat" class="bl" role="dialog" aria-modal="true" aria-label="Yolcular" hidden></div><!-- DM'in bildirisi: Divan ve ferman (karakter/bildiri.js; BÖLÜM 8g) -->
 
 <!-- ═════════ ESKİ AÇILIŞ: hanın kapısı ve uçuş. Yalnızca ?acilis=1 ile (Behance fragmanı çekilene kadar duruyor) ═════════ -->
@@ -2156,7 +2093,7 @@ body.tv-full #tableView{height:100dvh}
 <!-- Seçili hedef: "Zar at"ın üstünde durur; × ile kaldırılır (BÖLÜM 10b) -->
 <!-- Bekleyen hasar (DM): DM'in hasar zarı burada bekler; DM azaltıp "Hasarı vur" der (BÖLÜM 10b) -->
 <div class="hasar-bekle" id="hasarBekle" aria-live="polite" hidden></div>
-<!-- Satış teklifleri (2026-11-10, BÖLÜM 10h): DM'de gelen teklifler, oyuncuda kendi teklifleri -->
+<!-- Bekleyen hesap (BÖLÜM 10g): pazar kapalıyken DM'de gelen, oyuncuda kendi hesabı -->
 <div class="tk-kartlar" id="tkKartlar" aria-live="polite" hidden></div>
 <div class="hedef-chip" id="hedefChip" hidden><svg class="ic"><use href="#i-hedef"/></svg><span id="hedefChipAd"></span><button class="icon-btn" data-act="hedef-kaldir" title="Hedefi kaldır" aria-label="Hedefi kaldır"><svg class="ic"><use href="#i-x"/></svg></button></div>
 
@@ -2233,6 +2170,7 @@ body.tv-full #tableView{height:100dvh}
 
 <script>if (/[?&]deneme=/.test(location.search)) document.write('<script src="deneme/yolcular.js"><\/script><script src="deneme/deneme.js"><\/script>');</script><!-- DENEME MASASI: DM-DENE.html ya da ?deneme=dm; sahte yolcular, ayrı kayıt (deneme/deneme.js) -->
 <script src="harita/cizim.js"></script><script src="harita/yapi.js"></script><script src="harita/doga.js"></script><script src="harita/dizgi.js"></script><script src="harita/veri.js"></script><script src="harita/yol.js"></script><script src="harita/kare.js"></script><script src="harita/ekran.js"></script><!-- harita (BÖLÜM 10d): çizim, kayıt, yolculuk, oyuncunun resmi, ekran; hiçbiri store'u ve ağı bilmez -->
+<script src="pazar/veri.js"></script><script src="pazar/ekran.js"></script><!-- pazar (BÖLÜM 10g): kurallar ve ekran; ikisi de store'u ve ağı bilmez -->
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
@@ -5048,7 +4986,7 @@ Object.assign(ACTIONS, {
    ═══════════════════════════════════════════════════════════════════ */
 const BLD = { gizli: false, son: null, raf: 0 };                       // gizli: fermandan zar atılırken; son: o zarın sonucu
 const bldAcik = () => !!window.BILDIRI && BILDIRI.acik();
-const ustAcik = () => karAcik() || bldAcik() || HEKRAN.tam();                          // masayı örten ekran: arkada 3D çizilmez, zar yuvarlanmaz
+const ustAcik = () => karAcik() || bldAcik() || HEKRAN.tam() || pzAcik();                        // masayı örten ekran: arkada 3D çizilmez, zar yuvarlanmaz
 const perdeArkasi = () => BLD.gizli || !!store.net.dmSecret;
 const DIL_TR = { common: 'Ortak dil', 'common sign language': 'İşaret dili', draconic: 'Ejderce', dwarvish: 'Cücece', elvish: 'Elfçe', giant: 'Devce', gnomish: 'Gnomca', goblin: 'Goblince', halfling: 'Buçuklukça', orc: 'Orkça', "thieves' cant": 'Hırsız ağzı' };
 const dilYaz = v => deger(v).split(/\s*[,;]\s*/).filter(Boolean).map(d => DIL_TR[d.trim().toLowerCase().replace('’', "'")] || d.trim()).join(', ');
@@ -5615,7 +5553,7 @@ Object.assign(ACTIONS, {
    BÖLÜM 8c — Eşya kataloğu penceresi (2026-11-10; veri ESYA, BÖLÜM 1)
    Kağıtta "Silah seç" / "Katalogdan ekle": silah saldırı satırını kendisi kurar (vuruş yeteneği, yetkinlik, hasar, özellik),
    zırh ve kalkan kuşanınca AC kendiliğinden hesaplanır (C.acOto; AC'yi elle yazınca kapanır). Paketler içindekilere açılır.
-   Pencerenin kipleri (KAT.mod): 'kagit' (bedava ekler), 'olustur' (oluşturmada altınla alır), 'pazar' / 'pazar-dm' (BÖLÜM 10g).
+   Pencerenin kipleri (KAT.mod): 'kagit' (bedava ekler), 'olustur' (oluşturmada altınla alır). Pazarın kendi ekranı var (BÖLÜM 10g).
    ═══════════════════════════════════════════════════════════════════ */
 // 2026-12-22: Türkçe adla yazılan da bulunur ("Molotof kokteyli", "molotof"); İngilizce ad her zaman önce gelir
 const ESYA_KUCUK = Object.fromEntries([['molotof', 'Molotov Cocktail'], ['molotov', 'Molotov Cocktail']]
@@ -5900,7 +5838,7 @@ function acNotu() {                                                    // AC'nin
 // ── Pencere ──
 const KAT = { mod: 'kagit', sek: 'silah', ara: '' };
 function katAc(mod, sek, ayar = {}) {                                 // ayar: baslik, sag, ekle, altYazi, liste, fiyat, bos, kapaninca (kipe göre)
-  Object.assign(KAT, { mod, sek: sek || KAT.sek, ara: '', baslik: null, sag: null, ekle: null, altYazi: null, liste: null, fiyat: null, bos: null, kapaninca: null, ozelSek: null, degis: null, ozelCiz: null, dukkan: '' }, ayar);
+  Object.assign(KAT, { mod, sek: sek || KAT.sek, ara: '', baslik: null, sag: null, ekle: null, altYazi: null, liste: null, fiyat: null, bos: null, kapaninca: null, ozelSek: null }, ayar);
   $('#katAra').value = ''; $('#katModal').hidden = false; katCiz();
   setTimeout(() => { if (!$('#katAra').hidden) $('#katAra').focus(); }, 30);
 }
@@ -5921,15 +5859,12 @@ function katSatir(e) {
     <span class="kat-fiyat">${KAT.fiyat ? KAT.fiyat(e) : fiyatYaz(e.cp)}</span><span class="kat-lb">${lbYaz(e.lb)}</span><span class="kat-sag">${sag}</span></div>`;
 }
 function katCiz() {
-  $('#katModal').classList.toggle('tuccar', KAT.mod === 'pazar');      // tüccar penceresi geniş (BÖLÜM 10g)
   const [bas, alt] = (KAT.baslik || katBaslik[KAT.mod] || katBaslik.kagit);
   $('#katBaslik').innerHTML = `${esc(bas)}<small>${esc(alt)}</small>`;
-  $('#katAra').hidden = !!KAT.ozelCiz;
-  if (KAT.ozelCiz) { $('#katSek').innerHTML = ''; $('#katIc').innerHTML = KAT.ozelCiz(); $('#katAlt').innerHTML = KAT.altYazi ? KAT.altYazi() : ''; return; }   // dükkan listesi
   const var_ = KAT.liste ? new Set(KAT.liste().map(e => e.kat)) : null, oz = KAT.ozelSek;
   if (var_ && var_.size && !var_.has(KAT.sek) && !(oz && KAT.sek === oz.k)) KAT.sek = ESYA_KAT.find(([k]) => var_.has(k))[0];   // pazarda olmayan türün sekmesi açık kalmasın
   $('#katSek').innerHTML = (oz ? `<button class="kat-sekme" role="tab" data-act="kat-sek" data-k="${oz.k}" aria-selected="${!KAT.ara && KAT.sek === oz.k}">${ESYA_IC({ ic: oz.ic })}<span>${oz.ad} (${oz.liste().length})</span></button>` : '') + ESYA_KAT.filter(([k]) => !var_ || var_.has(k)).map(([k, en, t]) => `<button class="kat-sekme" role="tab" data-act="kat-sek" data-k="${k}" aria-selected="${!KAT.ara && KAT.sek === k}">${ESYA_IC({ ic: { silah: 'uzunkilic', zirh: 'kalkan', macera: 'sirtcanta', cephane: 'ok', odak: 'kristal', kitap: 'ktarih', paket: 'paket', alet: 'alet', yiyecek: 'kupa', binek: 'at', buyu: 'iksir' }[k] })}<span>${t}</span></button>`).join('');
-  if (oz && oz.ciz && !KAT.ara && KAT.sek === oz.k) { $('#katIc').innerHTML = oz.ciz(); $('#katAlt').innerHTML = KAT.altYazi ? KAT.altYazi() : ''; return; }   // ör. Sat sekmesi (BÖLÜM 10h)
+  if (oz && oz.ciz && !KAT.ara && KAT.sek === oz.k) { $('#katIc').innerHTML = oz.ciz(); $('#katAlt').innerHTML = KAT.altYazi ? KAT.altYazi() : ''; return; }   // DM'in kendi eşyaları (BÖLÜM 8c-2)
   const l = katListe();
   let h = '', son = null;
   l.forEach(e => { const g = KAT.ara ? '' : e.alt && ESYA_ALT[e.alt]; if (g && g !== son) { h += `<h3 class="kat-grup">${g}</h3>`; son = g; } h += katSatir(e); });
@@ -5947,11 +5882,10 @@ function katEkle(k) {                                                  // kağı
 Object.assign(ACTIONS, {
   'kat-ac': b => katAc('kagit', b.dataset.sek),
   'kat-kapa': () => katKapa(),
-  'kat-sek': b => { KAT.sek = b.dataset.k; DK.sil = ''; KAT.ara = ''; $('#katAra').value = ''; katCiz(); $('#katIc').scrollTop = 0; },
+  'kat-sek': b => { KAT.sek = b.dataset.k; KAT.ara = ''; $('#katAra').value = ''; katCiz(); $('#katIc').scrollTop = 0; },
   'kat-ekle': b => { if (KAT.ekle) KAT.ekle(b.dataset.k, b); else katEkle(b.dataset.k); },
 });
 $('#katAra').addEventListener('input', e => { KAT.ara = e.target.value; katCiz(); });
-$('#katModal').addEventListener('change', e => { if (e.target.dataset.pz && KAT.degis) KAT.degis(e.target); });   // pazar: satışta, fiyat, adet, ad
 $('#katModal').addEventListener('click', e => { if (e.target.id === 'katModal') katKapa(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#katModal').hidden) { e.stopPropagation(); katKapa(); } }, true);
 /* ═══════════════════════════════════════════════════════════════════
@@ -6673,17 +6607,17 @@ document.addEventListener('change', e => {                             // kağı
   if (bySatirDoldur(r.i)) changed();
 });
 /* ═══════════════════════════════════════════════════════════════════
-   BÖLÜM 10g — Dükkanlar: pazar ve kütüphane (2026-11-10, kullanıcının isteği)
-   DM istediği kadar dükkan kurar (pazar ya da kütüphane). Yeni dükkan örnek bir listeyle ve kurallardaki (örnek) fiyatlarla
-   dolu gelir; DM tikini kaldırır, fiyat ve adet değiştirir, açar. Dükkan haritaya ikon olarak konabilir (BÖLÜM 10d): oyuncu ikona
-   basınca dükkan açılır. store.dukkanlar = [{ id, tur, ad, acik, esya: { [ad]: { cp, stok } }, yer: { h, x, y } | null }] yalnızca
-   DM'in tarayıcısında. Oyunculara açık dükkanların listesi gider ({t:'dukkan'}). Satın alma: oyuncu → DM {t:'pazar-al', d, k, n, cp};
-   DM açık mı, satışta mı, fiyat aynı mı, stok ve para yetiyor mu bakar → {t:'pazar-ok'} ya da {t:'pazar-red'}; oyuncu kesesinden
-   öder (paraOde: bozuk para hesabı) ve eşya çantasına girer (esyaKoy). Satma (teklif, karşı teklif, ikna zarı): BÖLÜM 10h.
-   Pencere katalog penceresidir (BÖLÜM 8c): DM'de 'dukkanlar' (liste) ve 'pazar-dm', oyuncuda 'dukkan-sec' ve 'pazar' kipi.
+   BÖLÜM 10g — Pazar: köprü (2026-12-31, onaylı 3D tezgâh; ilk hâli 2026-11-10)
+   • Ekran pazar/ekran.js (PAZAR), kurallar pazar/veri.js (PVERI), görünüş pazar/pazar.css, resimler masa/pazar/. Hiçbiri store'u ve ağı tanımaz; burası bağlar.
+   • Altı çeşit satıcı (tüccar, silahçı, zırhçı, iksirci, kitapçı, büyülü eşya), her birinin erkeği ve kadını var; DM seçer. En çok 12 tezgâh.
+   • store.dukkanlar = [{ id, tur, ad, acik, cins: 'e'|'k', kisi, tavir, yuzde, zd, kese, calisan, yer, esya: { [ad]: { cp, stok, raf?, giz? } }, zar: { ['p' + pid]: {…} } }]
+     yalnızca DM'in tarayıcısında. Oyuncuya açık tezgâhlar kendi fiyatlarıyla gider ({t:'dukkan'}); gizli mal hiç gitmez. DM tanıtınca {t:'dukkan-tanit', d, k}.
+   • Pazarlık: her oyuncuya, her satıcıda, oyunun gününde bir zar. Oyuncu atar ({t:'pazarlik', d, at, top}); tuttu mu, en çok yüzde kaç, DM'in tarayıcısı hesaplar.
+   • Hesap: oyuncu aldıklarını, sattıklarını ve fiyatını yollar ({t:'hesap', id, d, al, ver, net, kim}). DM'in tarayıcısı her fiyatı kendi hesaplar, sınırın altını kabul etmez.
+     DM: onay (hesap-ok), geri çevirme (hesap-red) ya da başka fiyat (hesap-karsi → hesap-cevap). Onayda oyuncu kesesinden öder, eşyalar yer değiştirir.
+   • Parti kesesi: store.partiKese (cp), DM'de durur; oyuncu koyar ({t:'parti-koy'}) ve alır ({t:'parti-al'} → parti-ok), herkese {t:'parti-haber'} gider.
    ═══════════════════════════════════════════════════════════════════ */
-const PZ = { bekle: '', zt: 0 };
-const PZ_SINIR = 300;                                                  // bir dükkanda en çok bu kadar çeşit
+const PZ_SINIR = 300;                                                  // bir tezgâhta en çok bu kadar çeşit
 const PARA_DEGER = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 const PARA_AD = [['pp', 'platin'], ['gp', 'altın'], ['ep', 'elektrum'], ['sp', 'gümüş'], ['cp', 'bakır']];
 const paraToplam = c => Object.entries(PARA_DEGER).reduce((s, [k, v]) => s + Math.max(0, int(c.coins[k])) * v, 0);
@@ -6703,292 +6637,226 @@ function paraOde(c, cost) {                                            // kesesi
 function paraEkle(c, cp) {                                             // kesesine para koyar (altın, gümüş, bakır olarak)
   c.coins.gp = int(c.coins.gp) + Math.floor(cp / 100); c.coins.sp = int(c.coins.sp) + Math.floor(cp % 100 / 10); c.coins.cp = int(c.coins.cp) + cp % 10;
 }
-const DUKKAN_TUR = {
-  pazar: { ad: 'Pazar', ic: 'kese', sek: 'silah', yeni: 'Yeni pazar',
-    hazir: () => ['Club', 'Dagger', 'Quarterstaff', 'Spear', 'Handaxe', 'Shortbow', 'Light Crossbow', 'Shortsword', 'Longsword', 'Rapier', 'Scimitar', 'Battleaxe', 'Warhammer', 'Longbow',
-      'Leather Armor', 'Studded Leather Armor', 'Hide Armor', 'Chain Shirt', 'Scale Mail', 'Chain Mail', 'Shield', 'Arrows', 'Bolts', 'Bullets, Sling', 'Quiver',
-      'Backpack', 'Bedroll', 'Blanket', 'Rope', 'Torch', 'Candle', 'Lantern, Hooded', 'Oil', 'Tinderbox', 'Rations', 'Waterskin', 'Crowbar', 'Pouch', 'Sack',
-      "Clothes, Traveler's", "Healer's Kit", 'Potion of Healing', 'Antitoxin', 'Caltrops', 'Ball Bearings', 'Chain', 'Manacles', 'Lock', 'Mirror', 'Map', "Explorer's Pack", "Dungeoneer's Pack"] },
-  kutuphane: { ad: 'Kütüphane', ic: 'kitap', sek: 'kitap', yeni: 'Yeni kütüphane',
-    hazir: () => Object.values(ESYA).filter(e => e.kat === 'kitap').map(e => e.k).concat(['Book', 'Paper', 'Parchment', 'Ink', 'Ink Pen', 'Map', 'Case, Map or Scroll', 'Spell Scroll (Cantrip)', 'Spell Scroll (Level 1)']) },
-};
+function paraFark(once, sonra) {                                       // ödeme: hangi paralar verildi, üstü ne geldi
+  const ver = [], ust = [];
+  PARA_AD.forEach(([k, ad]) => { const f = int(sonra[k]) - int(once[k]); if (f < 0) ver.push(`${-f} ${ad}`); else if (f > 0) ust.push(`${f} ${ad}`); });
+  return [ver.length ? `verdiğin ${ver.join(', ')}` : '', ust.length ? `${ver.length ? 'üstün' : 'gelen'} ${ust.join(', ')}` : ''].filter(Boolean).join(' · ') || 'para çıkmadı';
+}
+function satBirim(it) {                                                // bir tanesinin satış değeri (cp): kurallarda yarı fiyat. 0: fiyatını DM söyler
+  const e = esyaBul(it); if (!e) return Math.floor(clamp(int(it.cp), 0, 1e8) / 2);
+  if (e.kitap && it.okuma && it.okuma.bitti) return 1250;             // büyüsü tükenmiş kitap: sıradan kitap (25 gp) gibi
+  return Math.floor(esyaFiyat(e) / esyaAdet(e) / 2);
+}
 const pzDm = () => store.net.role === 'dm';
+const pzAcik = () => !!window.PAZAR && PAZAR.acik();
+const pzDugme = () => cbDisBak();                                      // oyuncunun çubuğundaki "Pazar": DM bir tezgâh açınca görünür
+const pzYenile = () => { if (pzAcik()) PAZAR.ciz(); hsKart(); };
 const dkYeniId = () => 'd' + newCode().toLowerCase();
-function dkY() {                                                       // DM'in dükkanları (eski tek pazar kaydı ilk dükkan olur)
+const DK_BAKTI = new WeakSet();                                        // eksik alanları tamamlanmış kayıtlar
+function dkY() {                                                       // DM'in tezgâhları (eski tek pazar kaydı ilk tezgâh olur)
   if (!Array.isArray(store.dukkanlar)) {
     store.dukkanlar = [];
     if (store.pazar && store.pazar.esya) store.dukkanlar.push({ id: dkYeniId(), tur: 'pazar', ad: short(store.pazar.ad, 40) || 'Pazar', acik: !!store.pazar.acik, esya: store.pazar.esya, yer: null });
     delete store.pazar;
   }
+  store.dukkanlar.forEach(d => { if (!DK_BAKTI.has(d)) { if (!d.esya || typeof d.esya !== 'object') { d.esya = PVERI.kur(d.tur, d.cins, ESYA).esya; d.dizili = 1; } PVERI.duzelt(d, ESYA); DK_BAKTI.add(d); } });
   return store.dukkanlar;
 }
+const dkBulDm = id => dkY().find(d => d.id === id);
 const dkGorunen = () => pzDm() ? dkY() : store.net.role === 'player' ? (net.dukkan || []) : [];   // haritadaki ikonlar
-const dkBul = id => dkGorunen().find(d => d.id === id);
-const dkIc = d => (DUKKAN_TUR[d.tur] || DUKKAN_TUR.pazar).ic;
-const dkSatista = d => Object.values(ESYA).filter(e => d.esya[e.k]);  // katalog sırasıyla (DM'de esya nesne, oyuncuda dizi değil: aşağıda)
-function dkPaket() {
-  return { t: 'dukkan', d: dkY().filter(d => d.acik).slice(0, 12).map(d => ({ id: d.id, tur: d.tur, ad: short(d.ad, 40), yer: hrIgne(d.yer), calisan: ksPaket(ksBul(d.calisan), true),
-    esya: Object.entries(d.esya).filter(([k]) => ESYA[k]).slice(0, PZ_SINIR).map(([k, x]) => [k, x.cp, x.stok]) })) };
+const partiKese = () => (pzDm() ? clamp(int(store.partiKese), 0, 1e9) : int(net.partiKese));
+function dkZar(d, pid) { const z = d.zar['p' + pid], s = saatY(); return z && s && z.gun === s.gun ? z : null; }   // bugünkü pazarlığı
+const dkSatici = d => { const k = ksBul(d.calisan); return short((k && k.ad) || d.kisi, 40); };
+function dkPaket(p) {
+  return { t: 'dukkan', parti: partiKese(), d: dkY().filter(d => d.acik).slice(0, 12).map(d => {
+    const z = dkZar(d, p.pid);
+    return { id: d.id, tur: d.tur, ad: short(d.ad, 40), yer: hrIgne(d.yer), cins: d.cins, satici: dkSatici(d), tavir: d.tavir, kese: d.kese, zd: PVERI.zdHesap(d), zar: z && { at: z.at, top: z.top, zd: z.zd, ok: z.ok, yuz: z.yuz, bitti: !!z.bitti },
+      kim: seated().filter(o => o !== p && o.online && o.dk === d.id).map(o => o.seat),
+      esya: Object.entries(d.esya).filter(([k, x]) => hrVar(ESYA, k) && !x.giz).slice(0, PZ_SINIR).map(([k, x]) => [k, PVERI.etiket(d, x.cp, !!z && !z.ok), x.stok, x.raf ? 1 : 0]) };
+  }) };
 }
-function dkYay(p) { if (!pzDm()) return; const m = dkPaket(); if (p) send(p.conn, m); else net.players.forEach(o => send(o.conn, m)); }
+function dkYay(p) { if (!pzDm()) return; if (p) send(p.conn, dkPaket(p)); else net.players.forEach(o => send(o.conn, dkPaket(o))); }
 const dkDegisti = () => { save(); dkYay(); hrCiz(); pzDugme(); pzYenile(); };
-// Oyuncunun gördüğü bir dükkanın satırı: [ad, cp, stok]
-const pzKayit = k => { const d = dkBul(KAT.dukkan); return d && Array.isArray(d.esya) ? d.esya.find(x => x[0] === k) : null; };
-const pzAcik = () => !$('#katModal').hidden && /^(pazar|dukkan)/.test(KAT.mod);
-const pzDugme = () => cbDisBak();                                      // oyuncunun çubuğundaki "Pazar": DM bir dükkân açınca görünür
-const pzYenile = () => { if (!$('#katModal').hidden && /^(pazar|dukkan)/.test(KAT.mod)) { if (KAT.mod === 'pazar') tcYenile(); else katCiz(); } };
 
-// ── DM: dükkan listesi ──
-function dkListeAc() {
-  katAc('dukkanlar', null, {
-    baslik: ['Dükkanlar', 'Pazar ve kütüphane kur. Yeni dükkan örnek eşyalar ve örnek fiyatlarla dolu gelir; istediğini çıkar, fiyatı değiştir, aç. Haritaya koyarsan oyuncular ikona basıp girer.'],
-    ozelCiz: () => { const l = dkY();
-      return l.length ? `<div class="dk-kartlar">${l.map(d => { const n = Object.keys(d.esya).length, hr = d.yer && (HR.m.get(d.yer.h) || { ad: 'yeri belli' });
-        return `<div class="dk-kart${d.acik ? ' acik' : ''}">${ESYA_IC({ ic: dkIc(d) })}
-          <div><b>${esc(d.ad)}</b><small>${DUKKAN_TUR[d.tur].ad} · ${n} eşya · ${d.acik ? 'açık: oyuncular görüyor' : 'kapalı'}${hr ? ` · haritada: ${esc(hr.ad)}` : ''}</small></div>
-          <span class="dk-is"><button class="btn sm" data-act="dk-duzenle" data-id="${d.id}"><svg class="ic"><use href="#i-pencil"/></svg>Eşyalar</button>
-            <button class="btn sm" data-act="dk-harita" data-id="${d.id}" title="Haritada yerine bas"><svg class="ic"><use href="#i-konum"/></svg>${d.yer ? 'Haritada taşı' : 'Haritaya koy'}</button>
-            ${d.yer ? `<button class="btn sm" data-act="dk-haritadan" data-id="${d.id}">Haritadan kaldır</button>` : ''}
-            <button class="btn sm${d.acik ? '' : ' accent'}" data-act="dk-acik" data-id="${d.id}"${!d.acik && !n ? ' disabled' : ''}>${d.acik ? 'Kapat' : 'Aç'}</button>
-            <button class="btn sm${DK.sil === d.id ? ' bad' : ''}" data-act="dk-sil" data-id="${d.id}">${DK.sil === d.id ? 'Emin misin? Sil' : 'Sil'}</button></span></div>`; }).join('')}</div>`
-        : '<p class="empty">Henüz dükkan yok. Aşağıdan bir pazar ya da kütüphane kur.</p>'; },
-    altYazi: () => Object.entries(DUKKAN_TUR).map(([k, t]) => `<button class="btn sm accent" data-act="dk-yeni" data-tur="${k}">${ESYA_IC({ ic: t.ic })}${t.yeni}</button>`).join(''),
-  });
-  pzDugme();
-}
-const DK = { sil: '' };
-// ── DM: bir dükkanın eşyaları ──
-function pzDmAc(id) {
-  const d = dkY().find(x => x.id === id); if (!d) return dkListeAc();
-  katAc('pazar-dm', Object.keys(d.esya).length ? 'satista' : DUKKAN_TUR[d.tur].sek, {
-    dukkan: id,
-    baslik: [d.ad, 'Satacağın eşyayı tikle; fiyat kurallardaki örnek fiyatla gelir, istersen değiştir (gp). Adet boşsa sınırsız. Açınca oyuncular görür.'],
-    ozelSek: { k: 'satista', ad: 'Satışta', ic: dkIc(d), liste: () => dkSatista(d) },
-    fiyat: () => '',                                                   // fiyat satırdaki kutuda
-    sag: e => { const x = d.esya[e.k], k = esc(e.k), kap = x ? '' : ' disabled';
-      return `<span class="pz-dm"><label class="pz-sat" title="Satışa koy"><input type="checkbox" data-pz="sat" data-k="${k}"${x ? ' checked' : ''}><span>Satışta</span></label>
-        <label class="pz-say" title="Fiyat (altın); kurallardaki örnek fiyat hazır gelir"><input type="number" data-pz="fiyat" data-k="${k}" min="0" step="any" value="${(x ? x.cp : esyaFiyat(e)) / 100}" aria-label="${k}: fiyat (gp)"${kap}><small>gp</small></label>
-        <label class="pz-say" title="Kaç tane var (boş: sınırsız)"><input type="number" data-pz="stok" data-k="${k}" min="0" placeholder="∞" value="${x && x.stok !== null ? x.stok : ''}" aria-label="${k}: adet (boş: sınırsız)"${kap}><small>adet</small></label></span>`; },
-    altYazi: () => { const n = Object.keys(d.esya).length;
-      return `<button class="btn sm" data-act="dk-liste"><svg class="ic"><use href="#i-geri"/></svg>Dükkanlar</button>
-        <label class="pz-ad">Adı <input data-pz="ad" value="${esc(d.ad)}" maxlength="40" aria-label="Dükkanın adı"></label><span>${n} eşya satışta${d.acik ? ' · <b>açık</b>' : ''}</span>
-        <button class="btn sm" data-act="dk-harita" data-id="${d.id}"><svg class="ic"><use href="#i-konum"/></svg>${d.yer ? 'Haritada taşı' : 'Haritaya koy'}</button>
-        <button class="btn sm${d.acik ? '' : ' accent'}" data-act="dk-acik" data-id="${d.id}"${!d.acik && !n ? ' disabled title="Önce satışa bir eşya koy"' : ''}>${d.acik ? 'Kapat' : 'Aç'}</button>`; },
-    degis: el => {
-      const k = el.dataset.k, f = el.dataset.pz;
-      if (f === 'ad') d.ad = short(el.value.trim(), 40) || DUKKAN_TUR[d.tur].ad;
-      else if (f === 'sat') { if (el.checked) { if (Object.keys(d.esya).length >= PZ_SINIR) { el.checked = false; notify('Dükkan dolu', `En çok ${PZ_SINIR} çeşit.`); return; } d.esya[k] = { cp: esyaFiyat(ESYA[k]), stok: null }; } else delete d.esya[k]; }
-      else if (d.esya[k]) { if (f === 'fiyat') d.esya[k].cp = clamp(Math.round(num(el.value) * 100), 0, 10000000); else d.esya[k].stok = el.value === '' ? null : clamp(int(el.value), 0, 9999); }
-      save(); if (d.acik) dkYay();
-      if (f === 'sat') katCiz(); else { $('#katAlt').innerHTML = KAT.altYazi(); if (f === 'ad') { KAT.baslik[0] = d.ad; hrCiz(); } }
-    },
-  });
-  pzDugme();
-}
-function pzDmAl(p, msg) {                                              // oyuncu satın almak istiyor
-  const now = Date.now(); if (now - (p.pzT || 0) < 250) return; p.pzT = now;
-  const d = dkY().find(x => x.id === msg.d), k = String(msg.k || ''), n = clamp(int(msg.n) || 1, 1, 20), x = d && d.esya[k], e = ESYA[k];
-  const red = neden => send(p.conn, { t: 'pazar-red', k: short(k, 60), neden });
-  if (!d || !d.acik) return red('Dükkan kapandı.');
-  if (!x || !e) return red('Bu eşya artık satışta değil.');
-  if (int(msg.cp) !== x.cp) { dkYay(p); return red(`Fiyatı değişti: artık ${fiyatYaz(x.cp)}.`); }
-  if (x.stok !== null && x.stok < n) return red(x.stok ? `Yalnızca ${x.stok} tane kaldı.` : 'Tükendi.');
-  if (p.char && paraToplam(p.char) < x.cp * n) return red('Kesendeki para yetmiyor.');
-  if (x.stok !== null) x.stok -= n;
-  send(p.conn, { t: 'pazar-ok', k, n, cp: x.cp });
-  save(); if (x.stok !== null) dkYay(); pzYenile();
-  notify(`${(p.char && p.char.name.trim()) || p.name} ${e.k} aldı`, `${d.ad} · ${n > 1 ? n + ' tane · ' : ''}${fiyatYaz(x.cp * n)}${x.stok !== null ? ` · ${x.stok} kaldı` : ''}`);
-}
-
-// ── Oyuncu ──
-function dkAl(msg) {                                                   // DM'in açık dükkanları geldi
-  const once = new Map((net.dukkan || []).map(d => [d.id, d]));
-  net.dukkan = (Array.isArray(msg.d) ? msg.d : []).slice(0, 12).filter(d => d && typeof d === 'object').map(d => ({
-    id: hrTemiz(d.id), tur: DUKKAN_TUR[d.tur] ? d.tur : 'pazar', ad: short(d.ad, 40) || 'Pazar', calisan: ksTemiz(d.calisan),
-    yer: d.yer && typeof d.yer === 'object' && hrTemiz(d.yer.h) ? { h: hrTemiz(d.yer.h), x: clamp(num(d.yer.x), 0, 1), y: clamp(num(d.yer.y), 0, 1) } : null,
-    esya: (Array.isArray(d.esya) ? d.esya : []).slice(0, PZ_SINIR).filter(x => Array.isArray(x) && ESYA[x[0]])
-      .map(([k, cp, stok]) => [k, clamp(int(cp), 0, 10000000), stok === null || stok === undefined ? null : clamp(int(stok), 0, 9999)]) })).filter(d => d.id);
-  net.dukkan.filter(d => !once.has(d.id)).forEach(d => notify(`${d.ad} açıldı`, `DM bir ${DUKKAN_TUR[d.tur].ad.toLocaleLowerCase('tr')} açtı. ${d.yer ? 'Haritadaki ikonuna ya da ' : ''}Çubuğundaki "Pazar"a bas (P).`));
-  [...once.values()].filter(d => !net.dukkan.some(x => x.id === d.id)).forEach(d => {
-    if (!$('#katModal').hidden && KAT.dukkan === d.id) katKapa();
-    notify(`${d.ad} kapandı`);
-  });
-  pzDugme(); pzYenile(); hrCiz();
-}
-function dkSecAc() {                                                   // oyuncu: birden çok dükkan açıksa liste
-  const l = net.dukkan || [];
-  if (l.length === 1) return pzOyuncuAc(l[0].id);
-  katAc('dukkan-sec', null, {
-    baslik: ['Dükkanlar', `${net.dmName || 'DM'} bunları açtı. Birine gir.`],
-    ozelCiz: () => (net.dukkan || []).length ? `<div class="dk-kartlar">${net.dukkan.map(d => `<div class="dk-kart acik">${ESYA_IC({ ic: dkIc(d) })}
-        <div><b>${esc(d.ad)}</b><small>${DUKKAN_TUR[d.tur].ad} · ${d.esya.length} eşya</small></div>
-        <span class="dk-is"><button class="btn sm accent" data-act="dk-gir" data-id="${d.id}"><svg class="ic"><use href="#i-kapi"/></svg>Gir</button></span></div>`).join('')}</div>`
-      : '<p class="empty">Şu an açık dükkan yok.</p>',
-  });
-  pzDugme();
-}
-/* Tüccar penceresi (2026-11-26, R4 madde 47–50; kullanıcı: "oyunlardaki gibi: bir yanda tüccarın malları, öbür yanda senin çantan;
-   tıkla al / sat", "satın alırken de teklif verelim", "bütün paralar, üstü bozuk parayla", "kaç tane kaldığı görünsün").
-   Al: dükkanın fiyatıyla (DM onaylar, para kesenden düşer, üstü bozuk parayla gelir). Teklif: istediğin fiyatı yazarsın, DM'e alış
-   teklifi kartı gider (BÖLÜM 10h). Sat: kendi eşyana fiyat biçersin (satış teklifi). Fiyatlar her para türüyle yazılabilir. */
-const TC = { ara: '', acik: '' };                                      // ara: mallarda arama; acik: 'al:<eşya>' ya da 'sat:<çanta sırası>'
-const paraDeger = (miktar, tur) => clamp(Math.round(num(miktar) * (PARA_DEGER[tur] || 100)), 0, 100000000);
-function paraBirim(cp) {                                               // bir fiyatı kutuya yazmak için: tam sayı çıkan en büyük para
-  for (const k of ['gp', 'sp']) if (cp >= PARA_DEGER[k] && cp % PARA_DEGER[k] === 0) return [cp / PARA_DEGER[k], k];
-  return cp >= 100 ? [cp / 100, 'gp'] : [cp, 'cp'];
-}
-const paraSec = (sec, attr) => `<select ${attr} aria-label="Para türü">${PARA_AD.map(([k, ad]) => `<option value="${k}"${k === sec ? ' selected' : ''}>${ad}</option>`).join('')}</select>`;
-function paraFark(once, sonra) {                                       // ödeme: hangi paralar verildi, üstü ne geldi
-  const ver = [], ust = [];
-  PARA_AD.forEach(([k, ad]) => { const f = int(sonra[k]) - int(once[k]); if (f < 0) ver.push(`${-f} ${ad}`); else if (f > 0) ust.push(`${f} ${ad}`); });
-  return [ver.length ? `verdiğin ${ver.join(', ')}` : '', ust.length ? `üstün ${ust.join(', ')}` : ''].filter(Boolean).join(' · ') || 'ödendi';
-}
-const keseHTML = c => `<span class="tc-para">${PARA_AD.map(([k, ad]) => `<span${int(c.coins[k]) ? '' : ' class="sifir"'}><b>${int(c.coins[k])}</b> ${ad}</span>`).join('')}</span>`;
-function tuccarHTML() {
-  const d = dkBul(KAT.dukkan); if (!d) return '<p class="empty">Bu dükkan kapandı.</p>';
-  const own = ownChar(), kese = paraToplam(own), ara = TC.ara.trim().toLocaleLowerCase('tr'), c = d.calisan;
-  const mal = d.esya.filter(([k]) => ESYA[k] && (!ara || `${k} ${ESYA[k].tr}`.toLocaleLowerCase('tr').includes(ara)));
-  const malSatir = mal.map(([k, cp, stok]) => {
-    const e = ESYA[k], yeter = kese >= cp, bitti = stok === 0, bekle = PZ.bekle === k, ac = TC.acik === 'al:' + k, [m, pt] = paraBirim(cp);
-    return `<div class="tc-satir${bitti ? ' bitti' : ''}" data-k="${esc(k)}">${ESYA_IC(e)}
-      <div class="tc-ad" title="${esc(esyaIpucu(e))}"><b>${esc(e.tr)}</b><small>${esc(e.k)}${esyaOzet(e) ? ' · ' + esc(esyaOzet(e)) : ''}</small></div>
-      <span class="tc-stok${stok !== null && stok <= 3 ? ' az' : ''}" title="Dükkanda kalan">${stok === null ? 'bol' : stok ? `${stok} tane kaldı` : 'tükendi'}</span>
-      <span class="tc-fiyat">${fiyatYaz(cp)}</span>
-      <span class="tc-is"><button class="btn sm${yeter && !bitti ? ' accent' : ''}" data-act="tc-al" data-k="${esc(k)}"${!yeter || bitti || PZ.bekle ? ' disabled' : ''} title="${yeter ? 'Bu fiyata al: DM onaylayınca çantana girer' : 'Kesendeki para yetmiyor'}">${bekle ? 'Bekle…' : 'Al'}</button>
-        <button class="btn sm${ac ? ' on' : ''}" data-act="tc-teklif-ac" data-k="${esc(k)}"${bitti ? ' disabled' : ''} title="Daha ucuza almak için teklif ver: tüccar kabul eder, karşı teklif verir ya da ikna zarı ister">Teklif</button></span>
-      ${ac ? `<div class="tc-teklif"><label>Adet <input type="number" data-tc="n" min="1" max="${stok === null ? 20 : stok}" value="1"></label>
-        <label>Teklifin <input type="number" data-tc="miktar" min="0" step="any" value="${m}" aria-label="Teklif ettiğin fiyat (toplam)">${paraSec(pt, 'data-tc="para"')}</label>
-        <button class="btn sm accent" data-act="tc-teklif-ver" data-k="${esc(k)}">Teklif ver</button><button class="btn sm" data-act="tc-kapa">Vazgeç</button>
-        <p>Dükkanın fiyatı ${fiyatYaz(cp)} (tanesi). Tüccar kabul edebilir, karşı teklif verebilir ya da ikna zarı isteyebilir.</p></div>` : ''}</div>`;
-  }).join('');
-  const canta = satListe().map(({ it, i }) => {
-    const e = esyaBul(it), b = satBirim(it), bekle = TK.benim.some(t => !t.al && t.ad === it.name), ac = TC.acik === 'sat:' + i, [m, pt] = paraBirim(b);
-    return `<div class="tc-satir" data-i="${i}">${e ? ESYA_IC(e) : it.buyu ? '<svg class="ic esya-ic" style="color:var(--accent)"><use href="#i-star"/></svg>' : '<i class="esya-ic"></i>'}
-      <div class="tc-ad" title="${esc(esyaAciklama(it, e) || it.name)}"><b>${esc(it.name)}</b><small>${int(it.qty)} tane${it.eq ? ' · kuşanılı' : ''} · ${b ? 'örnek ' + fiyatYaz(b) + (int(it.qty) > 1 ? ' tanesi' : '') : 'fiyatını sen biç'}</small></div>
-      <span class="tc-is"><button class="btn sm${ac ? ' on' : ''}" data-act="tc-sat-ac" data-i="${i}"${bekle ? ' disabled' : ''}>${bekle ? 'Teklif tüccarda' : 'Sat'}</button></span>
-      ${ac ? `<div class="tc-teklif"><label>Adet <input type="number" data-tc="n" min="1" max="${int(it.qty)}" value="1"${int(it.qty) > 1 ? '' : ' disabled'}></label>
-        <label>İstediğin <input type="number" data-tc="miktar" min="0" step="any" value="${m}" aria-label="İstediğin fiyat (toplam)">${paraSec(pt, 'data-tc="para"')}</label>
-        <button class="btn sm accent" data-act="tc-sat-ver" data-i="${i}">Teklif ver</button><button class="btn sm" data-act="tc-kapa">Vazgeç</button>
-        <p>Kurallarda eşya yarı fiyatına satılır; hazır gelen fiyat o. Tüccar kabul edebilir, karşı teklif verebilir ya da ikna zarı isteyebilir.</p></div>` : ''}</div>`;
-  }).join('');
-  return `<div class="tc"><div class="tc-ust">${c ? `<span class="tc-av">${ksAvHTML(c.img, c.ad)}</span><span class="tc-kim"><small>Tüccar</small><b>${esc(c.ad)}</b>${c.unvan ? `<em>${esc(c.unvan)}</em>` : ''}</span>` : ''}
-      <span class="tc-kese"><small>Kesen (toplam ${paraYaz(kese)})</small>${keseHTML(own)}</span></div>
-    <div class="tc-sutunlar"><section class="tc-sut" aria-label="Tüccarın malları"><h3>${esc(d.ad)}<small>${d.esya.length} çeşit</small></h3>
-        ${d.esya.length > 8 ? `<input type="search" class="tc-ara" data-tc="ara" placeholder="Mallarda ara…" aria-label="Mallarda ara" value="${esc(TC.ara)}" autocomplete="off">` : ''}
-        <div class="tc-liste">${malSatir || `<p class="tc-bos">${ara ? 'Bulunamadı.' : 'Bu dükkanda şu an eşya yok.'}</p>`}</div></section>
-      <section class="tc-sut canta" aria-label="Çantan"><h3>Çantan<small>sat: fiyatını sen biç</small></h3>
-        <div class="tc-liste">${canta || '<p class="tc-bos">Çantanda satacak bir şey yok.</p>'}</div></section></div></div>`;
-}
-// Yeniden çizerken yazılanlar, odak ve kaydırma yeri kalsın (stok ya da kese değişince pencere yenilenir)
-const tcAnahtar = el => `${el.dataset.tc}|${(el.closest('[data-k]') || { dataset: {} }).dataset.k || ''}|${(el.closest('[data-i]') || { dataset: {} }).dataset.i || ''}`;
-function tcYenile() {
-  const ic = $('#katIc'), ae = document.activeElement, odak = ae && ic.contains(ae) && ae.dataset.tc ? [tcAnahtar(ae), ae.selectionStart] : null;
-  const yaz = $$('[data-tc]', ic).filter(el => el.dataset.tc !== 'ara').map(el => [tcAnahtar(el), el.value]), kay = $$('.tc-liste', ic).map(el => el.scrollTop);
-  katCiz();
-  const bul = a => $$('[data-tc]', ic).find(el => tcAnahtar(el) === a);
-  yaz.forEach(([a, v]) => { const el = bul(a); if (el) el.value = v; });
-  $$('.tc-liste', ic).forEach((el, i) => { if (kay[i]) el.scrollTop = kay[i]; });
-  if (odak) { const el = bul(odak[0]); if (el) { el.focus(); try { if (odak[1] !== null) el.setSelectionRange(odak[1], odak[1]); } catch (e) { /* sayı kutusu */ } } }
-}
-function pzOyuncuAc(id) {
-  const d = dkBul(id); if (!d) return;
-  TC.ara = ''; TC.acik = '';
-  const c = d.calisan;
-  katAc('pazar', null, {
-    dukkan: id,
-    baslik: [d.ad, `${c ? `${c.ad}${c.unvan ? ' (' + c.unvan + ')' : ''} seni bekliyor. ` : ''}Solda tüccarın malları: Al ya da Teklif ver. Sağda çantan: Sat. Parayı kesenden öder, üstünü bozuk parayla alırsın.`],
-    ozelCiz: tuccarHTML,
-    altYazi: () => (net.dukkan || []).length > 1 ? '<button class="btn sm" data-act="dk-sec"><svg class="ic"><use href="#i-geri"/></svg>Dükkanlar</button>' : '',
-  });
-  pzDugme();
-}
-function tcAlTeklif(k) {                                               // oyuncu: daha ucuza almak için teklif
-  const r = pzKayit(k), row = $$('#katIc .tc-satir[data-k]').find(x => x.dataset.k === k); if (!r || !row) return;
-  if (TK.benim.length >= 5) { notify('Çok teklifin var', 'Önce tüccarın cevabını bekle.'); return; }
-  const n = clamp(int($('[data-tc="n"]', row).value) || 1, 1, r[2] === null ? 20 : Math.max(1, r[2])), cp = paraDeger($('[data-tc="miktar"]', row).value, $('[data-tc="para"]', row).value);
-  if (paraToplam(ownChar()) < cp) { notify('Kesende bu kadar para yok', `Kesende ${paraYaz(paraToplam(ownChar()))} var.`); return; }
-  const t = { id: newCode().toLowerCase(), d: KAT.dukkan, ad: ESYA[k].tr, k, n, cp, al: true, durum: 'bekle' };
-  if (!send(net.conn, { t: 'teklif', id: t.id, d: t.d, ad: k, k, n, cp, al: 1 })) { notify('DM\'e ulaşılamadı', 'Bağlantın kopmuş olabilir.'); return; }
-  TK.benim.push(t); TC.acik = ''; tkCiz(); tcYenile();
-  notify('Teklifin gitti', `${t.ad}${n > 1 ? ' × ' + n : ''}: ${fiyatYaz(cp)} (dükkanın fiyatı ${fiyatYaz(r[1] * n)}). Tüccarın cevabını bekle.`);
-}
-Object.assign(ACTIONS, {
-  'tc-al': b => pzSatinAl(b.dataset.k),
-  'tc-teklif-ac': b => { TC.acik = TC.acik === 'al:' + b.dataset.k ? '' : 'al:' + b.dataset.k; tcYenile(); const m = $('#katIc .tc-teklif [data-tc="miktar"]'); if (m) { m.focus(); m.select(); } },
-  'tc-sat-ac': b => { TC.acik = TC.acik === 'sat:' + b.dataset.i ? '' : 'sat:' + b.dataset.i; tcYenile(); const m = $('#katIc .tc-teklif [data-tc="miktar"]'); if (m) { m.focus(); m.select(); } },
-  'tc-kapa': () => { TC.acik = ''; tcYenile(); },
-  'tc-teklif-ver': b => tcAlTeklif(b.dataset.k),
-  'tc-sat-ver': b => tkVer(int(b.dataset.i)),
-});
-document.addEventListener('input', e => {
-  const el = e.target; if (!el.dataset || !el.dataset.tc || KAT.mod !== 'pazar') return;
-  if (el.dataset.tc === 'ara') { TC.ara = el.value; tcYenile(); return; }
-  if (el.dataset.tc === 'n' && !el.dataset.elle) {                     // adet değişince fiyat da değişir (oyuncu fiyatı elle yazmadıysa)
-    const row = el.closest('.tc-satir'), m = row && $('[data-tc="miktar"]', row), p = row && $('[data-tc="para"]', row), n = Math.max(1, int(el.value));
-    if (!m || m.dataset.elle) return;
-    const tane = row.dataset.k ? (pzKayit(row.dataset.k) || [0, 0])[1] : satBirim(ownChar().items[int(row.dataset.i)] || {});
-    const [v, pt] = paraBirim(tane * n); m.value = v; p.value = pt;
+// ── DM: tezgâhı düzenler ──
+function dkMal(id, k, o) {                                             // o: null kaldırır; { yeni, giz } koyar; yoksa alanları değiştirir
+  const d = dkBulDm(id); if (!d || !hrVar(ESYA, k)) return;
+  if (!o) delete d.esya[k];
+  else if (o.yeni) {
+    if (d.esya[k]) return; if (Object.keys(d.esya).length >= PZ_SINIR) return notify('Tezgâh dolu', `En çok ${PZ_SINIR} çeşit.`);
+    d.esya[k] = Object.assign({ cp: esyaFiyat(ESYA[k]), stok: null }, PVERI.rafDolu(d) ? {} : { raf: 1 }, o.giz ? { giz: 1 } : {});
+  } else {
+    const x = d.esya[k]; if (!x) return;
+    if ('cp' in o) x.cp = clamp(int(o.cp), 0, 1e7); if ('stok' in o) x.stok = o.stok === null ? null : clamp(int(o.stok), 0, 9999); if ('giz' in o) { if (o.giz) x.giz = 1; else delete x.giz; }
+    if ('raf' in o) { if (!o.raf) delete x.raf; else if (!PVERI.rafDolu(d)) x.raf = 1; }
   }
-  if (el.dataset.tc === 'miktar') el.dataset.elle = '1';
-});
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && ['n', 'miktar'].includes(e.target.dataset.tc)) { e.preventDefault(); const b = e.target.closest('.tc-teklif').querySelector('.btn.accent'); if (b) b.click(); } });
-function pzSatinAl(k) {
-  const r = pzKayit(k); if (!r || PZ.bekle) return;
-  if (paraToplam(ownChar()) < r[1]) { notify('Paran yetmiyor', `${k}: ${fiyatYaz(r[1])}. Kesende ${paraYaz(paraToplam(ownChar()))} var.`); return; }
-  if (!send(net.conn, { t: 'pazar-al', d: KAT.dukkan, k, n: 1, cp: r[1] })) { notify('DM\'e ulaşılamadı', 'Bağlantın kopmuş olabilir.'); return; }
-  PZ.bekle = k; pzYenile();
-  clearTimeout(PZ.zt); PZ.zt = setTimeout(() => { PZ.bekle = ''; pzYenile(); }, 6000);
+  dkDegisti();
+}
+function dkTanit(id, k) {                                              // gizli mal ortaya çıkar; oyuncuların ekranında satıcı onu anlatır
+  const d = dkBulDm(id), x = d && d.esya[k]; if (!x) return; const yeni = !!x.giz; delete x.giz; if (yeni && !x.raf && !PVERI.rafDolu(d)) x.raf = 1;
+  dkDegisti(); if (d.acik) net.players.forEach(p => send(p.conn, { t: 'dukkan-tanit', d: d.id, k }));
+  notify(d.acik ? `${ESYA[k].tr} tanıtıldı` : `${ESYA[k].tr} artık gizli değil`, d.acik ? 'Oyuncuların ekranında satıcı onu gösteriyor.' : 'Tezgâhı açınca oyuncular görür.');
+}
+function dkAyar(id, o) {
+  const d = dkBulDm(id); if (!d) return; const T = PVERI.turu(d.tur);
+  if ('ad' in o) d.ad = short(String(o.ad).trim(), 40) || T.dukkan; if ('kisi' in o) { const v = short(String(o.kisi).trim(), 40); d.kisi = v === T[d.cins][0] ? '' : v; }
+  if ('cins' in o) d.cins = o.cins === 'k' ? 'k' : 'e'; if ('tavir' in o && hrVar(PVERI.TAVIR, o.tavir)) d.tavir = o.tavir; if ('yuzde' in o) d.yuzde = clamp(int(o.yuzde), 50, 200); if ('zd' in o) d.zd = clamp(int(o.zd), 0, 30); if ('kese' in o) d.kese = o.kese === null ? null : clamp(int(o.kese), 0, 1e9); if ('yer' in o) d.yer = o.yer;
+  if ('acik' in o) { d.acik = !!o.acik; if (!d.acik) { HS.gelen.filter(h => h.d === d.id).forEach(h => hsRed(h, 'Tezgâh kapandı.')); seated().forEach(p => { if (p.dk === d.id) p.dk = ''; }); } notify(d.acik ? `${d.ad} açıldı` : `${d.ad} kapandı`, d.acik ? 'Oyuncuların çubuğunda "Pazar" var.' : 'Oyuncular artık bu tezgâhı görmüyor.'); }
+  dkDegisti();
+}
+function dkYeni(tur, cins) {
+  const l = dkY(); if (!hrVar(PVERI.TUR, tur)) return ''; if (l.length >= 12) { notify('En çok 12 tezgâh', 'Önce birini sil.'); return ''; }
+  const T = PVERI.TUR[tur], n = l.filter(d => d.tur === tur).length, d = Object.assign({ id: dkYeniId(), ad: T.dukkan + (n ? ' ' + (n + 1) : ''), acik: false, yer: null, calisan: '', zar: {}, dizili: 1 }, PVERI.kur(tur, cins, ESYA));
+  l.push(d); dkDegisti(); return d.id;
+}
+function pzZarAl(p, msg) {                                             // oyuncunun pazarlık zarı geldi: bugün ilk mi, tuttu mu
+  const d = dkBulDm(hrTemiz(msg.d)), zd = d ? PVERI.zdHesap(d) : 0; if (!d || !d.acik || !zd || dkZar(d, p.pid)) return dkYay(p);
+  const at = clamp(int(msg.at), 1, 20), top = clamp(int(msg.top), -20, 60), s = PVERI.pazarlik(at, top, zd), gun = saatY().gun;
+  Object.keys(d.zar).forEach(k => { if (d.zar[k].gun !== gun) delete d.zar[k]; }); d.zar['p' + p.pid] = { gun, at, top, zd, ok: s.ok, yuz: s.yuz }; save(); dkYay(p); pzYenile();
+  notify(`${ziAd(p)} pazarlık etti: ${top}`, s.ok ? `${d.ad}: tuttu, en çok %${s.yuz} kırabilir.` : `${d.ad}: tutmadı, bugün ona onda bir pahalı.`);
+}
+
+// ── Hesap: DM'in tarafı ──
+const HS = { gelen: [], benim: null, parti: 0, t: 0 };                 // DM'e gelen hesaplar; oyuncunun bekleyen hesabı; istediği parti parası
+const hsYolla = (h, m) => { const p = net.players.get(h.pid); return !!(p && send(p.conn, Object.assign({ id: h.id }, m))); };
+function hsRed(h, neden) { HS.gelen = HS.gelen.filter(x => x !== h); hsYolla(h, { t: 'hesap-red', neden }); pzYenile(); }
+const hsYazi = h => [h.al.length ? 'alıyor: ' + h.al.map(x => ESYA[x.k].tr + (x.n > 1 ? ' × ' + x.n : '')).join(', ') : '', h.ver.length ? 'satıyor: ' + h.ver.map(x => x.ad + (x.n > 1 ? ' × ' + x.n : '')).join(', ') : ''].filter(Boolean).join(' · ');
+function hsBak(h, net_) {                                              // hâlâ olur mu? olmazsa nedeni
+  const d = dkBulDm(h.d), p = net.players.get(h.pid); if (!d || !d.acik) return 'Tezgâh kapandı.'; if (!p || !p.char) return 'Kâğıdın DM’e ulaşmadı, birazdan yeniden dene.';
+  for (const x of h.al) { const m = d.esya[x.k]; if (!m || m.giz) return `${ESYA[x.k].tr} artık satışta değil.`; if (m.stok !== null && m.stok < x.n) return m.stok ? `${ESYA[x.k].tr}: yalnızca ${m.stok} tane kaldı.` : `${ESYA[x.k].tr} tükendi.`; }
+  for (const x of h.ver) if (!p.char.items.some(i => i.name === x.ad && int(i.qty) >= x.n)) return `${x.ad} çantanda yok.`;
+  if (net_ > 0 && net_ > (h.kim === 'parti' ? partiKese() : paraToplam(p.char))) return h.kim === 'parti' ? 'Parti kesesi yetmiyor.' : 'Kesendeki para yetmiyor.';
+  if (net_ < 0 && d.kese !== null && -net_ > d.kese) return 'Satıcının kesesi yetmiyor.'; return '';
+}
+function hsAl(p, msg) {
+  const id = hrTemiz(msg.id), eski = HS.gelen.find(h => h.pid === p.pid);
+  if (msg.t === 'hesap-iptal') { if (!eski || eski.id !== id) return; HS.gelen = HS.gelen.filter(h => h !== eski); return pzYenile(); }
+  if (msg.t === 'hesap-cevap') { if (!eski || eski.id !== id || eski.karsi === undefined) return; if (msg.evet) { eski.net = eski.karsi; delete eski.karsi; hsOnay(eski); } else { HS.gelen = HS.gelen.filter(h => h !== eski); pzYenile(); notify(`${eski.kimAd} fiyatını kabul etmedi`); } return; }
+  const red = neden => send(p.conn, { t: 'hesap-red', id, neden }), d = dkBulDm(hrTemiz(msg.d)); if (!id) return; if (eski) return red('Önceki hesabın bekliyor.'); if (!d || !d.acik) return red('Tezgâh kapandı.'); if (!p.char) return red('Kâğıdın DM’e ulaşmadı, birazdan yeniden dene.');
+  const z = dkZar(d, p.pid), topla = l => { const m = new Map(); (Array.isArray(l) ? l : []).slice(0, 60).forEach(x => { if (Array.isArray(x)) { const k = short(x[0], 90), n = clamp(int(x[1]), 0, 999); if (k && n) m.set(k, Math.min(999, (m.get(k) || 0) + n)); } }); return [...m]; };
+  const al = topla(msg.al).filter(([k]) => hrVar(ESYA, k) && hrVar(d.esya, k) && !d.esya[k].giz).map(([k, n]) => ({ k, n, cp: PVERI.etiket(d, d.esya[k].cp, !!z && !z.ok) }));
+  const ver = topla(msg.ver).map(([ad, n]) => { const it = p.char.items.find(i => i.name === ad && int(i.qty) >= n), e = it && esyaBul(it); return it && { ad, n, k: e ? e.k : '', cp: satBirim(it), bitti: !!(it.okuma && it.okuma.bitti) }; }).filter(Boolean);
+  if (!al.length && !ver.length) return red('Kefede bir şey kalmamış.');
+  if (al.length !== topla(msg.al).length || ver.length !== topla(msg.ver).length) { dkYay(p); return red('Kefedekilerden biri artık yok.'); }
+  const t = l => l.reduce((s, x) => s + x.cp * x.n, 0), H = PVERI.hesap(t(al), t(ver), z && z.ok && !z.bitti ? z.yuz : 0), istek = int(msg.net);
+  if (istek < H.en) { dkYay(p); return red('Fiyatlar değişti, yeniden bak.'); }
+  const h = { id, pid: p.pid, kimAd: ziAd(p), d: d.id, al, ver, net: Math.min(istek, H.net), liste: H.net, kim: msg.kim === 'parti' ? 'parti' : 'ben' }, n = hsBak(h, h.net); if (n) { dkYay(p); return red(n); }
+  HS.gelen.push(h); ses('tik'); pzYenile(); if (!pzAcik() || PAZAR.bakilan() !== d.id) notify(`${h.kimAd} el sıkışmak istiyor`, `${dkSatici(d) || PVERI.adi(d)}: ${hsYazi(h)}`);
+}
+function hsOnay(h) {                                                   // DM onayladı (ya da oyuncu DM'in fiyatını kabul etti): stok, satıcının ve partinin kesesi
+  const n = hsBak(h, h.net); if (n) { notify('Hesap olmadı', n); return hsRed(h, n); }
+  const d = dkBulDm(h.d), p = net.players.get(h.pid); HS.gelen = HS.gelen.filter(x => x !== h);
+  if (!hsYolla(h, { t: 'hesap-ok', net: h.net })) { pzYenile(); return notify(`${h.kimAd} bağlı değil`, 'Hesap yapılamadı.'); }
+  h.al.forEach(x => { const m = d.esya[x.k]; if (m.stok !== null) m.stok -= x.n; });
+  h.ver.forEach(x => { if (!x.k || x.bitti) return; const m = d.esya[x.k], a = Math.max(1, Math.round(x.n / esyaAdet(ESYA[x.k]))); if (m) { if (m.stok !== null) m.stok = Math.min(9999, m.stok + a); } else if (Object.keys(d.esya).length < PZ_SINIR) d.esya[x.k] = { cp: esyaFiyat(ESYA[x.k]), stok: a }; });
+  if (d.kese !== null) d.kese = clamp(d.kese + h.net, 0, 1e9); if (h.kim === 'parti') store.partiKese = clamp(partiKese() - h.net, 0, 1e9);
+  const z = dkZar(d, p.pid); if (z && z.ok && h.net < h.liste) z.bitti = true;
+  dkDegisti(); notify(`${h.kimAd} ile el sıkışıldı`, `${hsYazi(h)} · ${h.net >= 0 ? paraYaz(h.net) + ' verdi' : paraYaz(-h.net) + ' aldı'}`);
+}
+function hsKarar(pid, ne, cp) {
+  const h = HS.gelen.find(x => x.pid === pid); if (!h || h.karsi !== undefined) return;
+  if (ne === 'ok') return hsOnay(h); if (ne === 'red') return hsRed(h, 'Satıcı bu hesabı kabul etmedi.');
+  const v = clamp(int(cp), -1e8, 1e8); if (hsYolla(h, { t: 'hesap-karsi', net: v })) h.karsi = v; else notify(`${h.kimAd} bağlı değil`); pzYenile();
+}
+function partiAl(p, msg) {                                             // oyuncu parti kesesine koydu ya da ondan aldı
+  const cp = clamp(int(msg.cp), 0, 1e8), now = Date.now(); if (!cp || now - (p.ptT || 0) < 250) return; p.ptT = now;
+  if (msg.t === 'parti-koy') { if (!p.char || paraToplam(p.char) < cp) return dkYay(p); store.partiKese = clamp(partiKese() + cp, 0, 1e9); send(p.conn, { t: 'parti-ok', cp: -cp }); }
+  else { if (partiKese() < cp) return dkYay(p); store.partiKese = partiKese() - cp; send(p.conn, { t: 'parti-ok', cp }); }
+  save(); dkYay(); pzYenile(); const y = msg.t === 'parti-koy' ? `parti kesesine ${paraYaz(cp)} koydu` : `parti kesesinden ${paraYaz(cp)} aldı`;
+  notify(`${ziAd(p)} ${y}`); net.players.forEach(o => { if (o !== p) send(o.conn, { t: 'parti-haber', ad: ziAd(p), koy: msg.t === 'parti-koy', cp }); });
+}
+function pzDmAl(p, msg) {                                              // oyuncudan gelen bütün pazar mesajları
+  const now = Date.now(); if (now - (p.pzT || 0) > 5000) { p.pzT = now; p.pzN = 0; } if (++p.pzN > 40) return;   // 5 saniyede en çok 40 iş: masayı mesaja boğamaz
+  if (msg.t === 'dukkan-bak') { const d = hrTemiz(msg.d); if ((p.dk || '') !== d) { p.dk = d; clearTimeout(HS.bakT); HS.bakT = setTimeout(() => { dkYay(); pzYenile(); }, 120); } }
+  else if (msg.t === 'pazarlik') pzZarAl(p, msg); else if (/^parti-/.test(msg.t)) partiAl(p, msg); else hsAl(p, msg);
+}
+
+// ── Oyuncunun tarafı ──
+function dkAl(msg) {                                                   // DM'in açık tezgâhları geldi (fiyatlar bana göre)
+  const once = new Map((net.dukkan || []).map(d => [d.id, d])), sy = (v, a, b) => clamp(int(v), a, b); net.partiKese = sy(msg.parti, 0, 1e9);
+  net.dukkan = (Array.isArray(msg.d) ? msg.d : []).slice(0, 12).filter(d => d && typeof d === 'object').map(d => ({
+    id: hrTemiz(d.id), tur: hrVar(PVERI.TUR, d.tur) ? d.tur : 'pazar', ad: short(d.ad, 40) || 'Pazar', cins: d.cins === 'k' ? 'k' : 'e', satici: short(d.satici, 40), tavir: hrVar(PVERI.TAVIR, d.tavir) ? d.tavir : 'normal', kese: d.kese === null ? null : sy(d.kese, 0, 1e9), zd: sy(d.zd, 0, 30),
+    zar: d.zar && typeof d.zar === 'object' ? { at: sy(d.zar.at, 1, 20), top: sy(d.zar.top, -20, 60), zd: sy(d.zar.zd, 0, 30), ok: d.zar.ok === true, yuz: sy(d.zar.yuz, 0, 70), bitti: d.zar.bitti === true } : null, kim: (Array.isArray(d.kim) ? d.kim : []).slice(0, 8).map(hrTemiz),
+    yer: d.yer && typeof d.yer === 'object' && hrTemiz(d.yer.h) ? { h: hrTemiz(d.yer.h), x: clamp(num(d.yer.x), 0, 1), y: clamp(num(d.yer.y), 0, 1) } : null,
+    esya: (Array.isArray(d.esya) ? d.esya : []).slice(0, PZ_SINIR).filter(x => Array.isArray(x) && hrVar(ESYA, x[0])).map(([k, cp, stok, raf]) => [k, sy(cp, 0, 1e8), stok === null || stok === undefined ? null : sy(stok, 0, 9999), raf ? 1 : 0]) })).filter(d => d.id);
+  net.dukkan.filter(d => !once.has(d.id)).forEach(d => notify(`${d.ad} açıldı`, `${d.satici || PVERI.adi(d)} seni bekliyor. ${d.yer ? 'Haritadaki ikonuna ya da ç' : 'Ç'}ubuğundaki "Pazar"a bas (P).`));
+  [...once.values()].filter(d => !net.dukkan.some(x => x.id === d.id)).forEach(d => notify(`${d.ad} kapandı`));
+  if (pzAcik() && !net.dukkan.length) pzKapa(); pzDugme(); pzYenile(); hrCiz();
+}
+function hsOyuncuAl(msg) {
+  if (msg.t === 'dukkan-tanit') { const d = (net.dukkan || []).find(x => x.id === hrTemiz(msg.d)), k = String(msg.k || ''); if (!d || !d.esya.some(x => x[0] === k)) return; ses('kupa'); if (!PAZAR.tanit(d.id, k)) notify(`${d.satici || PVERI.adi(d)} yeni bir mal gösteriyor: ${ESYA[k].tr}`, 'Çubuğundaki "Pazar"a bas (P).'); return; }
+  if (msg.t === 'parti-haber') { const cp = clamp(int(msg.cp), 0, 1e8); return notify(`${short(msg.ad, 40)} ${msg.koy ? `parti kesesine ${paraYaz(cp)} koydu` : `parti kesesinden ${paraYaz(cp)} aldı`}`); }
+  if (msg.t === 'parti-ok') {                                          // yalnızca benim istediğim miktar
+    const cp = clamp(int(msg.cp), -1e8, 1e8), own = ownChar(); if (!cp || cp !== HS.parti) return; HS.parti = 0; if (cp > 0) paraEkle(own, cp); else paraOde(own, -cp); ownYenile(own); ses('kupa'); return pzYenile();
+  }
+  const b = HS.benim; if (!b || b.id !== hrTemiz(msg.id)) return;
+  if (msg.t === 'hesap-karsi') { b.karsi = clamp(int(msg.net), -1e8, 1e8); pzYenile(); if (!pzAcik()) notify('Satıcı başka bir fiyat söyledi', b.karsi >= 0 ? `${paraYaz(b.karsi)} istiyor.` : `${paraYaz(-b.karsi)} veriyor.`); return; }
+  HS.benim = null;
+  if (msg.t === 'hesap-red') { const n = short(msg.neden, 90); PAZAR.red(b.d, n); pzYenile(); if (!pzAcik() || PAZAR.bakilan() !== b.d) notify('Hesap olmadı', n); return; }
+  // hesap-ok: önce eşyalar yerinde mi, para yetiyor mu; sonra öde, ver, al
+  const own = ownChar(), net_ = clamp(int(msg.net), -1e8, 1e8), once = Object.assign({}, own.coins), bul = x => own.items.find(i => i.name === x[0] && int(i.qty) >= x[1]);
+  if (b.ver.some(x => !bul(x)) || (net_ > 0 && b.kim === 'ben' && paraToplam(own) < net_)) { pzYenile(); return notify('Hesap olmadı', 'Çantan ya da kesen bu arada değişmiş. DM’e söyle.'); }
+  if (b.kim === 'ben') { if (net_ > 0) paraOde(own, net_); else if (net_ < 0) paraEkle(own, -net_); }
+  b.ver.forEach(x => {
+    const it = bul(x), e = esyaBul(it); it.qty = int(it.qty) - x[1]; if (it.qty > 0) return; own.items.splice(own.items.indexOf(it), 1);
+    if (it.id) own.attacks = own.attacks.filter(a => a.iid !== it.id); if (e && e.silah && !own.items.some(i => i.k === e.k || i.name === e.k)) own.attacks = own.attacks.filter(a => a.k !== e.k); if (e && (e.zirh || BUYULU_ZIRH[e.k]) && own.acOto) zirhUygula(own);
+  });
+  b.al.forEach(([k, n]) => esyaKoy(own, k, n));
+  const al = b.al.map(([k, n]) => ESYA[k].tr + (n > 1 ? ' × ' + n : '')).join(', '), ver = b.ver.map(([a, n]) => a + (n > 1 ? ' × ' + n : '')).join(', '), para = net_ > 0 ? `${paraYaz(net_)} verdim` : net_ < 0 ? `${paraYaz(-net_)} aldım` : 'başa baş';
+  defterOto('e-kese', `Pazar: ${[al && 'aldıklarım ' + al, ver && 'sattıklarım ' + ver].filter(Boolean).join('; ')} (${para}${b.kim === 'parti' ? ', parti kesesi' : ''}).`, { hep: true });
+  ownYenile(own); ses('kupa'); PAZAR.oldu(b.d); pzYenile(); if (!pzAcik()) notify('El sıkıştınız', b.kim === 'ben' ? paraFark(once, own.coins) : 'Parti kesesinden.');
 }
 function ownYenile(own) {                                              // kendi karakterim değişti (pazar, satış, kitap)
   if (C === own) { ['coins.cp', 'coins.sp', 'coins.ep', 'coins.gp', 'coins.pp', 'ac', 'armorType', 'shield'].forEach(setInput); }
   changed();
   if (mode === 'table') renderMe();
 }
-function pzOk(msg) {                                                   // DM onayladı: öde, çantaya koy
-  const k = String(msg.k || ''), e = ESYA[k]; PZ.bekle = ''; clearTimeout(PZ.zt);
-  if (!e) return;
-  const n = clamp(int(msg.n) || 1, 1, 20), cp = clamp(int(msg.cp), 0, 10000000) * n, own = ownChar(), once = Object.assign({}, own.coins);
-  if (!paraOde(own, cp)) { notify('Paran yetmedi', `${e.k}: ${fiyatYaz(cp)}.`); pzYenile(); return; }
-  esyaKoy(own, k, n);
-  defterOto('e-kese', `${k}${n > 1 ? ' × ' + n : ''} aldım, ${fiyatYaz(cp)} ödedim.`, { hep: true });
-  ownYenile(own);
-  ses('kupa');
-  notify(`${e.tr} çantanda`, `${fiyatYaz(cp)}: ${paraFark(once, own.coins)}.${e.silah ? ' Saldırılarına da eklendi.' : e.kitap ? ' Kağıdında Envanter → Kitapların.' : ''}`);
-  pzYenile();
+function hsBirak() { if (HS.benim) { send(net.conn, { t: 'hesap-iptal', id: HS.benim.id }); HS.benim = null; } pzYenile(); }
+function hsCevap(evet) { const b = HS.benim; if (!b || b.karsi === undefined) return; if (evet && b.karsi > (b.kim === 'parti' ? partiKese() : paraToplam(ownChar()))) return; send(net.conn, { t: 'hesap-cevap', id: b.id, evet: !!evet }); if (evet) { b.net = b.karsi; delete b.karsi; } else HS.benim = null; pzYenile(); }
+
+// ── Köprü: ekranın sorduğu her şey ──
+const pzKat = e => ({ k: e.k, ad: e.tr, kat: e.kat, ic: e.ic, cp: esyaFiyat(e), ozet: esyaOzet(e) || '' });
+const PZK = {
+  dm: pzDm, gun: () => (saatY() || { gun: 0 }).gun, esya: k => pzKat(ESYA[k]), katalog: () => Object.values(ESYA).map(pzKat), turler: () => ESYA_KAT.map(([k, , t]) => [k, t]), kapat: () => pzKapa(),
+  dukkanlar: () => (pzDm() ? dkY().map(d => ({ id: d.id, tur: d.tur, ad: d.ad, cins: d.cins, satici: dkSatici(d), bagli: !!ksBul(d.calisan), tavir: d.tavir, acik: d.acik, kese: d.kese, yuzde: d.yuzde, zdHam: d.zd, zd: PVERI.zdHesap(d), haritada: !!d.yer, zar: null, kimler: pzKim(seated().filter(o => o.online && o.dk === d.id).map(o => o.seat)),
+    mallar: Object.entries(d.esya).filter(([k]) => hrVar(ESYA, k)).map(([k, x]) => ({ k, cp: PVERI.etiket(d, x.cp), liste: x.cp, stok: x.stok, raf: !!x.raf, giz: !!x.giz })) }))
+    : (net.dukkan || []).map(d => Object.assign({}, d, { acik: true, kimler: pzKim(d.kim), mallar: d.esya.map(([k, cp, stok, raf]) => ({ k, cp, stok, raf: !!raf })) }))),
+  bekleyenler: id => HS.gelen.filter(h => h.d === id), bekleyen: () => { const b = HS.benim; return b && Object.assign({}, b, { al: b.gAl, ver: b.gVer }); }, kese: () => paraToplam(ownChar()), parti: partiKese, bak: id => { if (!pzDm() && store.net.role === 'player') send(net.conn, { t: 'dukkan-bak', d: id }); },
+  canta: () => { const g = new Set(); return ownChar().items.filter(it => String(it.name || '').trim() && int(it.qty) > 0 && !g.has(it.name) && g.add(it.name)).map(it => { const e = esyaBul(it); return { ad: it.name, gor: e && it.name === e.k ? e.tr : it.name, k: e ? e.k : '', n: int(it.qty), birim: satBirim(it), not: it.eq ? 'kuşanılı' : '' }; }); },
+  kiyas: k => { const own = ownChar(), e = ESYA[k], var_ = own.items.filter(it => esyaBul(it) === e).reduce((s, it) => s + int(it.qty), 0), giy = e.zirh && own.items.find(it => { const z = it.eq && zirhCoz(it); return z && z.kalkan === (e.alt === 'kalkan'); }), g = giy && esyaBul(giy); return [giy ? (g === e ? 'Üstündekiyle aynı.' : e.alt === 'kalkan' ? 'Elinde zaten bir kalkan var.' : `Üstünde ${g ? g.tr.toLocaleLowerCase('tr') : giy.name} var, zırh sınıfın ${int(own.ac)}.`) : '', var_ && !giy ? `Çantanda ${var_} tane var.` : ''].filter(Boolean).join(' '); },
+  beceriler: () => calc(ownChar(), () => ['persuasion', 'deception', 'intimidation'].map(k => [k, { persuasion: 'İkna', deception: 'Aldatma', intimidation: 'Göz korkutma' }[k], skillParts(k).reduce((s, x) => s + int(x[1]), 0)])),
+  pazarlik: (id, b) => { const d = (net.dukkan || []).find(x => x.id === id); if (!d || d.zar || !d.zd || !SKILL[b] || !net.conn || !net.conn.open) return notify('DM’e ulaşılamadı', 'Bağlantın kopmuş olabilir.'); const r = calc(ownChar(), () => rollD20(`${SKILL[b].en} (${SKILL[b].tr}) · ${d.satici || PVERI.adi(d)} ile pazarlık, ZD ${d.zd}`, skillParts(b), skillOpt(b))); if (r) send(net.conn, { t: 'pazarlik', d: id, at: r.kept, top: r.total }); },
+  elSikis: o => {
+    if (HS.benim) return; const kes = l => l.slice(0, 60), g = PZK.canta(), d = net.dukkan.find(x => x.id === o.d), h = { id: newCode().toLowerCase(), d: o.d, al: kes(o.al), ver: kes(o.ver), net: o.net, liste: o.liste, kim: o.kim }; if (!d) return;
+    h.gAl = h.al.map(([k, n]) => ({ k, n, cp: (d.esya.find(x => x[0] === k) || [0, 0])[1] })); h.gVer = h.ver.map(([ad, n]) => { const c = g.find(x => x.ad === ad) || {}; return { ad, k: c.k || '', n, cp: c.birim || 0 }; });
+    clearTimeout(net.timers.push); pushSheet(); if (!send(net.conn, { t: 'hesap', id: h.id, d: h.d, al: h.al, ver: h.ver, net: h.net, kim: h.kim })) return notify('DM’e ulaşılamadı', 'Bağlantın kopmuş olabilir.'); HS.benim = h; hsKart();
+  },
+  geriCek: hsBirak, cevap: hsCevap,
+  partiKoy: cp => { if (cp <= 0) return; if (paraToplam(ownChar()) < cp) return notify('Kesende bu kadar para yok'); clearTimeout(net.timers.push); pushSheet(); HS.parti = -cp; if (!send(net.conn, { t: 'parti-koy', cp })) HS.parti = 0; }, partiAl: cp => { if (cp <= 0) return; if (partiKese() < cp) return notify('Parti kesesinde bu kadar para yok'); HS.parti = cp; if (!send(net.conn, { t: 'parti-al', cp })) HS.parti = 0; },
+  // DM
+  ayar: dkAyar, mal: dkMal, tanit: dkTanit, yeni: dkYeni, karar: hsKarar, partiYaz: cp => { store.partiKese = clamp(int(cp), 0, 1e9); dkDegisti(); },
+  hepsi: (id, giz) => { const d = dkBulDm(id); if (!d) return; Object.values(d.esya).forEach(x => { if (giz) x.giz = 1; else delete x.giz; }); dkDegisti(); }, diz: id => { const d = dkBulDm(id); if (!d) return; d.esya = PVERI.kur(d.tur, d.cins, ESYA).esya; dkDegisti(); notify(`${d.ad} baştan dizildi`, 'Mallar, fiyatlar ve adetler ilk hâline döndü.'); },
+  sil: id => { HS.gelen.filter(h => h.d === id).forEach(h => hsRed(h, 'Tezgâh kapandı.')); store.dukkanlar = dkY().filter(d => d.id !== id); dkDegisti(); },
+  harita: id => { if (!hrS().l.length) return notify('Önce bir harita kur', 'Çubuktaki "Harita"dan bir ülke kur, sonra tezgâhı koy.'); HR.dkKoy = id; pzKapa(); hrAc(true); },
+};
+const pzKim = l => (pzDm() ? seated().map(o => ({ s: o.seat, ad: ziAd(o) })) : net.roster.filter(r => r.id).map(r => ({ s: r.id, ad: r.char || r.name }))).filter(o => l.includes(o.s)).map(o => ({ ad: o.ad, renk: hrRenk(o.s) }));
+function pzAc(id) { if (pzAcik() || (!pzDm() && !(net.dukkan || []).length)) return; if (!$('#katModal').hidden) katKapa(); hrKat(true); PAZAR.ac(PZK, $('#pazarKat'), id || ''); document.body.classList.add('pazar-acik'); ses('tik'); pzDugme(); hsKart(); }
+function pzKapa() { if (!pzAcik()) return; PAZAR.kapat(); document.body.classList.remove('pazar-acik'); if (!HEKRAN.tam()) hrKat(false); pzDugme(); hsKart(); if (pzDm()) dbYenile(); }
+function pzSifirla() { HS.gelen = []; HS.benim = null; HS.parti = 0; net.dukkan = null; net.partiKese = 0; if (pzAcik()) pzKapa(); hsKart(); }   // masadan ayrılınca; DM'inkiler store'da kalır
+
+// ── Pazar kapalıyken bekleyen hesap (sol altta) ──
+function hsKart() {
+  const box = $('#tkKartlar'); if (!box) return; const bak = pzAcik() ? PAZAR.bakilan() : '', l = pzDm() ? HS.gelen.filter(h => h.d !== bak) : HS.benim && HS.benim.d !== bak ? [HS.benim] : []; box.hidden = !l.length;
+  box.innerHTML = l.map(h => {
+    const d = dkGorunen().find(x => x.id === h.d) || { ad: 'Pazar' }, dm = pzDm(), para = n => (n >= 0 ? `${paraYaz(n)} ${dm ? 'veriyor' : 'vereceksin'}` : `${paraYaz(-n)} ${dm ? 'istiyor' : 'alacaksın'}`), dg = (act, ad, ek = '') => `<button class="btn sm${ek}" data-act="${act}" data-id="${esc(dm && act !== 'hs-git' ? h.pid : h.d)}">${ad}</button>`;
+    return `<div class="tk"><div class="tk-ust">${ESYA_IC({ ic: 'kese' })}<span><b>${dm ? `${esc(h.kimAd)} el sıkışmak istiyor` : h.karsi !== undefined ? 'Satıcı fiyat söyledi' : 'Hesabın DM’de'}</b><small>${esc(d.ad)}</small></span></div>
+      <p>${dm ? esc(hsYazi(h)) + '<br>' : ''}<b>${h.karsi !== undefined ? (dm ? 'Fiyatını söyledin, düşünüyor' : h.karsi >= 0 ? paraYaz(h.karsi) + ' istiyor' : paraYaz(-h.karsi) + ' veriyor') : para(h.net)}</b>${dm && h.net !== h.liste ? ` (etiketi ${paraYaz(Math.abs(h.liste))})` : ''}</p>
+      <div class="tk-is">${dm ? (h.karsi === undefined ? dg('hs-ok', 'Onayla', ' accent') + dg('hs-red', 'Geri çevir') : '') : h.karsi !== undefined ? dg('hs-evet', 'Kabul', ' accent') + dg('hs-hayir', 'Olmaz') : dg('hs-geri', 'Geri çek')}${dg('hs-git', 'Tezgâha git')}</div></div>`;
+  }).join('');
 }
-function pzRed(msg) { PZ.bekle = ''; clearTimeout(PZ.zt); notify('Satın alınamadı', short(msg.neden, 80)); pzYenile(); }
 Object.assign(ACTIONS, {
-  'pazar': () => { if (!$('#katModal').hidden && /^(pazar|dukkan)/.test(KAT.mod)) { katKapa(); return; } if (pzDm()) dkListeAc(); else dkSecAc(); },
-  'dk-liste': () => dkListeAc(),
-  'dk-sec': () => dkSecAc(),
-  'dk-gir': b => pzOyuncuAc(b.dataset.id),
-  'dk-duzenle': b => pzDmAc(b.dataset.id),
-  'dk-yeni': b => {
-    const tur = DUKKAN_TUR[b.dataset.tur] ? b.dataset.tur : 'pazar', T = DUKKAN_TUR[tur], l = dkY();
-    if (l.length >= 12) { notify('En çok 12 dükkan', 'Önce birini sil.'); return; }
-    const say = l.filter(d => d.tur === tur).length, esya = {};
-    T.hazir().filter(k => ESYA[k]).forEach(k => { esya[k] = { cp: esyaFiyat(ESYA[k]), stok: ESYA[k].kitap && ESYA[k].kitap.tur === 'yet' ? 1 : null }; });
-    const d = { id: dkYeniId(), tur, ad: T.ad + (say ? ' ' + (say + 1) : ''), acik: false, esya, yer: null };
-    l.push(d); save(); pzDmAc(d.id);
-    notify(`${d.ad} kuruldu`, `${Object.keys(esya).length} örnek eşya örnek fiyatlarıyla satışta. İstemediklerinin tikini kaldır, sonra "Aç".`);
-  },
-  'dk-acik': b => {
-    const d = dkY().find(x => x.id === b.dataset.id); if (!d) return;
-    d.acik = !d.acik; dkDegisti();
-    notify(d.acik ? `${d.ad} açıldı` : `${d.ad} kapandı`, d.acik ? `${Object.keys(d.esya).length} eşya satışta; oyuncuların çubuğunda "Pazar" var${d.yer ? ', haritada ikonu görünüyor' : ''}.` : 'Oyuncular artık bu dükkanı görmüyor.');
-  },
-  'dk-sil': b => {
-    const id = b.dataset.id;
-    if (DK.sil !== id) { DK.sil = id; katCiz(); return; }
-    DK.sil = ''; store.dukkanlar = dkY().filter(d => d.id !== id); dkDegisti();
-  },
-  'dk-harita': b => {
-    const d = dkY().find(x => x.id === b.dataset.id); if (!d) return;
-    if (!hrS().l.length) { notify('Önce bir harita kur', 'Çubuktaki "Harita"dan bir ülke kur, sonra dükkanı koy.'); return; }
-    HR.dkKoy = d.id; katKapa(); hrAc(true);
-  },
-  'dk-haritadan': b => { const d = dkY().find(x => x.id === b.dataset.id); if (d) { d.yer = null; dkDegisti(); } },
-  'dk-pin': b => { const id = b.dataset.id; if (pzDm()) pzDmAc(id); else pzOyuncuAc(id); },
+  'pazar': () => (pzAcik() ? pzKapa() : pzAc()), 'dk-pin': b => { pzKapa(); pzAc(b.dataset.id); }, 'dk-harita': b => PZK.harita(b.dataset.id),
+  'hs-ok': b => hsKarar(b.dataset.id, 'ok'), 'hs-red': b => hsKarar(b.dataset.id, 'red'), 'hs-git': b => { const id = b.dataset.id; pzKapa(); pzAc(id); }, 'hs-evet': () => hsCevap(true), 'hs-hayir': () => hsCevap(false), 'hs-geri': () => hsBirak(),
 });
 /* ═══════════════════════════════════════════════════════════════════
    BÖLÜM 10g-2 — NPC'ler: konuşanlar (2026-11-26, R4 madde 30; kullanıcı: "DM NPC yükler (resim + ad), dükkanlara çalışan ekler,
@@ -7042,6 +6910,7 @@ function saatDegis(f) {
   store.saat = { gun: Math.floor(yeni / 1440), dk: yeni % 1440 };
   save(); saatCiz();
   if (store.net.role === 'dm') net.players.forEach(p => send(p.conn, { t: 'saat', saat: store.saat }));
+  if (Math.floor(yeni / 1440) !== Math.floor(once / 1440)) { dkYay(); pzYenile(); }   // yeni gün: pazarlık hakları yenilenir
   if (Math.floor(yeni / 1440) > Math.floor(once / 1440)) notify(`Gün ${store.saat.gun} başladı`, saatYaz(store.saat.dk));
 }
 function saatCiz() {
@@ -7119,171 +6988,6 @@ Object.assign(ACTIONS, {
     if (store.konus === id) store.konus = '';
     ksDegisti(); if (dkY().some(d => d.acik)) dkYay();
   },
-});
-
-/* ═══════════════════════════════════════════════════════════════════
-   BÖLÜM 10h — Satış ve pazarlık (2026-11-10, kullanıcının isteği: "oyuncu pazarda eşya satabilsin, teklif versin; DM, tüccar
-   olarak kabul etsin, etmesin ya da ikna zarı istesin")
-   Oyuncu dükkanın "Sat" sekmesinde çantasındaki bir eşyaya fiyat yazar (örnek fiyat hazır: kurallarda eşya yarı fiyatına satılır)
-   ve "Teklif ver"e basar → DM'e {t:'teklif'}. DM'de sol altta teklif kartı: Kabul / Karşı teklif / Zar iste (İkna, Aldatma ya da
-   Gözdağı, ZD) / Reddet. Zar istenirse oyuncuda kart çıkar, oyuncu atar, sonuç DM'in kartına yazılır; kararı yine DM verir.
-   Karşı teklifi oyuncu kabul eder ya da reddeder. Kabulde oyuncunun eşyası çantasından çıkar, parası kesesine girer; katalog
-   eşyası (büyüsü tükenmiş kitap hariç) dükkanın stoğuna eklenir. Teklifler kaydedilmez.
-   Mesajlar: teklif, teklif-iptal, teklif-zar, teklif-cevap (oyuncu → DM); teklif-ok, teklif-red, teklif-karsi, teklif-ikna (DM → oyuncu).
-   ═══════════════════════════════════════════════════════════════════ */
-const TK = { gelen: [], benim: [] };                                  // DM'e gelen teklifler; oyuncunun açık teklifleri
-const TK_ZAR = { persuasion: 'İkna', deception: 'Aldatma', intimidation: 'Gözdağı' };
-function satBirim(it) {                                                // bir tanesinin örnek satış fiyatı (cp): kurallarda yarı fiyat
-  const e = esyaBul(it); if (!e) return 0;
-  if (e.kitap && it.okuma && it.okuma.bitti) return 1250;             // büyüsü tükenmiş kitap: sıradan kitap (25 gp) gibi
-  return Math.floor(esyaFiyat(e) / esyaAdet(e) / 2);
-}
-const satListe = () => ownChar().items.map((it, i) => ({ it, i })).filter(x => String(x.it.name || '').trim() && int(x.it.qty) > 0);
-// ── Oyuncu ──
-function tkVer(i) {                                                    // tüccar penceresinin sağ sütunundan satış teklifi
-  const own = ownChar(), it = own.items[i], row = $$('#katIc .tc-satir[data-i]').find(x => int(x.dataset.i) === i); if (!it || !row) return;
-  if (TK.benim.length >= 5) { notify('Çok teklifin var', 'Önce tüccarın cevabını bekle.'); return; }
-  const n = clamp(int($('[data-tc="n"]', row).value) || 1, 1, int(it.qty)), cp = paraDeger($('[data-tc="miktar"]', row).value, $('[data-tc="para"]', row).value);
-  const e = esyaBul(it), t = { id: newCode().toLowerCase(), d: KAT.dukkan, ad: short(it.name, 60), k: e ? e.k : '', n, cp, bitti: !!(it.okuma && it.okuma.bitti), durum: 'bekle' };
-  if (!send(net.conn, { t: 'teklif', id: t.id, d: t.d, ad: t.ad, k: t.k, n, cp, bitti: t.bitti })) { notify('DM\'e ulaşılamadı', 'Bağlantın kopmuş olabilir.'); return; }
-  TK.benim.push(t); TC.acik = ''; tkCiz(); tcYenile();
-  notify('Teklifin gitti', `${t.ad}${n > 1 ? ' × ' + n : ''}: ${fiyatYaz(cp)}. Tüccarın cevabını bekle.`);
-}
-const tkBenim = id => TK.benim.find(t => t.id === String(id || ''));
-function tkBitir(t) { TK.benim = TK.benim.filter(x => x !== t); tkCiz(); pzYenile(); }
-function tkOyuncuAl(msg) {
-  const t = tkBenim(msg.id); if (!t) return;
-  if (msg.t === 'teklif-red') { notify(`${t.ad}: tüccar ${t.al ? 'vermedi' : 'almadı'}`, short(msg.neden, 80) || 'Teklifin reddedildi.'); tkBitir(t); return; }
-  if (msg.t === 'teklif-karsi') { t.durum = 'karsi'; t.karsi = clamp(int(msg.cp), 0, 100000000); tkCiz(); notify(`Tüccar ${fiyatYaz(t.karsi)} diyor`, `${t.ad} için. Kabul et ya da reddet.`); return; }
-  if (msg.t === 'teklif-ok' && t.al) {                                  // alış: öde, çantaya koy
-    const own = ownChar(), cp = clamp(int(msg.cp), 0, 100000000), once = Object.assign({}, own.coins), e = ESYA[t.k];
-    if (!e || !paraOde(own, cp)) { notify('Paran yetmedi', `${t.ad}: ${fiyatYaz(cp)}.`); send(net.conn, { t: 'teklif-iptal', id: t.id, yok: 1 }); tkBitir(t); return; }
-    esyaKoy(own, t.k, t.n); ownYenile(own); ses('kupa');
-    notify(`${t.ad}${t.n > 1 ? ' × ' + t.n : ''} çantanda`, `${fiyatYaz(cp)}: ${paraFark(once, own.coins)}.${e.silah ? ' Saldırılarına da eklendi.' : ''}`);
-    tkBitir(t); return;
-  }
-  if (msg.t === 'teklif-ikna') { t.durum = 'zar'; t.zd = clamp(int(msg.zd), 1, 40); t.beceri = TK_ZAR[msg.beceri] ? msg.beceri : 'persuasion'; tkCiz();
-    notify('Tüccar ikna olmak istiyor', `${SKILL[t.beceri].en} (${SKILL[t.beceri].tr}) zarı at.`); return; }
-  if (msg.t === 'teklif-ok') {                                         // satıldı: eşya çıkar, para gelir
-    const own = ownChar(), cp = clamp(int(msg.cp), 0, 100000000), it = own.items.find(x => x.name === t.ad && int(x.qty) >= t.n);
-    if (!it) { notify(`${t.ad} çantanda yok`, 'Satış yapılamadı.'); send(net.conn, { t: 'teklif-iptal', id: t.id, yok: 1 }); tkBitir(t); return; }
-    it.qty = int(it.qty) - t.n;
-    if (it.qty <= 0) own.items.splice(own.items.indexOf(it), 1);
-    const e = esyaBul(it);
-    if (e && e.silah && !own.items.some(x => x.k === e.k || x.name === e.k)) own.attacks = own.attacks.filter(a => a.k !== e.k);
-    if (e && (e.zirh || BUYULU_ZIRH[e.k]) && own.acOto) zirhUygula(own);
-    paraEkle(own, cp); ownYenile(own); ses('kupa');
-    notify(`${t.ad} satıldı`, `${fiyatYaz(cp)} kesene girdi · kesende ${paraYaz(paraToplam(own))}.`);
-    tkBitir(t);
-  }
-}
-function tkCevap(id, evet) {
-  const t = tkBenim(id); if (!t) return;
-  send(net.conn, { t: 'teklif-cevap', id: t.id, evet: !!evet });
-  if (evet) { t.durum = 'bekle'; tkCiz(); } else { notify('Karşı teklifi reddettin', t.ad); tkBitir(t); }
-}
-function tkZarAt(id) {
-  const t = tkBenim(id); if (!t || t.durum !== 'zar') return;
-  const s = SKILL[t.beceri], own = ownChar(), k = t.beceri;
-  const r = calc(own, () => rollD20(`${s.en} (${s.tr}) · tüccarla pazarlık, ZD ${t.zd}`, skillParts(k), skillOpt(k)));
-  t.durum = 'bekle'; tkCiz();
-  setTimeout(() => send(net.conn, { t: 'teklif-zar', id: t.id, total: r ? r.total : 0, kept: r ? r.kept : 0 }), SAVAS.gecikme);   // sonuç zar yere inince gitsin
-}
-
-// ── DM ──
-function tkDmAl(p, msg) {
-  const id = hrTemiz(msg.id), t = TK.gelen.find(x => x.id === id && x.pid === p.pid);
-  if (msg.t === 'teklif') {
-    if (t || TK.gelen.filter(x => x.pid === p.pid).length >= 5) return;
-    const d = dkY().find(x => x.id === msg.d);
-    if (!d || !d.acik) { send(p.conn, { t: 'teklif-red', id, neden: 'Dükkan kapalı.' }); return; }
-    const k = ESYA[msg.k] ? msg.k : '', al = !!msg.al, x = al && k ? d.esya[k] : null;
-    if (al && !x) { send(p.conn, { t: 'teklif-red', id, neden: 'Bu eşya artık satışta değil.' }); return; }
-    const n = clamp(int(msg.n) || 1, 1, al ? 20 : 999);
-    const yeni = { id, pid: p.pid, kim: (p.char && p.char.name.trim()) || p.name, d: d.id, dAd: d.ad, k, ad: al ? ESYA[k].tr : short(msg.ad, 60), n, cp: clamp(int(msg.cp), 0, 100000000), bitti: !al && !!msg.bitti, al,
-      ornek: al ? x.cp * n : k ? (msg.bitti && ESYA[k].kitap ? 1250 : Math.floor(esyaFiyat(ESYA[k]) / esyaAdet(ESYA[k]) / 2)) * n : 0, durum: 'yeni' };
-    TK.gelen.push(yeni); tkCiz(); ses('tik');
-    notify(`${yeni.kim} ${al ? 'almak' : 'satmak'} istiyor`, `${yeni.ad}${n > 1 ? ' × ' + n : ''}: ${fiyatYaz(yeni.cp)}${al ? ` (dükkanın fiyatı ${fiyatYaz(yeni.ornek)})` : ''} · ${d.ad}. Sol alttaki karttan cevap ver.`);
-    return;
-  }
-  if (!t) return;
-  if (msg.t === 'teklif-iptal') { TK.gelen = TK.gelen.filter(x => x !== t); tkCiz(); if (msg.yok) notify(t.al ? `${t.kim}: parası yetmedi` : `${t.kim}: ${t.ad} çantasında yokmuş`, 'Satış olmadı.'); return; }
-  if (msg.t === 'teklif-zar' && t.durum === 'zar') { t.zar = clamp(int(msg.total), -10, 99); t.durum = 'yeni'; tkCiz(); notify(`${t.kim} zar attı: ${t.zar}`, `ZD ${t.zd}: ${t.zar >= t.zd ? 'başardı' : 'başaramadı'}. Kararı sen ver.`); return; }
-  if (msg.t === 'teklif-cevap' && t.durum === 'karsi') {
-    if (msg.evet) { t.cp = t.karsi; tkSat(t); }
-    else { TK.gelen = TK.gelen.filter(x => x !== t); tkCiz(); notify(`${t.kim} karşı teklifini reddetti`, t.ad); }
-  }
-}
-function tkAlKabul(t) {                                                // DM alış teklifini kabul etti: stok düşer, oyuncu öder
-  const p = net.players.get(t.pid), d = dkY().find(x => x.id === t.d), x = d && d.esya[t.k];
-  const red = neden => { tkGonder(t, { t: 'teklif-red', neden }); TK.gelen = TK.gelen.filter(y => y !== t); tkCiz(); notify(`${t.kim}: satış olmadı`, neden); };
-  if (!d || !d.acik || !x) return red('Bu eşya artık satışta değil.');
-  if (x.stok !== null && x.stok < t.n) return red(x.stok ? `Yalnızca ${x.stok} tane kaldı.` : 'Tükendi.');
-  if (p && p.char && paraToplam(p.char) < t.cp) return red('Kesesindeki para yetmiyor.');
-  if (!p || !send(p.conn, { t: 'teklif-ok', id: t.id, cp: t.cp })) { notify(`${t.kim} bağlı değil`, 'Satış yapılamadı.'); return; }
-  if (x.stok !== null) x.stok -= t.n;
-  TK.gelen = TK.gelen.filter(y => y !== t); tkCiz(); dkDegisti();
-  notify(`${t.kim} ${t.ad} aldı`, `${t.n > 1 ? t.n + ' tane · ' : ''}${fiyatYaz(t.cp)} (dükkanın fiyatı ${fiyatYaz(t.ornek)})${x.stok !== null ? ` · ${x.stok} kaldı` : ''}`);
-}
-function tkSat(t) {                                                    // DM kabul etti: oyuncuya para, dükkana eşya
-  if (t.al) return tkAlKabul(t);
-  const p = net.players.get(t.pid);
-  if (!p || !send(p.conn, { t: 'teklif-ok', id: t.id, cp: t.cp })) { notify(`${t.kim} bağlı değil`, 'Satış yapılamadı.'); return; }
-  TK.gelen = TK.gelen.filter(x => x !== t); tkCiz();
-  const d = dkY().find(x => x.id === t.d);
-  if (d && t.k && !t.bitti) {
-    const x = d.esya[t.k], adet = t.n / esyaAdet(ESYA[t.k]);
-    if (x) { if (x.stok !== null) x.stok += Math.max(1, Math.round(adet)); } else d.esya[t.k] = { cp: esyaFiyat(ESYA[t.k]), stok: Math.max(1, Math.round(adet)) };
-    dkDegisti();
-  }
-  notify(`${t.ad} satın alındı`, `${t.kim} ${fiyatYaz(t.cp)} aldı.${d && t.k && !t.bitti ? ` ${d.ad} stoğuna eklendi.` : ''}`);
-}
-const tkGelen = id => TK.gelen.find(x => x.id === id);
-function tkGonder(t, msg) { const p = net.players.get(t.pid); return !!(p && send(p.conn, Object.assign({ id: t.id }, msg))); }
-
-// ── Kartlar (sol altta; DM'de gelen teklifler, oyuncuda kendi teklifleri) ──
-function tkCiz() {
-  const box = $('#tkKartlar'); if (!box) return;
-  const dm = pzDm(), l = dm ? TK.gelen : TK.benim;
-  box.hidden = !l.length;
-  box.innerHTML = l.map(t => {
-    const e = t.k && ESYA[t.k], ic = e ? ESYA_IC(e) : '<svg class="ic esya-ic"><use href="#e-kese"/></svg>';
-    if (dm) {
-      const zar = t.zar !== undefined ? `<p class="tk-zar ${t.zar >= t.zd ? 'iyi' : 'kotu'}">${TK_ZAR[t.beceri]} zarı: <b>${t.zar}</b> / ZD ${t.zd} · ${t.zar >= t.zd ? 'başardı' : 'başaramadı'}</p>` : '';
-      const govde = t.durum === 'zar' ? `<p class="tk-bekle">${esc(t.kim)} ${TK_ZAR[t.beceri].toLocaleLowerCase('tr')} zarını atıyor (ZD ${t.zd})…</p>`
-        : t.durum === 'karsi' ? `<p class="tk-bekle">Karşı teklifin: ${fiyatYaz(t.karsi)}. ${esc(t.kim)} düşünüyor…</p>`
-        : `${zar}<div class="tk-is">
-            <button class="btn sm accent" data-act="tk-kabul" data-id="${t.id}">Kabul: ${fiyatYaz(t.cp)}</button>
-            <button class="btn sm" data-act="tk-red" data-id="${t.id}">Reddet</button></div>
-          <div class="tk-is"><label class="pz-say">Karşı <input type="number" class="tk-karsi" min="0" step="any" value="${paraBirim(t.ornek || t.cp)[0]}" aria-label="Karşı teklif"></label>${paraSec(paraBirim(t.ornek || t.cp)[1], 'class="tk-para"')}
-            <button class="btn sm" data-act="tk-karsi" data-id="${t.id}">Öner</button></div>
-          <div class="tk-is"><select class="tk-beceri" aria-label="Hangi zar">${Object.entries(TK_ZAR).map(([k, a]) => `<option value="${k}"${k === t.beceri ? ' selected' : ''}>${a} (${SKILL[k].en})</option>`).join('')}</select>
-            <label class="pz-say">ZD <input type="number" class="tk-zd" min="1" max="30" value="${t.zd || 15}" aria-label="Zorluk derecesi"></label>
-            <button class="btn sm" data-act="tk-ikna" data-id="${t.id}">Zar iste</button></div>`;
-      return `<div class="tk" data-id="${t.id}"><div class="tk-ust">${ic}<span><b>${esc(t.kim)} ${t.al ? 'almak' : 'satmak'} istiyor</b><small>${esc(t.dAd)}</small></span></div>
-        <p class="tk-esya"><b>${esc(t.ad)}${t.n > 1 ? ' × ' + t.n : ''}</b>${t.bitti ? ' <i>(büyüsü tükenmiş)</i>' : ''}<br>${t.al ? 'Teklifi' : 'İstediği'}: <b>${fiyatYaz(t.cp)}</b>${t.al ? ` · dükkanın fiyatı ${fiyatYaz(t.ornek)}` : t.ornek ? ` · örnek fiyat ${fiyatYaz(t.ornek)} (kurallarda yarı fiyat)` : ' · katalogda yok'}</p>${govde}</div>`;
-    }
-    const govde = t.durum === 'zar' ? `<p>Tüccar ikna olmak istiyor: <b>${SKILL[t.beceri].en} (${SKILL[t.beceri].tr})</b>, ZD ${t.zd}.</p>
-        <div class="tk-is"><button class="btn sm accent" data-act="tk-zar" data-id="${t.id}"><svg class="ic"><use href="#i-d20"/></svg>Zar at</button><button class="btn sm" data-act="tk-geri" data-id="${t.id}">Vazgeç</button></div>`
-      : t.durum === 'karsi' ? `<p>Tüccar <b>${fiyatYaz(t.karsi)}</b> ${t.al ? 'istiyor' : 'veriyor'} (sen ${fiyatYaz(t.cp)} ${t.al ? 'teklif ettin' : 'istedin'}).</p>
-        <div class="tk-is"><button class="btn sm accent" data-act="tk-evet" data-id="${t.id}">Kabul et</button><button class="btn sm" data-act="tk-hayir" data-id="${t.id}">Reddet</button></div>`
-      : `<p class="tk-bekle">Teklifin tüccarda: ${fiyatYaz(t.cp)}. Cevap bekleniyor…</p><div class="tk-is"><button class="btn sm" data-act="tk-geri" data-id="${t.id}">Geri çek</button></div>`;
-    return `<div class="tk" data-id="${t.id}"><div class="tk-ust">${ic}<span><b>${esc(t.ad)}${t.n > 1 ? ' × ' + t.n : ''}</b><small>${t.al ? 'alış' : 'satış'} teklifin</small></span></div>${govde}</div>`;
-  }).join('');
-}
-Object.assign(ACTIONS, {
-    'tk-zar': b => tkZarAt(b.dataset.id),
-  'tk-evet': b => tkCevap(b.dataset.id, true),
-  'tk-hayir': b => tkCevap(b.dataset.id, false),
-  'tk-geri': b => { const t = tkBenim(b.dataset.id); if (!t) return; send(net.conn, { t: 'teklif-iptal', id: t.id }); tkBitir(t); },
-  'tk-kabul': b => { const t = tkGelen(b.dataset.id); if (t) tkSat(t); },
-  'tk-red': b => { const t = tkGelen(b.dataset.id); if (!t) return; tkGonder(t, { t: 'teklif-red', neden: 'Tüccar almak istemedi.' }); TK.gelen = TK.gelen.filter(x => x !== t); tkCiz(); },
-  'tk-karsi': b => { const t = tkGelen(b.dataset.id), kart = b.closest('.tk'); if (!t || !kart) return;
-    t.karsi = paraDeger(kart.querySelector('.tk-karsi').value, (kart.querySelector('.tk-para') || {}).value || 'gp');
-    if (tkGonder(t, { t: 'teklif-karsi', cp: t.karsi })) { t.durum = 'karsi'; tkCiz(); } },
-  'tk-ikna': b => { const t = tkGelen(b.dataset.id), kart = b.closest('.tk'); if (!t || !kart) return;
-    t.beceri = kart.querySelector('.tk-beceri').value; t.zd = clamp(int(kart.querySelector('.tk-zd').value) || 15, 1, 30); delete t.zar;
-    if (tkGonder(t, { t: 'teklif-ikna', zd: t.zd, beceri: t.beceri })) { t.durum = 'zar'; tkCiz(); } },
 });
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -7564,9 +7268,8 @@ function stopNet(clearRole = true) {
   net.notlar = []; net.notIlk = false; NOT.duz = ''; NOT.yeni = 0;   // ortak notlar: DM'inkiler store.notlar'da kalır
   net.konus = null;                                                  // konuşulan NPC (DM'inki store.konus'ta)
   net.muzik = null;                                                  // müzik (BÖLÜM 10f): oyuncunun DM'den aldığı sıra
-  TK.gelen = []; TK.benim = []; tkCiz();                             // satış teklifleri (BÖLÜM 10h)
   ZI.gelen = []; ZI.istek = [];                                      // zar istekleri (BÖLÜM 10j): kaydedilmez
-  net.dukkan = null; PZ.bekle = ''; TC.acik = ''; if (!$('#katModal').hidden && /^(pazar|dukkan-sec)/.test(KAT.mod) && store.net.role !== 'dm') katKapa();   // dükkanlar (BÖLÜM 10g); DM'inkiler store.dukkanlar'da kalır
+  pzSifirla();                                                       // pazar: bekleyen hesaplar, açık tezgâhlar (BÖLÜM 10g); DM'inkiler store.dukkanlar'da kalır
   net.alan = null; net.alanN = 0; net.olay = null;
   if (clearRole) store.sira = store.alan = null;                    // masa kapanınca savaş da biter
   if (clearRole) { tvReset(); store.net.role = ''; save(); if (mode !== 'olustur') setMode('table'); }   // tek başına masaya
@@ -7661,14 +7364,14 @@ function dmReceive(pid, conn, msg) {
     notYay(p);                                                       // ortak notlar (BÖLÜM 10e-2)
     if (store.konus) ksYay(p);                                       // konuşulan NPC (BÖLÜM 10g-2)
     mzYay(p);                                                        // müzik: sıra ve çalan (BÖLÜM 10f)
-    if (dkY().some(d => d.acik)) dkYay(p);                            // dükkanlar (BÖLÜM 10g)
+    HS.gelen = HS.gelen.filter(h => h.pid !== p.pid); p.dk = ''; hsKart(); if (dkY().some(d => d.acik)) dkYay(p);   // pazar (BÖLÜM 10g): sayfası yenilenen oyuncunun bekleyen hesabı düşer
   }
   else if (/^(piyon|hr-(ping|tah|iste|vaz|not|not-sil))$/.test(msg.t)) hrDmAl(p, msg);   // harita (BÖLÜM 10d)
   else if (msg.t === 'soz') fisDmAl(p, msg);                         // fısıltı (BÖLÜM 10e)
   else if (msg.t === 'not') notDmAl(p, msg);                         // ortak notlar (BÖLÜM 10e-2)
   else if (msg.t === 'mz-ekle') mzDmEkle(p, msg);                    // müzik: oyuncu link ekledi / başlattı (BÖLÜM 10f)
   else if (msg.t === 'mz-is') mzDmIs(p, msg);                        // müzik: oyuncu çal / durdur / sonraki / seç
-  else if (msg.t === 'pazar-al') pzDmAl(p, msg);
+  else if (/^(dukkan-bak|pazarlik|hesap(-iptal|-cevap)?|parti-(koy|al))$/.test(msg.t)) pzDmAl(p, msg);   // pazar (BÖLÜM 10g)
   else if (msg.t === 'kurt-iste') {                                    // oyuncu kurtarmalı bir büyü yaptı (R3 madde 16)
     const ids = (Array.isArray(msg.hedefler) ? msg.hedefler : []).slice(0, HEDEF_EN).map(cleanHedef).filter(id => npcler().some(n => n.id === id && n.gor) || seated().some(o => o.seat === id && o.pid !== pid));
     const kurt = cleanKurt(msg);
@@ -7676,7 +7379,6 @@ function dmReceive(pid, conn, msg) {
   }
   else if (msg.t === 'yuru') yuruAl(p, msg);                         // savaş alanı: oyuncu yürümek istiyor (BÖLÜM 10k)
   else if (msg.t === 'zar-sonuc') ziDmAl(p, msg);                    // istenen zarın sonucu (BÖLÜM 10j)
-  else if (/^teklif/.test(msg.t)) tkDmAl(p, msg);                    // satış teklifi (BÖLÜM 10h)                     // pazar: oyuncu satın almak istiyor (BÖLÜM 10g)
   else if (msg.t === 'sheet' && msg.char && typeof msg.char === 'object') {
     const portrait = typeof msg.portrait === 'string' ? guvenliPortre(msg.portrait) : (p.char ? p.char.portrait : '');
     const c = normalize(Object.assign({}, msg.char, { portrait }));
@@ -7899,10 +7601,8 @@ function playerReceive(conn, msg) {
   else if (msg.t === 'esya-ver') esyaAl(msg);                        // DM bir eşya verdi (BÖLÜM 8c-2)
   else if (msg.t === 'mz') mzAl(msg);                                // müzik (BÖLÜM 10f)
   else if (msg.t === 'dukkan') dkAl(msg);                            // dükkanlar (BÖLÜM 10g)
-  else if (msg.t === 'pazar-ok') pzOk(msg);
-  else if (['teklif-ok', 'teklif-red', 'teklif-karsi', 'teklif-ikna'].includes(msg.t)) tkOyuncuAl(msg);   // satış (BÖLÜM 10h)
+  else if (/^(dukkan-tanit|hesap-(ok|red|karsi)|parti-(ok|haber))$/.test(msg.t)) hsOyuncuAl(msg);   // pazar (BÖLÜM 10g)
   else if (msg.t === 'zar-iste' || msg.t === 'zar-iptal') ziOyuncuAl(msg);   // DM'in zar isteği (BÖLÜM 10j)
-  else if (msg.t === 'pazar-red') pzRed(msg);
   else if (msg.t === 'mz-yavas') notify(msg.is ? 'Biraz yavaş' : 'Şarkın eklenmedi', msg.is ? 'Müzik düğmelerine çok hızlı bastın. Birkaç saniye sonra yeniden dene.' : 'Dakikada en çok 4 yeni şarkı. Biraz sonra yeniden dene.');
   else if (msg.t === 'soz-yavas') notify('Mesajın gitmedi', 'Çok hızlı yazıyorsun. Birkaç saniye bekleyip yeniden dene.');
   else if (msg.t === 'kick') { stopNet(); notify('DM seni masadan çıkardı'); }
@@ -9615,7 +9315,7 @@ const HRA = {                                                             // HEK
   yon: (id, q, yer) => { const m = hrMasa(), y = m && hrB(m.id).yol.find(o => o.id === id), r = y && hrRota(m, y.kim[0], q, yer && yer.ad ? yer : null); if (!r) return HEKRAN.de('Zaten oradalar.'); hrYolaCik({ ...r, yer: yer ? yer.id : '', ac: y.ac }, y.kim.slice()); if (r.deniz) HEKRAN.de('Arada deniz var, gemi gerekir.'); },
   istegim: () => (net.harita && net.harita.ist ? { ...HR.ben, ...net.harita.ist } : null), sor: (q, yer) => { if (net.harita.yol.some(y => y.kim.includes(hrBenim()))) return HEKRAN.de('Zaten yoldasın. Yönü değiştirmek için DM’e söyle.'); if (HRA.istegim()) return HEKRAN.de('Önceki isteğin cevap bekliyor.'); const o = yer || q; HR.sordu = send(net.conn, { t: 'hr-tah', x: o.x, y: o.y }); if (!HR.sordu) HEKRAN.de('Masaya bağlı değilsin.'); },
   iste: r => { HR.ben = { p: r.p }; net.harita.ist = { yerE: r.yerE }; send(net.conn, { t: 'hr-iste', x: r.x, y: r.y, hepsi: r.hepsi ? 1 : 0 }); }, vazgec: () => { HR.ben = net.harita.ist = null; send(net.conn, { t: 'hr-vaz' }); },
-  camYeri: y => { if (y) { store.hrPano = y; save(); } return store.hrPano || (store.hrPano = { x: 28, y: 5, w: 44, h: 60 }); }, kenar: v => hrKat(!v), ustte: () => !$('#menu').hidden || !!$('.modal:not([hidden]), .drawer.open, #tray.open'), dosya: k => (k === 'al' ? masaDosyaAl() : $('#masaDosya').click()),
+  camYeri: y => { if (y) { store.hrPano = y; save(); } return store.hrPano || (store.hrPano = { x: 28, y: 5, w: 44, h: 60 }); }, kenar: v => hrKat(!v), ustte: () => pzAcik() || !$('#menu').hidden || !!$('.modal:not([hidden]), .drawer.open, #tray.open'), dosya: k => (k === 'al' ? masaDosyaAl() : $('#masaDosya').click()),
 };
 const hrNotum = () => (Array.isArray(store.hrNot) ? store.hrNot : (store.hrNot = []));
 function hrKat(tam) {                                                     // tam ekranken masa arkada çizilmez (ustAcik)
@@ -9643,7 +9343,7 @@ async function masaDosyaAl() {
   if (!hrDM()) return notify('Bu dosyayı DM kaydeder', 'Kendi karakterini “Karakterler”den dosyaya al.');
   await HR.hazir; await hrYaz(); const Y = hrS(), k = new Map((await hrDbHepsi()).map(o => [o.id, o])); HR.m.forEach(m => k.set(m.id, HVERI.paketle(m)));
   const l = [...k.values()].filter(o => { let u = o; for (let i = 0; u && u.ust && i < 20; i++) u = k.get(u.ust); return u && Y.l.some(z => z.id === u.id); }), ad = pid => { const o = net.players.get(pid), a = pid.startsWith('ad:') ? pid.slice(3) : short(o ? o.name : hrVar(Y.ad, pid) ? Y.ad[pid] : '', 30); return a ? 'ad:' + a : ''; };
-  const d = { app: 'kervansaray-masa', v: 1, ts: Date.now(), karakterler: store.order.map(id => store.chars[id]), masa: { saat: saatY(), notlar: notlarY().map(n => { const { def, ...o } = n; return o; }), dmNot: dmNotY(), dukkanlar: dkY(), npcs: npcler(), kisiler: ksY() },
+  const d = { app: 'kervansaray-masa', v: 1, ts: Date.now(), karakterler: store.order.map(id => store.chars[id]), masa: { saat: saatY(), notlar: notlarY().map(n => { const { def, ...o } = n; return o; }), dmNot: dmNotY(), dukkanlar: dkY().map(({ zar, ...d }) => d), partiKese: partiKese(), npcs: npcler(), kisiler: ksY() },
     harita: { masada: Y.masada, l: Y.l, kayitlar: l, b: Object.fromEntries(Object.entries(Y.b).map(([id, b]) => [id, hrCevir(b, ad)])) } };
   const a = document.createElement('a'), t = new Date(), iki = n => String(n).padStart(2, '0'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: 'application/json' })); a.download = `kervansaray-masa-${t.getFullYear()}-${iki(t.getMonth() + 1)}-${iki(t.getDate())}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -9658,8 +9358,9 @@ function masaDosyaOku(d) {
     chars: liste(d.karakterler, 40).filter(c => c.abilities && typeof c.abilities === 'object').map(c => { const id = /^c[a-z0-9]{8,30}$/.test(c.id) ? c.id : ''; const y = normalize(clone(c)); y.id = id || uid(); y.notDm = false; if (window.DEFTER) DEFTER.hepsi(y.defter, ''); return y; }),
     harita, l: ulke.map(k => ({ id: k.id, ad: k.ad, t: HVERI.say((liste(Hd.l, 200).find(o => o.id === k.id) || {}).t, 0, 1e14) })), b, masada: harita.has(Hd.masada) && ulke.some(k => k.id === Hd.masada) ? Hd.masada : '', saat: saatTemiz(M.saat),
     notlar: liste(M.notlar, NOT.tut).map(n => { const { df, ...o } = notKayit(n); return o; }).filter(n => n.id && n.m), dmNot: liste(M.dmNot, 200).map(n => ({ id: hrTemiz(n.id) || sozKimlik(), m: notTemiz(n.m), ...(n.bit ? { bit: true } : {}) })).filter(n => n.m),
-    dukkanlar: liste(M.dukkanlar, 12).map(o => ({ id: hrTemiz(o.id) || dkYeniId(), tur: hrVar(DUKKAN_TUR, o.tur) ? o.tur : 'pazar', ad: HVERI.yaz(o.ad) || 'Pazar', acik: !!o.acik, calisan: hrTemiz(o.calisan), esya: Object.fromEntries(Object.entries(o.esya && typeof o.esya === 'object' ? o.esya : {}).slice(0, PZ_SINIR).filter(([k, x]) => hrVar(ESYA, k) && x).map(([k, x]) => [k, { cp: clamp(int(x.cp), 0, 1e7), stok: x.stok === null || x.stok === undefined ? null : clamp(int(x.stok), 0, 9999) }])), yer: o.yer && harita.has(o.yer.h) ? { h: o.yer.h, x: clamp(num(o.yer.x), 0, 1), y: clamp(num(o.yer.y), 0, 1) } : null })),
+    dukkanlar: liste(M.dukkanlar, 12).map(o => ({ id: hrTemiz(o.id) || dkYeniId(), tur: hrVar(PVERI.TUR, o.tur) ? o.tur : 'pazar', ad: HVERI.yaz(o.ad) || 'Pazar', acik: !!o.acik, cins: o.cins, kisi: HVERI.yaz(o.kisi), tavir: o.tavir, yuzde: o.yuzde, zd: o.zd, kese: o.kese, dizili: o.dizili ? 1 : 0, calisan: hrTemiz(o.calisan), esya: Object.fromEntries(Object.entries(o.esya && typeof o.esya === 'object' ? o.esya : {}).slice(0, PZ_SINIR).filter(([k, x]) => hrVar(ESYA, k) && x).map(([k, x]) => [k, { cp: clamp(int(x.cp), 0, 1e7), stok: x.stok === null || x.stok === undefined ? null : clamp(int(x.stok), 0, 9999), ...(x.raf ? { raf: 1 } : {}), ...(x.giz ? { giz: 1 } : {}) }])), yer: o.yer && harita.has(o.yer.h) ? { h: o.yer.h, x: clamp(num(o.yer.x), 0, 1), y: clamp(num(o.yer.y), 0, 1) } : null })),
     npcs: liste(M.npcs, 80).map(n => ({ id: /^n[a-z0-9]{4,10}$/.test(n.id) ? n.id : 'n' + newCode().toLowerCase(), ad: HVERI.yaz(n.ad), img: cleanNpcImg(n.img), can: clamp(int(n.can), -999, 9999), max: clamp(int(n.max), 0, 9999), ac: clamp(int(n.ac), 0, 99), ini: clamp(int(n.ini), -20, 30), silah: HVERI.yaz(n.silah), vur: clamp(int(n.vur), -20, 30), hasar: HVERI.yaz(n.hasar, 60), gor: false, canGor: !!n.canGor, dost: !!n.dost, hzr: true, kz: kz(n.kz) })),
+    partiKese: clamp(int(M.partiKese), 0, 1e9),
     kisiler: liste(M.kisiler, 30).map(k => ({ id: hrTemiz(k.id) || 'k' + newCode().toLowerCase(), ad: HVERI.yaz(k.ad), unvan: HVERI.yaz(k.unvan, 50), img: cleanImg(k.img), kucuk: cleanImg(k.kucuk) })),
   };
 }
@@ -9670,7 +9371,7 @@ async function masaDosyaYukle(dosya) {
   if (!await confirmBox(`Bu dosyada ${y.l.length} harita, ${y.chars.length} karakter, ${y.notlar.length + y.dmNot.length} not ve ${y.dukkanlar.length} dükkân var. Bu tarayıcıdaki notlar, dükkânlar, kişiler, düşmanlar ve saat dosyadakilerle değişir. Haritalar ve karakterler eklenir; aynısı varsa dosyadaki onun yerine geçer.`, 'Yükle')) return;
   await HR.hazir; await hrYaz(); try { await hrDbIs('readwrite', s => { y.harita.forEach((k, id) => { s.put(k, id); s.delete('kb' + id); }); }); } catch (e) { return notify('Dosya yüklenemedi', 'Tarayıcının deposu dolu ya da kapalı. Hiçbir şey değişmedi.'); }
   if (HR.acik) hrAc(false); const Y = hrS(); hrSifirla(); Y.l = Y.l.filter(o => !y.harita.has(o.id)).concat(y.l); Object.assign(Y.b, y.b); Y.masada = Y.son = y.masada || Y.masada;
-  Object.assign(store, { notlar: y.notlar, dmNot: y.dmNot, dukkanlar: y.dukkanlar, npcs: y.npcs, kisiler: y.kisiler, konus: '' }); if (y.saat) store.saat = y.saat;
+  Object.assign(store, { notlar: y.notlar, dmNot: y.dmNot, dukkanlar: y.dukkanlar, partiKese: y.partiKese, npcs: y.npcs, kisiler: y.kisiler, konus: '' }); if (y.saat) store.saat = y.saat;
   y.chars.forEach(c => { if (!hrVar(store.chars, c.id)) store.order.push(c.id); store.chars[c.id] = c; }); const bos = Object.values(store.chars).find(isUntouched); if (bos && y.chars.length && store.order.length > 1) { delete store.chars[bos.id]; store.order = store.order.filter(id => id !== bos.id); }
   switchChar(store.chars[store.activeId] ? store.activeId : y.chars.length ? y.chars[0].id : store.order[0]); flush(); saatCiz(); notDegisti(); ksDegisti(); npcDegisti(true); broadcastRoster(); dkDegisti(); renderNetUI();
   notify('Masan yüklendi', y.masada ? 'Harita masada, piyonlar yerinde. Oyuncular aynı adlarıyla gelince kaldıkları yerden sürer.' : 'Haritaların “Harita”da seni bekliyor.');
@@ -11337,8 +11038,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !soz && !t.closest('button, a, summary, textarea')) { if (yazi ? pan.contains(t) && !/^saat/.test(t.id) : DB.pan) bas('#dbPan'); else if (!yazi || t.id === 'dbHasar') bas('#dbOr'); return; }
   if (yazi) return;
   if (e.key === ' ' && !t.closest('button, a, summary, [tabindex="0"]')) { e.preventDefault(); $('#dbSoz').focus(); return; }
-  const q = { z: 'zi-ac', n: 'ks-ac', h: 'hr-ac', m: 'db-muzik' }[e.key.toLowerCase()], k = { s: 'savas', e: 'esya' }[e.key.toLowerCase()]; if (!q && !k) return;
-  e.preventDefault(); if (q) ACTIONS[q]({ dataset: {} }); else dbPan(DB.pan === k ? '' : k); if (q === 'hr-ac' && DB.pan) dbPan(''); dbYenile();
+  const q = { z: 'zi-ac', n: 'ks-ac', h: 'hr-ac', m: 'db-muzik', p: 'pazar' }[e.key.toLowerCase()], k = { s: 'savas', e: 'esya' }[e.key.toLowerCase()]; if (!q && !k) return;
+  e.preventDefault(); if (q) ACTIONS[q]({ dataset: {} }); else dbPan(DB.pan === k ? '' : k); if ((q === 'hr-ac' || q === 'pazar') && DB.pan) dbPan(''); dbYenile();
 });
 
 /* Zar şekilleri (100×100'lük bir kutuda). f = dış çizgi, ff = öndeki yüz, l = kenar çizgileri, t = sayının yüksekliği */

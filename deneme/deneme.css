@@ -14,5 +14,6 @@
 /* DM masada: çubuk altta, kumanda sol üstte */
 body.dm-cubuk #denemeKutu{left:12px;top:12px;bottom:auto;transform:none;max-height:calc(100vh - 24px)}
 @media (max-width:640px){body.dm-cubuk #denemeKutu{top:80px}}
+body.pazar-acik.dm-cubuk #denemeKutu{left:50%;transform:translateX(-50%)}   /* pazarda: Çarşı düğmesini örtmesin */
 body:has(#haritaKat:not([hidden],.kenar,:empty)) #denemeKutu{display:none}   /* harita tam ekranken: adını ve araçlarını örtmesin */
 @media print{#denemeKutu{display:none}}

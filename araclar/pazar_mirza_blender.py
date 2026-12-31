@@ -5,7 +5,7 @@ hizli: az örnek, küçük resim · yuz: yalnızca yüzün yakın çekimi. Çık
 Eksen: X karakterin SOLU (resimde sağ), -Y önü, Z yukarı; göz hizası z = 0. Yüz: YUZ tablosu (sıra × sütun, sol yarı; sağ yarı ayna)."""
 import bpy, math, os, random, sys
 from mathutils import Matrix, Vector
-ARG = sys.argv[sys.argv.index('--') + 1:]; CIKTI = ARG[0]; SEC = set(ARG[1:]); TAVIR = [t for t in ('normal', 'hosnut', 'kirgin') if t in SEC] or ['normal', 'hosnut', 'kirgin']
+ARG = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['.']; CIKTI = ARG[0]; SEC = set(ARG[1:]); TAVIR = [t for t in ('normal', 'hosnut', 'kirgin') if t in SEC] or ['normal', 'hosnut', 'kirgin']
 D = math.pi / 180; V = lambda *a: Vector(a)
 def sik(x, a=0.0, b=1.0): return min(b, max(a, x))
 def yum(x): x = sik(x); return x * x * (3 - 2 * x)
@@ -346,7 +346,8 @@ def malzeme():
         M.append((ad, x))
     return M
 def dogrusal(h): return [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in rgb(h)]
-for tavir in TAVIR:
+def ciz(kisi, tavir, kur=kur):
+    """Bir satıcının bir tavrını çizer: <kisi>-<tavir>.png. Öbür satıcılar (pazar_erkek / pazar_kadin) kendi kur'unu verir."""
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; B, MB = kur(tavir); MZ = malzeme(); ad = [a for a, _ in MZ]
     me = bpy.data.meshes.new(tavir); me.from_pydata([tuple(p) for p in B.v], [], [f[0] for f in B.f]); ob = bpy.data.objects.new(tavir, me); s.collection.objects.link(ob); ob.rotation_euler.z = 12 * D
     for _, m in MZ: me.materials.append(m)
@@ -365,4 +366,7 @@ for tavir in TAVIR:
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.42, .44, .52, 1); bg.inputs[1].default_value = .40
     hiz = 'hizli' in SEC; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.cycles.samples = 20 if hiz else 96; s.cycles.use_denoising = True; s.cycles.max_bounces = 4
     s.view_settings.view_transform = 'Standard'; s.render.film_transparent = True; s.render.resolution_x, s.render.resolution_y = EN, BOY; s.render.resolution_percentage = 70 if hiz else 100
-    s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.filepath = os.path.join(CIKTI, f"mirza-{tavir}{'-yuz' if 'yuz' in SEC else ''}.png"); bpy.ops.render.render(write_still=True); print('MIRZA', tavir, len(me.polygons), 'yuz', flush=True)
+    s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGBA'; s.render.filepath = os.path.join(CIKTI, f"{kisi}-{tavir}{'-yuz' if 'yuz' in SEC else ''}.png"); bpy.ops.render.render(write_still=True); print('KISI', kisi, tavir, len(me.polygons), 'yuz', flush=True)
+
+if __name__ == '__main__':
+    for t in TAVIR: ciz('mirza', t)
