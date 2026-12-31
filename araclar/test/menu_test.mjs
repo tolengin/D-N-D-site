@@ -26,7 +26,7 @@ try {
   if (PARCA === 'akis') {
   await git(URL_); ok('ilk açılış buğulu cam', await bekle(buguda)); ok('açılırken kâğıt bir an bile görünmez', await J('__k.length>0&&__k.every(Boolean)'), await J('__k.length+" kare, "+__k.filter(x=>!x).length+" açık"')); ok('arkadaki sayfa kilitli', await J('document.querySelector(".app").inert')); ok('tıklamadan müzik yok', await J(calan) === '');
   await tus('Enter'); await J('document.querySelector(".mn-basla").click()'); await uyu(1600);
-  ok('karaktersizken "Devam et" yok', await J(satir) === 'yeni,katil,kur,ayar,yapim', await J(satir)); const m1 = await J(calan); ok('menüde hep aynı parça', m1 === 'm-snowfall.mp3', m1);
+  ok('karaktersizken "Devam et" yok', await J(satir) === 'yeni,katil,kur,ayar,yapim', await J(satir)); const m1 = await J(calan); ok('menüde hep aynı parça', m1 === 'm-golden-hour.mp3', m1);
   await tik(500, 860); await tus('ArrowDown'); await tus('ArrowDown'); ok('boş yere basınca da ok tuşu satır seçer', await J('document.querySelector(".mn-menu .sec").dataset.k') === 'kur');
   await J('document.querySelector("[data-k=ayar]").click()'); await uyu(300);
   await J('{const i=document.querySelector("[data-ses=ortam]");i.value=20;i.dispatchEvent(new Event("input"))}'); ok('sürgünün yüzdesi', await J('document.querySelector("[data-ses=ortam]").nextElementSibling.textContent') === '%20');
