@@ -1,0 +1,4 @@
+# DM cubugunun denemesi, uc parca (han, savas, boy) ayni anda: python araclar/agir.py tarayici araclar/test/dm_cubuk_test.ps1
+$isler = $(if ($args) { $args } else { 'han', 'savas', 'boy' }) | ForEach-Object { Start-Process node -ArgumentList "`"$PSScriptRoot\dm_cubuk_test.mjs`"", $_ -NoNewWindow -PassThru }
+$isler | ForEach-Object { $null = $_.Handle }; $isler | Wait-Process
+if ($isler | Where-Object { $_.ExitCode -ne 0 }) { exit 1 }

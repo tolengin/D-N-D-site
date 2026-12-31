@@ -98,5 +98,5 @@ function govde(v) {
 const kalkan = '<svg class="ic" aria-hidden="true"><use href="#i-kalkan"/></svg>';
 const html = v => `<section class="cb-pan yt${v.ilk ? ' ilk' : ''}" id="yetPen" aria-label="Bütün zarlar"><div class="yt-ust"><input id="yetSoz" type="search" placeholder="Ne yapmak istiyorsun?" aria-label="Ne yapmak istiyorsun?" value="${h(v.q)}" autocomplete="off" spellcheck="false" maxlength="80"><button data-act="yet-kapat" class="yt-kapa" title="Kapat (Esc)" aria-label="Zarları kapat"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="yetGov" aria-live="polite">${govde(v)}</div></section>`;
 
-kok.YETENEK = { ara, notlar, html, govde, anlat };
+kok.YETENEK = { ara, notlar, html, govde, anlat, katla };
 })(typeof window === 'undefined' ? globalThis : window);

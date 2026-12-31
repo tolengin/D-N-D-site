@@ -11,4 +11,7 @@
 #denemeKutu li{display:flex;align-items:center;justify-content:space-between;gap:16px}#denemeKutu li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b2aa9c}#denemeKutu li b{color:#cdd6e0;margin-right:6px}#denemeKutu li button{flex:none}
 #denemeKutu .dn-is{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;padding:0 12px}
 #denemeKutu .dn-alt{display:flex;gap:4px;padding:16px 12px 12px}
+/* DM masada: çubuk altta, kumanda sol üstte */
+body.dm-cubuk #denemeKutu{left:12px;top:12px;bottom:auto;transform:none;max-height:calc(100vh - 24px)}
+@media (max-width:640px){body.dm-cubuk #denemeKutu{top:80px}}
 @media print{#denemeKutu{display:none}}
