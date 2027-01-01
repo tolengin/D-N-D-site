@@ -80,7 +80,7 @@ def cati(k, r, h, eksen, tip='besik', egim=0.9, m=None, o=0.24, sark=0.05, baca=
                 bb = lambda a, b, en=0.1: k.kiris((d * (L + 0.012), *a), (d * (L + 0.012), *b), en, 0.06, (d, 0, 0), M_AHSAP_K, 0, sirt=False, uc=False)
                 bb((h + 0.05, -D), (h + 0.05, D), 0.12); bb((h, 0), (ust, 0))
                 if D > 1.0: q = D * 0.52; y = h + (D - q) * s - 0.06; [bb((h + 0.05, i * q), (y, i * q)) for i in (-1, 1)]; bb((y, -q), (y, q))
-                if D > 1.2 and tip == 'besik': k.kutu(min(d * L, d * (L + 0.05)), max(d * L, d * (L + 0.05)), -0.16, 0.16, h + 0.2, h + 0.2 + min(0.42, D * s * 0.3), M_ISIKLI if cati_isik else M_KOYU)
+                if D > 1.2 and tip == 'besik': [k.kutu(min(d * L, d * (L + e)), max(d * L, d * (L + e)), -w_, w_, h + a_, h + b_, mm) for e, w_, a_, b_, mm in ((0.05, 0.13, 0.22, 0.52, M_ISIKLI if cati_isik else M_KOYU), (0.07, 0.18, 0.17, 0.22, M_AHSAP_K), (0.07, 0.18, 0.52, 0.57, M_AHSAP_K), (0.065, 0.014, 0.22, 0.52, M_AHSAP_K), (0.065, 0.13, 0.36, 0.385, M_AHSAP_K))]
             if not saz:
                 for i in (1, -1): zu, yu = (0, ym) if tip == 'besik' else (0.45 * Z * i, yz(0.45 * Z)); k.kiris((d * (X + 0.015), ye - t / 2, i * Z), (d * (X + 0.015), yu - t / 2, zu), 0.17, 0.04, (d, 0, 0), M_AHSAP_K, 0)
     if saz:                                                                            # mahyayı tutan çapraz sopalar
@@ -106,7 +106,8 @@ def ev(ad, yon, r, h, eksen='x', yuzler='', parca=(), kat=0, tas_alt=False, m=No
         a, b, c, d = q; k.yerles(); k.kutu(a, b, c, c + D, y0, y1, mm).kutu(a, b, d - D, d, y0, y1, mm).kutu(a, a + D, c + D, d - D, y0, y1, mm).kutu(b - D, b, c + D, d - D, y0, y1, mm)
     alt = kat or h; govde(r, 0, alt, M_TAS if tas_alt else m)
     if kat: govde(u, kat, h, m)
-    k.yerles(); k.yuz([(u[0] + D, h - 0.9, u[2] + D), (u[1] - D, h - 0.9, u[2] + D), (u[1] - D, h - 0.9, u[3] - D), (u[0] + D, h - 0.9, u[3] - D)], M_KOYU, (0, 1, 0))
+    k.yerles(); n = max(1, round((u[1] - u[0]) / 1.3)); en = (u[1] - u[0] - 2 * D) / n      # çatı kalkınca görünen oda: döşeme tahtaları
+    for i in range(n): k.kiris((u[0] + D + en * (i + 0.5), h - 0.9, u[2] + D), (u[0] + D + en * (i + 0.5), h - 0.9, u[3] - D), en, 0.04, (0, 1, 0), M_AHSAP_K, 0, sirt=False, uc=False)
     if not tas_alt: k.kutu(x0 - 0.04, x1 + 0.04, z0 - 0.04, z1 + 0.04, 0, tb, M_TAS)
     for y in yuzler:
         a, b = (r[0], r[1]) if y in 'gk' else (r[2], r[3]); o = (a + b) / 2; yn = 1 if y in 'gb' else -1; p = [q for q in parca if q[0] == y]

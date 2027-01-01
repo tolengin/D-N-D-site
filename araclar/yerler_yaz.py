@@ -5,8 +5,8 @@ yerin 3D'si buradan değil araclar/yer_isle_blender.py'den gelir. Hazır düşma
 Yer değişince (ör. zindan_blockout_blender.py'den sonra) çalıştırılır: python araclar/yerler_yaz.py"""
 import base64, json, pathlib
 K = pathlib.Path(__file__).resolve().parent.parent
-YERLER = ['zindan']                       # sokak, mağara ve orman hazır olunca buraya eklenir
-KARANLIK = {'zindan'}                       # ışığı kahramanlar taşır: 20 ft dışındaki düşman tanınmaz (alan.js taninmaz)
+YERLER = ['zindan', 'sokak', 'magara', 'orman']
+KARANLIK = {'zindan', 'magara'}                  # ışığı kahramanlar taşır: 20 ft dışındaki düşman tanınmaz (alan.js taninmaz)
 v = {k: json.loads((K / '3d' / k / f'{k}.json').read_text(encoding='utf-8')) for k in YERLER}
 for k, y in v.items():
     if k in KARANLIK: y['karanlik'] = True

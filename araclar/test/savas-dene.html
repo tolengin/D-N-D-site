@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>3D savaş alanı denemesi</title>
 <!-- Site kullanmaz. Çift tıklanınca açılır (three.js için internet ister). 5 oyuncu + 8 düşman; sol altta kare hızı.
-     Sahne sitedekinin aynısı: savas/sahne.js. Adresin sonuna #test: saat elle ilerler (görünmez Edge denemesi için). -->
+     Sahne sitedekinin aynısı: savas/sahne.js. Adresin sonuna #yer=sokak: başka yer. #test: saat elle ilerler (görünmez Edge denemesi için). -->
 <style>
 @font-face{font-family:Eczar;font-weight:500 800;src:url(../../yazitipleri/eczar-latin-ext.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F}
 @font-face{font-family:Eczar;font-weight:500 800;src:url(../../yazitipleri/eczar-latin.woff2);unicode-range:U+0000-00FF,U+0131,U+2212}
@@ -15,7 +15,7 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 .pn select{font:600 15px Figtree,sans-serif;color:#f1ecf6;background:#26212e;border:2px solid #0a080d;padding:5px}.pn div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .a3-olcu{font-size:16px}
 </style><link rel="stylesheet" href="../../savas/savas.css"></head><body>
-<div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Zindan hazırlanıyor</div><div class="a3-olcu"></div></div>
+<div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Yer hazırlanıyor</div><div class="a3-olcu"></div></div>
 <div class="pn"><h1>5 oyuncu, 8 düşman</h1><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Soldaki oklar: kamera.</p>
 <button id="oto" aria-pressed="false">Kendiliğinden dövüşsünler</button>
 <div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
@@ -30,7 +30,7 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 </script>
 <script type="module">
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-const $ = q => document.querySelector(q), L = new GLTFLoader(), Y = YERLER.zindan, TEST = location.hash.includes('test'), KOK = '../../masa/';
+const $ = q => document.querySelector(q), L = new GLTFLoader(), Y = YERLER[(location.hash.match(/yer=(\w+)/) || [])[1]] || YERLER.zindan, TEST = location.hash.includes('test'), KOK = '../../masa/';
 const betik = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 const YEREL = location.protocol === 'file:'; if (YEREL) await betik(KOK + 'savas/piyon.js');
 let dokuP = null; const ham = {};                                                      // dosya bir kez okunur; "Baştan" ve "Hepsi piyon" yeniden kurar

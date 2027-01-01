@@ -4,6 +4,7 @@
 eşi masa/savas/doku.js (window.SAVAS_DOKU = { ad: veri }). Renkler kısılıp ortalaması eşitlenir: asıl rengi sahne.js (GORUNUM) verir.
 Çalıştırma: python araclar/savas_doku.py      (yer gölgeleri <yer>-golge.webp yer_isle_blender.py'nin PNG'sinden burada küçülür)"""
 import base64, io, json, pathlib, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageFilter
 K = pathlib.Path(__file__).resolve().parent.parent
@@ -12,9 +13,14 @@ HAM.mkdir(parents=True, exist_ok=True); CIK.mkdir(parents=True, exist_ok=True)
 # ad: (Poly Haven adı, boy, renginin ne kadarı kalsın)
 DOKU = {
     'zemin': ('monastery_stone_floor', 1024, .45), 'duvar': ('stone_brick_wall_001', 1024, .45), 'ust': ('stone_tiles_02', 512, .4),
+    # Sokak, orman, mağara (2027-01-01). Dördüncü sayı: desenin ne kadarı kalsın (gürültülü doku karakteri boğar)
+    'siva': ('white_plaster_rough_01', 512, .12, .8), 'kiremit': ('roof_09', 512, .3, .7), 'saz': ('thatch_roof_angled', 512, .3, .8),
+    'toprak': ('dirt_floor', 512, .35), 'doseme': ('cobblestone_05', 1024, .35, .85),
+    'cimen': ('forrest_ground_01', 512, .5, .7), 'kabuk': ('pine_bark', 512, .4, .7), 'yosun': ('mossy_rock', 512, .55, .65),
+    'magara': ('ground_grey', 512, .3), 'kaya': ('rock_face_03', 1024, .3, .8),
     'tas': ('worn_rock_natural_01', 512, .35), 'ahsap': ('weathered_planks', 512, .6), 'moloz': ('rubble', 512, .5),
 }
-KAL = {'renk': 64, 'nor': 57, 'puruz': 60, 'golge': 66}      # sıkıştırma kalitesi: bütün dokular 1 MB'ı aşmasın
+KAL = {'renk': 64, 'nor': 57, 'puruz': 60, 'golge': 66}      # sıkıştırma kalitesi: dört yerin dokuları 3 MB'ı aşmasın; site yalnızca açılan yerinkini indirir
 ORT = .30                                    # dokunun ortalama parlaklığı (doğrusal); sahne.js bunun tersiyle çarpar
 def al(u): return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'asset-fetch/1.0'}), timeout=60).read()
 def ham(ph, tur, kisa):
@@ -42,16 +48,17 @@ def tahtalar(r, n):
     return R / R.mean() * r.mean(), N
 def dizi(im): return np.asarray(im, 'f') / 255
 def resim(a): return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('uint8'))
-for ad, (ph, b, renk) in DOKU.items():
+def isle(ad, ph, b, renk, desen=1):
     r = dizi(ham(ph, 'Diffuse', 'renk').resize((b, b), Image.LANCZOS)) ** 2.2; nor = ham(ph, 'nor_gl', 'nor').resize((b, b), Image.LANCZOS)
     if ad == 'ahsap': r, nor = tahtalar(dizi(ham(ph, 'Diffuse', 'renk')) ** 2.2, dizi(ham(ph, 'nor_gl', 'nor'))); nor = resim(nor)
     g = r @ np.array([.3, .59, .11], 'f'); r = g[..., None] + (r - g[..., None]) * renk
-    r = np.clip(r * ORT / g.mean(), 0, 1) ** (1 / 2.2)
+    o = r.reshape(-1, 3).mean(0); r = o + (r - o) * desen; r = np.clip(r * ORT / g.mean(), 0, 1) ** (1 / 2.2)
     webp(resim(r), ad + '-renk', KAL['renk'])
     webp(nor, ad + '-nor', KAL['nor'])
     webp(ham(ph, 'Rough', 'puruz').resize((b // 2, b // 2), Image.LANCZOS), ad + '-puruz', KAL['puruz'])
+with ThreadPoolExecutor(4) as h: [i.result() for i in [h.submit(isle, ad, *d) for ad, d in DOKU.items()]]
 for y in (K / '3d' / 'savas-doku').glob('*-golge.png'): webp(Image.open(y).convert('L').filter(ImageFilter.GaussianBlur(.8)), y.stem, KAL['golge'])      # pişirmenin kumlanması silinir, dosya yarıya iner
 v = {y.stem: 'data:image/webp;base64,' + base64.b64encode(y.read_bytes()).decode() for y in sorted(CIK.glob('*.webp'))}
 (CIK.parent / 'doku.js').write_bytes(('window.SAVAS_DOKU=%s;\n' % json.dumps(v)).encode())
 for y in sorted(CIK.glob('*.webp')): print(y.name, y.stat().st_size // 1024, 'KB')
-top = sum(y.stat().st_size for y in CIK.glob('*.webp')); print('toplam', top // 1024, 'KB'); assert top <= 1024 * 1024, 'dokular 1 MB sinirini asti'
+top = sum(y.stat().st_size for y in CIK.glob('*.webp')); print('toplam', top // 1024, 'KB'); assert top <= 3 * 1024 * 1024, 'dokular 3 MB sinirini asti'

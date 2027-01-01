@@ -34,9 +34,11 @@ try {
   function Js([string]$code) { $r = Cdp 'Runtime.evaluate' @{ expression = $code; returnByValue = $true; awaitPromise = $true }; if ($r.result.exceptionDetails) { 'JS HATA: ' + $r.result.exceptionDetails.exception.description } else { $r.result.result.value } }
   Cdp 'Emulation.setDeviceMetricsOverride' @{ width = $w; height = $h; deviceScaleFactor = 1; mobile = $false } | Out-Null
   Cdp 'Network.enable' | Out-Null; Cdp 'Network.setCacheDisabled' @{ cacheDisabled = $true } | Out-Null   # hep dosyanın son hâli denensin
+  Cdp 'Page.enable' | Out-Null; Cdp 'Page.addScriptToEvaluateOnNewDocument' @{ source = 'window.__hata=[];addEventListener("error",e=>__hata.push(e.message||"dosya: "+((e.target&&e.target.src)||"")),true);addEventListener("unhandledrejection",e=>__hata.push(String(e.reason&&e.reason.stack||e.reason)))' } | Out-Null
   Cdp 'Page.navigate' @{ url = $url } | Out-Null
   $sw = [Diagnostics.Stopwatch]::StartNew()
   while ($sw.Elapsed.TotalSeconds -lt 150) { Start-Sleep -Milliseconds 500; if ((Js 'document.title') -eq 'HAZIR') { break }
+    if ($page -eq 'savas-dene.html' -and (Js 'String(window.__hata&&__hata.length||0)') -ne '0') { 'HATA: sayfa açılırken: ' + (Js '__hata.join(" | ")'); break }
     # betik daha açılırken patladıysa HAZIR hiç gelmez: 150 sn boşuna beklenmesin
     if ($page -eq 'test.html' -and $sw.Elapsed.TotalSeconds -gt 12 -and (Js 'String(document.readyState==="complete"&&typeof TT==="undefined")') -eq 'true') { 'HATA: sayfa kurulamadı (betik açılırken durdu)'; break } }
   "hazır: $([int]$sw.Elapsed.TotalSeconds) sn"

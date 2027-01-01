@@ -2,7 +2,7 @@
 """3D savaş alanının yerini siteye hazırlar (R8 2. iş, 4. adım, 2026-12-28): 3d/<yer>/<yer>-blockout.glb ->
   köşeler hafifçe kırılır, doku yerleri (1 birim = 1 doku birimi) yazılır, köşe gölgesi (AO) resme pişirilir.
 Çıktı: masa/savas/<yer>.glb + .js (window.<YER>_YER_GLB) ve 3d/savas-doku/<yer>-golge.png. Ardından: python araclar/savas_doku.py
-Çalıştırma: blender --background --factory-startup -t 3 --python araclar/yer_isle_blender.py -- zindan"""
+Çalıştırma: blender --background --factory-startup -t 3 --python araclar/yer_isle_blender.py -- zindan      (sonuna "hizli": gölge 8 örnekle, denerken; siteye konacak hâli hızlı OLMADAN işlenir)"""
 import base64, math, pathlib, sys
 import bpy, bmesh
 K = pathlib.Path(__file__).resolve().parent.parent
@@ -11,9 +11,11 @@ S = K / 'masa' / 'savas'; (S / 'doku').mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(K / '3d' / yer / f'{yer}-blockout.glb'))
 sc = bpy.context.scene; L = [o for o in sc.objects if o.type == 'MESH']; KIR = .035
+# Kenarı kırılmayanlar: yere serilenler, ince parçalılar, evler (köşesini ahşap örter), doğal biçimler
+DUZ = ('Zemin', 'Mesale', 'Zincir', 'Ficilar', 'Sandiklar', 'Havuz') + (() if yer == 'zindan' else ('Ev_', 'Cati', 'Fici', 'Sandik', 'Cuval', 'Tezgah', 'Yuk', 'Odun', 'Moloz', 'Camur', 'Kaya', 'Agac', 'Yaprak', 'Cali', 'Kenar', 'Dere', 'Ot', 'Yol', 'Dokulen', 'Dikit', 'Yarik', 'Yatak', 'Giris', 'Ates'))
 for o in L:
     if o.data.users > 1: o.data = o.data.copy()
-    me = o.data; duz = o.name.startswith(('Zemin', 'Mesale', 'Zincir', 'Ficilar', 'Sandiklar', 'Havuz'))
+    me = o.data; duz = o.name.startswith(DUZ)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     ahsap = [m and m.name.startswith('ZB_Ahsap') for m in me.materials]
     if not duz:                                  # keskin köşeler ışığı yakalasın
@@ -31,6 +33,17 @@ for o in L:
     bm.to_mesh(me); bm.free()
     while len(me.uv_layers) > 1: me.uv_layers.remove(next(u for u in me.uv_layers if u.name != 'Doku'))
     me.uv_layers.new(name='Golge'); me.uv_layers.active = me.uv_layers['Golge']; o.select_set(True)
+if yer != 'zindan':                              # aynı yana bakan parçalar birleşir: çizim sayısı üçte bire iner. Meşale ve yaprak ayrı kalır (sitede ayrı davranırlar)
+    G = {}
+    for o in L: a = o.name.split('_')[0]; G.setdefault(o.name if a in ('Mesale', 'Yaprak') else ('Cati' if a == 'Cati' else 'Sabit', o.get('yon', '')), []).append(o)
+    L = []
+    for g, l in G.items():
+        yon = l[0].get('yon', ''); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in l]; bpy.context.view_layer.objects.active = l[0]
+        if not isinstance(g, str): bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); bpy.ops.object.join(); l[0].name = '_'.join(x for x in (g[0], yon.replace(' ', '_')) if x)
+        for k in list(l[0].keys()):
+            if k not in ('yon', 'dis', 'altigen', 'k'): del l[0][k]
+        L.append(l[0])
+    [o.select_set(True) for o in L]
 bpy.context.view_layer.objects.active = L[0]
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0015, area_weight=0, correct_aspect=True, scale_to_bounds=False)
@@ -38,7 +51,7 @@ bpy.ops.object.mode_set(mode='OBJECT')
 im = bpy.data.images.new('golge', 2048, 2048); im.colorspace_settings.name = 'Non-Color'
 for m in {m for o in L for m in o.data.materials if m}:
     m.use_nodes = True; n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; m.node_tree.nodes.active = n
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 32; sc.render.bake.margin = 6
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 8 if 'hizli' in sys.argv else 32; sc.render.bake.margin = 6
 w = bpy.data.worlds.new('d'); sc.world = w; w.light_settings.distance = 2.2
 # Hepsi tek kopyada birleşip pişer: nesne nesne pişirmek dakikalar sürüyordu
 bpy.ops.object.duplicate(); bpy.ops.object.make_single_user(object=True, obdata=True); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')

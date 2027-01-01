@@ -34,7 +34,9 @@ ESYA = {                                        # harf: (k, siper, geçilmez, zo
     'W': ('alcak-duvar', 2, True, False), 'c': ('camur', 0, False, True), 'm': ('moloz', 0, False, True)}
 P.kur('sokak', 'Sokak', HARITA, ESYA, (9, 7))
 from yer_parca import *                         # kur'dan sonra: ZS, DUVAR, ESYALAR dolmuş olsun
+from ev_parca import *                          # aşağıdaki zar ve M_SU bunun üstüne yazılır
 zar = random.Random(7)
+M_SU = malzeme('ZB_Su_Duz', (0.13, 0.20, 0.25), puruz=0.2)      # birikinti ve yalak: zindan havuzunun derin suyu değil
 M_CAMUR = malzeme('ZB_Camur', (0.15, 0.115, 0.085), puruz=0.5)
 def zk(t): return sz(t) - DUZ                   # satırın düz duvar bandı: kuzey ve güney yüzü
 def zg(t): return sz(t) + DUZ
@@ -59,7 +61,6 @@ for f in o.data.polygons:
     if f.normal.z < 0: f.flip()
 
 # ───────── Evler: kirişli açık sıva, kiremit ve saz çatı (ev_parca.py) ─────────
-from ev_parca import *
 N0, N1, G0, G1, B0, B1, D0, D1 = sz(0) - 2.2, zg(0), zk(14), sz(14) + 2.2, -16.2, -13.5, 14.25, 17.2   # dış evlerin arka ve ön yüzleri
 K, KB, KC, SZ_, SB = M_KIREMIT, M_KIREMIT_B, M_KIREMIT_C, M_SAZ, M_SIVA_B
 # Kuzey sırası (ön yüzü güneye). eksen z: kalkanı sokağa bakar
@@ -117,19 +118,19 @@ k = Kutle(); cati(k, (D0 + 0.25, D1, -2.0, 2.0), 2.98, 'z', 'kirma', 0.85, M_KIR
 for i in (-1, 1): k.silindir(D0, i * SATIR, 0.62, 2.62, 3.6, M_KIREMIT_B, r_ust=0.03, n=14)
 k.nesne('Cati_Han', K_DUVAR, yon='dogu')
 # Kasaba kapısı (batı ucu): taş duvar, iki kanatlı tahta kapı, üstünde küçük çatı
-k = Kutle(); k.kutu(B1 - 1.2, B1, -1.95, -1.1, 0, 2.1, M_TAS).kutu(B1 - 1.2, B1, 1.1, 1.95, 0, 2.1, M_TAS).kutu(B1 - 1.2, B1 + 0.05, -1.95, 1.95, 2.1, 2.3, M_AHSAP_K)
+k = Kutle(); k.kutu(B1 - 1.2, B1, -1.95, -1.1, 0, 2.1, M_TAS).kutu(B1 - 1.2, B1, 1.1, 1.95, 0, 2.1, M_TAS)
 k.kutu(B1 - 0.5, B1 - 0.42, -1.1, 1.1, 0, 2.1, M_AHSAP).kutu(B1 - 0.43, B1 - 0.41, -0.02, 0.02, 0, 2.1, M_KOYU)
 for i in (-1, 1): k.kutu(B1 - 0.55, B1 + 0.05, min(i * 1.0, i * 1.16), max(i * 1.0, i * 1.16), 0, 2.1, M_AHSAP_K)
 for i in (-1, 1): k.kiris((B1 - 0.02, 1.5, i * 1.05), (B1 - 0.02, 2.1, i * 0.5), 0.12, 0.1, (1, 0, 0), M_AHSAP_K)
 k.kutu(B1 - 0.42, B1 - 0.3, -0.75, 0.75, 0.95, 1.1, M_AHSAP_K).nesne('Kasaba_Kapisi', K_DUVAR, yon='bati')
-k = Kutle(); cati(k, (B1 - 1.2, B1, -1.95, 1.95), 2.3, 'z', 'besik', 0.95, K, 0.25, ahsap=False); k.nesne('Cati_Kasaba', K_DUVAR, yon='bati')
+k = Kutle(); cati(k, (B1 - 1.2, B1, -1.95, 1.95), 2.3, 'z', 'besik', 0.95, K, 0.25, ahsap=False); k.yerles().kutu(B1 - 1.2, B1 + 0.05, -1.95, 1.95, 2.1, 2.3, M_AHSAP_K); k.nesne('Cati_Kasaba', K_DUVAR, yon='bati')
 
 # Duvar meşaleleri: dört yolun ağzında; alev sitede canlı çizilir, ışığı sahne.js MESALE verir
 MESALE = []
 def mesale(i, x, z, aci, yon='', y=1.45):
     k = Kutle(); k.kutu(-0.02, 0.04, -0.07, 0.07, y - 0.32, y - 0.02, M_DEMIR).cubuk((0.02, y - 0.25, 0), (0.24, y - 0.08, 0), 0.025, M_DEMIR, n=6).cubuk((0.22, y - 0.3, 0), (0.27, y + 0.08, 0), 0.045, M_AHSAP_K, n=7).silindir(0.265, 0, 0.065, y + 0.02, y + 0.12, M_DEMIR, r_ust=0.085, n=8)
-    k.silindir(0.27, 0, 0.07, y + 0.1, y + 0.34, M_ALEV, r_ust=0.01, n=7).nesne('Mesale_%d' % i, K_DUVAR, (x, z), aci, **({'yon': yon} if yon else {})); a = math.radians(aci); MESALE.append((x + 0.5 * math.cos(a), y + 0.3, z - 0.5 * math.sin(a)))
-mesale(1, B1, -1.5, 0, 'bati'); mesale(2, D0, 2.35, 180, 'dogu'); mesale(3, -2.96, sz(4) + 0.25, 0); mesale(4, 4.4, zk(7), 90); mesale(5, -3.9, zg(11), 270); mesale(6, 6.9, zg(0), 270, 'kuzey')
+    k.silindir(0.27, 0, 0.07, y + 0.1, y + 0.34, M_ALEV, r_ust=0.01, n=7).nesne('Mesale_%d' % i, K_DUVAR, (x, z), aci, dis=1, **({'yon': yon} if yon else {})); a = math.radians(aci); MESALE.append((x + 0.5 * math.cos(a), y + 0.3, z - 0.5 * math.sin(a)))
+mesale(1, B1, -1.5, 0, 'bati'); mesale(2, D0, 2.35, 180, 'dogu'); mesale(3, -2.96, sz(4) + 0.25, 0, y=1.0); mesale(4, 4.4, zk(7), 90, y=1.0); mesale(5, -3.6, zg(11), 270, y=1.0); mesale(6, 6.9, zg(0), 270, 'kuzey')
 
 # Evlerin yanında artan yarım altıgenler: taş seki ve yağmur fıçısı (yürünmez, yolu daraltmaz)
 def m_seki(): k = Kutle(); k.kutu(0.02, 0.44, -0.4, 0.4, 0.3, 0.4, M_UST).kutu(0.05, 0.38, -0.36, -0.18, 0, 0.3, M_TAS).kutu(0.05, 0.38, 0.18, 0.36, 0, 0.3, M_TAS); return k.ag('Sablon_Seki')
