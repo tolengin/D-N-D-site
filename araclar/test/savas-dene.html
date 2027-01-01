@@ -16,7 +16,7 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 .a3-olcu{font-size:16px}
 </style><link rel="stylesheet" href="../../savas/savas.css"></head><body>
 <div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Yer hazırlanıyor</div><div class="a3-olcu"></div></div>
-<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Soldaki oklar: kamera.</p>
+<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p>Yer</p><div id="yerler"><button data-y="zindan">Zindan</button><button data-y="sokak">Sokak</button><button data-y="magara">Mağara</button><button data-y="orman">Orman</button></div><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Soldaki oklar: kamera.</p>
 <button id="oto" aria-pressed="false">Kendiliğinden dövüşsünler</button>
 <div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
 <p>Ekip</p><div style="grid-template-columns:1fr 1fr 1fr" id="ekip"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div>
@@ -31,6 +31,8 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 <script type="module">
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const $ = q => document.querySelector(q), L = new GLTFLoader(), Y = YERLER[(location.hash.match(/yer=(\w+)/) || [])[1]] || YERLER.zindan, TEST = location.hash.includes('test'), KOK = '../../masa/';
+// Yer düğmesi ya da adresin elle değişmesi: sayfa o yerle yeniden açılır
+addEventListener('hashchange', () => location.reload()); document.querySelectorAll('#yerler button').forEach(b => { b.setAttribute('aria-pressed', YERLER[b.dataset.y] === Y); b.onclick = () => { location.hash = 'yer=' + b.dataset.y; }; });
 const betik = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 const YEREL = location.protocol === 'file:'; if (YEREL) await betik(KOK + 'savas/piyon.js');
 let dokuP = null; const ham = {};                                                      // dosya bir kez okunur; "Baştan" ve "Hepsi piyon" yeniden kurar
