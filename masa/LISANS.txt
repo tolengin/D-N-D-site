@@ -124,10 +124,10 @@ savas/ (kurt, iskelet, goblin: .glb ve .js)
   Lisans  : CC0 (atif sart degil)
 
 savas/doku/ ve savas/doku.js
-  Ne icin : 3D savas alaninin yer, duvar, cati, kaya ve agac dokulari (2026-12-28, 2027-01-01)
+  Ne icin : 3D savas alaninin yer, duvar, cati ve kaya dokulari (ormanin bitkileri kendi cizimimiz) (2026-12-28, 2027-01-01)
   Kaynak  : Poly Haven: monastery_stone_floor, stone_brick_wall_001, stone_tiles_02, worn_rock_natural_01,
             weathered_planks, rubble, white_plaster_rough_01, roof_09, thatch_roof_angled, dirt_floor,
-            cobblestone_05, forrest_ground_01, pine_bark, mossy_rock, ground_grey, rock_face_03.
+            cobblestone_05, forrest_ground_01, mossy_rock, ground_grey, rock_face_03.
             https://polyhaven.com/license
   Lisans  : CC0 (atif sart degil)
   Degisiklik: araclar/savas_doku.py ile kucultuldu, renkleri kisildi. *-golge.webp ve savas/yer-*.webp bize ait.

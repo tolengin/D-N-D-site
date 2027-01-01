@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Bitki takımı</title><style>body{margin:0;background:#7f9590;overflow:hidden}</style></head><body>
+<!-- Site kullanmaz. araclar/bitki_parca.py'nin kalıpları ormanın ışığında, oyundaki eğik bakışla. Önce: python araclar/bitki_parca.py 3d/orman/takim.glb -->
+<script>document.write('<script type="importmap">' + JSON.stringify({ imports: { three: location.origin + '/kutuphaneler/three/build/three.module.min.js', 'three/addons/': location.origin + '/kutuphaneler/three/examples/jsm/' } }) + '<\/script>')</script>
+<script type="module">
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const G = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); G.setSize(innerWidth, innerHeight); document.body.append(G.domElement); G.toneMapping = T.ACESFilmicToneMapping; G.toneMappingExposure = 1.08; G.shadowMap.enabled = true; G.shadowMap.type = T.PCFSoftShadowMap;
+const S = new T.Scene(), K = new T.PerspectiveCamera(30, innerWidth / innerHeight, .1, 200); S.background = new T.Color('#7f9590'); S.add(new T.HemisphereLight('#cfe3f2', '#4a5230', 1.1)); const ay = new T.DirectionalLight('#ffedc4', 2.7); S.add(ay, ay.target); ay.castShadow = true; ay.shadow.mapSize.set(2048, 2048); ay.shadow.bias = -.0006; ay.shadow.normalBias = .03;
+const g = await new GLTFLoader().loadAsync('/3d/orman/takim.glb?' + Date.now()), asker = (await new GLTFLoader().loadAsync('/masa/savas/fighter.glb')).scene;
+const yer = new T.Mesh(new T.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#6f7650', roughness: 1 })); yer.receiveShadow = true; S.add(yer);
+const tek = s => { s.replace('#include <normal_fragment_begin>', ''); };
+g.scene.traverse(o => { if (!o.isMesh) return; const y = o.material.name === 'ZB_Yapraklar'; o.material = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: !y, side: y ? T.DoubleSide : T.FrontSide }); if (y) o.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }; o.castShadow = o.receiveShadow = true; });
+const A = new Map(g.scene.children.map(o => [o.name.replace(/^Bitki_|_\d+$/g, ''), o])); A.forEach(o => { o.visible = false; }); S.add(g.scene);
+window.goster = (adlar, uz = 24, eg = .5, don = 0) => { A.forEach(o => { o.visible = false; }); S.remove(asker); let x = 0; const B = new T.Box3();
+  adlar.split(' ').forEach(a => { const o = A.get(a); o.visible = true; o.rotation.y = don; o.position.set(0, 0, 0); o.updateMatrixWorld(true); B.setFromObject(o); o.position.x = x - B.min.x; x += B.max.x - B.min.x + .35; });
+  asker.position.set(x + .6, 0, 0); asker.scale.setScalar(1.8); S.add(asker); const m = x / 2; ay.target.position.set(m, 0, 0); ay.position.set(m + 8, 18, 9); Object.assign(ay.shadow.camera, { left: -x / 2 - 3, right: x / 2 + 3, top: 12, bottom: -12 }); ay.shadow.camera.updateProjectionMatrix();
+  K.position.set(m, Math.sin(eg) * uz + 1, Math.cos(eg) * uz); K.lookAt(m, window.yuk ?? 2.6, 0); G.render(S, K); return G.info.render.triangles; };
+document.title = 'HAZIR';
+</script></body></html>

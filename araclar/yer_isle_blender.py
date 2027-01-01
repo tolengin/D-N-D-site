@@ -10,9 +10,9 @@ yer = (sys.argv[sys.argv.index('--') + 1:] or ['zindan'])[0]
 S = K / 'masa' / 'savas'; (S / 'doku').mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(K / '3d' / yer / f'{yer}-blockout.glb'))
-sc = bpy.context.scene; L = [o for o in sc.objects if o.type == 'MESH']; KIR = .035
+sc = bpy.context.scene; BITKI = K / '3d' / yer / f'{yer}-bitki.glb'; L = [o for o in sc.objects if o.type == 'MESH']; KIR = .035
 # Kenarı kırılmayanlar: yere serilenler, ince parçalılar, evler (köşesini ahşap örter), doğal biçimler
-DUZ = ('Zemin', 'Mesale', 'Zincir', 'Ficilar', 'Sandiklar', 'Havuz') + (() if yer == 'zindan' else ('Ev_', 'Cati', 'Fici', 'Sandik', 'Cuval', 'Tezgah', 'Yuk', 'Odun', 'Moloz', 'Camur', 'Kaya', 'Agac', 'Yaprak', 'Cali', 'Kenar', 'Dere', 'Ot', 'Yol', 'Dokulen', 'Dikit', 'Yarik', 'Yatak', 'Giris', 'Ates'))
+DUZ = ('Zemin', 'Mesale', 'Zincir', 'Ficilar', 'Sandiklar', 'Havuz') + (() if yer == 'zindan' else ('Ev_', 'Cati', 'Fici', 'Sandik', 'Cuval', 'Tezgah', 'Yuk', 'Odun', 'Moloz', 'Camur', 'Kaya', 'Agac', 'Yaprak', 'Cali', 'Kenar', 'Dere', 'Ot', 'Yol', 'Dokulen', 'Dikit', 'Yarik', 'Yatak', 'Giris', 'Ates', 'Uzak'))
 for o in L:
     if o.data.users > 1: o.data = o.data.copy()
     me = o.data; duz = o.name.startswith(DUZ)
@@ -33,6 +33,8 @@ for o in L:
     bm.to_mesh(me); bm.free()
     while len(me.uv_layers) > 1: me.uv_layers.remove(next(u for u in me.uv_layers if u.name != 'Doku'))
     me.uv_layers.new(name='Golge'); me.uv_layers.active = me.uv_layers['Golge']; o.select_set(True)
+UZAK = [o for o in L if o.name.startswith('Uzak')]; L = [o for o in L if o not in UZAK]      # çevredeki zemin: köşe gölgesi pişmez, yeri resimde boşa gitmesin
+for o in UZAK: o.data.uv_layers.remove(o.data.uv_layers['Golge']); o.select_set(False)
 if yer != 'zindan':                              # aynı yana bakan parçalar birleşir: çizim sayısı üçte bire iner. Meşale ve yaprak ayrı kalır (sitede ayrı davranırlar)
     G = {}
     for o in L: a = o.name.split('_')[0]; G.setdefault(o.name if a in ('Mesale', 'Yaprak') else ('Cati' if a == 'Cati' else 'Sabit', o.get('yon', '')), []).append(o)
@@ -43,7 +45,7 @@ if yer != 'zindan':                              # aynı yana bakan parçalar bi
         for k in list(l[0].keys()):
             if k not in ('yon', 'dis', 'altigen', 'k'): del l[0][k]
         L.append(l[0])
-    [o.select_set(True) for o in L]
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]
 bpy.context.view_layer.objects.active = L[0]
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.0015, area_weight=0, correct_aspect=True, scale_to_bounds=False)
@@ -55,9 +57,11 @@ sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 8 if 
 w = bpy.data.worlds.new('d'); sc.world = w; w.light_settings.distance = 2.2
 # Hepsi tek kopyada birleşip pişer: nesne nesne pişirmek dakikalar sürüyordu
 bpy.ops.object.duplicate(); bpy.ops.object.make_single_user(object=True, obdata=True); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
-bpy.ops.object.join(); bir = bpy.context.object
+bpy.ops.object.join(); bir = bpy.context.object; var = set(bpy.data.objects)
+if BITKI.exists(): bpy.ops.import_scene.gltf(filepath=str(BITKI)); bpy.ops.object.select_all(action='DESELECT'); bir.select_set(True); bpy.context.view_layer.objects.active = bir      # bitkiler zemine gölge verir, kendileri pişmez
 for o in L: o.hide_render = True
 bpy.ops.object.bake(type='AO')
+for o in set(bpy.data.objects) - var: bpy.data.objects.remove(o)
 bpy.data.objects.remove(bir)
 for o in L: o.hide_render = False
 for m in {m for o in L for m in o.data.materials if m}: m.node_tree.nodes.remove(m.node_tree.nodes.active)
@@ -65,5 +69,6 @@ im.filepath_raw = str(K / '3d' / 'savas-doku' / f'{yer}-golge.png'); im.file_for
 for o in L: o.data.uv_layers.active = o.data.uv_layers['Doku']; o.data.uv_layers['Doku'].active_render = True
 g = S / f'{yer}.glb'
 bpy.ops.export_scene.gltf(filepath=str(g), export_format='GLB', export_yup=True, export_extras=True, export_normals=False, export_animations=False, export_image_format='NONE')
+if BITKI.exists(): sys.path.insert(0, str(K / 'araclar')); import bitki_parca; bitki_parca.glb_kat(g, BITKI)
 (S / f'{yer}.js').write_bytes(b'window.%s_YER_GLB="%s";\n' % (yer.upper().encode(), base64.b64encode(g.read_bytes())))
 print('YER', yer, 'nesne', len(L), 'ucgen', sum(len(p.vertices) - 2 for o in L for p in o.data.polygons), 'KB', g.stat().st_size // 1024)

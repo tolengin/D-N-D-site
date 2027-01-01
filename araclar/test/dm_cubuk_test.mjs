@@ -109,7 +109,7 @@ try {
     await bas('[data-act="kalip-sil"]'); await uyu(500); ok('kalıp silinir, savaştakiler kalır', (await al('k=>k.npcKalip')).length === 0 && (await al('k=>k.npcs')).length === 3);
     // Başlat: dizilen yerler korunur
     const hz = (await al('k=>k.alanHz')).kisi; await bas('#dbPan [data-act="savas"]', 900); const a1 = await al('k=>k.alan'); ok('savaş dizdiğin gibi başlar', !!a1 && Object.keys(hz).every(i => a1.kisi[i] === hz[i]) && !(await al('k=>k.alanHz')), [hz, a1 && a1.kisi]); ok('uyarı kalkar', await J(`document.querySelector('.a3-hazirlik').hidden`)); await foto('basladi');
-    await kadar(`!/beklenen/.test(${y('#dbOr')})`, 9000); await bas('#dbOr [data-act="savas"]', 900); ok('bitince han döner, kayıt silinir', await J(`document.querySelector('#svSahne').hidden`) && !(await al('k=>k.alan')) && !(await al('k=>k.alanHz')));
+    await kadar(`!/beklenen/.test(${y('#dbOr')})`, 9000); await bas('#dbOr [data-act="savas"]', 900); await kadar(`document.querySelector('#svSahne').hidden`, 6000); ok('bitince han döner, kayıt silinir', await J(`document.querySelector('#svSahne').hidden`) && !(await al('k=>k.alan')) && !(await al('k=>k.alanHz')));
     for (const [w, h] of [[1920, 1080], [1280, 720]]) { await ekran(w, h); await tus('s'); await uyu(900); await olc(`${w} hazırlık`, '#dbPan'); await foto(`hazirlik-${w}`); await tus('s'); await uyu(300); }
   }
   if (PARCA === 'tur') {                                               // DM'in turu: düşmanı yürütme, uzaklık, fırsat saldırısı, oyuncunun sorusu

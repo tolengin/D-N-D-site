@@ -16,7 +16,7 @@ DOKU = {
     # Sokak, orman, mağara (2027-01-01). Dördüncü sayı: desenin ne kadarı kalsın (gürültülü doku karakteri boğar)
     'siva': ('white_plaster_rough_01', 512, .12, .8), 'kiremit': ('roof_09', 512, .3, .7), 'saz': ('thatch_roof_angled', 512, .3, .8),
     'toprak': ('dirt_floor', 512, .35), 'doseme': ('cobblestone_05', 1024, .35, .85),
-    'cimen': ('forrest_ground_01', 512, .5, .7), 'kabuk': ('pine_bark', 512, .4, .7), 'yosun': ('mossy_rock', 512, .55, .65),
+    'cimen': ('forrest_ground_01', 512, .5, .7), 'yosun': ('mossy_rock', 512, .55, .65),
     'magara': ('ground_grey', 512, .3), 'kaya': ('rock_face_03', 1024, .3, .8),
     'tas': ('worn_rock_natural_01', 512, .35), 'ahsap': ('weathered_planks', 512, .6), 'moloz': ('rubble', 512, .5),
 }
@@ -58,6 +58,7 @@ def isle(ad, ph, b, renk, desen=1):
     webp(ham(ph, 'Rough', 'puruz').resize((b // 2, b // 2), Image.LANCZOS), ad + '-puruz', KAL['puruz'])
 with ThreadPoolExecutor(4) as h: [i.result() for i in [h.submit(isle, ad, *d) for ad, d in DOKU.items()]]
 for y in (K / '3d' / 'savas-doku').glob('*-golge.png'): webp(Image.open(y).convert('L').filter(ImageFilter.GaussianBlur(.8)), y.stem, KAL['golge'])      # pişirmenin kumlanması silinir, dosya yarıya iner
+for y in (K / '3d' / 'savas-doku').glob('*-boya.npy'): Image.fromarray(np.load(y)).save(CIK / f'{y.stem}.webp', 'WEBP', quality=78, method=6, exact=True)      # zeminin rengi, alfa toprağın payı (orman_blockout_blender.py)
 v = {y.stem: 'data:image/webp;base64,' + base64.b64encode(y.read_bytes()).decode() for y in sorted(CIK.glob('*.webp'))}
 (CIK.parent / 'doku.js').write_bytes(('window.SAVAS_DOKU=%s;\n' % json.dumps(v)).encode())
 for y in sorted(CIK.glob('*.webp')): print(y.name, y.stat().st_size // 1024, 'KB')
