@@ -2576,6 +2576,9 @@ const TUR_SECENEK = {
   duyu: { ad: 'Keskin duyu becerisi', liste: { insight: ['Insight · Sezgi'], perception: ['Perception · Algı'], survival: ['Survival · Hayatta kalma'] }, etiket: (en, x) => x[0] },
 };
 const turKaranlik = ft => `${ft} ft içinde loş ışığı aydınlık, karanlığı loş ışık gibi görürsün (karanlıkta renkleri yalnızca gri tonlarında ayırt edersin).`;
+// Karanlık görüşün menzili (ft; yoksa 0): savaş alanında bu kadar uzağı karanlıkta seçer. Üstüne takılı gece gözlüğü 60 ft ekler. Darkvision büyüsü sayılmaz: site büyünün sürdüğünü bilmiyor
+const TUR_KARANLIK = { Dragonborn: 60, Dwarf: 120, Elf: 60, Gnome: 60, Orc: 120, Tiefling: 60 };
+function karanlikGorus() { const x = turBaglam(), f = (x.k === 'Elf' && x.s.soy === 'Drow' ? 120 : TUR_KARANLIK[x.k]) || 0; return f + (C.items.some(it => it.eq && (esyaBul(it) || {}).k === 'Goggles of Night') ? 60 : 0); }
 // Soydan gelen büyüler (Elf, Tiefling): 1. seviyedeki fayda + 3. ve 5. seviyede birer büyü; yetenek seçimiyle büyü ZD'si ve saldırısı
 function turSoyBuyu(x, set) {
   const s = TUR_SECENEK[set].liste[x.s.soy];
@@ -6750,6 +6753,7 @@ function saatDegis(f) {
   store.saat = { gun: Math.floor(yeni / 1440), dk: yeni % 1440 };
   save(); saatCiz();
   if (store.net.role === 'dm') net.players.forEach(p => send(p.conn, { t: 'saat', saat: store.saat }));
+  if (alanVar() && HAKEM.karanlikMi(YERLER[store.alan.yer], once % 1440) !== HAKEM.karanlikMi(YERLER[store.alan.yer], yeni % 1440)) siraYay();   // hava karardı ya da açıldı: kimin tanındığı değişir
   if (Math.floor(yeni / 1440) !== Math.floor(once / 1440)) { dkYay(); pzYenile(); }   // yeni gün: pazarlık hakları yenilenir
   if (Math.floor(yeni / 1440) > Math.floor(once / 1440)) notify(`Gün ${store.saat.gun} başladı`, saatYaz(store.saat.dk));
 }
@@ -8270,7 +8274,7 @@ function alanBilgi() {                                                // savaşt
   const b = {};
   seated().filter(p => savasDurum(p.seat) === 'katil').forEach(p => {
     const c = p.char;
-    b[p.seat] = { taraf: 'oyuncu', erisim: c ? calc(c, a3Erim) : 5, hiz: c ? calc(c, () => hizSimdi().ft) : 30, gizli: false,
+    b[p.seat] = { taraf: 'oyuncu', erisim: c ? calc(c, a3Erim) : 5, hiz: c ? calc(c, () => hizSimdi().ft) : 30, gor: c ? calc(c, karanlikGorus) : 0, gizli: false,
       baygin: !!c && ((int(c.hp.max) > 0 && int(c.hp.cur) <= 0) || etkisiz(c)), yerde: !!c && c.conds.includes('prone') };
   });
   npcler().filter(n => cleanHedef(n.id)).forEach(n => {
@@ -8281,7 +8285,7 @@ function alanBilgi() {                                                // savaşt
 function alanEsitle() {
   if (!alanVar()) return;
   const s = store.sira, once = JSON.stringify(store.alan);
-  store.alan = ALAN.esitle(store.alan, alanBilgi(), (s && s.aktif && s.simdi) || '', s ? int(s.tur) : 0);
+  store.alan = ALAN.esitle(store.alan, alanBilgi(), (s && s.aktif && s.simdi) || '', s ? int(s.tur) : 0, saatY().dk);
   if (JSON.stringify(store.alan) !== once) save();
 }
 const alanGorulen = seat => (alanVar() ? ALAN.gorduk(store.alan, alanBilgi(), seat) : null);
@@ -8592,16 +8596,16 @@ function a3Ver() {
   const a = a3Alan(), dm = store.net.role === 'dm', me = meSeat(), { oyuncu, dus } = svListe(), hs = hedefListe(), simdi = a.tur ? a.tur.id : siraSimdi();
   const liste = oyuncu.concat(dus).filter(o => a.kisi[o.id]).map(o => ({ id: o.id, k: a.kisi[o.id], ad: o.ad, model: o.cls, img: o.img, renk: a3Renk(o.tip === 'npc' ? (o.dost ? 'var(--g-dm)' : 'var(--g-dus)') : camOf(o.id)),
     dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, can: o.max === null ? null : o.can, max: o.max, yr: !!o.yr }));
-  const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus, A3.cizgi]);
+  const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus, A3.cizgi, a.gk]);
   if (an === A3.an) return null;
   A3.an = an;
   const oy = liste.filter(x => !x.dusman && x.id.startsWith('s'));
-  A3.s.gozler(dm || !a.gorus ? null : a.gorus === 'kendi' && a.kisi[me] ? [me] : oy.filter(x => !x.olu || x.id === me).map(x => x.id));
+  A3.s.gozler(dm || !a.gorus ? null : a.gorus === 'kendi' && a.kisi[me] ? [me] : oy.filter(x => !x.olu || x.id === me).map(x => x.id), a.gk);
   if (A3.al && (!tur || tur.id !== me)) cbKapat();                     // sıra geçti: büyünün yeri seçilmez
   // Yürüme çizgisi: sırası gelende kendiliğinden çıkar (oyuncuda kendisi, DM'de düşman ya da dost). Oyuncu kendi karakterine basınca kapanır,
   // sıra başkasındayken açılır: o zaman yalnızca plan yapar, yürüyemez. Kırmızı: karşı tarafın vurabildiği yerler
   const hazir = A3.s.kisiler(liste), sirada = tur && (dm ? tur.id.startsWith('n') : tur.id === me) ? tur.id : '', kim = sirada || (!dm && a.kisi[me] ? me : '');
-  if (A3.cizgiSira !== simdi) { A3.cizgiSira = simdi; A3.cizgi = null; A3.an = JSON.stringify([liste, tur, a.gorus, null]); }
+  if (A3.cizgiSira !== simdi) { A3.cizgiSira = simdi; A3.cizgi = null; A3.an = JSON.stringify([liste, tur, a.gorus, null, a.gk]); }
   const ac = A3.cizgi === null || A3.cizgi === undefined ? !!sirada : A3.cizgi, D = ac && kim ? a3Durum() : null, bilgi = D && D.bilgi, ben = bilgi && bilgi[kim], olur = !!ben && !ben.baygin;
   const hiz = olur ? (sirada ? tur.hiz : ben.hiz) : 0, kalan = sirada ? HAKEM.kalanFt(tur) : hiz, bu = olur ? HAKEM.ulas(D, kim, kalan) : null, plan = olur ? HAKEM.ulas(D, kim, 2000) : null;
   A3.gezi = sirada ? bu : null;

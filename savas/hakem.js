@@ -208,6 +208,17 @@
 
   /* Karanlıkta tanımak: ayaktaki bir kahramanın meşalesi 20 ft (4 altıgen) aydınlatır. Dışındaki düşman görülür ama kim olduğu bilinmez */
   const ISIK_ALTIGEN = 4, isikta = (kahramanlar, k) => kahramanlar.some(h => HX.uzak(h, k) <= ISIK_ALTIGEN);
+  // Yer karanlık mı: zindan ve mağara hep, orman yalnızca gece (17.15–05.30; ışığın yarıdan çoğu geceyken, sahne.js VAKIT). dk: oyunun saati, bilinmiyorsa gündüz sayılır
+  const karanlikMi = (yer, dk) => !!yer && (!!yer.karanlik || (!!yer.gece && Number.isFinite(dk) && (dk < 330 || dk >= 1035)));
+  // Yanan meşale ve kamp ateşinin aydınlattığı yerler: Map altıgen → ışığa uzaklık (en çok 6; ISIK_ALTIGEN'e kadarı aydınlık, gerisi yalnızca çizimde söner). Duvar ışığı keser
+  const aydinK = new WeakMap(), bakK = new WeakMap(), bakH = yer => { if (!bakK.has(yer)) bakK.set(yer, bak(yer)); return bakK.get(yer); };
+  function aydin(yer) {
+    if (!aydinK.has(yer)) { const m = new Map(), y = bakH(yer); Object.values(yer.isik || {}).forEach(a => yer.zemin.forEach(k => { const u = HX.uzak(a, k); if (u <= 6 && u < (m.has(k) ? m.get(k) : 9) && acikMi(y, a, k)) m.set(k, u); })); aydinK.set(yer, m); }
+    return aydinK.get(yer);
+  }
+  /* Karanlıkta k'deki düşman tanınır mı (görüldüğü zaten biliniyor). kahramanlar: ışığı taşıyanların yerleri · gozler: bakanlar [{ k, gor: karanlık görüşü, ft }].
+     Karanlık görüş menzilinde ve arada duvar yoksa tanır; 120 ft'lik göz 60 ft'likten uzağı seçer */
+  const taninir = (yer, dk, k, kahramanlar, gozler) => !karanlikMi(yer, dk) || isikta(kahramanlar, k) || (aydin(yer).has(k) && aydin(yer).get(k) <= ISIK_ALTIGEN) || gozler.some(g => g.gor > 0 && HX.uzak(g.k, k) * FT <= g.gor && acikMi(bakH(yer), g.k, k));
 
   /* Silahın türü: sesi ve kıvılcımı ondan gelir. ad: kâğıttaki silah ya da büyü adı (İngilizce / Türkçe); tanınmazsa hasar türüne bakılır ("1d6+3 slashing"); o da yoksa '' */
   const TURLER = [
@@ -225,5 +236,5 @@
   };
   const VURUS = TURLER.map(x => x[0]);
 
-  kok.HAKEM = { FT, isikta, vurusTuru, VURUS, gorunur, gorus, ulas, turlar, yuru, firsat, siper, menzil, alan, hakAc, hakHarca, kalanFt, dizil };
+  kok.HAKEM = { FT, isikta, karanlikMi, aydin, taninir, bakanlar, vurusTuru, VURUS, gorunur, gorus, ulas, turlar, yuru, firsat, siper, menzil, alan, hakAc, hakHarca, kalanFt, dizil };
 })(typeof window !== 'undefined' ? window : globalThis);

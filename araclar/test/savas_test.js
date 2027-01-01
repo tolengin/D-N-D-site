@@ -6,6 +6,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert/stric
 const kok = path.join(__dirname, '..', '..');
 require(path.join(kok, 'savas', 'altigen.js'));
 require(path.join(kok, 'savas', 'hakem.js'));
+require(path.join(kok, 'savas', 'yerler.js'));
 const { HX, HAKEM } = globalThis;
 
 let gecen = 0, kalan = 0;
@@ -128,6 +129,25 @@ dene('vuruş sesleri: sahnenin çaldığı her ses dosyası ses/ klasöründe', 
 });
 dene('karanlık: meşale 20 ft; 4 altıgendeki düşman tanınır, 5 altıgendeki tanınmaz, en yakın kahraman sayılır', () => {
   assert.equal(HAKEM.isikta(['0,0'], '4,0'), true); assert.equal(HAKEM.isikta(['0,0'], '5,0'), false); assert.equal(HAKEM.isikta(['0,0', '4,0'], '5,0'), true); assert.equal(HAKEM.isikta([], '0,0'), false);
+});
+dene('hava: mağara hep karanlık, orman yalnızca gece, sokak hiç; saat bilinmiyorsa gündüz', () => {
+  const Y = globalThis.YERLER, k = (y, dk) => HAKEM.karanlikMi(Y[y], dk);
+  assert.ok(k('magara', 720) && k('zindan') && !k('sokak', 0) && k('orman', 0) && k('orman', 1080) && k('orman', 1320) && !k('orman', 360) && !k('orman', 720) && !k('orman', 1000) && !k('orman'));
+});
+dene('yanan ışık: 20 ft çevresini aydınlatır, duvarın ardını aydınlatmaz', () => {
+  const z = []; for (let q = -8; q <= 8; q++) for (let r = -8; r <= 8; r++) z.push(q + ',' + r);
+  const duvar = []; for (let r = -8; r <= 8; r++) duvar.push('2,' + r);
+  const Y = { zemin: z, duvarlar: duvar, esyalar: [], isik: { ates: '0,0' }, karanlik: true }, t = (k, oy = [], goz = []) => HAKEM.taninir(Y, 0, k, oy, goz);
+  assert.ok(t('-4,0')); assert.ok(!t('-5,0')); assert.ok(!t('3,0'), 'duvarın ardı'); assert.ok(t('3,0', ['5,0']), 'kahramanın ışığı');
+  assert.ok(t('-7,0', [], [{ k: '1,0', gor: 60 }])); assert.ok(!t('6,0', [], [{ k: '1,0', gor: 120 }]), 'karanlık görüş duvarı delmez'); assert.ok(!t('-7,0', [], [{ k: '1,0', gor: 0 }]));
+});
+dene('karanlık görüş: 60 ft 12 altıgen, 120 ft 24 altıgen', () => {
+  const z = []; for (let q = 0; q <= 26; q++) z.push(q + ',0', q + ',1', q + ',-1');
+  const Y = { zemin: z, duvarlar: [], esyalar: [], karanlik: true }, t = (k, gor) => HAKEM.taninir(Y, 0, k, [], [{ k: '0,0', gor }]);
+  assert.ok(t('12,0', 60) && !t('13,0', 60) && t('13,0', 120) && t('24,0', 120) && !t('25,0', 120));
+});
+dene('yerlerdeki ışıklar: her biri açık zeminde; oyuncular karanlıkta başlar', () => {
+  for (const y of Object.values(globalThis.YERLER)) { const A = HAKEM.aydin(y); Object.values(y.isik || {}).forEach(k => assert.ok(y.zemin.includes(k) && !y.duvarlar.includes(k), y.k + ' ' + k)); y.baslangic.oyuncu.forEach(k => assert.ok(!A.has(k) || A.get(k) > 4, y.k + ' ' + k)); }
 });
 
 /* ───────── Büyünün alanı (10. adım) ───────── */

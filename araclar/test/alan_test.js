@@ -34,6 +34,14 @@ dene('tanınmaz: karanlık yerde 20 ft dışındaki ve hiç görülmeyen düşma
   Y.zindan.karanlik = false; try { const t2 = ALAN.taninmaz(A, b, 'saaaa'); dus.filter(x => g.has(x)).forEach(x => assert.ok(!t2.has(x), x)); } finally { Y.zindan.karanlik = eski; }
   assert.equal(eski, true);
 });
+dene('karanlık görüş: gece ormanda yalnızca menzili yeten tanır, gündüz herkes; adı bilinmeyen er listesine girmez', () => {
+  const Y = YERLER.orman, L = HAKEM.aydin(Y), b = { saaaa: oy({ gor: 60 }), sbbbb: oy(), n1111: du({ erisim: 10 }) }, acik = Y.zemin.filter(k => !Y.duvarlar.includes(k) && !Y.esyalar.some(e => e.id === k) && !L.has(k));
+  const gor = (a, c, g = 'kendi') => HAKEM.gorunur({ yer: Y, gorus: g, kisi: { a, c }, bilgi: { a: oy(), c: du() } }, 'a', 'c');
+  let u = null; for (const a of acik) { const c = acik.find(c => HX.uzak(a, c) >= 7 && HX.uzak(a, c) <= 11 && gor(a, c)), e = c && HX.komsu(a).find(k => acik.includes(k) && HX.uzak(k, c) > 5 && gor(k, c)); if (e) { u = [a, e, c]; break; } }
+  assert.ok(u); const A = { ...ALAN.esitle(ALAN.kur('orman'), b, 'saaaa', 1, 1320), kisi: { saaaa: u[0], sbbbb: u[1], n1111: u[2] } }; assert.equal(A.dk, 1320);
+  assert.ok(!ALAN.taninmaz(A, b, 'saaaa').has('n1111'), 'karanlık görüşü olan'); assert.ok(ALAN.taninmaz(A, b, 'sbbbb').has('n1111'), 'olmayan'); assert.ok(!ALAN.taninmaz({ ...A, gorus: 'takim' }, b, 'sbbbb').has('n1111'), 'takımda arkadaşının gözü'); assert.ok(!ALAN.taninmaz({ ...A, dk: 720 }, b, 'sbbbb').has('n1111'), 'gündüz');
+  const p = ALAN.paket(A, b, 'sbbbb'); assert.ok('n1111' in p.kisi && !('n1111' in p.er)); assert.deepEqual(p.gk, { saaaa: 60 }); assert.deepEqual(ALAN.oku(agdan(p)), p); assert.deepEqual(ALAN.oku({ ...agdan(p), gk: { saaaa: 1e9, '<b>': 5 } }).gk, { saaaa: 300 });
+});
 dene('olay: kritik, ıska ve silah vuruşla gider; silah yalnızca vuran görünüyorsa; tanınmayan atılır', () => {
   const A = ac(), f = (id, hedef, ek, ne = 'vur') => ALAN.olay(A, B(), 'saaaa', { ne, id, hedef, ...ek });
   assert.deepEqual(f('saaaa', 'saaaa', { kritik: true, silah: 'hancer' }), { ne: 'vur', id: 'saaaa', hedef: 'saaaa', kritik: true, silah: 'hancer' });

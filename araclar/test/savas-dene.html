@@ -18,7 +18,7 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 <div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Yer hazırlanıyor</div><div class="a3-olcu"></div></div>
 <div class="pn"><h1>5 oyuncu, 8 düşman</h1><p>Yer</p><div id="yerler"><button data-y="zindan">Zindan</button><button data-y="sokak">Sokak</button><button data-y="magara">Mağara</button><button data-y="orman">Orman</button></div><div id="saat" style="grid-template-columns:1fr 1fr 1fr" hidden><button data-dk="600">Gündüz</button><button data-dk="900">İkindi</button><button data-dk="1260">Gece</button></div><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Soldaki oklar: kamera.</p>
 <button id="oto" aria-pressed="false">Kendiliğinden dövüşsünler</button>
-<div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
+<div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button><button id="kgor" aria-pressed="false" style="grid-column:1/-1">Karanlık görüş: yok</button></div>
 <p>Ekip</p><div style="grid-template-columns:1fr 1fr 1fr" id="ekip"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div>
 <p>Silah (sesi ve kritik efekti)</p><select id="silah"><option value="kilic">Kılıç (kısa / uzun)</option><option value="hancer">Hançer</option><option value="buyukkilic">Büyük kılıç</option><option value="balta">Balta</option><option value="topuz">Topuz, çekiç</option><option value="sopa">Asa, sopa</option><option value="mizrak">Mızrak</option><option value="yumruk">Yumruk</option><option value="pence">Pençe, ısırık</option><option value="ok">Yay</option><option value="arbalet">Arbalet</option><option value="ates">Ateş büyüsü</option><option value="buz">Buz büyüsü</option><option value="simsek">Şimşek büyüsü</option><option value="buyu">Öbür büyüler</option></select>
 <p>Vuruşu dene</p><div id="guc"><button data-v="1">Olağan</button><button data-v="2">Ağır</button><button data-v="3">Kritik</button><button data-v="4">Öldüren</button></div>
@@ -46,7 +46,7 @@ const resim = s => (YEREL && PIYON_RESIM[s] ? PIYON_RESIM[s] : KOK + `npc/${s}.w
 const EKIP = [[['Dorin', 'fighter'], ['Elvan', 'wizard'], ['Kuzgun', 'rogue'], ['Sena', 'monk'], ['Barış', 'ranger']], [['Alp', 'paladin'], ['Rüya', 'sorcerer'], ['Tunç', 'barbarian'], ['Defne', 'druid'], ['Ozan', 'bard']], [['Cem', 'cleric'], ['Mira', 'warlock'], ['Kuzgun', 'rogue'], ['Defne', 'druid'], ['Barış', 'ranger']]];
 const RENK = ['#4b7bec', '#f2b33d', '#9a6ae3', '#25b4c6', '#e0709a'], YERI = [1, 4, 3, 2, 0], CAN = [28, 18, 21, 22, 24];
 const DUS = [['Ork', 'ork', 0, 15], ['Ork 2', 'ork', 2, 15], ['Goblin', 'goblin', 7, 10], ['Haydut', 'haydut', 4, 11], ['Haydut 2', 'haydut', 5, 11], ['Goblin 2', 'goblin', 1, 10], ['İskelet', 'iskelet', 3, 13], ['Kurt', 'kurt', 6, 11]];
-let ekip = 0, saatDk = 600;
+let ekip = 0, saatDk = 600, kgor = 0;
 const ilkHal = () => [...EKIP[ekip].map(([ad, m], i) => ['s' + (i + 1), ad, m, '', RENK[i], O[YERI[i]], CAN[i]]), ...DUS.map(([ad, m, y, can], i) => ['n' + (i + 1), ad, m, m, '', U[y], can])];
 const UZAK = new Set(['wizard', 'sorcerer', 'warlock', 'cleric', 'druid', 'bard', 'ranger', 'haydut', 'goblin', 'iskelet', 'rogue', 'monk']);   // uzaktan vuranlar
 let L0, sira, hedef, s = null, dmGoz = false, piyon = false, oto = 0, gezi = null, mesgul = false, olc = [];
@@ -54,7 +54,7 @@ const canli = x => x.can > 0, bul = id => L0.find(x => x.id === id), bekle = ms 
 const durum = () => ({ yer: Y, gorus: 'kendi', kisi: Object.fromEntries(L0.map(x => [x.id, x.k])), bilgi: Object.fromEntries(L0.map(x => [x.id, { taraf: x.dusman ? 'dusman' : 'oyuncu', erisim: 5, baygin: !canli(x), gizli: false }])) });
 function ver() {
   const D = durum(), ben = 's1';
-  s.gozler(dmGoz ? null : [ben]);
+  s.gozler(dmGoz ? null : [ben], { s1: kgor });
   const h = s.kisiler(L0.filter(x => dmGoz || HAKEM.gorunur(D, ben, x.id)).map(x => ({ ...x, ben: !dmGoz && x.id === ben, simdi: x.id === sira, hedef: x.id === hedef, olu: !canli(x) })));
   gezi = canli(bul(sira)) && !mesgul && !bul(sira).dusman ? HAKEM.ulas(D, sira, 30) : null; const plan = gezi && HAKEM.ulas(D, sira, 2000); s.isaret({ gezi, plan, benim: sira === ben, yazi: k => { const t = plan && HAKEM.turlar(plan, k, 30, 30); return t && { ad: t.tur > 1 ? `${t.ft} ft, ${t.tur} tur` : `${t.ft} ft`, alt: t.tur > 1 ? 'bu tur yetişmezsin' : `${t.kalir} ft kalır`, mola: t.mola }; } });
   return h;
@@ -104,6 +104,7 @@ $('#piyon').onclick = async e => { piyon = !piyon; e.target.setAttribute('aria-p
 const ekipSec = async v => { ekip = +v; document.querySelectorAll('#ekip button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); await kur(); };
 document.querySelectorAll('#ekip button').forEach(b => { b.onclick = () => ekipSec(b.dataset.v); });
 document.querySelectorAll('#guc button').forEach(b => { b.onclick = () => dene(+b.dataset.v); });
+const gorSec = f => { kgor = f; $('#kgor').textContent = 'Karanlık görüş: ' + (f ? f + ' ft' : 'yok'); $('#kgor').setAttribute('aria-pressed', !!f); return s ? ver() : null; }; $('#kgor').onclick = () => gorSec(kgor === 0 ? 60 : kgor === 60 ? 120 : 0);
 // Oyunun saati: yalnızca ışığı saate bağlı yerde (orman) görünür
 $('#saat').hidden = !savasSahne.GORUNUM[Y.k].vakit; if ($('#saat').hidden) $('#saat').style.display = 'none';
 const saatSec = dk => { saatDk = dk; document.querySelectorAll('#saat button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.dk === dk)); if (s) s.vakit(dk); }; document.querySelectorAll('#saat button').forEach(b => { b.onclick = () => saatSec(+b.dataset.dk); }); saatSec(600);
@@ -111,5 +112,5 @@ $('#bas').onclick = () => kur();
 $('#sifa').onclick = () => { const l = L0.filter(x => !x.dusman); l.forEach(x => { if (x.can >= x.max) x.can = Math.max(1, x.max - 8); }); ver(); setTimeout(() => { l.forEach(x => { x.can = Math.min(x.max, x.can + 8); }); ver(); }, 60); };   // önce biraz eksiltir ki iyileşecek can olsun
 addEventListener('resize', () => s.boyut());
 await ekipSec(0);
-if (TEST) { window.DENE = { dene, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, saat: saatSec, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
+if (TEST) { window.DENE = { dene, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, saat: saatSec, gor: gorSec, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
 </script></body></html>
