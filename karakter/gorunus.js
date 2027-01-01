@@ -26,7 +26,7 @@ const INSAN = [0, 1, 2, 3, 4, 5], TUR = {
   Goliath: { boy: [205, 245, 225], yapi: 7, yuz: 2, ten: [11, 6, 14, ...INSAN] }, Orc: { boy: [175, 215, 195], yapi: 7, yuz: 2, kulak: 1, ten: [8, 7, 11, 4], ek: [3, 0] }, Tiefling: { boy: [155, 198, 176], kulak: 1, goz: 7, ten: [9, 10, 13, ...INSAN], ek: [1, 2] },
   Dhampir: { boy: [155, 200, 178], yapi: 3, kulak: 1, goz: 5, yuz: 1, ten: [6, 0, 1, 11, 4] }, Owlfolk: { boy: [150, 190, 168], yapi: 3, goz: 4, ten: [14, 15, 11, 4, 5], ek: [5], sacsiz: 1 }, Aasimar: { boy: [160, 205, 182], goz: 7, ten: [...INSAN, 6] }
 };
-const sik = (x, a, b) => Math.min(b, Math.max(a, x)), yum = x => { x = sik(x, 0, 1); return x * x * (3 - 2 * x); }, turu = t => TUR[t] || TUR.Human;
+const sik = (x, a, b) => Math.min(b, Math.max(a, x)), yum = x => { x = sik(x, 0, 1); return x * x * (3 - 2 * x); }, turu = t => (Object.prototype.hasOwnProperty.call(TUR, t) ? TUR[t] : TUR.Human);
 function coz(y) {
   if (typeof y !== 'string' || y.length > 48 || !/^\d+(\.\d+)*$/.test(y)) return null;
   const l = y.split('.').map(Number); if (l.length !== ALAN.length || ALAN.some(([, a, b], i) => l[i] < a || l[i] > b)) return null;

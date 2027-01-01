@@ -5532,7 +5532,7 @@ Object.assign(ACTIONS, {
   'ol-rast': () => { const k = olGor().kilik; OL.gor = Object.assign(GORUNUS.rastgele(OL.tur || 'Human', OL.sinif), { kilik: k }, OL.look === 'f' ? { sakal: 0 } : {}); OL.gorEl = true; olCiz(); },
   'ol-fikir': b => { (b.dataset.k ? [b.dataset.k] : OL_HIK.map(x => x[0])).forEach(olFikir); olCiz(); },
   'gor-duzenle': () => { const c = ownChar(), cl = findClass();         // var olan karakter: yalnızca Bedenin ve Yüzün sayfaları
-    olAc(); Object.assign(OL, { duzen: true, adim: 3, sinif: cl && OL_SINIF[cl.name] ? cl.name : 'Fighter', tur: OL_TUR[c.species] ? c.species : 'Human', look: c.look || 'm', ad: c.name, gor: GORUNUS.coz(c.gor), gorEl: !!c.gor });
+    olAc(); Object.assign(OL, { duzen: true, adim: 3, sinif: cl && OL_SINIF[cl.name] ? cl.name : 'Fighter', tur: Object.hasOwn(OL_TUR, c.species) ? c.species : 'Human', look: c.look || 'm', ad: c.name, gor: GORUNUS.coz(c.gor), gorEl: !!c.gor });
     if (mode !== 'olustur') setMode('olustur'); olCiz(); },
   'ol-sinif': b => { olSinifSec(b.dataset.k); olCiz(); },
   'ol-gecmis': b => { if (OL.gecmis !== b.dataset.k) { OL.ekip.gecmis = 0; OL.ekip.alinan = []; OL.gBeceri = []; OL.gHuner = ''; } OL.gecmis = b.dataset.k; olBonusOner(); const v = olVerilen(); OL.beceri = OL.beceri.filter(k => !v.has(k)); OL.ekBeceri = OL.ekBeceri.filter(k => !v.has(k)); olCiz(); },
