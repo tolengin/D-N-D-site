@@ -74,6 +74,7 @@ M_DUVAR = malzeme('ZB_Duvar', (0.42, 0.42, 0.42))
 M_UST   = malzeme('ZB_Duvar_Ustu', (0.58, 0.58, 0.58))
 M_TAS   = malzeme('ZB_Tas',   (0.62, 0.62, 0.61))
 M_AHSAP = malzeme('ZB_Ahsap', (0.44, 0.39, 0.33))
+M_AHSAP_K = malzeme('ZB_Ahsap_Koyu', (0.20, 0.13, 0.085)); AHSAPLAR = {M_AHSAP, M_AHSAP_K}      # damarı olan malzemeler
 M_KOYU  = malzeme('ZB_Koyu',  (0.05, 0.05, 0.05))
 M_DEMIR = malzeme('ZB_Demir', (0.14, 0.14, 0.15), puruz=0.6)
 M_CUVAL = malzeme('ZB_Cuval', (0.55, 0.45, 0.30))
@@ -98,7 +99,7 @@ class Kutle:
         """boy: tahtanın damarı parçanın hangi ekseninde (0, 1, 2) uzanır."""
         bmesh.ops.transform(self.bm, matrix=self.M @ matris, verts=verts); yuz = list(dict.fromkeys(f for v in verts for f in v.link_faces))
         self._boya(yuz, m)
-        if m is M_AHSAP: self._damar(yuz, (self.M @ matris).col[boy].to_3d().normalized(), hucre)
+        if m in AHSAPLAR: self._damar(yuz, (self.M @ matris).col[boy].to_3d().normalized(), hucre)
     def _damar(self, yuzler, eksen, hucre=None):
         """Ahşap dokusu 8 dilimli (araclar/savas_doku.py): 0-5 ayrı tonda tahtalar, 6 kesit, 7 karanlık. Her yüz kendi dilimini alır, damar boyuna gider."""
         for f in yuzler:
@@ -124,7 +125,7 @@ class Kutle:
         h = [[self.bm.verts.new(self.M @ (q + x * i + y * j)) for i, j in kes] for q in (A, B)]; n = len(kes)
         yuz = [self.bm.faces.new((h[0][i], h[0][(i + 1) % n], h[1][(i + 1) % n], h[1][i])) for i in range(n) if sirt or i not in ((0, 1, 7) if p else (0,))] + ([self.bm.faces.new(h[0][::-1]), self.bm.faces.new(h[1])] if uc else [])
         self._boya(yuz, m); self.sabit |= set(yuz)
-        if m is M_AHSAP: self._damar(yuz, (self.M.to_3x3() @ z).normalized(), tahta.randint(0, 5) if hucre is None else hucre)
+        if m in AHSAPLAR: self._damar(yuz, (self.M.to_3x3() @ z).normalized(), tahta.randint(0, 5) if hucre is None else hucre)
         return self
     def kenar_tasi(self, noktalar, y, alt, m, pah=0.03):
         """Rıhtım taşı (site x, z; ilk iki köşesi su yanında): üst kenarları kırık, su yanındaki yüzü alt'a iner. Görünmeyen yüzleri yok."""
@@ -299,7 +300,7 @@ def kamera(ad, yer, hedef, mm=None, orto=None):
 # ───────── Bitiş ─────────
 def bitir(goz=None, ogre=0, mesale=(), kare=36):
     """goz: ((x, y, z), (bakılan x, y, z)) asker hizası kamerası · ogre: kaçıncı düşman ogre boyunda · mesale: ateşlerin (x, y, z) yerleri.
-    Nesnede yon='kuzey' / 'guney' / 'dogu' / 'bati' varsa kamera o yandan bakınca alçalır (sitede de öyle)."""
+    Nesnede yon='kuzey' / 'guney' / 'dogu' / 'bati' varsa (köşede ikisi: 'kuzey bati') kamera o yandan bakınca alçalır, adı Cati ile başlayan ise kalkar (sitede de öyle)."""
     kapali = DUVAR | {h for h, e in ESYALAR.items() if e['gecilmez']}; acik = [h for h in ZEMIN if h not in kapali]
     bas_p, bas_d = [st(i) for i in V['baslangic']['oyuncu']], [st(i) for i in V['baslangic']['dusman']]
     cizgiler('Altigen_Acik', acik, M_CIZGI, 0.985, 0.955, 0.012); cizgiler('Altigen_Zor_Zemin', [h for h in acik if ESYALAR.get(h, {}).get('zor')], M_CZOR, 0.94, 0.88, 0.014)
@@ -339,5 +340,5 @@ def bitir(goz=None, ogre=0, mesale=(), kare=36):
     print('YER %s: nesne %d, ucgen %d, glb %d KB, acik altigen %d, duvar %d' % (YER, sum(o.select_get() for o in bpy.data.objects), ucgen, os.path.getsize(glb) // 1024, len(acik), len(DUVAR)))
     if not FOTO: return
     for ad, alcak in (('ustten', ''), ('oyun', 'guney'), ('oyun-ters', 'kuzey'), ('goz', '')):
-        for o in list(K_DUVAR.objects) + list(K_ESYA.objects): o.scale.z = 0.23 if alcak and o.get('yon') == alcak else 1
+        for o in list(K_DUVAR.objects) + list(K_ESYA.objects): yakin = bool(alcak) and alcak in str(o.get('yon', '')).split(); o.scale.z = 0.23 if yakin else 1; o.hide_render = yakin and o.name.startswith('Cati')
         K_ALTIGEN.hide_render = ad == 'goz'; sahne.camera = KAM[ad]; sahne.render.filepath = os.path.join(CIKTI, 'onizleme-%s.png' % ad); bpy.ops.render.render(write_still=True)

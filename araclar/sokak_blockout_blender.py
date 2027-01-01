@@ -42,7 +42,7 @@ def za(t): return (sz(t) + sz(t + 1)) / 2       # iki satırın arası: bitişik
 def bx(s0, s1): return bant(s0)[0], bant(s1)[1]
 
 # ───────── Zemin: toprak taban, ana sokakta ve meydanda taş döşeme ─────────
-k = Kutle(); k.kutu(-15, 16, sz(0) - 1, sz(14) + 1, -0.3, 0, M_TOPRAK); k.nesne('Zemin_Toprak', K_ZEMIN)
+k = Kutle(); k.kutu(-16.6, 17.6, sz(0) - 2.6, sz(14) + 2.6, -0.3, 0, M_TOPRAK); k.nesne('Zemin_Toprak', K_ZEMIN)
 TAS_YOL = {(s, 7) for s in range(1, 12)} | {(s, 6) for s in range(9, 19)} | {(s, 5) for s in range(10, 19)} | {(s, t) for s in range(8, 12) for t in range(4, 11)} | {(s, 8) for s in range(3, 12)} | {(s, 7) for s in range(16, 19)}
 TAS_YOL &= ZS - DUVAR
 k = Kutle(); z = sz(4) - 0.6
@@ -58,103 +58,87 @@ o = k.nesne('Zemin_Tas', K_ZEMIN)
 for f in o.data.polygons:
     if f.normal.z < 0: f.flip()
 
-# ───────── Evler ─────────
-def kapi(k, h=1.5, w=0.8):
-    k.kutu(-w / 2, w / 2, -0.02, 0.025, 0, h, M_AHSAP).kutu(-w / 2 - 0.1, w / 2 + 0.1, -0.02, 0.12, 0, 0.07, M_TAS)
-    for i in (-1, 1): k.kutu(min(i * w / 2, i * (w / 2 + 0.1)), max(i * w / 2, i * (w / 2 + 0.1)), -0.02, 0.1, 0, h, M_AHSAP)
-    k.kutu(-w / 2 - 0.2, w / 2 + 0.2, -0.02, 0.12, h, h + 0.13, M_AHSAP)
-    for y in (0.3, h - 0.3): k.kutu(-w / 2, w / 2, 0.02, 0.05, y, y + 0.07, M_DEMIR)
-def pencere(k, y=1.0, w=0.42, h=0.45):
-    k.kutu(-w / 2, w / 2, -0.02, 0.012, y, y + h, M_KOYU); k.kutu(-w / 2 - 0.14, w / 2 + 0.14, -0.02, 0.1, y + h, y + h + 0.09, M_AHSAP).kutu(-w / 2 - 0.1, w / 2 + 0.1, -0.02, 0.12, y - 0.07, y, M_TAS)
-    for i in (-1, 1): k.kutu(i * (w / 2 + 0.03) - 0.03, i * (w / 2 + 0.03) + 0.03, -0.02, 0.08, y, y + h, M_AHSAP)
-    for i in (-0.07, 0.07): k.kutu(i - 0.015, i + 0.015, -0.02, 0.04, y, y + h, M_AHSAP)
-def ev(k, x0, x1, z0, z1, h, parca=(), dam='', kiris='', m=M_SIVA):
-    """Düz damlı ev. parca: (yüz g/k/d/b, o yüzde yeri, 'kapi' / 'pencere'); kiris: kiriş uçları görünen yüzler; dam: l loğ taşı, k baca, s serili kilim, m merdiven deliği."""
-    k.yerles(); g = h - 0.2; tb = zar.uniform(0.28, 0.42); s = 0.1
-    k.kutu(x0, x1, z0, z1, 0, g, m).kutu(x0 - 0.035, x1 + 0.035, z0 - 0.035, z1 + 0.035, 0, tb, M_TAS)
-    k.kutu(x0 - s, x1 + s, z0 - s, z1 + s, g, g + 0.07, M_AHSAP).kutu(x0 - 0.05, x1 + 0.05, z0 - 0.05, z1 + 0.05, g + 0.07, g + 0.12, M_TOPRAK)
-    for a in ((x0 - 0.06, x1 + 0.06, z0 - 0.06, z0 + 0.12), (x0 - 0.06, x1 + 0.06, z1 - 0.12, z1 + 0.06), (x0 - 0.06, x0 + 0.12, z0 + 0.12, z1 - 0.12), (x1 - 0.12, x1 + 0.06, z0 + 0.12, z1 - 0.12)): k.kutu(*a, g + 0.07, h, m)
-    yer = {'g': lambda u: (u, z1, 0, 0), 'k': lambda u: (u, z0, 0, 180), 'd': lambda u: (x1, u, 0, 90), 'b': lambda u: (x0, u, 0, 270)}
-    for y in kiris:                                         # tavan kirişlerinin dışarı çıkan uçları
-        a, b = (x0, x1) if y in 'gk' else (z0, z1); n = max(2, round((b - a) / 0.62))
-        for i in range(n): k.yerles(*yer[y](a + (b - a) * (i + 0.5) / n)).cubuk((0, g - 0.07, -0.05), (0, g - 0.07, 0.14), 0.05, M_AHSAP, n=6)
-    for y, u, ne in parca: k.yerles(*yer[y](u)); kapi(k, min(1.6, g - 0.25)) if ne == 'kapi' else pencere(k, min(1.35, g - 0.85))
-    k.yerles(); u = g + 0.12; ox, oz = (x0 + x1) / 2, (z0 + z1) / 2; ex, ez = (x1 - x0) / 2 - 0.3, (z1 - z0) / 2 - 0.25
-    if 'l' in dam: k.cubuk((ox - ex * 0.7, u + 0.13, oz - ez * 0.3), (ox - ex * 0.7 + 0.7, u + 0.13, oz - ez * 0.3), 0.13, M_TAS, n=10)
-    if 'k' in dam: k.kutu(ox + ex - 0.4, ox + ex, oz - ez, oz - ez + 0.36, u - 0.02, u + 0.28, m).kutu(ox + ex - 0.3, ox + ex - 0.1, oz - ez + 0.09, oz - ez + 0.27, u + 0.2, u + 0.285, M_KOYU)
-    if 's' in dam: k.kutu(ox - 0.1, ox + min(1.1, ex), oz - ez * 0.2, oz + ez * 0.8, u - 0.02, u + 0.025, M_BEZ)
-    if 'm' in dam: k.kutu(ox - ex, ox - ex + 0.6, oz + ez - 0.55, oz + ez, u - 0.02, u + 0.08, M_AHSAP).kutu(ox - ex + 0.08, ox - ex + 0.52, oz + ez - 0.47, oz + ez - 0.08, u, u + 0.085, M_KOYU)
-def evler(ad, yon, *liste):
-    k = Kutle()
-    for a in liste: ev(k, *a[:5], **a[5])
-    k.nesne(ad, K_DUVAR, yon=yon)
-N0, N1, G0, G1, B0, B1, D0, D1 = sz(0) - 1, zg(0), zk(14), sz(14) + 1, -15, -13.5, 14.25, 16   # dış evlerin arka ve ön yüzleri
-
-# Kuzey sırası
-evler('Ev_Kuzey_1', 'kuzey', (B0, -10.5, N0, za(0), 2.3, dict(dam='k')))
-evler('Ev_Kuzey_2', 'kuzey', (-10.5, -5.2, N0, N1, 2.95, dict(dam='ls', kiris='g', parca=(('g', -8.0, 'kapi'), ('g', -9.6, 'pencere'), ('g', -6.4, 'pencere')))))
-evler('Ev_Kuzey_3', 'kuzey', (-5.2, 0.4, N0, N1, 2.45, dict(dam='k', kiris='g', parca=(('g', -0.6, 'kapi'), ('g', -4.4, 'pencere')))))
-evler('Ev_Kuzey_4', 'kuzey', (0.4, 6.75, N0, N1, 2.8, dict(dam='ms', kiris='g', parca=(('g', 2.6, 'kapi'), ('g', 1.2, 'pencere'), ('g', 5.6, 'pencere')))))
-evler('Ev_Kuzey_5', 'kuzey', (bx(15, 15)[0], D1, N0, zg(2), 2.6, dict(dam='kl', kiris='g', parca=(('g', 10.0, 'kapi'), ('g', 11.6, 'pencere')))), (6.75, bx(15, 15)[0], N0, zg(1), 1.9, dict(kiris='g', parca=(('g', 7.5, 'pencere'),))))
-# Güney sırası
-evler('Ev_Guney_1', 'guney', (B0, -10.5, za(13), G1, 2.3, dict(dam='l')))
-evler('Ev_Guney_2', 'guney', (-10.5, -4.6, G0, G1, 2.6, dict(dam='ks', kiris='k', parca=(('k', -6.2, 'kapi'), ('k', -8.4, 'pencere')))))
-evler('Ev_Guney_3', 'guney', (-4.6, 1.2, G0, G1, 2.9, dict(dam='m', kiris='k', parca=(('k', -1.2, 'kapi'), ('k', 0.4, 'pencere')))))
-evler('Ev_Guney_4', 'guney', (1.2, bx(16, 16)[0], G0, G1, 2.4, dict(dam='ls', kiris='k', parca=(('k', 6.6, 'kapi'), ('k', 4.0, 'pencere'), ('k', 8.6, 'pencere')))))
-evler('Ev_Guney_5', 'guney', (bx(16, 16)[0], D1, zk(13), G1, 2.7, dict(dam='k', kiris='kb', parca=(('k', 11.0, 'pencere'),))))
-# Batı sırası: köşe evleri (kuzeyden / güneyden bakınca alçalır), kasaba kapısının iki yanı
-evler('Ev_Bati_1', 'kuzey', (B0, -10.5, za(0), zg(3), 2.05, dict(dam='sk', kiris='gd', parca=(('d', sz(2), 'kapi'), ('g', -11.7, 'pencere')))))
-evler('Ev_Bati_2', 'bati', (B0, B1, zg(3), -1.95, 2.5, dict(dam='m', kiris='d', parca=(('d', sz(5) + 0.1, 'pencere'),))))
-evler('Ev_Bati_3', 'bati', (B0, B1, 1.95, zk(12), 2.4, dict(kiris='d', parca=(('d', sz(10), 'kapi'),))))
-evler('Ev_Bati_4', 'guney', (B0, -10.5, zk(12), za(13), 2.0, dict(dam='s', kiris='kd', parca=(('k', -12.0, 'pencere'), ('d', sz(12) + 0.5, 'pencere')))))
-# Doğu sırası: han kapısının iki yanı
-evler('Ev_Dogu_1', 'kuzey', (bx(18, 18)[0], D1, zg(2), zg(3), 2.0, dict(kiris='gb')))
-evler('Ev_Dogu_2', 'dogu', (D0, D1, zg(3), -2.0, 2.4, dict(dam='k', kiris='b', parca=(('b', sz(4) + 0.1, 'pencere'),))))
-evler('Ev_Dogu_3', 'dogu', (D0, D1, 2.0, zk(12), 2.5, dict(dam='l', kiris='b', parca=(('b', sz(10), 'kapi'),))))
-evler('Ev_Dogu_4', 'guney', (bx(18, 18)[0], D1, zk(12), zk(13), 2.05, dict(kiris='kb')))
-# İç evler
-a, b = bx(5, 7)
-evler('Ev_Ic_1', 'ic', (a, b, zk(3), za(4), 1.9, dict(dam='ls', kiris='kd', parca=(('k', -5.6, 'kapi'), ('k', -4.0, 'pencere'), ('d', sz(3) + 0.3, 'pencere')))))
-evler('Ev_Ic_2', 'ic', (bx(4, 4)[0], b, za(4), zg(6), 1.7, dict(dam='km', kiris='gd', parca=(('g', -4.6, 'kapi'), ('g', -6.6, 'pencere')))))
-evler('Ev_Ic_3', 'ic', (*bx(11, 12), zk(3), zg(4), 1.85, dict(dam='s', kiris='kb', parca=(('k', 3.3, 'pencere'), ('b', sz(3) + 0.7, 'kapi')))))
-a, b = bx(12, 15)
-evler('Ev_Ic_4', 'ic', (a, b, zk(7), za(8), 1.7, dict(dam='kl', kiris='kd', parca=(('k', 6.4, 'kapi'), ('k', 8.0, 'pencere')))))
-evler('Ev_Ic_5', 'ic', (a, b, za(8), zg(10), 1.9, dict(dam='sm', kiris='gb', parca=(('g', 5.4, 'kapi'), ('g', 7.6, 'pencere'), ('b', sz(9) + 0.6, 'pencere')))))
-evler('Ev_Ic_6', 'ic', (*bx(5, 7), zk(9), zg(11), 1.9, dict(dam='lsk', kiris='gkd', parca=(('k', -4.4, 'kapi'), ('k', -5.9, 'pencere'), ('g', -5.2, 'pencere'), ('d', sz(10), 'pencere')))))
+# ───────── Evler: kirişli açık sıva, kiremit ve saz çatı (ev_parca.py) ─────────
+from ev_parca import *
+N0, N1, G0, G1, B0, B1, D0, D1 = sz(0) - 2.2, zg(0), zk(14), sz(14) + 2.2, -16.2, -13.5, 14.25, 17.2   # dış evlerin arka ve ön yüzleri
+K, KB, KC, SZ_, SB = M_KIREMIT, M_KIREMIT_B, M_KIREMIT_C, M_SAZ, M_SIVA_B
+# Kuzey sırası (ön yüzü güneye). eksen z: kalkanı sokağa bakar
+ev('Kuzey_1', 'kuzey', (-10.5, -7.3, N0, N1), 2.75, 'z', 'g', (('g', -7.95, 'kapi'), ('g', -9.7, 'ust', 1), ('g', -8.2, 'ust')), kat=1.75, cati_m=K, baca=((-0.35, 0.3),), cati_isik=True)
+ev('Kuzey_2', 'kuzey', (-7.3, -4.4, N0, N1), 2.15, 'x', 'g', (('g', -5.9, 'kapi'), ('g', -6.8, 'pencere', 1)), m=SB, cati_m=KB, egim=0.8, pencereli=((0.45, -1),), baca=((-0.6, -0.3),))
+ev('Kuzey_3', 'kuzey', (-4.4, -2.0, N0, N1), 3.05, 'z', 'g', (('g', -3.95, 'kapi'), ('g', -3.75, 'ust'), ('g', -2.65, 'ust', 1)), kat=1.8, cati_m=KC, egim=1.0)
+ev('Kuzey_4', 'kuzey', (-2.0, 1.6, N0, N1), 1.95, 'x', 'g', (('g', 0.1, 'kapi'), ('g', 1.0, 'pencere', 1)), m=SB, cati_m=SZ_, egim=0.95, tip='yarim', o=0.3, baca=((0.5, 0.0),))
+ev('Kuzey_5', 'kuzey', (1.6, 4.2, N0, N1), 2.8, 'z', 'g', (('g', 3.2, 'kapi'), ('g', 2.3, 'pencere'), ('g', 2.25, 'ust', 1), ('g', 3.5, 'ust')), kat=1.75, cati_m=K, egim=0.95, baca=((-0.3, -0.35),))
+ev('Kuzey_6', 'kuzey', (4.2, 6.75, N0, N1), 2.3, 'x', 'g', (('g', 5.95, 'kapi'), ('g', 5.05, 'pencere')), cati_m=KB, egim=0.8, pencereli=((0.0, -1),))
+ev('Kuzey_7', 'kuzey', (6.75, bx(15, 15)[0], N0, zg(1)), 1.75, 'z', 'g', (('g', 7.5, 'pencere', 1),), m=SB, cati_m=SZ_, o=0.2)
+ev('Kuzey_8', 'kuzey', (bx(15, 15)[0], bx(18, 18)[0], N0, zg(2)), 2.7, 'z', 'gb', (('g', 10.0, 'kapi'), ('g', 11.5, 'pencere', 1), ('g', 9.3, 'ust'), ('g', 10.5, 'ust', 1), ('g', 11.7, 'ust')), kat=1.75, tas_alt=True, cati_m=K, egim=0.85, baca=((-0.2, 0.4),), cati_isik=True)
+ev('Kuzey_9', 'kuzey dogu', (bx(18, 18)[0], D1, N0, zg(3)), 2.2, 'z', 'gb', (('b', sz(3) - 0.1, 'pencere'),), m=SB, tip='kirma', cati_m=KC, egim=0.8)
+ev('Kose_KB', 'kuzey bati', (B0, -10.5, N0, zg(3)), 2.35, 'z', 'dg', (('d', sz(2), 'kapi'), ('d', sz(3) + 0.2, 'pencere', 1), ('g', -11.9, 'pencere')), tip='yarim', cati_m=KB, egim=0.75, baca=((0.3, 0.3),))
+# Güney sırası (ön yüzü kuzeye)
+ev('Guney_1', 'guney', (-10.5, -7.4, G0, G1), 2.2, 'x', 'k', (('k', -7.95, 'pencere', 1),), m=SB, cati_m=K, egim=0.8, baca=((0.55, 0.3),))
+ev('Guney_2', 'guney', (-7.4, -4.6, G0, G1), 2.85, 'z', 'k', (('k', -6.4, 'kapi'), ('k', -5.3, 'pencere'), ('k', -6.7, 'ust', 1), ('k', -5.3, 'ust')), kat=1.75, cati_m=KC, egim=0.95)
+ev('Guney_3', 'guney', (-4.6, -1.9, G0, G1), 2.0, 'x', 'k', (), cati_m=SZ_, tip='yarim', o=0.3)
+ev('Guney_4', 'guney', (-1.9, 1.2, G0, G1), 2.3, 'x', 'k', (('k', -0.9, 'kapi'), ('k', 0.3, 'pencere', 1)), m=SB, cati_m=KB, egim=0.85, pencereli=((-0.1, 1),), baca=((0.6, -0.2),))
+ev('Guney_5', 'guney', (1.2, 3.9, G0, G1), 2.9, 'z', 'k', (('k', 3.1, 'kapi'), ('k', 2.0, 'pencere'), ('k', 1.95, 'ust'), ('k', 3.15, 'ust', 1)), kat=1.8, cati_m=K, egim=0.95, baca=((0.3, 0.35),))
+ev('Guney_6', 'guney', (3.9, 6.9, G0, G1), 2.1, 'x', 'k', (('k', 6.2, 'kapi'), ('k', 4.8, 'pencere', 1)), cati_m=KC, egim=0.85)
+ev('Guney_7', 'guney', (6.9, bx(16, 16)[0], G0, G1), 2.8, 'z', 'k', (('k', 8.6, 'kapi'), ('k', 7.6, 'ust', 1), ('k', 8.9, 'ust')), m=SB, kat=1.75, cati_m=KB, egim=0.9)
+ev('Guney_8', 'guney', (bx(16, 16)[0], bx(18, 18)[0], zk(13), G1), 2.2, 'z', 'kb', (('k', 11.0, 'pencere', 1),), cati_m=SZ_, tip='yarim', o=0.28)
+ev('Kose_GD', 'guney dogu', (bx(18, 18)[0], D1, zk(12), G1), 2.4, 'z', 'kb', (), m=SB, tip='kirma', cati_m=K, egim=0.8, baca=((0.1, 0.3),))
+ev('Kose_GB', 'guney bati', (B0, -10.5, zk(12), G1), 2.25, 'x', 'kd', (('k', -12.0, 'pencere'), ('d', sz(12) + 0.55, 'pencere', 1)), tip='yarim', cati_m=KC, egim=0.75, baca=((-0.3, 0.3),))
+# Batı ve doğu sırası: kapıların iki yanı
+ev('Bati_1', 'bati', (B0, B1, zg(3), -1.95), 2.6, 'x', 'd', (('d', sz(5) + 0.1, 'ust', 1), ('d', sz(5) + 0.1, 'pencere')), kat=1.7, cati_m=K, egim=0.9)
+ev('Bati_2', 'bati', (B0, B1, 1.95, zk(12)), 2.2, 'z', 'd', (('d', sz(10), 'kapi'), ('d', sz(9) - 0.1, 'pencere', 1)), m=SB, cati_m=SZ_, tip='yarim', egim=0.85, o=0.28)
+ev('Dogu_1', 'dogu', (D0, D1, zg(3), -2.0), 2.5, 'z', 'b', (('b', sz(4) + 0.1, 'pencere', 1),), cati_m=KB, egim=0.85, baca=((0.2, -0.3),))
+ev('Dogu_2', 'dogu', (D0, D1, 2.0, zk(12)), 2.7, 'z', 'b', (('b', sz(10), 'kapi'), ('b', sz(9) + 0.1, 'ust', 1), ('b', sz(10) + 0.3, 'ust')), kat=1.75, m=SB, cati_m=KC, egim=0.85, pencereli=((0.1, -1),))
+# İç evler: çatıları kırma, arkalarını saçaktan fazla gizlemezler. yon yok: alçalmazlar
+IC = 1.7; a, b = bx(5, 7)
+ev('Ic_1', '', (a, b, zk(3), zg(6)), IC + 0.05, 'z', 'kdgb', (('k', -5.6, 'kapi'), ('k', -4.0, 'pencere', 1), ('d', sz(3) + 0.3, 'pencere'), ('d', sz(5) + 0.3, 'pencere', 1), ('g', -4.6, 'kapi')), tip='kirma', cati_m=K, egim=0.8, o=0.2, baca=((-0.2, 0.25),))
+ev('Ic_2', '', (bx(4, 4)[0], a, za(4), zg(6)), 1.45, 'z', 'gbk', (('g', -7.5, 'pencere'),), m=SB, tip='kirma', cati_m=SZ_, egim=0.75, o=0.16)
+ev('Ic_3', '', (*bx(11, 12), zk(3), zg(4)), IC, 'x', 'kbg', (('k', 3.3, 'pencere', 1), ('b', sz(3) + 0.7, 'kapi')), m=SB, tip='kirma', cati_m=KC, egim=0.85, o=0.2)
+a, b = bx(12, 15); o = (a + b) / 2 - 0.1
+ev('Ic_4', '', (a, o, zk(7), zg(10)), IC + 0.1, 'z', 'kgb', (('k', 5.0, 'kapi'), ('g', 5.2, 'kapi'), ('b', sz(9) + 0.6, 'pencere', 1), ('b', sz(8), 'pencere')), tip='kirma', cati_m=KB, egim=0.9, o=0.2, baca=((0.3, 0.3),))
+ev('Ic_5', '', (o, b, zk(7), zg(10)), IC - 0.1, 'z', 'kgd', (('k', 7.6, 'pencere', 1), ('g', 7.6, 'pencere', 1), ('d', sz(8) + 0.6, 'kapi')), m=SB, tip='kirma', cati_m=SZ_, egim=0.9, o=0.2)
+ev('Ic_6', '', (*bx(5, 7), zk(9), zg(11)), IC + 0.05, 'x', 'kgdb', (('k', -4.4, 'kapi'), ('k', -5.9, 'pencere', 1), ('g', -5.2, 'pencere'), ('d', sz(10), 'pencere', 1)), tip='kirma', cati_m=KC, egim=0.85, o=0.2, baca=((0.0, -0.3),))
 
 # Kemerli geçit: Ev_Ic_3 ile Ev_Ic_4'ün arasında, iki altıgen açıklık
 x0, x1 = bant(12); zo = (sz(5) + sz(6)) / 2; r = (zk(7) - zg(4)) / 2; k = Kutle()
 k.yay(x0 + 0.03, x1 - 0.03, zo, r - 0.03, r + 0.34, 0.75, M_TAS, n=14)
 for i in (-1, 1): a = zo + i * r; k.kutu(x0 - 0.04, x1 + 0.04, min(a - i * 0.09, a + i * 0.1), max(a - i * 0.09, a + i * 0.1), 0, 0.78, M_TAS)
-k.kutu(x0 - 0.02, x1 + 0.02, zo - 0.14, zo + 0.14, 0.75 + r - 0.06, 0.75 + r + 0.4, M_UST).nesne('Kemerli_Gecit', K_DUVAR, yon='ic')
+k.kutu(x0 - 0.02, x1 + 0.02, zo - 0.14, zo + 0.14, 0.75 + r - 0.06, 0.75 + r + 0.4, M_UST).nesne('Kemerli_Gecit', K_DUVAR)
 
-# Han kapısı (doğu ucu): taş taç kapı, iki yanında yuvarlak payanda
+# Han kapısı (doğu ucu): taş taç kapı, iki yanında külahlı payanda, üstünde kiremit çatı
 k = Kutle(); k.kutu(D0, D1, -2.0, 2.0, 0, 2.8, M_TAS).kutu(D0 - 0.08, D1, -2.06, 2.06, 2.8, 2.98, M_UST).kutu(D0 - 0.05, D0 + 0.1, -2.0, 2.0, 0, 0.3, M_UST)
-for i in (-1, 1): k.silindir(D0, i * SATIR, 0.46, 0, 2.3, M_TAS, n=14).silindir(D0, i * SATIR, 0.5, 2.3, 2.42, M_UST, n=14).silindir(D0, i * SATIR, 0.46, 2.42, 2.75, M_TAS, r_ust=0.05, n=14)
+for i in (-1, 1): k.silindir(D0, i * SATIR, 0.46, 0, 2.5, M_TAS, n=14).silindir(D0, i * SATIR, 0.52, 2.5, 2.62, M_UST, n=14)
 k.yay(D0 - 0.05, D0 + 0.02, 0, 0, 0.66, 1.15, M_AHSAP, basik=1.15, dolu=True).yay(D0 - 0.13, D0 + 0.02, 0, 0.66, 0.84, 1.15, M_UST, basik=1.15)
 k.kutu(D0 - 0.05, D0 + 0.02, -0.66, 0.66, 0, 1.15, M_AHSAP).kutu(D0 - 0.055, D0, -0.015, 0.015, 0, 1.85, M_KOYU)
 for i in (-1, 1): k.kutu(D0 - 0.13, D0 + 0.02, min(i * 0.66, i * 0.84), max(i * 0.66, i * 0.84), 0, 1.15, M_UST)
 for y in (0.35, 0.95): k.kutu(D0 - 0.075, D0, -0.64, 0.64, y, y + 0.09, M_DEMIR)
-k.kutu(D0 + 0.15, D1 - 0.2, -1.8, 1.8, 2.97, 3.0, M_TOPRAK).nesne('Han_Kapisi', K_DUVAR, yon='dogu')
-# Kasaba kapısı (batı ucu): kerpiç duvar, iki kanatlı tahta kapı
-k = Kutle(); k.kutu(B0 + 0.5, B1, -1.95, -1.1, 0, 2.1, M_SIVA).kutu(B0 + 0.5, B1, 1.1, 1.95, 0, 2.1, M_SIVA).kutu(B0 + 0.45, B1 + 0.05, -1.95, 1.95, 2.1, 2.24, M_AHSAP)
+k.nesne('Han_Kapisi', K_DUVAR, yon='dogu')
+k = Kutle(); cati(k, (D0 + 0.25, D1, -2.0, 2.0), 2.98, 'z', 'kirma', 0.85, M_KIREMIT_B, 0.2, baca=((-0.5, 0.3), (0.5, 0.3))); k.yerles()
+for i in (-1, 1): k.silindir(D0, i * SATIR, 0.62, 2.62, 3.6, M_KIREMIT_B, r_ust=0.03, n=14)
+k.nesne('Cati_Han', K_DUVAR, yon='dogu')
+# Kasaba kapısı (batı ucu): taş duvar, iki kanatlı tahta kapı, üstünde küçük çatı
+k = Kutle(); k.kutu(B1 - 1.2, B1, -1.95, -1.1, 0, 2.1, M_TAS).kutu(B1 - 1.2, B1, 1.1, 1.95, 0, 2.1, M_TAS).kutu(B1 - 1.2, B1 + 0.05, -1.95, 1.95, 2.1, 2.3, M_AHSAP_K)
 k.kutu(B1 - 0.5, B1 - 0.42, -1.1, 1.1, 0, 2.1, M_AHSAP).kutu(B1 - 0.43, B1 - 0.41, -0.02, 0.02, 0, 2.1, M_KOYU)
-for i in (-1, 1): k.kutu(B1 - 0.55, B1 + 0.05, min(i * 1.0, i * 1.16), max(i * 1.0, i * 1.16), 0, 2.1, M_AHSAP)
-k.kutu(B1 - 0.42, B1 - 0.3, -0.75, 0.75, 0.95, 1.1, M_AHSAP).nesne('Kasaba_Kapisi', K_DUVAR, yon='bati')
+for i in (-1, 1): k.kutu(B1 - 0.55, B1 + 0.05, min(i * 1.0, i * 1.16), max(i * 1.0, i * 1.16), 0, 2.1, M_AHSAP_K)
+for i in (-1, 1): k.kiris((B1 - 0.02, 1.5, i * 1.05), (B1 - 0.02, 2.1, i * 0.5), 0.12, 0.1, (1, 0, 0), M_AHSAP_K)
+k.kutu(B1 - 0.42, B1 - 0.3, -0.75, 0.75, 0.95, 1.1, M_AHSAP_K).nesne('Kasaba_Kapisi', K_DUVAR, yon='bati')
+k = Kutle(); cati(k, (B1 - 1.2, B1, -1.95, 1.95), 2.3, 'z', 'besik', 0.95, K, 0.25, ahsap=False); k.nesne('Cati_Kasaba', K_DUVAR, yon='bati')
 
-# Evlerin yanında artan yarım altıgenler: taş seki ve küp (yürünmez, yolu daraltmaz)
+# Duvar meşaleleri: dört yolun ağzında; alev sitede canlı çizilir, ışığı sahne.js MESALE verir
+MESALE = []
+def mesale(i, x, z, aci, yon='', y=1.45):
+    k = Kutle(); k.kutu(-0.02, 0.04, -0.07, 0.07, y - 0.32, y - 0.02, M_DEMIR).cubuk((0.02, y - 0.25, 0), (0.24, y - 0.08, 0), 0.025, M_DEMIR, n=6).cubuk((0.22, y - 0.3, 0), (0.27, y + 0.08, 0), 0.045, M_AHSAP_K, n=7).silindir(0.265, 0, 0.065, y + 0.02, y + 0.12, M_DEMIR, r_ust=0.085, n=8)
+    k.silindir(0.27, 0, 0.07, y + 0.1, y + 0.34, M_ALEV, r_ust=0.01, n=7).nesne('Mesale_%d' % i, K_DUVAR, (x, z), aci, **({'yon': yon} if yon else {})); a = math.radians(aci); MESALE.append((x + 0.5 * math.cos(a), y + 0.3, z - 0.5 * math.sin(a)))
+mesale(1, B1, -1.5, 0, 'bati'); mesale(2, D0, 2.35, 180, 'dogu'); mesale(3, -2.96, sz(4) + 0.25, 0); mesale(4, 4.4, zk(7), 90); mesale(5, -3.9, zg(11), 270); mesale(6, 6.9, zg(0), 270, 'kuzey')
+
+# Evlerin yanında artan yarım altıgenler: taş seki ve yağmur fıçısı (yürünmez, yolu daraltmaz)
 def m_seki(): k = Kutle(); k.kutu(0.02, 0.44, -0.4, 0.4, 0.3, 0.4, M_UST).kutu(0.05, 0.38, -0.36, -0.18, 0, 0.3, M_TAS).kutu(0.05, 0.38, 0.18, 0.36, 0, 0.3, M_TAS); return k.ag('Sablon_Seki')
-def m_kup():
-    k = Kutle()
-    for z, u in ((-0.17, 1.0), (0.2, 0.75)):
-        for r0, r1, y0, y1 in ((0.1, 0.2, 0, 0.22), (0.2, 0.17, 0.22, 0.42), (0.17, 0.09, 0.42, 0.54), (0.09, 0.12, 0.54, 0.62)): k.silindir(0.27, z, r0 * u, y0 * u, y1 * u, M_KIREMIT, r_ust=r1 * u, n=12)
-        k.silindir(0.27, z, 0.085 * u, 0.61 * u, 0.625 * u, M_KOYU, n=12)
-    return k.ag('Sablon_Kup')
+def m_kup(): k = Kutle(); varil(k.yerles(0.3, 0, 0, aci=20), 0.72, 0.25, n=12, kapak=False); k.yerles().silindir(0.3, 0, 0.19, 0.6, 0.64, M_SU, n=12); return k.ag('Sablon_Yagmur_Ficisi')      # saçağın altında yağmur fıçısı
 SEKI, KUP = m_seki(), m_kup()
 for i, (x, t, aci, m, kol, yon) in enumerate((
         (bx(5, 7)[1], 3, 0, KUP, 'ic', ''), (bx(5, 7)[1], 5, 0, SEKI, 'ic', ''), (bx(5, 7)[1], 9, 0, SEKI, 'ic', ''), (bx(5, 7)[0], 10, 180, KUP, 'ic', ''), (bx(12, 12)[0], 10, 180, KUP, 'ic', ''),
         (bx(12, 15)[1], 9, 0, SEKI, 'ic', ''), (bx(11, 12)[1], 3, 0, SEKI, 'ic', ''), (B1, 5, 0, KUP, 'bati', ''), (B1, 9, 0, SEKI, 'bati', ''), (D0, 4, 180, SEKI, 'dogu', ''), (D0, 10, 180, KUP, 'dogu', '')), 1):
-    koy('Kenar_%s_%d' % ('Seki' if m is SEKI else 'Kup', i), m, K_DUVAR, (x, sz(t)), aci, yon=kol)
+    koy('Kenar_%s_%d' % ('Seki' if m is SEKI else 'Fici', i), m, K_DUVAR, (x, sz(t)), aci, **({} if kol == 'ic' else {'yon': kol}))
 
 # ───────── Eşyalar (başlangıç noktası altıgenin ortası; iki altıgenlikte ikisinin ortası) ─────────
 def m_tezgah(tur):
@@ -259,7 +243,7 @@ for o in K_ESYA.objects:
     if min(p.z for p in q) < -0.02 or min(p.z for p in q) > 0.02: print('YERDE DEGIL %s: %.3f' % (o.name, min(p.z for p in q)))
 ACIK = [h for h in ZS - DUVAR]
 for o in K_DUVAR.objects:                                   # asker duvara değmesin: tabanı 0,6, gövdesi 0,3
-    m = min(math.hypot(p.x - sx(*h), -p.y - sz(h[1])) - (0.6 if p.z < 0.3 else 0.3) for p in (o.matrix_world @ v.co for v in o.data.vertices) if p.z < 1.9 for h in ACIK)
+    m = min((math.hypot(p.x - sx(*h), -p.y - sz(h[1])) - (0.6 if p.z < 0.3 else 0.3) for p in (o.matrix_world @ v.co for v in o.data.vertices) if p.z < 1.9 for h in ACIK), default=1)
     if m < 0: print('DAR %s: %.3f' % (o.name, m))
 
-P.bitir(goz=((-13.0, 2.5, 1.2), (0, 0.6, -0.6)))
+P.bitir(mesale=MESALE, goz=((-13.0, 2.5, 1.2), (0, 0.6, -0.6)))
