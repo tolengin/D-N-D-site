@@ -54,7 +54,7 @@ function ver() {
   const D = durum(), ben = 's1';
   s.gozler(dmGoz ? null : [ben]);
   const h = s.kisiler(L0.filter(x => dmGoz || HAKEM.gorunur(D, ben, x.id)).map(x => ({ ...x, ben: !dmGoz && x.id === ben, simdi: x.id === sira, hedef: x.id === hedef, olu: !canli(x) })));
-  gezi = canli(bul(sira)) && !mesgul && !bul(sira).dusman ? HAKEM.ulas(D, sira, 30) : null; s.isaret({ gezi, benim: sira === ben });
+  gezi = canli(bul(sira)) && !mesgul && !bul(sira).dusman ? HAKEM.ulas(D, sira, 30) : null; const plan = gezi && HAKEM.ulas(D, sira, 2000); s.isaret({ gezi, plan, benim: sira === ben, yazi: k => { const t = plan && HAKEM.turlar(plan, k, 30, 30); return t && { ad: t.tur > 1 ? `${t.ft} ft, ${t.tur} tur` : `${t.ft} ft`, alt: t.tur > 1 ? 'bu tur yetişmezsin' : `${t.kalir} ft kalır`, mola: t.mola }; } });
   return h;
 }
 // Sesler sitedekinin aynısı (ses/v-<ad>.mp3). Her çalışta ses biraz incelir ya da kalınlaşır ki tekrar gibi durmasın

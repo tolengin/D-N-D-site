@@ -32,6 +32,16 @@ console.log('Yürüme');
 dene('düz zeminde 30 ft = 6 adım, kendi yeriyle 127 altıgen', () => { const D = durum(alan(12), { s1: ['0,0', oy()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.size, 127); assert.equal(HX.yol(g, '6,0').length, 6); assert.equal(g.has('7,0'), false); });
 dene('zor zemin iki adım; üst üste binmez', () => { const y = alan(6, { esyalar: [{ k: 'cali', id: '1,0', zor: true }, { k: 'moloz', id: '1,0', zor: true }] }); const D = durum(y, { s1: ['0,0', oy()] }); assert.equal(HAKEM.ulas(D, 's1', 30).get('1,0').bedel, 2); assert.equal(HAKEM.ulas(D, 's1', 5).has('1,0'), false); });
 dene('duvardan geçilmez, dolaşılır; kapalı odaya girilmez', () => { const y = alan(6, { duvarlar: ['1,0', '1,-1', '0,1'] }); const D = durum(y, { s1: ['0,0', oy()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.has('1,0'), false); assert.ok(HX.yol(g, '2,0').length > 2); const k = durum(alan(6, { duvarlar: HX.komsu('0,0') }), { s1: ['0,0', oy()] }); assert.equal(HAKEM.ulas(k, 's1', 30).size, 1); });
+dene('kaç turda varılır: bu tur, üç tur, artan ft geçmez, dolu yerde durulmaz', () => {
+  const D = durum(alan(16), { s1: ['0,0', oy()] }), g = HAKEM.ulas(D, 's1', 2000);
+  assert.deepEqual(HAKEM.turlar(g, '4,0', 30, 30), { tur: 1, ft: 20, kalir: 10, mola: [] });
+  const t = HAKEM.turlar(g, '14,0', 30, 30); assert.equal(t.tur, 3); assert.equal(t.ft, 70); assert.equal(t.kalir, 20); assert.equal(t.mola.length, 2); t.mola.forEach((k, i) => assert.equal(HX.uzak('0,0', k), 6 * (i + 1)));
+  const s = HAKEM.turlar(g, '4,0', 0, 30); assert.equal(s.tur, 2); assert.deepEqual(s.mola, ['']);
+  assert.equal(HAKEM.turlar(g, '4,0', 0, 0), null); assert.equal(HAKEM.turlar(g, '0,0', 30, 30), null);
+  const z = alan(8, { esyalar: ['1,0', '2,0', '3,0', '4,0', '5,0', '6,0'].map(id => ({ k: 'moloz', id, zor: true })), duvarlar: alan(8).zemin.filter(k => k.split(',')[1] !== '0') }), Z = HAKEM.ulas(durum(z, { s1: ['0,0', oy()] }), 's1', 2000), y = HAKEM.turlar(Z, '4,0', 25, 25);
+  assert.equal(y.ft, 40); assert.equal(y.tur, 2); assert.deepEqual(y.mola, ['2,0']); assert.equal(y.kalir, 5);      // 25 ft'te iki zor adım (20), kalan 5 ft yanar
+  const A = durum({ ...z, esyalar: [] }, { s1: ['0,0', oy()], s2: ['6,0', oy()] }), d = HAKEM.turlar(HAKEM.ulas(A, 's1', 2000), '8,0', 30, 30); assert.deepEqual(d.mola, ['5,0']); assert.equal(d.tur, 2);      // turun sonu dostun üstüne denk gelirse bir önceki yer
+});
 dene('haritanın dışına çıkılmaz', () => assert.equal(HAKEM.ulas(durum(alan(2), { s1: ['0,0', oy()] }), 's1', 30).size, 19));
 dene('dostun içinden bedelsiz geçilir, üstünde durulmaz', () => { const D = durum(alan(6), { s1: ['0,0', oy()], s2: ['1,0', oy()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.get('1,0').dur, false); assert.equal(g.get('2,0').bedel, 2); assert.equal(durulan(g), 126); assert.deepEqual(HX.yol(g, '1,0'), []); });
 dene('düşmanın içinden geçilmez', () => { const D = durum(alan(6), { s1: ['0,0', oy()], n1: ['1,0', du()] }); const g = HAKEM.ulas(D, 's1', 30); assert.equal(g.has('1,0'), false); assert.equal(g.get('2,0').bedel, 3); });

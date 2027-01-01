@@ -61,6 +61,19 @@
       return 1 + (y.zor.has(k) || dusman ? 1 : 0) + (ben.yerde ? 1 : 0);
     }, k => dolu.has(k));
   }
+  /* Uzak bir yere kaç turda varılır: { tur, ft, kalir, mola } ya da null (yol yok, hız 0). g: ulas'ın geniş bütçeli sonucu ·
+     kalan: bu turun kalan yürümesi (ft) · hiz: sonraki turların yürümesi. mola: her turun biteceği altıgenler (kimsenin üstü değil).
+     Yürümesi adımın bedeline yetmiyorsa o tur orada biter: artan ft sonraki tura geçmez. */
+  function turlar(g, hedef, kalan, hiz) {
+    const y = HX.yol(g, hedef), mola = []; if (!y.length) return null;
+    const bas = k => g.get(k).bedel * FT; let tur = 1, sol = kalan, cik = 0, son = 0;      // cik: turun başladığı yerin bedeli · son: turda en son durulabilen yerden sonraki adım
+    for (let i = 0, ilk = 0; i < y.length;) {
+      if (bas(y[i]) - cik <= sol) { i++; if (g.get(y[i - 1]).dur) son = i; continue; }
+      if (son === ilk && tur > 1) return null;                          // bir turda hiç ilerleyemiyor
+      mola.push(son ? y[son - 1] : ''); cik = son ? bas(y[son - 1]) : 0; i = ilk = son; sol = hiz; tur++;
+    }
+    return { tur, ft: bas(hedef), kalir: sol - (bas(hedef) - cik), mola };
+  }
   /* Yürüyüş isteği: { ok, neden, yol, ft, kesen, gordu }. Yolda yeni bir düşman görünürse oyuncu orada durur, kalan yürümesi
      cebinde kalır; gordu o düşmanlardır. Göremediği biri yolun üstündeyse ondan önceki uygun yerde durur; kesen onun kimliğidir ve
      yalnızca DM'e söylenir. */
@@ -212,5 +225,5 @@
   };
   const VURUS = TURLER.map(x => x[0]);
 
-  kok.HAKEM = { FT, isikta, vurusTuru, VURUS, gorunur, gorus, ulas, yuru, firsat, siper, menzil, alan, hakAc, hakHarca, kalanFt, dizil };
+  kok.HAKEM = { FT, isikta, vurusTuru, VURUS, gorunur, gorus, ulas, turlar, yuru, firsat, siper, menzil, alan, hakAc, hakHarca, kalanFt, dizil };
 })(typeof window !== 'undefined' ? window : globalThis);

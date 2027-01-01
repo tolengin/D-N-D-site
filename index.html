@@ -8369,7 +8369,7 @@ const a3Durum = () => {                                                // bu ekr
   const a = a3Alan(); if (!a) return null;
   if (store.net.role === 'dm') { const D = ALAN.durum(a, alanBilgi()); D.gorus = ''; return D; }
   const { oyuncu, dus } = svListe(), bilgi = {}, kisi = {};
-  oyuncu.concat(dus).forEach(o => { if (a.kisi[o.id]) { kisi[o.id] = a.kisi[o.id]; bilgi[o.id] = { taraf: o.tip === 'npc' && !o.dost ? 'dusman' : 'oyuncu', erisim: o.me ? calc(ownChar(), a3Erim) : (a.er && a.er[o.id]) || 5, baygin: (o.max !== null && o.can <= 0) || !!o.dustu || !!o.olu, yerde: !!o.me && ownChar().conds.includes('prone'), gizli: false }; } });
+  oyuncu.concat(dus).forEach(o => { if (a.kisi[o.id]) { kisi[o.id] = a.kisi[o.id]; bilgi[o.id] = { taraf: o.tip === 'npc' && !o.dost ? 'dusman' : 'oyuncu', erisim: o.me ? calc(ownChar(), a3Erim) : (a.er && a.er[o.id]) || 5, baygin: (o.max !== null && o.can <= 0) || !!o.dustu || !!o.olu, hiz: o.me ? calc(ownChar(), () => hizSimdi().ft) : 30, yerde: !!o.me && ownChar().conds.includes('prone'), gizli: false }; } });
   return { yer: YERLER[a.yer], gorus: '', kisi, bilgi };
 };
 // Silah satırının ulaştığı yer: { erisim } ve / ya da { menzil: [olağan, uzun] }
@@ -8523,7 +8523,7 @@ function alanYuru(hedef) {                                            // oyuncud
    ASKER_3D: false yapılırsa herkes resimli piyon olur. */
 const ASKER_3D = true;
 const A3_YER = (() => { const k = new URLSearchParams(location.search).get('savas'); return window.ALAN && window.savasSahne && ALAN.kur(k || '') ? k : ''; })();
-const A3 = { s: null, hal: '', yer: '', no: 0, an: '', gezi: null, al: null };    // al: yeri seçilen büyü · hal: '' / 'yukleniyor' / 'acik' / 'bozuk'
+const A3 = { s: null, hal: '', yer: '', no: 0, an: '', gezi: null, al: null, cizgi: null, cizgiSira: '' };    // al: yeri seçilen büyü · hal: '' / 'yukleniyor' / 'acik' / 'bozuk'
 const a3Alan = () => (store.net.role === 'dm' ? store.alan || (hazirlikta() ? store.alanHz : null) : store.net.role === 'player' ? net.alan : null);
 /* DM'in hazırlığı (5. adım, 2027-01-01): savaş başlamadan önce yeri seçer, askerleri sürükleyip dizer. Dizilen hâl store.alanHz'de durur ve oyunculara
    HİÇ gitmez (store.alan'dan ayrı olmasının nedeni bu); savaş başlayınca store.alan olur. store.savasYer: '' ise haritasız, kartlı ekran. */
@@ -8567,7 +8567,7 @@ async function a3Ac(yer) {
       etiket: $('.a3-etiket', kutu), asker3d: ASKER_3D, azalt: () => reduceMotion.matches, kalite,
       ac: ad => tavVeri('savas/' + ad, ad.toUpperCase() + (YERLER[ad] ? '_YER_GLB' : '_ASKER_GLB')).then(b => new Promise((ok, fail) => L.parse(b, '', ok, fail))),
       doku: async ad => (location.protocol !== 'file:' ? `${ART}savas/doku/${ad}.webp` : (await a3DokuDosya(), SAVAS_DOKU[ad])),
-      olay: { ses: ad => ses('v-' + ad), altigen: a3Bas, ...(store.net.role === 'dm' && { tasinir: id => !!(a3Alan() && a3Alan().kisi[id]), birak: a3Birak }), kisi: id => { if (hazirlikta()) { if (dbNpc(id)) dbPan('dusman', id); return; } if (!hedefler().some(x => x.id === id)) return; if (dbVar() && !store.hedefCok) kisiAc(id, { left: DB.x, top: DB.y, bottom: DB.y, width: 0 }); else ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
+      olay: { ses: ad => ses('v-' + ad), altigen: a3Bas, kendim: () => { if (A3.al) return; A3.cizgi = !(A3.cizgi === null ? A3.gezi : A3.cizgi); a3Ver(); }, ...(store.net.role === 'dm' && { tasinir: id => !!(a3Alan() && a3Alan().kisi[id]), birak: a3Birak }), kisi: id => { if (hazirlikta()) { if (dbNpc(id)) dbPan('dusman', id); return; } if (!hedefler().some(x => x.id === id)) return; if (dbVar() && !store.hedefCok) kisiAc(id, { left: DB.x, top: DB.y, bottom: DB.y, width: 0 }); else ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
         olcu: o => { if (olc) olc.textContent = o.kare ? `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms` : 'dinleniyor'; } } });
     A3.s = s;
     if (SES.ctx && sesAyar().efekt) savasSahne.SESLER.forEach(ad => sesYukle('v-' + ad));   // ~200 KB; ilk vuruşta gecikmesin
@@ -8584,22 +8584,31 @@ function a3Ver() {
   const a = a3Alan(), dm = store.net.role === 'dm', me = meSeat(), { oyuncu, dus } = svListe(), hs = hedefListe(), simdi = a.tur ? a.tur.id : siraSimdi();
   const liste = oyuncu.concat(dus).filter(o => a.kisi[o.id]).map(o => ({ id: o.id, k: a.kisi[o.id], ad: o.ad, model: o.cls, img: o.img, renk: a3Renk(o.tip === 'npc' ? (o.dost ? 'var(--g-dm)' : 'var(--g-dus)') : camOf(o.id)),
     dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, can: o.max === null ? null : o.can, max: o.max, yr: !!o.yr }));
-  const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus]);
+  const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus, A3.cizgi]);
   if (an === A3.an) return null;
   A3.an = an;
   const oy = liste.filter(x => !x.dusman && x.id.startsWith('s'));
   A3.s.gozler(dm || !a.gorus ? null : a.gorus === 'kendi' && a.kisi[me] ? [me] : oy.filter(x => !x.olu || x.id === me).map(x => x.id));
   if (A3.al && (!tur || tur.id !== me)) cbKapat();                     // sıra geçti: büyünün yeri seçilmez
-  // Sırası gelen: oyuncuda kendisi, DM'de düşman ya da dost. Mavi: gidebileceği yerler; kırmızı: karşı tarafın vurabildiği yerler
-  const hazir = A3.s.kisiler(liste), y = tur && (dm ? tur.id.startsWith('n') : tur.id === me) ? tur.id : '', D = y ? a3Durum() : null, bilgi = D && D.bilgi;
-  A3.gezi = D && bilgi[y] && !bilgi[y].baygin ? HAKEM.ulas(D, y, HAKEM.kalanFt(tur)) : null;
-  const karsi = A3.gezi && !tur.ayril ? Object.keys(D.kisi).filter(x => bilgi[x] && bilgi[x].taraf !== bilgi[y].taraf && !bilgi[x].baygin) : [], kir = new Set();
+  // Yürüme çizgisi: sırası gelende kendiliğinden çıkar (oyuncuda kendisi, DM'de düşman ya da dost). Oyuncu kendi karakterine basınca kapanır,
+  // sıra başkasındayken açılır: o zaman yalnızca plan yapar, yürüyemez. Kırmızı: karşı tarafın vurabildiği yerler
+  const hazir = A3.s.kisiler(liste), sirada = tur && (dm ? tur.id.startsWith('n') : tur.id === me) ? tur.id : '', kim = sirada || (!dm && a.kisi[me] ? me : '');
+  if (A3.cizgiSira !== simdi) { A3.cizgiSira = simdi; A3.cizgi = null; A3.an = JSON.stringify([liste, tur, a.gorus, null]); }
+  const ac = A3.cizgi === null || A3.cizgi === undefined ? !!sirada : A3.cizgi, D = ac && kim ? a3Durum() : null, bilgi = D && D.bilgi, ben = bilgi && bilgi[kim], olur = !!ben && !ben.baygin;
+  const hiz = olur ? (sirada ? tur.hiz : ben.hiz) : 0, kalan = sirada ? HAKEM.kalanFt(tur) : hiz, bu = olur ? HAKEM.ulas(D, kim, kalan) : null, plan = olur ? HAKEM.ulas(D, kim, 2000) : null;
+  A3.gezi = sirada ? bu : null;
+  const karsi = bu && !(sirada && tur.ayril) ? Object.keys(D.kisi).filter(x => bilgi[x] && bilgi[x].taraf !== ben.taraf && !bilgi[x].baygin) : [], kir = new Set();
   karsi.forEach(x => YERLER[a.yer].zemin.forEach(k => { const u = HX.uzak(k, D.kisi[x]); if (u && u <= Math.max(1, Math.floor(bilgi[x].erisim / 5))) kir.add(k); }));
   const adlar = Object.fromEntries(liste.map(x => [x.id, x.ad]));
-  A3.s.isaret({ gezi: A3.gezi, benim: !!A3.gezi, kirmizi: kir, yazi: k => {
-    const g = A3.gezi && A3.gezi.get(k); if (!g || !g.bedel || !g.dur) return null;
-    const yol = HX.yol(A3.gezi, k), f = HAKEM.firsat(D, y, yol, { ayril: tur.ayril }).map(x => adlar[x.id]).filter(Boolean);
-    return { ad: `${yol.length} adım, ${g.bedel * 5} ft`, alt: f.length ? `${f.slice(0, 2).join(', ')}${f.length > 2 ? ` ve ${f.length - 2} kişi` : ''} ${dm ? 'ona' : 'sana'} vurabilir` : g.bedel > yol.length ? 'zor zemin' : '', kt: f.length > 0 };
+  A3.s.isaret({ gezi: bu, plan, benim: !!sirada, kirmizi: kir, yazi: k => {
+    if (!plan || k === D.kisi[kim]) return null;
+    const g = plan.get(k), y = YERLER[a.yer]; if (!g) return y.duvarlar.includes(k) ? null : { ad: 'Oraya yol yok', alt: '', kt: true, mola: [] };
+    if (!g.dur) return null;
+    const t = HAKEM.turlar(plan, k, kalan, hiz); if (!t) return { ad: dm ? 'Yürüyemez' : 'Yürüyemezsin', alt: '', kt: true, mola: [] };
+    const yol = HX.yol(plan, k), ilk = t.tur > 1 ? yol.slice(0, yol.indexOf(t.mola[0]) + 1) : yol, f = sirada ? HAKEM.firsat(D, kim, ilk, { ayril: tur.ayril }).map(x => adlar[x.id]).filter(Boolean) : [];
+    const dash = t.tur > 1 && sirada && tur.eylem > 0 && (HAKEM.turlar(plan, k, kalan + hiz, hiz) || {}).tur === 1;
+    return { ad: t.tur > 1 ? `${t.ft} ft, ${t.tur} tur` : `${t.ft} ft`, mola: t.mola, kt: f.length > 0,
+      alt: f.length ? `${f.slice(0, 2).join(', ')}${f.length > 2 ? ` ve ${f.length - 2} kişi` : ''} ${dm ? 'ona' : 'sana'} vurabilir` : (dash ? `Dash ile bu tur ${dm ? 'yetişir' : 'yetişirsin'}` : t.tur > 1 ? `bu tur ${dm ? 'yetişmez' : 'yetişmezsin'}` : `${t.kalir} ft kalır`) + (g.bedel > yol.length ? ', yolda zor zemin var' : '') };
   } });
   return hazir;
 }
