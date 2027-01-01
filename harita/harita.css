@@ -42,6 +42,7 @@
 .hk #hk-acl{position:fixed;z-index:6;padding:.9rem 1.1rem 1rem;background:#0b120e;display:grid;gap:.5rem;width:min(23rem,calc(100vw - 1rem));box-shadow:0 14px 40px rgba(0,0,0,.6)}
 .hk :is(#hk-acl,.kart) b{font:600 1.15rem/1.25 Eczar,serif;color:#e9edf1;overflow-wrap:anywhere}
 .hk #hk-acl .sat{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem}.hk #hk-acl .sat .ib:not([aria-pressed=true]):not(:hover){background:rgba(205,214,224,.06)}
+.hk #hk-acl .ib[data-is=savas]{width:100%;background:rgba(205,214,224,.06)}.hk #hk-acl .ib[data-is=savas] small{display:block;font-size:.86rem;color:#b9b1a4}
 .hk #hk-acl .ust2{display:flex;gap:.4rem}.hk #hk-acl .ust2 .ana{flex:none}.hk button.sil,.hk .hk-kirmizi{color:#e79a8c}
 
 .hk-kartlar{position:absolute;z-index:4;left:50%;bottom:1.8rem;translate:-50% 0;display:grid;gap:.6rem;width:min(46rem,calc(100% - 3rem));max-height:60%;overflow:auto;pointer-events:none}

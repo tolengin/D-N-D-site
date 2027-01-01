@@ -2060,7 +2060,7 @@ const CLASSES = {
   Warlock:  { hd:'d8',  saves:['wis','cha'], sp:'cha', cast:'pact', armor:['light'],                            weapons:'Simple' },
   Wizard:   { hd:'d6',  saves:['int','wis'], sp:'int', cast:'full', armor:[],                                   weapons:'Simple' },
 };
-const SPECIES = ['Aasimar','Dragonborn','Dwarf','Elf','Gnome','Goliath','Halfling','Human','Orc','Tiefling','Aarakocra','Dhampir','Genasi','Tabaxi'];
+const SPECIES = ['Aasimar','Dragonborn','Dwarf','Elf','Gnome','Goliath','Halfling','Human','Orc','Tiefling','Aarakocra','Dhampir','Genasi','Owlfolk','Tabaxi'];
 const BACKGROUNDS = ['Acolyte','Artisan','Charlatan','Criminal','Entertainer','Farmer','Guard','Guide','Hermit','Merchant','Noble','Sage','Sailor','Scribe','Soldier','Wayfarer'];
 
 /* Büyü yuvası tabloları: satır = karakter seviyesi, sütun = büyü seviyesi */
@@ -2542,7 +2542,8 @@ function lvGeriAl() {
    XP: DM verir ({t:'xp'}), kağıtta seviye kutusunda çubuk; bir sonraki seviyenin XP'si dolunca "Seviye atla" açılır. */
 const XP_ESIK = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
 /* ═══ TÜR ÖZELLİKLERİ (2026-11-12, R2 madde 11; SRD 5.2.1 "Species Descriptions", kendi Türkçe sözlerimizle) ═══
-   Yalnızca SRD'deki 9 tür. Öbürleri (Aasimar, Aarakocra, Dhampir, Genasi, Tabaxi) SRD'de yok: panel "kendin yaz" der, site metin
+   SRD'deki 9 tür ve bizim iki türümüz (2027-01-01, bizim: 1): Dampir Balkan halk inancından ve SRD'nin Vampire Spawn'ından, baykuş insan SRD'nin
+   Giant Owl'undan kuruldu; kitaptaki metin kullanılmadı. Öbürleri (Aasimar, Aarakocra, Genasi, Tabaxi) SRD'de yok: panel "kendin yaz" der, site metin
    vermez (kullanıcının kararı: kul hakkı). Seçimler C.turSecim: soy (ejder / elf / gnom / dev / iblis), yet (büyü yeteneği),
    duyu (Elf Keen Senses), beceri (Human Skillful). Günlük kullanımlar hakListe'ye eklenir (anahtarları "t-"). Panel: turOzHtml. */
 const TUR_SECENEK = {
@@ -2577,7 +2578,7 @@ const TUR_SECENEK = {
 };
 const turKaranlik = ft => `${ft} ft içinde loş ışığı aydınlık, karanlığı loş ışık gibi görürsün (karanlıkta renkleri yalnızca gri tonlarında ayırt edersin).`;
 // Karanlık görüşün menzili (ft; yoksa 0): savaş alanında bu kadar uzağı karanlıkta seçer. Üstüne takılı gece gözlüğü 60 ft ekler. Darkvision büyüsü sayılmaz: site büyünün sürdüğünü bilmiyor
-const TUR_KARANLIK = { Dragonborn: 60, Dwarf: 120, Elf: 60, Gnome: 60, Orc: 120, Tiefling: 60 };
+const TUR_KARANLIK = { Dragonborn: 60, Dwarf: 120, Elf: 60, Gnome: 60, Orc: 120, Tiefling: 60, Dhampir: 60, Owlfolk: 120 };
 function karanlikGorus() { const x = turBaglam(), f = (x.k === 'Elf' && x.s.soy === 'Drow' ? 120 : TUR_KARANLIK[x.k]) || 0; return f + (C.items.some(it => it.eq && (esyaBul(it) || {}).k === 'Goggles of Night') ? 60 : 0); }
 // Soydan gelen büyüler (Elf, Tiefling): 1. seviyedeki fayda + 3. ve 5. seviyede birer büyü; yetenek seçimiyle büyü ZD'si ve saldırısı
 function turSoyBuyu(x, set) {
@@ -2639,7 +2640,21 @@ const TUR_OZ = {
     [1, 'Fiendish Legacy', 'İblis mirası', x => turSoyBuyu(x, 'iblis'), ['soy', 'yet']],
     [1, 'Otherworldly Presence', 'Öteki dünyadan', () => 'Thaumaturgy (Mucize gösterisi) cantrip\'ini bilirsin; iblis mirasınla aynı büyü yeteneğini kullanır.'],
   ] },
+  Dhampir: { bizim: 1, boy: 'Medium (1,5–2,0 m)', hiz: 30, oz: [
+    [1, 'Darkvision', 'Karanlık görüş', () => turKaranlik(60)],
+    [1, 'Half-Dead Blood', 'Yarı ölü kan', () => 'Çürüten (necrotic) hasara direncin var: bu hasarın yarısını alırsın. Yaşayan birisin: güneş seni yakmaz, iyileştirme büyüleri sana işler.'],
+    [1, 'Undead Sense', 'Hortlak sezgisi', x => `Bonus eylemle 60 ft içindeki hortlakların (undead) yerini ve kaç tane olduğunu sezersin; duvarın arkasındakini de. Kim olduklarını bilemezsin. Günde ${x.pb} kez (yetkinlik bonusun kadar), uzun dinlenmede dolar.`],
+    [1, 'Mastered Hunger', 'Dizginlenen açlık', x => `Kan içmezsin. Bonus eylemle içindeki açlığı gücüne çevirir, ${turAclik(x)} geçici can kazanırsın (seviyen + yetkinlik bonusun). Uzun dinlenmede bir kez.`],
+    [5, 'Wall Walk', 'Duvarda yürüme', () => 'Bonus eylemle 10 dakika boyunca duvarda ve tavanda, ellerin boş kalarak, kendi hızınla yürürsün. Uzun dinlenmede bir kez.'],
+  ] },
+  Owlfolk: { bizim: 1, boy: 'Medium (1,5–1,9 m)', hiz: 30, oz: [
+    [1, 'Darkvision', 'Karanlık görüş', () => turKaranlik(120)],
+    [1, 'Silent Feathers', 'Sessiz tüyler', () => 'Stealth (gizlenme) becerisinde yetkinsin. Karakterini burada kurduysan işaretlidir; türünü sonradan yazdıysan Beceriler\'den işaretle.'],
+    [1, 'Glide', 'Süzülme', () => 'Düşerken kanatlarını açarsın: düşmekten hasar almazsın ve indiğin her 5 ft için 5 ft yana süzülebilirsin. Incapacitated (etkisiz) durumdayken süzülemezsin.'],
+    [5, 'Owl Flight', 'Baykuş uçuşu', () => 'Bonus eylemle havalanırsın: 10 dakika (ya da sen inene ya da Incapacitated olana kadar) hızın kadar uçarsın. Uzun dinlenmede bir kez.'],
+  ] },
 };
+const turAclik = x => x.l + x.pb;                                      // Dampir'in geçici canı; Haklar'dan basınca kendiliğinden yazılır (hakKullan)
 const TUR_SOY_SET = { Dragonborn: 'ejder', Elf: 'elf', Tiefling: 'iblis', Gnome: 'gnom', Goliath: 'dev' };
 function turKey(c = C) {                                               // kağıttaki türün TUR_OZ adı (SRD'de yoksa '')
   const s = deger(c.species).trim().toLocaleLowerCase('tr'); if (!s) return '';
@@ -2658,6 +2673,8 @@ function turHaklar(h) {                                                // hakLis
   if (x.k === 'Gnome' && x.s.soy === 'Forest Gnome') h('t-hayvan', 'Speak with Animals', 'Hayvanlarla konuşma (yuvasız)', x.pb);
   if (x.k === 'Goliath') { h('t-dev', soy ? x.s.soy : 'Giant Ancestry', soy ? soy[0] : 'Dev soyu', x.pb); if (x.l >= 5) h('t-iri', 'Large Form', 'İri biçim', 1); }
   if (x.k === 'Orc') { h('t-adr', 'Adrenaline Rush', 'Adrenalin', x.pb, 'hepsi'); h('t-yilmaz', 'Relentless Endurance', 'Yılmaz dayanıklılık', 1); }
+  if (x.k === 'Dhampir') { h('t-sezgi', 'Undead Sense', 'Hortlak sezgisi', x.pb); h('t-aclik', 'Mastered Hunger', 'Dizginlenen açlık', 1); if (x.l >= 5) h('t-duvar', 'Wall Walk', 'Duvarda yürüme', 1); }
+  if (x.k === 'Owlfolk' && x.l >= 5) h('t-ucus', 'Owl Flight', 'Baykuş uçuşu', 1);
 }
 function turOzHtml() {
   const ad = deger(C.species).trim(), x = turBaglam(), v = TUR_OZ[x.k];
@@ -2670,7 +2687,7 @@ function turOzHtml() {
   const satir = (o, gelecek) => { const [lv, en, tr, d, sec] = o;
     return `<li class="so${gelecek ? ' gelecek' : ''}"><span class="so-sv" title="${lv}. seviye">${lv}</span><div><b>${esc(tr)}</b> <i>${esc(en)}</i>${gelecek ? `<small class="so-gel">${lv}. seviyede gelecek</small>` : ''}<p>${esc(d(x))}</p>${!gelecek && sec ? `<div class="so-sec">${sec.map(a => secHtml(TUR_SOY_SET[x.k], a)).join('')}</div>` : ''}</div></li>`; };
   const gelen = v.oz.filter(o => o[0] <= x.l), gelecek = v.oz.filter(o => o[0] > x.l);
-  return `<div class="so-bas"><h3>${esc(x.k)} traits<em>Tür özelliklerin · ${esc(OL_TUR[x.k] ? OL_TUR[x.k].tr : x.k)} · Humanoid · ${esc(v.boy)} · hız ${x.k === 'Elf' && x.s.soy === 'Wood Elf' ? 35 : v.hiz} ft</em></h3></div>
+  return `<div class="so-bas"><h3>${esc(x.k)} traits<em>Tür özelliklerin${v.bizim ? ' · Kervansaray\'a özgü' : ''} · ${esc(OL_TUR[x.k] ? OL_TUR[x.k].tr : x.k)} · Humanoid · ${esc(v.boy)} · hız ${x.k === 'Elf' && x.s.soy === 'Wood Elf' ? 35 : v.hiz} ft</em></h3></div>
     <ol class="so-liste">${gelen.map(o => satir(o, false)).join('')}</ol>
     ${gelecek.length ? `<details class="so-gelecek"><summary>Sonraki seviyelerde gelecekler (${gelecek.length})</summary><ol class="so-liste">${gelecek.map(o => satir(o, true)).join('')}</ol></details>` : ''}`;
 }
@@ -2761,6 +2778,7 @@ function hakKullan(k, btn, miktar) {
     if (etkisiz()) { notify('Şu an öfkelenemezsin', 'Etkisizken bonus eylem kullanamazsın.'); return; }
     C.ofke = true; konsBitir(C);
   }
+  if (k === 't-aclik') { const n = turAclik(turBaglam()), once = int(C.hp.temp); C.hp.temp = Math.max(once, n); hakAyarla(k, kalan - 1); notify(`${h.tr} kullanıldı`, once >= n ? `Zaten ${once} geçici canın var, geçici canlar toplanmaz.` : `${n} geçici can kazandın.`); return; }
   hakAyarla(k, kalan - 1);
   if (u && u.zar) rollExpr(u.zar, `${h.en} (${h.tr})${u.hasar ? ': ışıyan hasar' : ''}`, u.hasar ? { hasar: true, crit: !!SV.sonKrit } : { iyi: true, kendi: !!u.kendi });
   if (u && u.hasar) SV.sonKrit = false;
@@ -4568,6 +4586,7 @@ const HAK_KISA = {
   'Magical Cunning': 'Harcadığın büyü yuvalarının yarısı geri gelir.', 'Contact Patron': 'Contact Other Plane büyüsünü yuva harcamadan yaparsın.', 'Mystic Arcanum': 'Bu seviyeden seçtiğin büyüyü yuva harcamadan yaparsın.', 'Dark One’s Own Luck': 'Bir yetenek ya da kurtarma zarına 1d10 eklersin.',
   'Arcane Recovery': 'Kısa dinlenmede büyü yuvalarının bir kısmı geri gelir.', 'Signature Spells': 'İmza büyülerini yuva harcamadan yaparsın.',
   'Breath Weapon': 'Bir saldırının yerine ejder nefesi üflersin.', 'Draconic Flight': 'Bonus eylemle kısa süre uçarsın.', Stonecunning: 'Bonus eylemle taşın üstündeki titreşimleri sezersin.', 'Large Form': 'Bonus eylemle bir süre irileşirsin.', 'Adrenaline Rush': 'Bonus eylemle koşar, geçici can kazanırsın.', 'Relentless Endurance': 'Canın 0\'a inince 1 canla ayakta kalırsın.',
+  'Undead Sense': 'Bonus eylemle 60 ft içindeki hortlakları sezersin.', 'Mastered Hunger': () => `Bonus eylemle ${turAclik(turBaglam())} geçici can kazanırsın.`, 'Wall Walk': 'Bonus eylemle 10 dakika duvarda ve tavanda yürürsün.', 'Owl Flight': 'Bonus eylemle 10 dakika uçarsın.',
 };
 const karSilah = (c, it) => (it.id ? c.attacks.findIndex(a => a.iid === it.id) : -1);   // eşyanın saldırı satırı (yoksa -1)
 // Saldırı satırı olmayan silah da ele alınır (2027-01-01; elle yazılmış, satırı silinmiş ya da üçüncü balta): önce satırın neye benzeyeceği gösterilir, ele alınınca silahBagla gerçeğini kurar
@@ -5003,6 +5022,8 @@ const OL_TUR = {
   Goliath:   { tr:'Golyat', d:'Dev soyundan. İri, güçlü ve hızlı.', hiz:35, boy:'Medium' },
   Orc:       { tr:'Ork', d:'Güçlü ve dayanıklı. Canı bitince bir kez 1 canla ayakta kalır.', hiz:30, boy:'Medium' },
   Tiefling:  { tr:'Tiefling', d:'Cehennem soyundan. Şeytani bir miras ve birkaç küçük büyü.', hiz:30, boy:'Medium' },
+  Dhampir:   { tr:'Dampir', d:'Vampirle insanın çocuğu, ama yaşayan biri. Kan içmez, hortlağı uzaktan sezer, karanlıkta görür.', hiz:30, boy:'Medium' },
+  Owlfolk:   { tr:'Baykuş insan', d:'Sessiz ve keskin gözlü. Karanlıkta çok uzağı görür, kanatlarıyla süzülür, güçlenince uçar.', hiz:30, boy:'Medium', turBeceri:'stealth' },
   Aasimar:   { tr:'Aasimar', d:'SRD\'de yok: özelliklerini kağıda kendin yazarsın.', hiz:30, boy:'Medium' },
 };
 const OL_GECMIS = {   // SRD'deki 4 geçmiş: ab (+2 / +1 verilebilen üç yetenek), beceri (iki), alet, huner (başlangıç hüneri).
@@ -9429,6 +9450,8 @@ function hrCiz() {                                                        // mas
   if (hrDM() && hrS().masada && !HR.hav.size && !HR.is && !HR.bek && HR.yok !== hrS().masada) hrDurt(300);   // açılışta masadaki harita depodan gelir
   tavHarita(); if (HR.acik) HEKRAN.ciz(1);
 }
+// Haritadan "Burada savaş" (2027-01-01, yalnızca DM): yerin türüne uyan 3D alan Savaş panelinde seçili gelir; DM oradan değiştirebilir
+const hrSavasYeri = (t, o) => (t === 'yol' ? 'orman' : { magara: 'magara', harabe: 'zindan', kale: 'zindan' }[t === 'yapi' ? o.k : o.tur] || 'sokak');
 const HRA = {                                                             // HEKRAN'ın sorduğu her şey
   get dm() { return hrDM(); }, de: t => notify(t), kapat: () => hrAc(false), degisti: hrDegisti, kokM: hrKokM, yukle: hrYukle, kucuk: hrKucuk, sil: hrSil, masadaMi: id => hrS().masada === id, masayaAc: hrMasayaAc,
   baktin: id => { HR.goster = id; if (hrDM()) { const k = hrKokM(HR.m.get(id)); if (k) { hrS().son = k.id; save(); } } else if (HR.kare.has(id)) hrMasaResmi(); tavHarita(); },
@@ -9458,6 +9481,8 @@ const HRA = {                                                             // HEK
     if (m.tur !== 'sehir' || !send(net.conn, { t: 'piyon', h: id, x: x / HRW, y: y / HRH })) return; (net.harita.p[id] = net.harita.p[id] || {})[hrBenim()] = [x / HRW, y / HRH]; hrCiz();   // hemen görünsün; DM herkese yayar
   },
   istekler: () => HR.istek, istekDegis: (id, o) => { const r = HR.istek.find(q => q.id === id); if (!r) return; if ('ac' in o) r.ac = o.ac; if (o.fark) r.gun = clamp(r.gun + o.fark, 1, HYOL.GUN_EN); }, karar: hrKarar, yolKomut: hrYolKomut, simdi: () => { const s = saatY(); return s ? s.gun * 1440 + s.dk : 0; },
+  savasYeri: (t, o) => { if (!hrDM() || store.net.role !== 'dm' || siraAktif()) return null; const k = hrSavasYeri(t, o), y = savasYerler().some(x => x.k === k) && YERLER[k]; return { k: y ? k : '', ad: y ? y.ad : '' }; },
+  savas: (t, o) => { const y = HRA.savasYeri(t, o); if (!y) return; hrAc(false); if (y.k) { store.savasYer = y.k; save(); } dbPan('savas'); svRender(); },
   dmRota: (o, kim) => { const m = hrMasa(), r = m && hrRota(m, hrPid(kim[0]), o, o.ad ? o : null); return r && { ...r, yer: o.id || '' }; }, yolaCik: r => hrYolaCik(r, r.kim.map(hrPid)),
   yon: (id, q, yer) => { const m = hrMasa(), y = m && hrB(m.id).yol.find(o => o.id === id), r = y && hrRota(m, y.kim[0], q, yer && yer.ad ? yer : null); if (!r) return HEKRAN.de('Zaten oradalar.'); hrYolaCik({ ...r, yer: yer ? yer.id : '', ac: y.ac }, y.kim.slice()); if (r.deniz) HEKRAN.de('Arada deniz var, gemi gerekir.'); },
   istegim: () => (net.harita && net.harita.ist ? { ...HR.ben, ...net.harita.ist } : null), sor: (q, yer) => { if (net.harita.yol.some(y => y.kim.includes(hrBenim()))) return HEKRAN.de('Zaten yoldasın. Yönü değiştirmek için DM’e söyle.'); if (HRA.istegim()) return HEKRAN.de('Önceki isteğin cevap bekliyor.'); const o = yer || q; HR.sordu = send(net.conn, { t: 'hr-tah', x: o.x, y: o.y }); if (!HR.sordu) HEKRAN.de('Masaya bağlı değilsin.'); },
