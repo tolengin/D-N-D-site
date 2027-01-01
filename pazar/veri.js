@@ -41,7 +41,7 @@ const AD_RES = {
   'Clothes, Fine': 'giysi', "Clothes, Traveler's": 'pelerin', Costume: 'giysi', 'Spell Scroll (Cantrip)': 'parsomen', 'Spell Scroll (Level 1)': 'tomar', 'Druidic Focus (yew wand)': 'degnek', 'Arcane Focus (staff)': 'asa_kristal',
   'Ring of Protection': 'yuzuk', 'Headband of Intellect': 'tac', 'Goggles of Night': 'gozluk', 'Eyes of the Eagle': 'gozluk', 'Broom of Flying': 'supurge', 'Lantern of Revealing': 'fener', 'Boots of Elvenkind': 'cizme', 'Boots of Speed': 'cizme',
   'Gauntlets of Ogre Power': 'eldiven', 'Bracers of Defense': 'eldiven', 'Bracers of Archery': 'eldiven', 'Weapon, +1': 'kilic', 'Shield, +1': 'kalkan_uzun', 'Shield, +2': 'kalkan_uzun', 'Shield, +3': 'kalkan_uzun', 'Sentinel Shield': 'kalkan_uzun', 'Arrow-Catching Shield': 'kalkan_uzun', 'Flame Tongue': 'buyukkilic',
-  'Pearl of Power': 'kure', 'Book: Chronicle of the Old Kingdoms': 'kitap_kirmizi', 'Book: Foundations of the Arcane': 'kitap_mavi', 'Book: Beasts and Herbs of the Wild': 'kitap', 'Book: Gods and Temples': 'kitap_kirmizi', Lute: 'lavta',
+  'Pearl of Power': 'kure', 'Book: Chronicle of the Old Kingdoms': 'kitap_kirmizi', 'Book: Foundations of the Arcane': 'kitap_mavi', 'Book: Beasts and Herbs of the Wild': 'kitap', 'Book: Gods and Temples': 'kitap_kirmizi', Lute: 'lavta', 'Cheese (wedge)': 'peynir',
 };
 const IC_RES = {
   sopa: 'buyuksopa', hancer: 'hancer', buyuksopa: 'buyuksopa', elbalta: 'balta', cirit: 'cirit', cekic: 'cekic', topuz: 'topuz', asa: 'sopa', orak: 'orak', mizrak: 'mizrak', dart: 'dart', arbalet: 'arbalet', kisayay: 'yay', sapan: 'sapan',
@@ -51,15 +51,15 @@ const IC_RES = {
   iksir: 'iksir_mavi', sivi: 'iksir_gumus', sirtcanta: 'canta', bilye: 'bilye', tulum: 'yatak', can: 'can', makara: 'kanca', kitap: 'kitap', sise: 'sise', kova: 'kova', diken: 'diken', mum: 'mum', sadak: 'okluk', tup: 'tup', zincir: 'zincir', sandik: 'sandik', kanca: 'kanca',
   giysi: 'giysi', kese: 'bilye', levye: 'levye', sifaci: 'sifaci', murekkep: 'murekkep', testi: 'yag', merdiven: 'merdiven', kandil: 'fener', fener: 'fener', kilit: 'kilit', buyutec: 'buyutec', kelepce: 'kelepce', harita: 'harita', ayna: 'ayna', parsomen: 'kagit', tencere: 'tencere',
   kumanya: 'azik', cuppe: 'pelerin', halat: 'ip', kurek: 'kurek', tomar: 'tomar', buyukitabi: 'buyukitabi', durbun: 'durbun', cadir: 'cadir', cakmak: 'cakmak', mesale: 'mesale', sutulumu: 'matara', ok: 'okluk', mermi: 'bilye',
-  kristal: 'kristal', kure: 'kure', degnek: 'degnek', asaodak: 'asa_dal', okseotu: 'otlar', kutsal: 'kolye', paket: 'canta', alet: 'alet', maymuncuk: 'maymuncuk', calgi: 'lavta', ekmek: 'ekmek', yemek: 'ekmek', eyer: 'eyer',
+  kristal: 'kristal', kure: 'kure', degnek: 'degnek', asaodak: 'asa_dal', okseotu: 'otlar', kutsal: 'kolye', paket: 'canta', alet: 'alet', maymuncuk: 'maymuncuk', calgi: 'lavta', ekmek: 'ekmek', yemek: 'yemek', fici: 'fici', sepet: 'sepet', kupa: 'kupa', kapan: 'kapan', ag: 'ag', sirik: 'sirik', koc: 'koc', duduk: 'duduk', kazik: 'kazik', igne: 'igne', zar: 'zar', ufluc: 'ufluc', tufek: 'tufek', tabanca: 'tabanca', eyer: 'eyer',
   ksaglik: 'kitap_kirmizi', kguc: 'kitap_kirmizi', kceviklik: 'kitap_mavi', kzeka: 'buyukitabi', kanlayis: 'buyukitabi', konder: 'buyukitabi', ktarih: 'kitap_kirmizi', kbuyu: 'kitap_mavi', kdoga: 'kitap', kdin: 'kitap_kirmizi',
 };
 const resim = e => (e && (AD_RES[e.k] || (/^Ring of /.test(e.k) ? 'yuzuk' : '') || IC_RES[e.ic])) || '';
 /* Raftaki boyu (sahnenin yüzdesi): kılıç şişeden uzun dursun. Yazılmayan 7 */
 const BOY = {};
-[[9.5, 'kilic yay uzunyay mizrak teber glaive ucdisli cirit buyukkilic buyukbalta gurz sopa asa_kristal asa_dal supurge mec kurek levye'], [9, 'balta topuz savascekic civilitopuz doven kazma kisakilic pala buyuksopa deri_zirh zincir_zirh kapitone percinli post zincirgomlek pullu gogusluk yarimplaka halkali lamali plaka pelerin'],
-  [8, 'arbalet agirarbalet kalkan_yuvarlak kalkan_uzun cadir merdiven canta lavta tac tomar ekmek diken'], [6.6, 'hancer elarbalet cekic orak dart kamci fener sandik kova tencere alet eyer kolye cizme'], [5.9, 'iksir iksir_mavi iksir_yesil iksir_mor iksir_altin iksir_gumus asit ates kutsalsu yag sise panzehir sifaci otlar havan kitap kitap_mavi kitap_kirmizi buyukitabi tomar parsomen harita murekkep kagit kristal kure degnek tac eldiven gozluk buyutec durbun ayna giysi'],
-  [4.9, 'yuzuk kilit bilye diken mum cakmak can sapan']].forEach(([b, l]) => l.split(' ').forEach(a => { BOY[a] = b; }));
+[[9.5, 'kilic yay uzunyay mizrak teber glaive ucdisli cirit buyukkilic buyukbalta gurz sopa asa_kristal asa_dal supurge mec kurek levye sirik tufek ufluc'], [9, 'balta topuz savascekic civilitopuz doven kazma kisakilic pala buyuksopa deri_zirh zincir_zirh kapitone percinli post zincirgomlek pullu gogusluk yarimplaka halkali lamali plaka pelerin'],
+  [8, 'arbalet agirarbalet kalkan_yuvarlak kalkan_uzun cadir merdiven canta lavta tac tomar ekmek diken fici sepet ag kapan koc yemek tabanca'], [6.6, 'hancer elarbalet cekic orak dart kamci fener sandik kova tencere alet eyer kolye cizme kupa kazik peynir'], [5.9, 'iksir iksir_mavi iksir_yesil iksir_mor iksir_altin iksir_gumus asit ates kutsalsu yag sise panzehir sifaci otlar havan kitap kitap_mavi kitap_kirmizi buyukitabi tomar parsomen harita murekkep kagit kristal kure degnek tac eldiven gozluk buyutec durbun ayna giysi'],
+  [4.9, 'yuzuk kilit bilye diken mum cakmak can sapan duduk igne zar']].forEach(([b, l]) => l.split(' ').forEach(a => { BOY[a] = b; }));
 const boy = r => BOY[r] || 7;
 
 /* ───────── Satıcının mal için sözü: önce malın kendisi, sonra türü ───────── */

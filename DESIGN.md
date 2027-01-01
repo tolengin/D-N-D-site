@@ -481,6 +481,9 @@ Eski tek sayfalık kağıtla birlikte kalktı. Bütün kağıtlar (oyuncunun ve 
 **Ayraçlar (2027-01-01):** deri ayraç sayfaların arasından çıkar, kapağın arkasından değil. Yüksekliği hiç değişmez; geçilen bölümünki sola geçer ve yaprakla birlikte döner. Açık bölümünki en büyük ve kırmızı, derindekiler küçük ve koyu.
 - **The Never Hide Data Rule** sürüyor: ekran dolu bir alanı asla saklamaz.
 
+### Eşya Rafı (2027-01-01)
+Karakterim → Çanta'daki "Eşya ekle" karakterin yerini raflarla kaplar (`karakter/raf.js`, `.ke-raf`); çanta sağda kalır. Zemin düz koyu yeşil, kart yok: her eşya 3D resmiyle ince gümüş bir raf çizgisinin üstünde durur, üstüne gelince çizgi mum rengine döner. Altı sütun, üstte tür süzgeçleri, altta eşyanın ne işe yaradığı. Sağ üstteki sayı çantada kaç tane olduğudur. Eklenen satır bir kez mum rengiyle parlar ve "Geri al" görünür. Eşya kendiliğinden giyilmez.
+
 ### Karakter Oluşturma (2026-10-20)
 Kendi ekranı (`#olusturKat`), masanın üstünde açılan tek cam (en çok 1040px): üstte Eczar 30px başlık ve sağda adım düğmeleri (numara kutusu + ad; şu anki adım senin renginde, geçilenlere basınca geri dönülür; telefonda yalnız numara), ortada bir soru (Eczar 24px), tek satır açıklama ve seçenekler, altta Vazgeç | Geri · Devam (ana iş).
 - **Seçenek döşemesi:** kuyu zemini, ince çizgi, gölgesiz; İngilizce ad Eczar 22px + Türkçe karşılık, tek satır açıklama, altta soluk kısa bilgi. Seçili: senin renginde kenar + %14 zemin + içte 1px çizgi (dolgu değil). Hazır karakterlerde üstte 4:3 portre.

@@ -1,7 +1,7 @@
 // Karakter ekranının saf kısmı: hangi silah hangi modelle ve hangi duruşla görünür; her duruş gerçek modelle kurulur mu.   node araclar/test/karakter_test.js
 'use strict';
 const fs = require('fs'), path = require('path'), KOK = path.join(__dirname, '../..');
-for (const d of ['savas/altigen', 'savas/hakem', 'savas/hareket', 'savas/iskelet', 'karakter/ekran']) require(path.join(KOK, d + '.js'));
+for (const d of ['savas/altigen', 'savas/hakem', 'savas/hareket', 'savas/iskelet', 'karakter/raf', 'karakter/ekran']) require(path.join(KOK, d + '.js'));
 const { tutus, SIL } = globalThis.KARAKTER; let gecti = 0, kaldi = 0;
 const ok = (ad, v, ek) => { if (v) gecti++; else { kaldi++; console.log('KALDI ', ad, ek === undefined ? '' : JSON.stringify(ek)); } }, es = (ad, a, b) => ok(ad, JSON.stringify(a) === JSON.stringify(b), a);
 es('kılıç ve kalkan', tutus('fighter', { sag: 'Longsword', kalkan: true }), { durus: 'tekel', sag: 'kilic', sol: 'kalkan_yuvarlak' });
@@ -22,4 +22,10 @@ const i0 = html.indexOf('const SILAH_DEGER = {'), kat = [...html.slice(i0, html.
 ok('katalog okundu', kat.length === 38, kat.length); es('modeli olmayanlar', kat.filter(k => !SIL[k]), ['Sling', 'Whip', 'Blowgun', 'Musket', 'Pistol']); ok('yanlış ad yok', Object.keys(SIL).every(k => kat.includes(k)), Object.keys(SIL).filter(k => !kat.includes(k)));
 for (const s of ['fighter', 'paladin', 'wizard', 'druid', 'monk']) for (const k of [...kat, '']) for (const o of [{}, { iki: true }, { kalkan: true }, { sol: 'Dagger' }]) {
   const t = tutus(s, { sag: k, ...o }); if (!(ISKELET.DUR[t.durus] && [t.sag, t.sol].every(m => !m || glb.includes(m)))) ok(`${s} ${k}`, false, t); else gecti++; }
+// Eşya rafı: türler, günlük adlarla arama, sözcük listesindeki adlar gerçekten katalogda mı
+const R = globalThis.RAF, ara = (l, a) => R.bul(l.map(([k, t]) => ({ k, t, s: R.metin(k, t) })), a).map(e => e.k), ORN = [['Bedroll', 'Uyku tulumu'], ['Tinderbox', 'Çakmak takımı'], ["Healer's Kit", 'Şifacı çantası'], ['Backpack', 'Sırt çantası'], ['Rope', 'Halat']];
+es('yatak uyku tulumunu bulur', ara(ORN, 'yatak'), ['Bedroll']); es('Türkçe harfsiz arama', ara(ORN, 'cakmak'), ['Tinderbox']); es('büyük harf ve kesme', ara(ORN, 'HEALERS'), ["Healer's Kit"]); es('iki söz birlikte', ara(ORN, 'sirt canta'), ['Backpack']); es('boş arama hepsini verir', ara(ORN, '  ').length, 5);
+es('raftaki türler', [{ k: 'Dagger', kat: 'silah' }, { k: 'Arrows', kat: 'cephane' }, { k: 'Acid', kat: 'macera', ic: 'iksir' }, { k: 'Rations', kat: 'macera', ic: 'kumanya' }, { k: 'Book', kat: 'macera', ic: 'kitap' }, { k: 'Rope', kat: 'macera', ic: 'halat' }, { k: 'Potion of Climbing', kat: 'buyu', alt: 'bIksir' }, { k: 'Ring of Protection', kat: 'buyu', alt: 'bYuzuk' }].map(R.tur), ['silah', 'silah', 'iksir', 'yiyecek', 'kitap', 'yol', 'iksir', 'buyu']);
+es('at ve oda rafta yok', [{ k: 'Inn Stay, Poor (night)', kat: 'yiyecek' }, { k: 'Camel', kat: 'binek' }, { k: 'Bread (loaf)', kat: 'yiyecek' }].map(R.rafta), [false, false, true]);
+es('günlük adların eşyaları katalogda', Object.keys(R.HALK).filter(k => !html.includes(`'${k}'`) && !html.includes(`"${k}"`)), []);
 console.log(`${gecti} geçti, ${kaldi} kaldı`); process.exit(kaldi ? 1 : 0);

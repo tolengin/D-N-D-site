@@ -1983,7 +1983,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
-<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ara.js"></script><script src="karakter/cubuk.js"></script><script src="karakter/dm-ara.js"></script><script src="karakter/dm-cubuk.js"></script><script src="karakter/ekran.js"></script><script src="karakter/bildiri.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
+<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ara.js"></script><script src="karakter/raf.js"></script><script src="karakter/cubuk.js"></script><script src="karakter/dm-ara.js"></script><script src="karakter/dm-cubuk.js"></script><script src="karakter/ekran.js"></script><script src="karakter/bildiri.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -4718,16 +4718,17 @@ function karVeri() {
     else if (el.iki) yer.sol = { bos: `${c.attacks[el.sag].name}, iki elle` };
     const canta = c.items.map((it, i) => {
       if (!String(it.name || '').trim()) return null;
-      const e = esyaBul(it), z = zirhCoz(it), sl = silahMi(e), a = sl ? karSatir(c, it, e) : null, y = karYuva(e);
+      const e = esyaBul(it), z = zirhCoz(it), sl = silahMi(e), a = sl ? karSatir(c, it, e) : null, y = karYuva(e), R = window.RAF;
       if (it.eq && z && !z.kalkan && !yer.gogus) yer.gogus = { i, ad: it.name, ic: karIkon(it, e), b: z.e ? String(z.e.zirh.ac + z.arti) : '', a: 'AC' };
       if (it.eq && y && !yer[y]) yer[y] = { i, ad: it.name, ic: karIkon(it, e) };
-      return { i, yer: a ? ['sag', 'sol'] : z ? [z.kalkan ? 'sol' : 'gogus'] : y ? [y] : [], iki: !!a && !elSecenek(a).includes('sol'), kol: !!(z && z.kalkan), ad: it.name, tr: e ? e.tr : '', ic: karIkon(it, e), n: int(it.qty), tur: sl ? 'silah' : z ? 'zirh' : 'diger', deg: a ? karZar(a) : z && z.e ? `AC ${z.e.zirh.ac + z.arti}` : z && z.kalkan ? `AC +${2 + z.arti}` : '',
+      return { i, yer: a ? ['sag', 'sol'] : z ? [z.kalkan ? 'sol' : 'gogus'] : y ? [y] : [], iki: !!a && !elSecenek(a).includes('sol'), kol: !!(z && z.kalkan), ad: it.name, tr: e ? e.tr : '', ic: karIkon(it, e), k: e ? e.k : '', r: PVERI.resim(e), s: R.metin(it.name, e ? `${e.k} ${e.tr} ${R.HALK[e.k] || ''}` : ''), n: int(it.qty), tur: sl ? 'silah' : z ? 'zirh' : e ? R.tur(e) : 'ozel', deg: a ? karZar(a) : z && z.e ? `AC ${z.e.zirh.ac + z.arti}` : z && z.kalkan ? `AC +${2 + z.arti}` : '',
         ust: a ? (a.el ? EL_AD[a.el] : '') : it.eq && (z || y) ? 'Üstünde' : '' };
     }).filter(Boolean);
     const kagit = karAcik() && KARAKTER.sekme() === 'kagit' ? karKagit(c) : null;
     if (!yer.gogus && c.acOto) yer.gogus = { bos: zirhsizYaz(c), b: String(acHesap(c) - (c.shield ? 2 + zirhDurum(c).kArti : 0) - korumaEk(c).ac), a: 'AC' };   // zırhsız: AC yine de bir yerden gelir
     const kg = c.items.reduce((t, it) => t + Math.max(0, num(it.qty)) * Math.max(0, num(it.wt)), 0), cap = int(c.abilities.str) * 15 * (c.size === 'Large' ? 2 : 1) * (turKey() === 'Goliath' ? 2 : 1);
     return {
+      geri: !!karGeri && karGeri.c === o && karGeri.son === karIz(o),
       kagit, hazir: !sv && xpDurum(o).hazir, lv: sv ? calc(o, () => lvVeri(o, c)) : null, fark: sv ? { max: int(c.hp.max) !== int(o.hp.max) ? int(o.hp.max) : '', ac: int(c.ac) !== int(o.ac) ? int(o.ac) : '', sag: el.sag >= 0 && calc(o, () => karVur(el.sag).b) !== karVur(el.sag).b, sol: el.sol >= 0 && calc(o, () => karVur(el.sol).b) !== karVur(el.sol).b } : {},
       ad: c.name.trim() || 'İsimsiz karakter', alt: `${int(c.level)}. seviye ${[deger(c.species), deger(c.cls)].filter(Boolean).join(' ')}`.trim(), sinif: !!cl,
       can: Math.max(0, int(c.hp.cur)), max: Math.max(0, int(c.hp.max)), gecici: int(c.hp.temp), ac: int(c.ac), acNot: acNotu() || 'Sana vurmak için tutturulması gereken sayı.',
@@ -4739,6 +4740,28 @@ function karVeri() {
       son: tv.recent.slice(0, 3).reverse().map(r => ({ kim: r.mine ? 'Sen' : zarAd(r), ne: r.label, top: r.total })),
     };
   });
+}
+/* Raftan ya da aramadan ekleme (karakter/raf.js): eşya çantaya girer, üstüne kendiliğinden giyilmez; onu karakter ekranında sen takarsın.
+   Son ekleme, çanta o zamandan beri değişmediyse geri alınabilir (karGeri). */
+let karGeri = null;
+const karIz = c => JSON.stringify([c.items, c.attacks]);
+const karRafL = () => Object.values(ESYA).filter(RAF.rafta).map(e => ({ k: e.k, t: e.tr, g: RAF.tur(e), r: PVERI.resim(e), ic: 'e-' + e.ic, d: esyaOzet(e) || '', lb: e.lb ? lbYaz(e.lb) : '', grup: ESYA_ALT[e.alt] || '', s: RAF.metin(e.k, e.tr) }));
+function esyaYaz(c, ad, lb = 0) {                                     // adı elle yazılan eşya: katalogdaysa o, değilse kendi eşyası
+  const e = esyaBul({ name: ad }); if (e) { esyaKoy(c, e.k); return e; }
+  const eski = c.items.find(x => !x.k && String(x.name || '').trim().toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'));
+  if (eski) eski.qty = int(eski.qty) + 1; else c.items.push(Object.assign(NEW_ROW.items(), { qty: 1, name: ad, wt: clamp(Math.round(num(lb) * 100) / 100, 0, 1000) }));
+  return null;
+}
+function karEkle(yap, ad) {
+  const c = ownChar(), once = karIz(c), eski = new Map(c.items.map(x => [x, x.qty])), z = { ac: c.ac, shield: c.shield, armorType: c.armorType, acOto: c.acOto };
+  yap(c); const yeni = c.items.filter(x => !eski.has(x)); yeni.forEach(x => { if (zirhCoz(x)) x.eq = false; }); Object.assign(c, z);
+  const it = yeni[yeni.length - 1] || c.items.find(x => eski.get(x) !== x.qty); if (!it) return null;
+  karGeri = { c, once, son: karIz(c) }; ses('kupa'); ownYenile(c);
+  return { i: c.items.indexOf(it), ad: ad || it.name };
+}
+function karGeriAl() {
+  const g = karGeri, c = ownChar(); karGeri = null; if (!g || g.c !== c || g.son !== karIz(c)) return;
+  [c.items, c.attacks] = JSON.parse(g.once); ownYenile(c);
 }
 // Aynı silahtan ikincisi: "İki elinde birer" onu öbür ele verir. İkisi de zaten eldeyse -1
 function karIkiz(c, n) { const a = c.attacks[n]; if (!a) return -1; const j = a.k ? c.attacks.findIndex((x, i) => i !== n && x.k === a.k && x.iid && silahOzSet(atkSilah(x)).has('hafif')) : -1; return j >= 0 && a.el && c.attacks[j].el ? -1 : j; }
@@ -4779,10 +4802,13 @@ function karAc(sek) {                                                 // aynı s
   if (tv.busy) { tvFlush(); if (mode === 'table') drawThrow(tv.recent[0], false); }   // havadaki zar arkada kalmasın
   esyaBagla(ownChar()); ses('kagit-ac'); document.body.classList.add('karakter-acik'); if (A3.s) A3.s.calis(false);
   if (kalkanda(ownChar()) && solDolu(ownChar())) notify('Kalkanın kolunda ama sol elin de dolu', 'İkisi birden olmaz. Çanta\'dan birini bırak.');   // eski kayıtlarda olabilir
-  KARAKTER.ac($('#karakterKat'), { veri: karVeri, detay: karDetay, defter: defterAyar, uc: karUc, kalite, azalt: () => reduceMotion.matches, oku: yol => getPath(ownChar(), yol), secKapa: () => { const a = !$('#secPop').hidden; if (a) secKapa(); return a; },
+  KARAKTER.ac($('#karakterKat'), { veri: karVeri, detay: karDetay, raf: karRafL, defter: defterAyar, uc: karUc, kalite, azalt: () => reduceMotion.matches, oku: yol => getPath(ownChar(), yol), secKapa: () => { const a = !$('#secPop').hidden; if (a) secKapa(); return a; },
     dar: () => matchMedia('(max-width:1199px),(max-aspect-ratio:1/1),(max-height:520px)').matches,
     is: (ne, i, x) => {
       if (ne === 'cevir') { ses('kagit-ac'); return; }
+      if (ne === 'al') { const e = ESYA[i], s = e && karEkle(c => esyaKoy(c, i), e.k); if (s && e.kat === 'paket') s.ek = `içinden ${PAKET[i].length} çeşit eşya çıktı`; return s; }
+      if (ne === 'kendi') { const ad = short(String(i || '').trim(), 60); return ad ? karEkle(c => esyaYaz(c, ad, x)) : null; }
+      if (ne === 'geri') { karGeriAl(); return; }
       if (ne === 'olustur') { olGir(); return; }
       if (ne === 'lv') { if (LV_IS[i] && (i === 'ac' || lvAcikMi(C))) { LV_IS[i](...x); karCiz(); } return; }
       const yaz = (yol, v) => { setPath(C, yol, v); setInput(yol); changed(); };
@@ -5694,10 +5720,10 @@ const katBaslik = {
   kagit: ['Katalogdan ekle', 'Seçtiğin eşya çantana girer, parası düşülmez. Silah saldırılarına, zırh AC\'ine kendiliğinden işlenir.'],
 };
 function katListe() {                                                  // görünen eşyalar (sekme + arama); pazar kendi listesini verir
-  const ara = KAT.ara.trim().toLocaleLowerCase('tr');
+  const ara = KAT.ara.trim();
   if (!ara && KAT.ozelSek && KAT.sek === KAT.ozelSek.k) return KAT.ozelSek.liste();
   const hepsi = KAT.liste ? KAT.liste() : Object.values(ESYA);
-  return hepsi.filter(e => ara ? (e.k + ' ' + e.tr).toLocaleLowerCase('tr').includes(ara) : e.kat === KAT.sek);
+  return hepsi.filter(e => ara ? RAF.uyar(RAF.metin(e.k, e.tr), ara) : e.kat === KAT.sek);
 }
 function katSatir(e) {
   const sag = KAT.sag ? KAT.sag(e) : `<button class="btn sm" data-act="kat-ekle" data-k="${esc(e.k)}"><svg class="ic"><use href="#i-plus"/></svg>Ekle</button>`;
@@ -5850,12 +5876,7 @@ document.addEventListener('change', e => {                             // kağı
 function meEsyaEkle() {
   const inp = $('#meEsyaIn'), ad = short(String(inp.value || '').trim(), 60), own = ownChar();
   if (!ad) { inp.focus(); return; }
-  const e = esyaBul({ name: ad });
-  if (e) esyaKoy(own, e.k);
-  else {
-    const eski = own.items.find(x => !x.k && String(x.name || '').trim().toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'));
-    if (eski) eski.qty = int(eski.qty) + 1; else own.items.push(Object.assign(NEW_ROW.items(), { qty: 1, name: ad }));
-  }
+  const e = esyaYaz(own, ad);
   inp.value = ''; ownYenile(own); ses('kupa');
   notify(`${e ? e.k : ad} çantanda`, e ? `${e.tr}${e.silah ? ' · saldırılarına da eklendi' : ''}` : 'Ağırlığını ve açıklamasını kağıttan yazabilirsin.');
   setTimeout(() => { const f = $('#meEsyaIn'); if (f) f.focus(); }, 0);

@@ -394,8 +394,120 @@ def silah(ad):
     o.matrix_world = T(0, 0, .16) @ D(18, 'Y') @ Matrix.Scale(k, 4) @ T(-ort.x, 0, -z0) @ M
     ayaklik(L, 18, uzak, tut, bos, en)
 
+# ---------- rafın eksik eşyaları (2027-01-01) ----------
+def demirler(): return renk('#8b949c', .35, .45), renk('#5f686f', .35, .5), renk('#b9c2c9', .35, .4)
+def fici():
+    c = R(); d1, d2, d3 = demirler(); m = [c['tahta'], c['tahta2'], c['tahta3']]
+    torna([(.78, 0), (.9, .35), (.98, .8), (1.0, 1.15), (.98, 1.5), (.9, 1.95), (.78, 2.3)], m, 14, boya=lambda i, j: (0, 2, 0, 1)[j % 4] if i >= 0 else 1); halka(0, 0, 2.3, .74, .06, c['tahta2'], 14)
+    for z, r in ((.2, .87), (.62, .97), (1.68, .97), (2.1, .87)): torna([(r + .005, z - .07), (r + .035, z - .05), (r + .035, z + .05), (r + .005, z + .07)], [d1, d2], 14, boya=lambda i, j: int(i == 2))
+    grup(lambda: (torna([(.1, 0), (.1, .2), (.14, .22), (.14, .3), (0, .3)], c['mantar'], 8)), T(0, -.96, 1.15) @ D(90, 'X'))
+def sepet():
+    c = R(); s1, s2, s3 = renk('#c99a55'), renk('#a87a3c'), renk('#e0b872'); n = 20
+    torna([(.72, 0), (.8, .12), (.88, .3), (.94, .48), (1.0, .66), (1.06, .84), (1.1, 1.0)], [s1, s2], n, basik=.78, boya=lambda i, j: (i + j) % 2, )
+    for z, r in ((.03, .76), (.98, 1.1)): boru([(r * cos(a), r * .78 * sin(a), z + .03 * sin(a * 10)) for a in (2 * pi * i / 40 for i in range(40))], .085, [s3, s1], 6, .5, True, lambda i, j: j % 2)
+    for k in (-.05, .05): boru([(1.06 * cos(a), k + .05 * sin(a * 7), .95 + 1.15 * sin(a)) for a in (pi * i / 18 for i in range(19))], .055, [s3, s2], 6, boya=lambda i, j: i % 2 if i >= 0 else 0)
+    for x, y, r, h in ((-.45, -.2, .32, '#c8402f'), (.2, -.32, .34, '#d9912f'), (.5, .15, .3, '#b8332a'), (-.1, .25, .33, '#7fa03c')): top(x, y, 1.05, r, renk(h), 2); silindir((x, y, 1.05 + r * .9), (x + .05, y, 1.05 + r * 1.25), .03, c['tahta2'], 5)
+def kupa():
+    c = R(); d1, d2, d3 = demirler(); m = [c['tahta'], c['tahta3'], c['tahta2']]
+    torna([(.72, 0), (.76, .1), (.7, .9), (.66, 1.7), (.58, 1.7), (.56, 1.56), (0, 1.56)], m, 12, boya=lambda i, j: j % 3 if i >= 0 else 2)
+    for z, r in ((.28, .75), (1.38, .685)): torna([(r, z - .08), (r + .04, z - .06), (r + .04, z + .06), (r, z + .08)], [d1, d2], 12, boya=lambda i, j: int(i == 2))
+    boru([(.66, 0, 1.38), (1.05, 0, 1.42), (1.24, 0, 1.1), (1.2, 0, .65), (.98, 0, .36), (.7, 0, .36)], .1, [c['tahta2'], c['tahta']], 6, boya=lambda i, j: j % 2)
+    random.seed(3); k1, k2 = renk('#fff6e0'), renk('#f1e2bd')
+    for i in range(13): a = i * 2.4; r = .1 + .42 * (i / 13) ** .6; top(r * cos(a), r * sin(a), 1.68 + .1 * random.random(), .24 - .07 * i / 13, k1 if i % 2 else k2)
+def kapan():
+    c = R(); d1, d2, d3 = demirler()
+    halka(0, 0, .1, 1.1, .08, d1, 24, 6)
+    def cene(s):
+        boru([(1.1 * cos(a), 0, 1.1 * sin(a)) for a in (pi * i / 14 for i in range(15))], .085, [d1, d3], 6, boya=lambda i, j: int(j > 2))
+        for i in range(1, 12):
+            a = pi * (i + .0) / 12; grup(lambda: torna([(.11, 0), (.07, .17), (0, .36)], d3, 4), T(1.04 * cos(a), 0, 1.04 * sin(a)) @ D(-90 - math.degrees(a) + 180, 'Y') @ D(180, 'X'))
+    grup(lambda: cene(1), T(0, .05, .12) @ D(-38, 'X')); grup(lambda: cene(-1), T(0, -.05, .12) @ D(52, 'X'))
+    torna([(.34, .1), (.36, .16), (.3, .2), (0, .2)], d2, 10); kutu(0, 0, .08, 2.3, .2, .1, d2); kutu(0, 0, .08, .2, 2.1, .1, d2)
+    for s in (-1, 1): kutu(s * 1.2, 0, .18, .34, .42, .28, d2); silindir((s * 1.2, -.28, .24), (s * 1.2, .28, .24), .07, d3, 7)
+    for i in range(5): halka(1.5 + i * .17, -.12 - i * .1, .1, .12, .035, d3, 8, 5, D(90 * (i % 2), 'X'))
+def ag_():
+    c = R(); m = [c['ip'], c['ip2']]; d1, d2, d3 = demirler(); N = 7
+    def P(u, v): x, y = u * 2 - 1, v * 2 - 1; r = (x * x + y * y) ** .5; return (x * 1.25, y * .95, .08 + 1.15 * max(0, 1 - r * .95) ** 1.1 + .05 * sin(u * 9 + v * 7))
+    for i in range(N + 1):
+        boru([P(i / N, k / 12) for k in range(13)], .042, m, 5, boya=lambda a, b: b % 2); boru([P(k / 12, i / N) for k in range(13)], .042, m, 5, boya=lambda a, b: b % 2)
+        for j in range(N + 1): top(*P(i / N, j / N), .07, c['ip2'])
+    for i in range(N + 1):
+        for q in (P(i / N, 0), P(i / N, 1), P(0, i / N), P(1, i / N)): top(q[0] * 1.04, q[1] * 1.05, .1, .11, d1)
+def sirik():
+    c = R(); m = [c['tahta'], c['tahta3'], c['tahta2']]; d1, d2, d3 = demirler()
+    for k, (x, e) in enumerate(((-.16, 9), (.16, -8))):
+        grup(lambda: (boru([(0, 0, 0), (.03, 0, .8), (-.02, 0, 1.7), (.02, 0, 2.6)], [.095, .1, .095, .08], m, 7, boya=lambda i, j: (i + j) % 3 if i >= 0 else 1), torna([(.1, 0), (.12, .05), (.12, .25), (.1, .28)], d1, 7)), T(x, k * .22, 0) @ D(e, 'Y'))
+    for z in (1.0, 1.08, 1.16): halka(0, .1, z, .25, .05, c['ip'], 10, 5, None, .95)
+    boru([(.05, -.18, 1.08), (.18, -.3, .85), (.16, -.34, .55)], .045, c['ip'], 5)
+def koc():
+    c = R(); d1, d2, d3 = demirler(); m = [c['tahta'], c['tahta2'], c['tahta3']]
+    def g():
+        torna([(.36, -1.3), (.4, -1.2), (.4, 1.0)], m, 10, boya=lambda i, j: j % 3 if i >= 0 else 2); torna([(.43, .9), (.48, .98), (.48, 1.35), (.4, 1.5), (.2, 1.62), (0, 1.64)], [d1, d3, d2], 10, boya=lambda i, j: (0, 1, 2, 1, 0)[min(i, 4)] if i >= 0 else 2)
+        for z in (-1.0, -.1): torna([(.41, z - .09), (.45, z - .07), (.45, z + .07), (.41, z + .09)], d2, 10)
+    grup(g, T(0, 0, .62) @ D(90, 'Y'))
+    for x in (-.75, .35): boru([(x - .22, -.1, .98), (x - .2, -.12, 1.3), (x + .2, -.12, 1.3), (x + .22, -.1, .98)], .065, c['deri2'], 6)
+    for x in (-.8, .6): kutu(x, 0, .1, .22, 1.1, .2, c['tahta2']); kutu(x - .1, -.42, .25, .2, .16, .2, c['tahta']); kutu(x - .1, .42, .25, .2, .16, .2, c['tahta'])
+def duduk():
+    c = R(); a1, a2 = c['altin'], c['altin2']
+    def g():
+        torna([(.42, -.22), (.46, -.16), (.46, .16), (.42, .22)], [a1, a2], 14, boya=lambda i, j: int(i != 1) if i >= 0 else 0); torna([(.3, .22), (.3, .25), (0, .25)], a2, 12)
+    grup(g, T(0, 0, .48) @ D(90, 'X')); kutu(.62, 0, .78, 1.1, .34, .24, a1); kutu(1.2, 0, .78, .1, .4, .3, a2); kutu(.3, 0, .91, .16, .26, .03, renk('#3a2710'))
+    halka(-.5, 0, .62, .13, .04, a2, 10, 5, D(90, 'X')); boru([(-.6, 0, .66), (-.95, -.1, .8), (-1.1, -.2, .45), (-.8, -.45, .06), (-.1, -.62, .05), (.5, -.55, .05), (.9, -.7, .05)], .045, c['deri2'], 6)
+def kazik():
+    c = R(); d1, d2, d3 = demirler()
+    def k(x, y, e, d): grup(lambda: (torna([(0, 0), (.05, .12), (.1, .9), (.11, 1.6)], [d1, d3, d2], 4, boya=lambda i, j: j % 3), torna([(.19, 1.58), (.21, 1.64), (.21, 1.76), (.17, 1.82)], [d2, d1], 6, boya=lambda i, j: int(i == 1))), T(x, y, 0) @ D(e, 'Y') @ D(d, 'X'))
+    for i, (x, y) in enumerate(((-.34, .1), (-.12, .2), (.12, .2), (.34, .1), (-.24, -.1), (0, -.06), (.24, -.1))): k(x, y, x * 14, -y * 12)
+    for z in (.95, 1.05, 1.15): halka(0, .05, z, .46, .05, c['ip'], 14, 5, None, .66)
+    grup(lambda: k(0, 0, 0, 0), T(.1, -.62, .12) @ D(20, 'Z') @ D(86, 'Y') @ T(0, 0, -.9))
+def igne():
+    c = R(); d1, d2, d3 = demirler()
+    torna([(.5, 0), (.58, .12), (.56, .55), (.44, .78), (.4, .86), (.5, 1.0), (.46, 1.0), (.36, .9), (0, .88)], [c['deri'], c['deri2']], 11, boya=lambda i, j: int((i + j) % 4 == 0) if i >= 0 else 1); halka(0, 0, .84, .43, .05, c['ip'], 12)
+    for i in range(9):
+        a = i * 2.4; r = .08 + .03 * i; e = 7 + i * 1.6; grup(lambda: (torna([(.02, 0), (.022, .9), (0, 1.05)], d3, 5), torna([(.02, -.02), (.075, .0), (.055, .2), (.0, .24)], [renk('#c8402f'), renk('#f0e0b8')], 6, boya=lambda i, j: j % 2)), T(r * cos(a), r * sin(a), 1.75 + .05 * (i % 3)) @ D(math.degrees(a), 'Z') @ D(e, 'Y') @ D(180, 'X') @ T(0, 0, 0))
+def zar():
+    c = R(); k, b = renk('#a8323a'), renk('#f5ead0'); y, y2 = renk('#3f7d5a'), renk('#f5ead0')
+    def z(M, m, n, B=.84):
+        def g():
+            h = B / 2; p = .09; orgu([pahli(B - p, B - p, 0, .08), pahli(B, B, p / 2, .1), pahli(B, B, B - p / 2, .1), pahli(B - p, B - p, B, .08)], m)
+            def nk(M2, l):
+                for u, v in l: grup(lambda: torna([(.085, 0), (.06, .012), (0, .012)], n, 8), M2 @ T(u * .24, v * .24, 0))
+            nk(T(0, 0, B), ((-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1))); nk(T(0, -h, h) @ D(90, 'X'), ((-1, -1), (0, 0), (1, 1))); nk(T(h, 0, h) @ D(90, 'Y'), ((-1, -1), (1, 1), (-1, 1), (1, -1), (0, 0))); nk(T(-h, 0, h) @ D(-90, 'Y'), ((-1, 0), (1, 0)))
+        grup(g, M)
+    z(T(-.5, .12, 0) @ D(14, 'Z'), k, b); z(T(.52, -.1, 0) @ D(-22, 'Z'), y, y2); z(T(.02, .1, .84) @ D(38, 'Z'), c['krem'], renk('#3a2418'), .8)
+def ufluc():
+    c = R(); m = [renk('#c9a45a'), renk('#b08a42'), renk('#dcbd78')]; d1, d2, d3 = demirler()
+    grup(lambda: (boru([(0, 0, i * .46) for i in range(6)], .1, m, 8, boya=lambda i, j: j % 3 if i >= 0 else 1), [halka(0, 0, i * .46, .105, .035, m[1], 9, 5) for i in range(1, 5)], torna([(.1, 2.28), (.17, 2.36), (.17, 2.46), (.08, 2.46)], c['deri2'], 8), [halka(0, 0, z, .115, .04, renk('#a8323a'), 9, 5) for z in (.9, .98, 1.06)]), T(0, 0, .16) @ D(18, 'Y'))
+    ayaklik(2.4, tut=.5, y=.2, bosluk=.13)
+def tufek_(uz, kisa):
+    c = R(); d1, d2, d3 = demirler()
+    def g():
+        silindir((0, 0, .6), (0, 0, uz), .085, [d1], 8, .07); halka(0, 0, uz, .075, .03, c['altin'], 9, 5); kutu(0, .0, uz - .08, .03, .03, .03, d3)
+        for z in ((.95, uz - .5) if not kisa else (.9,)): torna([(.15, z - .05), (.155, z), (.15, z + .05)], c['altin'], 9, .03)
+        orgu([[(x, -.1, z), (x + w, -.1, z), (x + w, .1, z), (x, .1, z)] for x, w, z in ((.02, .2, uz - .35), (.02, .22, 1.0), (-.03, .3, .7), (-.02, .26, .5))], [c['tahta'], c['tahta2']], lambda i, j: j % 2 if i >= 0 else 1)
+        if kisa: boru([(.1, 0, .6), (.14, 0, .42), (.34, 0, .2), (.52, 0, -.02), (.6, 0, -.12)], [.13, .14, .13, .14, .17], [c['tahta'], c['tahta2']], 8, boya=lambda i, j: j % 2 if i >= 0 else 1); top(.62, 0, -.14, .17, c['altin'])
+        else: orgu([[(x, -y, z), (x + w, -y, z), (x + w, y, z), (x, y, z)] for x, w, y, z in ((-.02, .26, .1, .52), (.06, .24, .09, .3), (.1, .42, .1, -.1), (.1, .52, .1, -.42))], [c['tahta'], c['tahta2']], lambda i, j: j % 2 if i >= 0 else 1); kutu(.36, 0, -.44, .54, .22, .06, c['altin'])
+        kutu(.08, -.13, .62, .2, .06, .34, d2); boru([(.02, -.17, .62), (-.1, -.17, .7), (-.16, -.17, .58)], .045, d3, 6); boru([(.22, 0, .62), (.36, 0, .56), (.36, 0, .4), (.24, 0, .34)], .028, c['altin'], 5); boru([(.24, 0, .56), (.28, 0, .46)], .025, d1, 5)
+    return g
+def tufek(): grup(tufek_(2.7, False), T(-.1, 0, .6) @ D(18, 'Y')); ayaklik(2.7, tut=.55, y=.2, bosluk=.14)
+def tabanca(): grup(tufek_(1.7, True), T(-.35, 0, .95) @ D(58, 'Y')); c = R(); orgu([pahli(1.5, .62, 0, .08, .35), pahli(1.5, .62, .1, .08, .35), pahli(1.4, .52, .15, .06, .35)], c['tahta']); silindir((.0, .0, .1), (.0, .0, 1.0), .07, c['tahta2'], 6); silindir((.8, .0, .1), (.8, .0, 1.5), .07, c['tahta2'], 6)
+def peynir():
+    c = R(); s1, s2, s3 = renk('#f4c542'), renk('#e0a02c'), renk('#ffdf78')
+    orgu([pahli(2.3, 1.4, 0, .2), pahli(2.3, 1.4, .1, .2)], c['tahta']); orgu([pahli(2.2, 1.3, .1, .2), pahli(2.16, 1.26, .14, .2)], c['tahta3'])
+    def dilim():
+        ag([(-.95, -.3, 0), (.75, -.5, 0), (.75, .5, 0), (-.95, -.3, .85), (.75, -.5, .85), (.75, .5, .85)], [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 5), (0, 2, 1)], [s1, s2, s3], [0, 1, 1, 2, 0])
+        for x, z, q in ((-.45, .3, .1), (.05, .58, .13), (.3, .22, .11), (.55, .62, .07), (-.1, .16, .06)): grup(lambda: torna([(q, 0), (q * .7, .02), (0, .02)], s2, 9), T(x, -.3 - (x + .95) / 1.7 * .2 - .002, z) @ D(-6.7, 'Z') @ D(90, 'X'))
+    grup(dilim, T(-.05, .1, .14)); grup(lambda: ag([(-.22, -.2, 0), (.2, -.24, 0), (.16, .18, 0), (-.16, -.16, .24), (.15, -.18, .22), (.1, .12, .2)], [(0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5), (3, 4, 5)], [s1, s2, s3], [0, 1, 1, 2]), T(-.75, -.4, .14))
+def yemek():
+    c = R(); m = [c['tahta'], c['tahta2'], c['tahta3']]; cr = renk('#b8622a', 0, .5); h1, h2, y = renk('#e08a34'), renk('#e9d3a0'), renk('#5f9440')
+    torna([(.5, 0), (.56, .1), (.95, .45), (1.1, .85), (1.0, .85), (.93, .7), (0, .7)], [*m, cr], 14, boya=lambda i, j: 3 if i == 5 or i == -2 else ((i + j) % 3 if i >= 0 else 1))
+    random.seed(8)
+    for i in range(13): a = i * 2.4; r = .78 * ((i + .5) / 13) ** .5; kutu(r * cos(a), r * sin(a), .74, .2, .17, .12, (h1, h2, renk('#8a4a2c'))[i % 3], (.2 * (i % 3), .15, a))
+    for i in range(7): a = i * 1.9; r = .2 + .08 * i; top(r * cos(a), r * sin(a), .8, .06, y, olcek=(1.5, 1, .5))
+    boru([(.55, .1, .78), (.85, .2, 1.1), (1.25, .32, 1.55)], [.05, .06, .075], c['tahta3'], 6)
+    for k, (x, r) in enumerate(((-.3, .0), (.02, .12), (.28, -.05))): boru([(x, .2, 1.1), (x + .07 + r * .3, .2, 1.32), (x - .05, .2, 1.52), (x + .05, .2, 1.74)], [.02, .045, .04, .01], renk('#ffffff', 0, .9, .25, .28), 6)
 ESYA = dict(iksir=iksir, panzehir=panzehir, ip=ip, mesale=mesale, fener=fener, canta=canta, deri_zirh=deri_zirh, zincir_zirh=zincir_zirh, okluk=okluk, maymuncuk=maymuncuk, parsomen=parsomen, azik=azik, matara=matara, yatak=yatak, yuzuk=yuzuk, pelerin=pelerin, kese=kese, altin=altin, gumus=gumus, bakir=bakir)
 ESYA.update({a: (lambda a=a: silah(a)) for a in SILAH})
+ESYA.update(fici=fici, sepet=sepet, kupa=kupa, kapan=kapan, ag=ag_, sirik=sirik, koc=koc, duduk=duduk, kazik=kazik, igne=igne, zar=zar, ufluc=ufluc, tufek=tufek, tabanca=tabanca, peynir=peynir, yemek=yemek)
 
 def ciz(ad, cikti):
     bpy.ops.wm.read_factory_settings(use_empty=True); _mal.clear(); s = bpy.context.scene
