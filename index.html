@@ -8510,6 +8510,7 @@ const ALAN_RED = { uzak: 'Oraya bu turda yetişemiyorsun.', yuru: 'Oraya bu turd
 function alanAl(v, red) {                                             // oyuncuda: DM'den gelen hâl
   net.alan = v && window.ALAN ? ALAN.oku(v) : null;
   net.alanN = net.alan ? Math.max(net.alanN, net.alan.n) : 0;
+  if (!net.alan) kesifSil();                                          // savaş bitti ya da dışında: sonraki savaş sisle başlar
   if (A3S.soru && !a3Tur()) { A3S.soru = null; cbKapat(); }            // soru beklerken sıra geçti
   if (red && Object.prototype.hasOwnProperty.call(ALAN_RED, red)) notify('Yürüyemedin', ALAN_RED[red]);
 }
@@ -8552,6 +8553,11 @@ function a3Ciz() {                                                    // svRende
 // Site bilgisayardan açılınca tarayıcı resim dosyasını 3D'ye koymaz: dokular veri olarak okunur
 let a3DokuP = null;
 const a3DokuDosya = () => (a3DokuP = a3DokuP || new Promise((ok, fail) => { const s = document.createElement('script'); s.src = ART + 'savas/doku.js'; s.onload = ok; s.onerror = () => fail(new Error('doku.js bulunamadı')); document.head.appendChild(s); }));
+/* Keşfedilen altıgenler (sis orada açık kalır): sayfa yenilenince kaybolmasın diye bu sekmede durur, savaş bitince silinir (alanAl). Yalnızca haritanın yeridir, düşman bilgisi taşımaz */
+const KESIF = 'kervan-kesif';
+function kesifOku(yer) { try { const v = JSON.parse(sessionStorage.getItem(KESIF)); return new Set(v && v.yer === yer && v.kim === meSeat() && Array.isArray(v.l) ? v.l.filter(k => YERLER[yer].zemin.includes(k)) : []); } catch (e) { return new Set(); } }
+const kesifYaz = (yer, l) => { try { sessionStorage.setItem(KESIF, JSON.stringify({ yer, kim: meSeat(), l: [...l] })); } catch (e) { /* depo kapalı: sis yalnızca bu açılışta açık kalır */ } };
+const kesifSil = () => { try { sessionStorage.removeItem(KESIF); } catch (e) { /* depo kapalı */ } };
 async function a3Ac(yer) {
   a3Kapat();
   const no = A3.no, kutu = $('#a3'), y = YERLER[yer]; A3.yer = yer; A3.hal = 'yukleniyor';
@@ -8564,10 +8570,10 @@ async function a3Ac(yer) {
     if (no !== A3.no) return;
     const L = new GLTFLoader(), olc = $('.a3-olcu', kutu);
     const s = savasSahne(THREE, $('canvas', kutu), {
-      etiket: $('.a3-etiket', kutu), asker3d: ASKER_3D, azalt: () => reduceMotion.matches, kalite,
+      etiket: $('.a3-etiket', kutu), asker3d: ASKER_3D, azalt: () => reduceMotion.matches, kalite, kesif: kesifOku(yer),
       ac: ad => tavVeri('savas/' + ad, ad.toUpperCase() + (YERLER[ad] ? '_YER_GLB' : '_ASKER_GLB')).then(b => new Promise((ok, fail) => L.parse(b, '', ok, fail))),
       doku: async ad => (location.protocol !== 'file:' ? `${ART}savas/doku/${ad}.webp` : (await a3DokuDosya(), SAVAS_DOKU[ad])),
-      olay: { ses: ad => ses('v-' + ad), altigen: a3Bas, kendim: () => { if (A3.al) return; A3.cizgi = !(A3.cizgi === null ? A3.gezi : A3.cizgi); a3Ver(); }, ...(store.net.role === 'dm' && { tasinir: id => !!(a3Alan() && a3Alan().kisi[id]), birak: a3Birak }), kisi: id => { if (hazirlikta()) { if (dbNpc(id)) dbPan('dusman', id); return; } if (!hedefler().some(x => x.id === id)) return; if (dbVar() && !store.hedefCok) kisiAc(id, { left: DB.x, top: DB.y, bottom: DB.y, width: 0 }); else ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
+      olay: { ses: ad => ses('v-' + ad), kesif: l => kesifYaz(yer, l), altigen: a3Bas, kendim: () => { if (A3.al) return; A3.cizgi = !(A3.cizgi === null ? A3.gezi : A3.cizgi); a3Ver(); }, ...(store.net.role === 'dm' && { tasinir: id => !!(a3Alan() && a3Alan().kisi[id]), birak: a3Birak }), kisi: id => { if (hazirlikta()) { if (dbNpc(id)) dbPan('dusman', id); return; } if (!hedefler().some(x => x.id === id)) return; if (dbVar() && !store.hedefCok) kisiAc(id, { left: DB.x, top: DB.y, bottom: DB.y, width: 0 }); else ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
         olcu: o => { if (olc) olc.textContent = o.kare ? `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms` : 'dinleniyor'; } } });
     A3.s = s;
     if (SES.ctx && sesAyar().efekt) savasSahne.SESLER.forEach(ad => sesYukle('v-' + ad));   // ~200 KB; ilk vuruşta gecikmesin
