@@ -477,6 +477,8 @@ Ortak stil `karakter/pencere.css`. Masada açılan her pencere çubuğun diliyle
 
 ### Sade / Tam Görünüm (kalktı, 2026-12-31)
 Eski tek sayfalık kağıtla birlikte kalktı. Bütün kağıtlar (oyuncunun ve DM'in) Kâğıdım'da açılır: `karakter/kagit.js`, `bolumler.js`, `karakter.css`.
+
+**Ayraçlar (2027-01-01):** deri ayraç sayfaların arasından çıkar, kapağın arkasından değil. Yüksekliği hiç değişmez; geçilen bölümünki sola geçer ve yaprakla birlikte döner. Açık bölümünki en büyük ve kırmızı, derindekiler küçük ve koyu.
 - **The Never Hide Data Rule** sürüyor: ekran dolu bir alanı asla saklamaz.
 
 ### Karakter Oluşturma (2026-10-20)

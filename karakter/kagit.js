@@ -2,7 +2,7 @@
    KERVANSARAY — KÂĞIDIM (2026-12-30): hanın masasında açık duran defter gibi karakter kâğıdı
    Oyunu tanımaz: sayıları index.html'deki köprü (BÖLÜM 8f, karKagit) hazır verir, bu dosya yalnızca sayfayı yazar. Ekranı ekran.js açar.
      KAGIDIM.iskelet() bir kez kurulan boş defter · KAGIDIM.parca(v) → { '.kg-…': html } değişen parçalar (ekran.js yalnızca değişeni yazar)
-   İlk bölüm (Puanlar): solda ana puanlar, kurtarma zarları ve özet; sağda 18 yetenek. Öbür bölümler bolumler.js'te, sağdaki deri ayraçlarla açılır. Oyuncunun değiştirebildiği her şey el yazısıdır, hesaplananlar basılıdır.
+   İlk bölüm (Puanlar): solda ana puanlar, kurtarma zarları ve özet; sağda 18 yetenek. Öbür bölümler bolumler.js'te, sayfaların arasındaki deri ayraçlarla açılır; geçilen bölümün ayracı sola geçer. Oyuncunun değiştirebildiği her şey el yazısıdır, hesaplananlar basılıdır.
    Düğmeler: data-act olanları sitenin tıklama dağıtıcısı (zar, yetkinlik, portre), data-ke olanları ekran.js çalıştırır.
    data-ip: üstüne gelince sayfanın altındaki satırda yazan açıklama.
    ═══════════════════════════════════════════════════════════════════ */
@@ -38,10 +38,10 @@ function not(v, ip) {
 }
 // Her bölümün sol ve sağ sayfası aynı yerde durur, yalnızca açık olan görünür (hidden)
 const bolum = x => Object.entries(kok.KAGIDIM.BOL).filter(([, b]) => b[x]).map(([k, b]) => `<div class="kg-bl ${k}" data-b="${k}" hidden>${b[x]}</div>`).join('');
-const ayrac = () => Object.entries(kok.KAGIDIM.BOL).map(([k, b]) => `<button data-ke="bol" data-k="${k}">${b.ad}</button>`);
+const ayrac = deri => Object.entries(kok.KAGIDIM.BOL).map(([k, b], i) => `<button${deri ? ` class="kg-ayr" style="--i:${i}"` : ''} data-ke="bol" data-k="${k}">${b.ad}</button>`);
 const iskelet = () => `<section class="kg" aria-label="Karakter kâğıdın" tabindex="-1">
   <nav class="kg-sk" aria-label="Bölümler"><div>${ayrac().flatMap((d, i) => (i ? [d] : ['<button data-ke="sayfa" data-k="a">Puanlar</button><button data-ke="sayfa" data-k="b">Yetenekler</button>'])).join('')}</div><button class="kapa" data-ke="kapa" title="Masaya dön (Esc)" aria-label="Kâğıdı kapat, masaya dön">${ic('i-x')}</button></nav>
-  <div class="kg-kitap"><nav class="kg-ay" aria-label="Defterin bölümleri">${ayrac().join('')}</nav><div class="kg-ic"><div class="kg-sy a"><div class="kg-bl puan" data-b="puan" hidden><div class="kg-bas"><div><input class="kg-ad" type="text" maxlength="${AD_EN}" placeholder="Adın" aria-label="Karakterinin adı" autocomplete="off" spellcheck="false"><div class="kg-kim"></div></div><div class="kg-res"></div></div>
+  <div class="kg-kitap"><nav class="kg-ay" aria-label="Defterin bölümleri">${ayrac(1).join('')}</nav><div class="kg-ic"><div class="kg-sy a"><div class="kg-bl puan" data-b="puan" hidden><div class="kg-bas"><div><input class="kg-ad" type="text" maxlength="${AD_EN}" placeholder="Adın" aria-label="Karakterinin adı" autocomplete="off" spellcheck="false"><div class="kg-kim"></div></div><div class="kg-res"></div></div>
       <div class="kg-pb"><h2>Ana puanlar</h2><small>puan</small><small>kurtarma</small></div><ul class="kg-pl"></ul><div class="kg-dip"></div></div>${bolum('a')}</div>
     <div class="kg-sy b"><div class="kg-bl puan" data-b="puan" hidden><header><h2>Yetenekler</h2><span><i class="kg-mk m1"></i> yetkin <i class="kg-mk m2"></i> uzman</span></header><ul class="kg-yl"></ul></div>${bolum('b')}</div></div>
     <p class="kg-not"></p><span class="kg-ses" aria-live="polite"></span>

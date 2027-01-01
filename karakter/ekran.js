@@ -138,6 +138,7 @@ function kagitCiz(v) {
   k.dataset.bol = v.bol;
   for (const e of S.kok.querySelectorAll('.kg-ic .kg-bl')) e.hidden = e.dataset.b !== v.bol;
   for (const b of S.kok.querySelectorAll('.kg [data-ke=bol]')) { const on = b.dataset.k === v.bol; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  ayraclar(v.bol);
   const o = document.activeElement, yazan = o && o.matches('.kg input:not([type=checkbox]),.kg textarea') ? o : null;
   for (const [q, y] of Object.entries(kok.KAGIDIM.parca(v, { duz: S.duz }))) { const e = $(q); if (yazan && e && e.contains(yazan)) continue; const ac = e ? [...e.querySelectorAll('details')].map(d => d.open) : [], eski = e && e._h; koy(q, y); if (e && e._h !== eski) e.querySelectorAll('details').forEach((d, i) => { if (ac[i]) d.open = true; }); }   // yazarken o parçaya dokunulmaz, kutudan çıkınca yenilenir
   kutular();
@@ -146,6 +147,9 @@ function kagitCiz(v) {
   if (z !== S.zar) { S.zar = z; S.ip = ''; $('.kg-ses').textContent = v.zar ? `${v.zar.ne}: ${v.zar.top}` : ''; }
   kagitNot(v);
 }
+// Ayraçlar: geçilen bölümlerinki sol sayfada, açık olan ve sonrakiler sağda. Açık sayfadan uzaklaştıkça derinde kalır (--d)
+const ayracYer = (b, i, acik) => { b.classList.toggle('sol', i < acik); b.style.setProperty('--d', Math.abs(i - acik)); };
+function ayraclar(bol) { const acik = kok.KAGIDIM.SIRA.indexOf(bol); S.kok.querySelectorAll('.kg-ay .kg-ayr').forEach((b, i) => ayracYer(b, i, acik)); }
 // Açık bölümdeki yazı kutularına karakterin değerleri (yazılmakta olana dokunmaz)
 function kutular() {
   for (const e of S.kok.querySelectorAll('.kg-bl:not([hidden]) :is([data-bind],input[data-f],select[data-f],textarea[data-f])')) {
@@ -165,13 +169,13 @@ function kopya(x) {
 }
 const bosSayfa = x => Object.assign(document.createElement('div'), { className: 'kg-sy ' + x });
 function yuz(x, sayfa, sinif) { const e = document.createElement('div'), i = document.createElement('div'); e.className = `kg-yz ${x} ${sinif}`; i.className = 'kg-ym'; i.append(sayfa); e.append(i, document.createElement('i')); return e; }
-function cevirBit() { if (!S.cev) return; const c = S.cev; S.cev = null; c.an.forEach(a => a.cancel()); c.e.remove(); }
+function cevirBit() { if (!S.cev) return; const c = S.cev; S.cev = null; c.an.forEach(a => a.cancel()); c.e.remove(); c.ucan.forEach(b => b.classList.remove('ucan')); }
 function bolAc(k, syf) {
   if (!kok.KAGIDIM.BOL[k]) return; if (syf) S.syf = syf;
   if (S.sek !== 'kagit') { S.bol = k; S.duz = ''; return; }
   if (S.bol === k) return ciz();
   cevirBit();
-  const sira = kok.KAGIDIM.SIRA, fark = sira.indexOf(k) - sira.indexOf(S.bol), ileri = fark > 0, tek = kok.matchMedia(TEK_SAYFA).matches, azalt = S.a.azalt && S.a.azalt(), eski = tek || azalt ? null : [kopya('a'), kopya('b')];
+  const sira = kok.KAGIDIM.SIRA, bu = sira.indexOf(S.bol), su = sira.indexOf(k), fark = su - bu, ileri = fark > 0, tek = kok.matchMedia(TEK_SAYFA).matches, azalt = S.a.azalt && S.a.azalt(), eski = tek || azalt ? null : [kopya('a'), kopya('b')];
   S.bol = k; S.duz = ''; S.ip = kagitIp.son = ''; ciz(); $('.kg-ic').scrollTop = 0; for (const b of S.kok.querySelectorAll('.kg-bl:not([hidden]),.kg-bl:not([hidden])>.kg-li')) b.scrollTop = 0;
   const sec = $(`.kg-sk [data-k="${k}"][data-ke=bol]`) || $('.kg-sk button'); if (tek) sec.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (document.activeElement === document.body) $('.kg').focus({ preventScroll: true });   // odaktaki kutu eski sayfada kaldıysa
@@ -186,13 +190,20 @@ function bolAc(k, syf) {
     else y.append(yuz('b', i === n - 1 ? yeni[1] : bosSayfa('b'), 'on'), yuz('a', i ? bosSayfa('a') : eski[0], 'ark'));
     kat.append(y);
   }
+  // Aradaki bölümlerin ayraçları yaprakla birlikte öbür yana geçer: yaprağın ön yüzünde sağdaki, arka yüzünde soldaki hâli durur
+  const ucan = [...S.kok.querySelectorAll('.kg-ay .kg-ayr')].slice(Math.min(bu, su), Math.max(bu, su)), yap = [...kat.querySelectorAll('.kg-yap')];
+  ucan.forEach((b, j) => {
+    const i = Math.min(bu, su) + j, y = yap.find(q => q._i === Math.min(n - 1, ileri ? j : ucan.length - 1 - j));
+    for (const acik of [Math.min(bu, su), Math.max(bu, su)]) { const e = b.cloneNode(true); delete e.dataset.ke; e.removeAttribute('aria-current'); e.style.setProperty('--t', `${((8.4 + i * 7.7 - 6.6) / 0.856).toFixed(2)}%`); ayracYer(e, i, acik); if (i === bu) e.setAttribute('aria-current', 'page'); y.append(e); }
+    b.classList.add('ucan');
+  });
   $('.kg-kitap').append(kat); for (const e of [...eski, ...yeni]) for (const [b, t] of e._kay) b.scrollTop = t;
   for (const y of kat.querySelectorAll('.kg-yap')) {
     const i = y._i, kalk = (n - 1 - i) * EGIM, in_ = i * EGIM, a0 = ileri ? -kalk : -180 + kalk, a1 = ileri ? -180 + in_ : -in_, z = { duration: 720, delay: i * 120, easing: 'cubic-bezier(.45,.08,.3,1)', fill: 'both' };
     an.push(y.animate([{ transform: `rotateY(${a0}deg)` }, { transform: `rotateY(${a1}deg)` }], z));
     y.querySelectorAll('.kg-yz>i').forEach(g => an.push(g.animate([{ opacity: 0 }, { opacity: 0.55, offset: 0.5 }, { opacity: 0 }], z)));
   }
-  const c = S.cev = { e: kat, an }; Promise.all(an.map(a => a.finished)).then(() => { if (S.cev === c) cevirBit(); }).catch(() => {});
+  const c = S.cev = { e: kat, an, ucan }; Promise.all(an.map(a => a.finished)).then(() => { if (S.cev === c) cevirBit(); }).catch(() => {});
 }
 function kagitNot(v) { koy('.kg-not', kok.KAGIDIM.not(v || S.v.kagit, S.ip)); }
 function kagitIp(e) {                                                  // üstüne gelinen ya da odaklanan şeyin açıklaması

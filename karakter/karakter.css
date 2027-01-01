@@ -229,19 +229,24 @@ body.karakter-acik.kagidim-acik .toast{left:50%}
 @media (prefers-reduced-motion:reduce){.kg-mk{transition:none}.ke .kg-kitap button:active:not(:disabled){transform:none}}
 
 /* ═══ Kâğıdım'ın bölümleri (bolumler.js) ve sağdaki deri ayraçlar ═══
-   Ayraç kitabın altından çıkar (z-index -1, .kg kendi katmanı). Dönen yaprak .kg-cev: iki yüzünde sayfaların kopyası. */
-.ke.s-kagit .kg{isolation:isolate;--h:min(98.5vh,97vw/1.766);--h:min(98.5dvh,97vw/1.766)}
+   Ayraç sayfaların arasından çıkar (2027-01-01): --i kaçıncı bölüm (yüksekliği hiç değişmez), --d açık sayfadan kaç bölüm derinde. Derindeki küçülür,
+   koyulaşır ve kenardaki yaprakların daha altından çıkar. Geçilen bölümlerinki sol sayfada durur (.sol). Dönen yaprak .kg-cev: iki yüzünde sayfaların kopyası. */
+.ke.s-kagit .kg{isolation:isolate;--h:min(98.5vh,97vw/1.785);--h:min(98.5dvh,97vw/1.785)}
 .kg small{font-size:max(.95em,12px)}
 /* Sitenin ortak renkleri kâğıtta mürekkebe döner: eski bölümlerden gelen parçalar (özellikler, kitaplar, silah listesi) da okunur */
 .kg-ic,.kg-ym{--text:var(--murekkep);--muted:var(--soluk);--accent:var(--kizil);--on-accent:#fbf1da;--field:transparent;--line:var(--ince);--lit:rgba(74,44,24,.12);--surface:#d9c9a5;--surface-2:transparent}
 .kg-sy.b{bottom:calc(9.4% + 5.6em)}.kg-not{height:auto;max-height:2.7em;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.kg-kitap{margin-right:calc(var(--h)*.115)}
 .kg-ic{display:contents}.kg-bl[hidden]{display:none}.kg-bl.puan:not([hidden]){display:contents}
-.kg-ay{position:absolute;z-index:-1;left:97.4%;top:7%;display:grid;gap:.75em}
-.ke .kg-ay button{width:5.9em;height:2.3em;padding:0 .7em .1em 1.55em;background:url(../masa/defter/sekme-yesil.webp) 0 0/100% 100%;color:#efe6d2;font:700 1.5em/1 Caveat,cursive;text-align:left;white-space:nowrap;transform:translateX(-.55em);transition:transform .25s var(--akis)}
-.ke .kg-kitap .kg-ay button:hover:not(:disabled){color:#fff4e2;transform:translateX(-.25em)}.ke .kg-kitap .kg-ay button:active{transform:translateX(-.25em)}
-.ke .kg-ay [aria-current]{background-image:url(../masa/defter/sekme-kirmizi.webp);transform:none}.ke .kg-kitap .kg-ay [aria-current]:hover{transform:none}
-.ke .kg-ay :focus-visible{outline:2px solid var(--mum);outline-offset:-4px}
+.kg-ay{position:absolute;inset:0;z-index:1;pointer-events:none}
+.ke .kg-ayr{--k:calc(1.06 - var(--d,0)*.06);position:absolute;pointer-events:auto;top:calc(8.4% + var(--i)*7.7%);left:calc(94.1% + var(--d,0)*.26%);width:calc(var(--h)*.155);height:calc(var(--h)*.066);padding:0 .5em .1em .95em;color:#efe6d2;font:700 1.5em/1 Caveat,cursive;text-align:center;white-space:nowrap;transform:scale(var(--k));transform-origin:0 50%;transition:transform .45s var(--akis),left .45s var(--akis),right .45s var(--akis),translate .2s var(--akis)}
+.kg-ayr::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,7,2,.82),rgba(14,7,2,.3) 5%,transparent 15%),url(../masa/defter/sekme-yesil.webp) 0 0/100% 100%;filter:brightness(calc(1.06 - var(--d,0)*.055)) drop-shadow(0 .14em .12em rgba(0,0,0,.55))}
+.ke .kg-ayr.sol{left:auto;right:calc(94.05% + var(--d,0)*.26%);transform-origin:100% 50%;padding:0 .95em .1em .5em}.kg-ayr.sol::before{transform:scaleX(-1)}
+.ke .kg-kitap .kg-ayr:hover:not(:disabled){color:#fff4e2;translate:.22em}.ke .kg-kitap .kg-ayr.sol:hover:not(:disabled){translate:-.22em}.ke .kg-kitap .kg-ayr:active{transform:scale(var(--k))}
+.kg-ayr[aria-current]::before{background-image:linear-gradient(90deg,rgba(14,7,2,.82),rgba(14,7,2,.3) 5%,transparent 15%),url(../masa/defter/sekme-kirmizi.webp)}.ke .kg-kitap .kg-ayr[aria-current]:hover{translate:none}
+.ke .kg-ayr:focus-visible{outline:2px solid var(--mum);outline-offset:-4px}
+/* Sayfayla dönen ayraç: yaprağın iki yüzünde birer kopyası durur, asılları yaprak inene kadar görünmez */
+.kg-ayr.ucan{opacity:0;transition:none!important}
+.ke .kg-yap>.kg-ayr{top:var(--t);left:100%;right:auto;transition:none;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ke .kg-yap>.kg-ayr.sol{transform:rotateY(180deg) scale(var(--k));transform-origin:50% 50%;left:calc(100% - var(--h)*.0775*(1 - var(--k)))}
 .kg-sy.b .kg-hb span{font-size:1em;color:inherit}.kg-zr .cift{display:flex;align-items:center;gap:.5em;white-space:nowrap}
 /* Sayfa: başlıklar mürekkep çizgili, taşarsa kendi içinde kayar */
 .kg-bl:not(.puan){flex:1;min-height:0;overflow:hidden auto;overflow-wrap:break-word;scrollbar-width:thin;scrollbar-color:var(--koyu) transparent;padding-right:.6em;display:flex;flex-direction:column;gap:.7em}.kg-bl:not(.puan)>*{flex:none}.kg-bl[hidden]:not(.puan){display:none}
@@ -305,7 +310,7 @@ body.karakter-acik.kagidim-acik .toast{left:50%}
 .kg-yz.sabit{inset:auto;top:6.6%;width:44.6%;height:85.6%}.kg-yz.sabit.a{left:5.4%}.kg-yz.sabit.b{left:50%}
 .kg-ym{position:absolute;top:-7.71%;height:116.822%;width:224.215%;background:url(../masa/defter/acik.webp) 0 0/100% 100%;color:var(--murekkep);line-height:1.3}.kg-yz.a .kg-ym{left:-12.108%}.kg-yz.b .kg-ym{left:-112.108%}
 /* Orta boy: yazı büyük kaldığı için ayraçlara daha çok yer */
-@media (max-width:1199px),(max-height:699px){.ke.s-kagit .kg{--h:min(98.5vh,97vw/1.8);--h:min(98.5dvh,97vw/1.8)}.kg-kitap{margin-right:calc(var(--h)*.14)}}
+@media (max-width:1199px),(max-height:699px){.ke.s-kagit .kg{--h:min(98.5vh,97vw/1.8);--h:min(98.5dvh,97vw/1.8)}}
 /* Küçük ekran: ayraçlar üstte yana kayan şerit olur, iki sayfa alt alta okunur */
 @media (max-width:999px),(max-height:599px),(max-aspect-ratio:1/1){
   .kg-ay{display:none}.kg-kitap{margin-right:0}.kg-ic{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--koyu) transparent}
@@ -318,4 +323,4 @@ body.karakter-acik.kagidim-acik .toast{left:50%}
   .kg-uc,.kg-gr{grid-template-columns:repeat(2,minmax(0,1fr))}.kg-ki,.kg-pr{grid-template-columns:repeat(3,minmax(0,1fr))}.kg-dz{grid-template-columns:repeat(2,minmax(0,1fr))}.kg-vur{grid-template-columns:4em auto 1fr}.kg-vur .kg-al{justify-self:start}
   .kg-st{gap:.4em}.ke .kg-hs{width:5.6em}.kg-zr>div{flex-wrap:wrap}.kg-ys{grid-template-columns:4.8em 1fr auto}.kg-mt{max-width:34%}
 }
-@media (prefers-reduced-motion:reduce){.ke .kg-ay button,.kg-cz i{transition:none}}
+@media (prefers-reduced-motion:reduce){.ke .kg-ayr,.kg-cz i{transition:none}}
