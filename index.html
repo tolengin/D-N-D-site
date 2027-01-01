@@ -8608,7 +8608,7 @@ function a3Ver() {
     const yol = HX.yol(plan, k), ilk = t.tur > 1 ? yol.slice(0, yol.indexOf(t.mola[0]) + 1) : yol, f = sirada ? HAKEM.firsat(D, kim, ilk, { ayril: tur.ayril }).map(x => adlar[x.id]).filter(Boolean) : [];
     const dash = t.tur > 1 && sirada && tur.eylem > 0 && (HAKEM.turlar(plan, k, kalan + hiz, hiz) || {}).tur === 1;
     return { ad: t.tur > 1 ? `${t.ft} ft, ${t.tur} tur` : `${t.ft} ft`, mola: t.mola, kt: f.length > 0,
-      alt: f.length ? `${f.slice(0, 2).join(', ')}${f.length > 2 ? ` ve ${f.length - 2} kişi` : ''} ${dm ? 'ona' : 'sana'} vurabilir` : (dash ? `Dash ile bu tur ${dm ? 'yetişir' : 'yetişirsin'}` : t.tur > 1 ? `bu tur ${dm ? 'yetişmez' : 'yetişmezsin'}` : `${t.kalir} ft kalır`) + (g.bedel > yol.length ? ', yolda zor zemin var' : '') };
+      alt: f.length ? `${f.slice(0, 2).join(', ')}${f.length > 2 ? ` ve ${f.length - 2} kişi` : ''} ${dm ? 'ona' : 'sana'} vurabilir` : (dash ? (dm ? 'koşarsa bu tur yetişir' : 'koşarsan bu tur yetişirsin') : t.tur > 1 ? `bu tur ${dm ? 'yetişmez' : 'yetişmezsin'}` : `${t.kalir} ft kalır`) + (g.bedel > yol.length ? ', yolda zor zemin var' : '') };
   } });
   return hazir;
 }
