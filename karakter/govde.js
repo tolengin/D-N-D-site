@@ -3,6 +3,7 @@
    Savaş alanındaki askerin aynısı, yakından: duruşu ve elindekiler savas/iskelet.js'ten. Oyunu tanımaz; ne göstereceğini ekran.js söyler.
      const g = KARAKTER_3D(THREE, canvas, { ac(ad) → gltf, kalite() → { carp, savas, ornek, golge, fps }, azalt() → bool, kutu() → { x, y, w, h }, kare() })
      g.goster({ ad, sinif, tut: { durus, sag, sol }, boy }) → söz: true iskeletli (elindeki değişir), false hazır model (değişmez)
+     p.gor (isteğe bağlı): oyuncunun seçtiği görünüş (gorunus.js) · p.tepe: kameranın sığdıracağı boy · g.yakinlas(ac): yüze yaklaşır · g.yuk(boy) o boyun tuvaldeki yeri
      g.el('sag' | 'sol' | 'gogus') → [x, y] tuvalde · g.cevir(radyan) · g.calis(ac) · g.boyut() · g.kapat()
    kutu: karakterin sığacağı yer (tuvalin sol üstünden, piksel). kare: her çizimden sonra (bağ çizgileri için).
    ═══════════════════════════════════════════════════════════════════ */
@@ -42,7 +43,7 @@ kok.KARAKTER_3D = (T, tuval, sec) => {
   Object.assign(mum.shadow.camera, { left: -2, right: 2, top: 2.6, bottom: -1 });
   const tut = new T.Group(); S.add(new T.HemisphereLight('#a9bdd0', '#2a2018', 1.05), mum, pencere, yer, tut);
   const uP = { value: new T.Color('#fff') }, dosya = {}, kalip = new Map();
-  let I = null, mal = null, ben = null, yaw = 0.28, tepe = BOY, W = 0, H = 0, t = 0, once = 0, raf = 0, calisiyor = false, kirli = true, sira = 0, kapandi = false;
+  let yakin = 0, yakinIs = false, I = null, mal = null, ben = null, yaw = 0.28, tepe = BOY, W = 0, H = 0, t = 0, once = 0, raf = 0, calisiyor = false, kirli = true, sira = 0, kapandi = false;
   const oku = ad => (dosya[ad] = dosya[ad] || sec.ac(ad).then(g => g.scene, e => { delete dosya[ad]; throw e; }));
   function malzeme() {                                                // savaştaki askerin malzemesi (metal ve parlayan parçalar aTur ile ayrılır)
     if (mal) return mal;
@@ -57,22 +58,23 @@ kok.KARAKTER_3D = (T, tuval, sec) => {
     g.traverse(o => { if (!o.isMesh) return; const e = o.material, m = new T.MeshStandardMaterial({ map: e.map, color: e.map ? '#fff' : e.color, roughness: 0.7, emissive: '#fff', emissiveMap: e.map, emissiveIntensity: e.map ? 0.12 : 0 }); o.material = m; o.castShadow = o.receiveShadow = true; sil.push(m); });
     g.scale.setScalar(BOY); return { nesne: g, tepe: BOY, at: () => sil.forEach(m => m.dispose()) };
   }
-  function iskeletli(asker, silah, p) {
+  function iskeletli(asker, silah, p, gor) {
     I = I || kok.ISKELET(T);
-    const ad = [p.ad, p.tut.durus, p.tut.sag, p.tut.sol].join('|'); let k = kalip.get(ad);
-    if (!k) { k = I.kalip(asker, silah, p.sinif, p.tut); kalip.set(ad, k); }
+    const el = p.tut || {}, ad = [p.ad, p.sinif, el.durus, el.sag, el.sol, p.gor || ''].join('|'), ol = gor ? kok.GORUNUS.olcek(gor.g) : 1; let k = kalip.get(ad);
+    if (!k) { k = I.kalip(asker, silah, p.sinif, p.tut, gor); kalip.set(ad, k); }
     for (const [a, x] of kalip) { if (kalip.size <= 8) break; if (a !== ad && !(ben && ben.k === x)) { x.geo.dispose(); kalip.delete(a); } }
     const b = I.kur(k, malzeme(), 1.3); uP.value.copy(I.parla(p.sinif));
-    b.nesne.scale.setScalar(BOY); b.ag.castShadow = b.ag.receiveShadow = true;
-    return { nesne: b.nesne, b, k, tepe: Math.min(1.25, Math.max(1, p.boy || 1)) * BOY, at: b.at };
+    b.nesne.scale.setScalar(BOY * ol); b.ag.castShadow = b.ag.receiveShadow = true;
+    return { nesne: b.nesne, b, k, ol, tepe: (p.tepe || Math.min(1.25, Math.max(1, p.boy || 1)) * ol) * BOY, at: b.at };
   }
   async function goster(p) {
     const no = ++sira;
     if (!p) { birak(); kirli = true; return null; }
     const asker = await oku(p.ad); let kem = false; asker.traverse(o => { if (o.isSkinnedMesh) kem = true; });
     const silah = kem ? await oku('silahlar').catch(e => { console.warn('Silahlar açılamadı, elleri boş duracak:', e); return null; }) : null;
+    const g = kem && p.gor && kok.GORUNUS ? kok.GORUNUS.coz(p.gor) : null, bAd = g && kok.GORUNUS.bas(g), gor = g && { g, ad: p.ad, bas: bAd === p.ad ? null : await oku(bAd) };
     if (no !== sira || kapandi) return null;
-    const yeni = kem ? iskeletli(asker, silah, p) : hazirModel(asker);
+    const yeni = kem ? iskeletli(asker, silah, p, gor) : hazirModel(asker);
     birak(); ben = yeni; tut.add(ben.nesne); tepe = ben.tepe; kirli = true;
     return kem;
   }
@@ -88,13 +90,16 @@ kok.KARAKTER_3D = (T, tuval, sec) => {
     const k = sec.kutu(), o = tepe / BOY, u = UZAK * o, h = Math.max(80, Math.min(k.h, k.w * 2.1)), yari = Math.tan(ACIK / 2) * H / h;
     K.fov = Math.atan(yari) * 360 / Math.PI; K.aspect = W / H;
     K.setViewOffset(W, H, W / 2 - (k.x + k.w / 2), H / 2 - (k.y + k.h / 2), W, H);
-    K.position.set(0, 1.12 * o, u); K.lookAt(0, ORTA * o + 0.02, 0); K.updateMatrixWorld();
+    // Yüze yaklaşma (karakter oluşturmada "Yüzün" adımı): kamera başın hizasına iner, uzaklığı başın boyuna göre
+    yakin += ((yakinIs ? 1 : 0) - yakin) * (sec.azalt() ? 1 : 0.16); if (Math.abs(yakin - (yakinIs ? 1 : 0)) < 0.004) yakin = yakinIs ? 1 : 0; else kirli = true;
+    const w = yakin, ol = (ben && ben.ol) || 1, yy = 0.945 * BOY * ol, yu = 1.45 * ol ** 0.66, k_ = (a, b) => a + (b - a) * w;
+    K.position.set(0, k_(1.12 * o, yy + 0.05), k_(u, yu)); K.lookAt(0, k_(ORTA * o + 0.02, yy), 0); K.updateMatrixWorld();
   }
   function ciz() {
     if (tuval.clientWidth !== W || tuval.clientHeight !== H) boyut();
     if (!W || !H) return;
     kamera(); tut.rotation.y = yaw; tut.updateMatrixWorld();
-    if (ben && ben.b) ben.b.kare(t, { x: 0, z: 0, yaw, boy: BOY, sira: false, guc: sec.azalt() ? 0 : 1, kisi: 'savasci', saldiri: null, darbe: null, kacin: null, olum: null, kalk: null, yuru: null, don: null });
+    if (ben && ben.b) ben.b.kare(t, { x: 0, z: 0, yaw, boy: BOY * (ben.ol || 1), sira: false, guc: sec.azalt() ? 0 : 1, kisi: 'savasci', saldiri: null, darbe: null, kacin: null, olum: null, kalk: null, yuru: null, don: null });
     G.render(S, K); if (sec.kare) sec.kare();
   }
   function dongu(n) {
@@ -105,10 +110,10 @@ kok.KARAKTER_3D = (T, tuval, sec) => {
   }
   function el(q) {
     if (!ben || !ben.b || !W) return null;
-    if (q === 'gogus') V.set(0, 1.22, 0.16).applyAxisAngle(Y, yaw); else ben.b.yer(q, V);
+    if (q === 'gogus') V.set(0, 1.22 * (ben.ol || 1), 0.16).applyAxisAngle(Y, yaw); else ben.b.yer(q, V);
     V.project(K); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H];
   }
-  return { goster, el, boyut, ciz, kirlet: () => { kirli = true; }, cevir: r => { yaw += r; kirli = true; }, kopuk: () => G.getContext().isContextLost(),
+  return { goster, yuk: m => (W ? (1 - V.set(0, m * BOY, 0).project(K).y) / 2 * H : 0), yakin: () => yakin, yakinlas: a => { if (yakinIs !== !!a) { yakinIs = !!a; kirli = true; } }, el, boyut, ciz, kirlet: () => { kirli = true; }, cevir: r => { yaw += r; kirli = true; }, kopuk: () => G.getContext().isContextLost(),
     calis: ac => { calisiyor = !!ac && !kapandi; kirli = true; once = 0; if (calisiyor && !raf) raf = kok.requestAnimationFrame(dongu); },
     kapat: () => { if (kapandi) return; kapandi = true; calisiyor = false; kok.cancelAnimationFrame(raf); birak(); kalip.forEach(k => k.geo.dispose()); if (mal) mal.dispose(); yer.geometry.dispose(); yer.material.dispose(); G.dispose(); } };
 };

@@ -344,6 +344,9 @@ Köşesiz, kuyu zemini, kalın İngilizce ad + soluk Türkçe karşılık. Durum
 - **Sekmeler:** alt çizgili; seçili sekme senin renginde yazı ve 2px alt çizgi. Dar ekranda yatay kayar.
 - **Sol araç şeridi yok (2026-12-31).** Yazısız ikonlu şerit kalktı. Bakışlar ve "Arayüzü gizle" Ayarlar menüsünde "Bakış" sayfasında (DM'de ve oyuncuda aynı yer), "Canlı ışıklar" Görüntü sayfasında. Harita (H) ve Pazar (P) oyuncunun çubuğunda adıyla ve 3D eşyasıyla durur, yalnızca DM bir harita paylaşınca ya da dükkân açınca belirir; kapalı haritada yeni işaret varsa "Harita" yazısı mum rengiyle dolar. +/− düğmeleri yalnızca dokunmatik ekranda.
 
+### Karakter Oluşturma (2027-01-01)
+Ekranı kaplar: üstte dokuz adım (Kim, Halkın, Bedenin, Yüzün, Geçmişin, Neyde iyi, Eşyan, Adın, Hikâyen), solda canlı 3D karakter, sağda yalnızca o adımın sayfası. Yalnızca sağdaki sayfa kayar; Geri ve Devam hep yerindedir. Kamera sabittir ki cüce kısa, goliath uzun görünsün; kesik çizgi ortalama insan boyudur. "Yüzün" adımında kamera yüze yaklaşır. Görünüş seçimleri yazılı düğme ve 38px renk karesidir, seçili olan mum ışığı çizgiyle ayrılır. Hikâye en sondadır ve geçilebilir. Ölçen deneme: `karakter_site_test.ps1 olustur`.
+
 ### Savaş Sırası (2027-01-01)
 Üst ortada, zeminsiz (arkasında yalnızca yumuşak bir karartı): solda "3. tur" ve kimin sırası, yanında inisiyatife göre dizili küçük kare resimler; resmin köşesinde inisiyatif sayısı, altında ad. Sırası gelenin çevresinde mum rengi çizgi, adı mum rengi; o turda oynayanlar %50, düşenler gri ve üstü çizili. Kemer, renkli cam ve düğme yok: sırayı DM çubuğundan ilerletir. Yazıyla sıra kullanılmaz (kullanıcının seçimi). **İnisiyatif sayıları** sıra başladıktan 5 sn sonra söner, üstüne gelince döner. Kod: `renderSira`, stil `karakter/masa-ustu.css`.
 

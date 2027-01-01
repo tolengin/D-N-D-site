@@ -363,7 +363,7 @@
     const eller = new WeakMap();                                                             // karakterin ağı → bulunan kavramalar (aynı karakter başka eşya alınca yeniden hesaplanmasın)
 
     /* ───── Kalıp: sınıfın ağı ve kemik ölçüleri ───── */
-    function kalip(sahne, silah, sinif, tut) {
+    function kalip(sahne, silah, sinif, tut, gor) {                             // gor (isteğe bağlı): { g, ad, bas: sahne } → oyuncunun seçtiği görünüş (karakter/gorunus.js)
       const S = tut || SINIF[sinif] || { durus: 'silahsiz' }; sahne.updateMatrixWorld(true);
       const ters = new T.Matrix4().copy(sahne.matrixWorld).invert(), agaclar = [], kemikler = []; let varM = false;
       sahne.traverse(o => { if (o.isSkinnedMesh) agaclar.push(o); if (o.isBone) kemikler.push(o); if (o.isSkinnedMesh) varM = true; });
@@ -395,6 +395,7 @@
       agaclar.forEach(o => {                                                                   // dosyadaki kemik sırası → bizim sıra
         const h = o.skeleton.bones.map(b => kemikler.indexOf(b)), g = o.geometry.clone(), s = g.attributes.skinIndex, y = new T.BufferAttribute(new Uint16Array(s.count * 4), 4); for (let i = 0; i < s.count; i++) y.setXYZW(i, h[s.getX(i)], h[s.getY(i)], h[s.getZ(i)], h[s.getW(i)]); g.setAttribute('skinIndex', y); ekle(g, o.material, o.bindMatrix, -1);
       });
+      if (gor && kok.GORUNUS) bas = kok.GORUNUS.isle(T, { yer, nor, renk, ki, ka, tur, dizi, K, kisa }, gor.g, gor.ad, gor.bas);
       // Tabanlar: ayak ağının yere değen en arka ve en ön noktası
       for (const y of ['L', 'R']) { const i = kisa[y + 'Foot'], j = kisa[y + 'Toe0'], F = K.y[y + 'Foot'], k = K[y]; let a = 9, b = -9; for (let v = 0; v < yer.length / 3; v++) if ((ki[v * 4] === i || ki[v * 4] === j) && yer[v * 3 + 1] < .008) { a = Math.min(a, yer[v * 3 + 2]); b = Math.max(b, yer[v * 3 + 2]); } if (a < b) { k.topuk = a - F.z; k.uc = b - F.z - k.eklem.z; } }
       K.govde = bas;                                                                           // gövdenin nokta sayısı (denemeler için)

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Görünüş</title><style>body{margin:0;overflow:hidden}</style></head><body>
+<!-- Site kullanmaz. karakter/gorunus.js'in türleri, başları ve parçaları yan yana -->
+<script>document.write('<script type="importmap">' + JSON.stringify({ imports: { three: location.origin + '/kutuphaneler/three/build/three.module.min.js', 'three/addons/': location.origin + '/kutuphaneler/three/examples/jsm/' } }) + '<\/script>')</script>
+<script src="/karakter/gorunus.js"></script><script src="/savas/hareket.js"></script><script src="/savas/iskelet.js"></script>
+<script type="module">
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const G = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); G.setSize(innerWidth, innerHeight); document.body.append(G.domElement); G.toneMapping = T.ACESFilmicToneMapping;
+const S = new T.Scene(), K = new T.PerspectiveCamera(20, innerWidth / innerHeight, .1, 200), I = ISKELET(T), L = {}, ac = a => (L[a] = L[a] || new GLTFLoader().loadAsync('/masa/savas/' + a + '.glb').then(g => g.scene)); S.background = new T.Color('#1a241d');
+const mum = new T.DirectionalLight('#ffd09a', 3.3), pen = new T.DirectionalLight('#9dbbe6', 3); mum.position.set(-3, 3.4, 5); pen.position.set(3.4, 3.2, -4); S.add(new T.HemisphereLight('#a9bdd0', '#2a2018', 1.3), mum, pen);
+const mal = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74, emissive: '#fff', emissiveIntensity: .1 }); mal.onBeforeCompile = s => { s.uniforms.uParla = { value: new T.Color('#fff') }; s.vertexShader = I.MALZ.v(s.vertexShader); s.fragmentShader = I.MALZ.f(s.fragmentShader).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;'); };
+let hepsi = [];
+// l: [[sinif, görünüş], …] · yuz: yakından, herkesin yüzü aynı hizada
+window.goster = async (l, yuz, don = .25, ara) => {
+  hepsi.forEach(o => S.remove(o)); hepsi = []; const silah = await ac('silahlar'), sn = []; ara = ara || (yuz ? .42 : 1.15);
+  for (let i = 0; i < l.length; i++) {
+    const [sinif, g, look] = l[i], d = GORUNUS.dosya(g, look), b = GORUNUS.bas(g), a = await ac(d), t0 = performance.now(), k = I.kalip(a, silah, sinif, undefined, { g, ad: d, bas: b === d ? null : await ac(b) }), B = I.kur(k, mal, 1), q = 1.85 * GORUNUS.olcek(g), x = (i - (l.length - 1) / 2) * ara;
+    B.nesne.scale.setScalar(q); S.add(B.nesne); hepsi.push(B.nesne); B.kare(.5, { x: 0, z: 0, yaw: don, boy: q, sira: false, guc: 0, kisi: 'savasci', saldiri: null, darbe: null, kacin: null, olum: null, kalk: null, yuru: null, don: null }); sn.push(Math.round(performance.now() - t0));
+    B.nesne.position.x += x; if (yuz) { const o = .36 / (q * .2 * (1 + .0)); B.nesne.scale.multiplyScalar(o); B.nesne.position.multiplyScalar(o); B.nesne.position.x = x; B.nesne.position.y -= .945 * q * o - 1; B.nesne.userData.o = o; }
+  }
+  const gen = l.length * ara * 1.02, uz = gen / 2 / Math.tan(10 * Math.PI / 180) / K.aspect; K.position.set(0, yuz ? 1.02 : 1.3, uz); K.lookAt(0, yuz ? 1 : 1.02, 0); G.render(S, K); return sn.join(' ');
+};
+document.title = 'HAZIR';
+</script></body></html>

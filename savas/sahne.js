@@ -557,15 +557,20 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     // Dosya adı → sınıf: 'monk_k' (kadın hâli) keşişin kurallarıyla oynar
     const sinifi = m => (MODEL[m] ? m : String(m).replace(/_k$/, ''));
     const kemikli = s => { let v = false; s.traverse(o => { if (o.isSkinnedMesh) v = true; }); return v; };
-    async function iskeletKur(p, ad, asker) {
+    async function iskeletKur(p, ad, asker, gor, sinif) {
       if (!kok.ISKELET) throw new Error('savas/iskelet.js yüklenmemiş');
       const silah = await model('silahlar').then(g => g.scene, e => { console.warn('Silahlar açılamadı, elleri boş duracak:', e); return null; });
       if (kapandi) return new T.Group();
-      IS = IS || kok.ISKELET(T); if (!kaliplar[ad]) { kaliplar[ad] = IS.kalip(asker, silah, sinifi(ad)); atilacak.push(kaliplar[ad].geo); }
-      const m = canlan(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, emissive: '#fff', emissiveIntensity: 0.2 }), p, 'isk'), b = IS.kur(kaliplar[ad], m, p.tohum), g = b.nesne;
-      p.sil.push(m, { dispose: b.at }); b.parla = IS.parla(sinifi(ad)); g.isk = b; return g;
+      sinif = sinif || sinifi(ad); const an = gor ? [ad, sinif, gor.yazi].join('|') : ad;
+      IS = IS || kok.ISKELET(T); if (!kaliplar[an]) { kaliplar[an] = IS.kalip(asker, silah, sinif, undefined, gor); atilacak.push(kaliplar[an].geo); }
+      const m = canlan(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, emissive: '#fff', emissiveIntensity: 0.2 }), p, 'isk'), b = IS.kur(kaliplar[an], m, p.tohum), g = b.nesne;
+      p.sil.push(m, { dispose: b.at }); b.parla = IS.parla(sinif); g.isk = b; return g;
     }
     async function askerKur(p, ad) {
+      const gor = gorunusu(p.v); if (gor) {                                                    // oyuncunun seçtiği görünüş: gövde kılığından, baş seçtiği modelden, silah sınıfından
+        const d = kok.GORUNUS.dosya(gor, /_k$/.test(ad) ? 'f' : ''), b = kok.GORUNUS.bas(gor), [x, y] = await Promise.all([model(d), b === d ? null : model(b)]);
+        return iskeletKur(p, d, x.scene, { g: gor, yazi: p.v.gor, ad: d, bas: y && y.scene }, sinifi(ad));
+      }
       const ana = sinifi(ad), asker = (await (ana === ad ? model(ad) : model(ad).catch(() => model(ad = ana)))).scene;   // kadın hâli henüz yoksa öbürü gelir
       if (kemikli(asker)) return iskeletKur(p, ad, asker);
       const g = asker.clone(true);
@@ -577,8 +582,9 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       return g;
     }
     // Gövdeyi kurar ya da değiştirir (sınıf ya da resim değişince). Model gelene kadar yalnızca taban durur
+    const gorunusu = v => (v.gor && kok.GORUNUS ? kok.GORUNUS.coz(v.gor) : null);
     function govde(p) {
-      const v = p.v, var3d = sec.asker3d !== false && MODEL[sinifi(v.model)], an = var3d ? v.model : 'p|' + v.img + '|' + (v.ad.trim()[0] || '') + v.renk;
+      const v = p.v, m3 = sec.asker3d !== false && MODEL[sinifi(v.model)], gr = m3 && gorunusu(v), var3d = gr ? Object.assign({}, m3, { boy: 1.85 * kok.GORUNUS.olcek(gr) }) : m3, an = var3d ? v.model + (gr ? '|' + v.gor : '') : 'p|' + v.img + '|' + (v.ad.trim()[0] || '') + v.renk;
       if (p.an === an) return p.hazir;
       p.an = an; p.M = var3d || PIYON;
       const koy = g => {

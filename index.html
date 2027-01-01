@@ -644,19 +644,48 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 /* ───────── 14c) KARAKTER OLUŞTURMA (BÖLÜM 8b, 2026-10-20) ─────────
    Kağıdın yerine geçen tek kart: üstte adımlar, ortada bir soru ve en çok dört önerilen seçenek, altta Vazgeç / Geri / Devam.
    Seçenekler düz döşemedir (gölgesiz); seçili olan vurgu kenarı ve hafif vurgu zemini alır (aç/kapa kuralı, dolgu değil). */
-.olustur{max-width:1040px;margin:0 auto 30px;padding:26px 30px 24px}
-.ol-ust{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
-.ol-ust h2{font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.1}
-.ol-adimlar{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
-.ol-adimlar :is(span,button){display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 14px 0 5px;border:1px solid var(--line);border-radius:0;
-  background:transparent;color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
-.ol-adimlar b{display:grid;place-items:center;width:22px;height:22px;border-radius:0;background:var(--field);font-size:12px;font-variant-numeric:tabular-nums}
-.ol-adimlar .simdi span{color:var(--text);border-color:var(--accent)}
-.ol-adimlar .simdi b{background:var(--accent);color:var(--on-accent)}
-.ol-adimlar .bitti button{color:var(--text);cursor:pointer}
-.ol-adimlar .bitti button:hover{border-color:var(--accent)}
-.ol-adimlar .bitti b{background:color-mix(in srgb,var(--accent) 22%,var(--field));color:var(--accent)}
-.ol-govde{padding:22px 0 4px}
+/* Karakter oluşturma (2027-01-01): solda canlı 3D karakter, sağda tek iş yapan sayfa, üstte adımlar. Ekranı kaplar, yalnızca sağdaki sayfa kayar */
+#olusturKat:not([hidden]){position:fixed;inset:0;z-index:25;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.18fr);background:color-mix(in srgb,var(--bg) 78%,transparent)}
+.ol-ust{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:10px 20px;background:var(--bar)}
+.ol-ust h2{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.1;white-space:nowrap}
+.ol-adimlar{flex:1;display:flex;justify-content:center;gap:4px;list-style:none;margin:0;padding:0}
+.ol-adimlar button{min-height:36px;padding:0 11px;border:0;border-bottom:2px solid var(--line);background:none;color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.ol-adimlar button:disabled{cursor:default;opacity:1}
+.ol-adimlar .bitti button{color:var(--text);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.ol-adimlar button:not(:disabled):hover{color:var(--accent)}
+.ol-adimlar .simdi button{color:var(--accent);border-color:var(--accent)}
+.ol-sol{position:relative;min-height:0;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(60% 55% at 50% 52%,color-mix(in srgb,var(--orman) 70%,transparent),transparent)}
+.ol-sol:active{cursor:grabbing}
+.ol-sahne,.ol-sahne canvas{position:absolute;inset:0;width:100%;height:100%}
+.ol-cizgi{position:absolute;left:12%;right:12%;top:0;border-top:1px dashed color-mix(in srgb,var(--muted) 60%,transparent);pointer-events:none}
+.ol-cizgi span{position:absolute;right:0;bottom:3px;font-size:12.5px;color:var(--muted)}
+.ol-yazi{position:absolute;left:0;right:0;top:46%;margin:0;padding:0 15%;text-align:center;color:var(--muted);pointer-events:none}
+.ol-kim{position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font-family:var(--font-display);font-size:24px;font-weight:600;line-height:1.2;pointer-events:none;text-shadow:0 1px 6px var(--bg)}
+.ol-kim small{display:block;font-family:var(--font-ui);font-size:14px;font-weight:500;color:var(--muted)}
+.olustur{display:flex;flex-direction:column;min-height:0;background:var(--surface)}
+#olusturKat.bas .ol-sol{display:none}
+#olusturKat.bas .olustur{grid-column:1/-1;background:none}
+#olusturKat.bas .ol-govde{width:min(1040px,100%);margin:0 auto;display:flex;flex-direction:column;justify-content:center}
+#olusturKat.bas .ol-kartlar{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+#olusturKat.bas .ol-bos{align-self:center;margin-top:24px}
+#olusturKat.bas :is(.ol-ust h2){flex:1}
+.ol-satir{display:grid;gap:8px;margin:0 0 22px}
+.ol-satir>.f-l{display:flex;align-items:baseline;justify-content:space-between}
+.ol-satir>.f-l output{font-size:15px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.ol-satir input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent);cursor:pointer}
+.ol-uc{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.ol-renk{display:flex;flex-wrap:wrap;gap:8px}
+.ol-renk button{width:38px;height:38px;padding:0;border:0;border-radius:4px;background:var(--r);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);cursor:pointer}
+.ol-renk button:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 2px var(--muted)}
+.ol-renk button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.ol-satir .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,var(--field));color:var(--text);box-shadow:inset 0 0 0 1px var(--accent)}
+.ol-basl{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ol-fikir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;margin:0 0 16px}
+.ol-fikir .f-l{grid-column:1/-1}
+.ol-fikir textarea{min-height:58px;resize:vertical}
+.ol-fikir .genis{grid-column:1/-1;min-height:96px}
+body.olusturda :is(.fab,.tablebar,.hedef-chip){display:none!important}
+.ol-govde{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:26px 30px 24px}
 .ol-soru{font-family:var(--font-display);font-weight:600;font-size:24px;line-height:1.15}
 .ol-ipucu{color:var(--muted);font-size:13.5px;max-width:72ch;margin:6px 0 16px}
 .ol-giris{color:var(--muted);font-size:15px;max-width:68ch;margin:0 0 18px}
@@ -691,9 +720,9 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .ol-portre:hover{border-color:var(--accent)}
 .ol-portre[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .ol-portre.yok .ic{width:18px;height:18px}
-.ol-alt{display:flex;align-items:center;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.ol-alt{display:flex;align-items:center;gap:8px;padding:14px 30px;background:var(--bar)}
 .ol-bosluk{flex:1}
-.ol-yet{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ol-yet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ol-y{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1px solid var(--line);border-radius:0;text-align:center}
 .ol-y>b{font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1}
 .ol-y-alt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -757,10 +786,9 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .ol-bec .chip:hover{border-color:var(--accent)}
 .ol-bec .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,var(--field));border-color:var(--accent);color:var(--text)}
 .ol-bec .chip:disabled{cursor:default;border-style:dashed;opacity:1}
-.ol-son{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start;margin-top:14px}
+.ol-son{display:grid;gap:24px;margin-top:14px}
 .ol-ad{display:grid;gap:10px;align-content:start}
 .ol-ad input{font-family:var(--font-display);font-size:22px;padding:10px 12px}
-.ol-look{justify-self:start}
 .ol-ozet{display:grid;gap:0;margin:0;border:1px solid var(--line);border-radius:0}
 .ol-ozet div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:9px 14px;border-top:1px solid var(--line)}
 .ol-ozet div:first-child{border-top:0}
@@ -768,13 +796,8 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 .ol-ozet dd{margin:0;font-size:14.5px;font-weight:600}
 .ol-ozet dd i{font-style:normal;font-weight:500;color:var(--muted)}
 @media (max-width:820px){
-  .olustur{padding:20px 16px}
-  .ol-yet{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ol-son{grid-template-columns:minmax(0,1fr)}
   .ol-y .f-l i{display:none}                                            /* dar kutuda yalnızca İngilizce ad (Türkçesi seçici başlığında) */
   .ol-ozet div{grid-template-columns:110px minmax(0,1fr)}
-  .ol-adimlar span,.ol-adimlar button{font-size:0;padding:0 5px;gap:0}   /* telefonda adımlar yalnızca numara */
-  .ol-adimlar .simdi span{font-size:12.5px;padding-right:12px;gap:8px}
 }
 @media (max-width:560px){
   .ol-yet{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -789,9 +812,6 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 
 @media (max-width:560px){
   .app{padding:14px 12px 110px}
-  body.kagit-ustte .kagit-ust.kagit-ust{flex-wrap:wrap}
-  body .kagit-ust .ku-ad{flex:1 1 100%}                                  /* telefonda ad kendi satırında, düğmeler altında */
-  body .kagit-ust .ku-sag{flex:1;justify-content:flex-end}
   body .tv-zoom .btn{--h:34px}                          /* sahnenin köşesindeki düğmeler de küçük: sahne daha az örtülür */
   body .tv-zoom .btn .ic{width:16px;height:16px}
 
@@ -823,21 +843,10 @@ body.suruklen,body.suruklen *{cursor:grabbing!important;-webkit-user-select:none
 body.tv-on .app{max-width:none;padding:0}
 /* Karakter oluşturma masada (madde 7): ekran tavernanın üstünde kendi içinde kayan bir katmandır; aşağıdan kalkarak
    açılır, inerek kapanır. Arkada taverna kararır ve bulanıklaşır, tıklanmaz. Üstte sabit "Masaya dön". */
-.kagit-ust{display:none}
-body.kagit-ustte #olusturKat{position:fixed;left:0;right:0;bottom:0;top:var(--tablebar-h,0px);z-index:25;
-  overflow-y:auto;overscroll-behavior:contain;padding:0 max(20px,calc((100% - 1320px) / 2)) 120px;
-  animation:kagitKalk .42s cubic-bezier(.2,.8,.25,1)}
+body.kagit-ustte #olusturKat{animation:kagitKalk .42s cubic-bezier(.2,.8,.25,1)}
 body.kagit-iner #olusturKat{animation:kagitIn .26s ease-in forwards}
 @keyframes kagitKalk{from{opacity:0;transform:translateY(48px) scale(.97)}}
 @keyframes kagitIn{to{opacity:0;transform:translateY(48px) scale(.97)}}
-/* Kağıdın üst şeridi: dolu zeminli, yapışkan; altından kayan satırları örtmez, onlar şeridin altına girer.
-   Solda karakterin adı, sağda "Masaya dön". (Yüzen düğmeyken altındaki satırların × düğmesini kapatıyordu.) */
-body.kagit-ustte .kagit-ust{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:0 0 18px;padding:10px 12px 10px 20px;background:linear-gradient(var(--bar),var(--bar)) var(--bg);
-  border:1px solid var(--line);border-top:0;border-radius:0 0 var(--radius) var(--radius);box-shadow:0 14px 28px -18px rgba(0,0,0,.85)}
-.kagit-ust .ku-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-display);font-size:20px;font-weight:600;line-height:1.15}
-.kagit-ust .ku-ad small{margin-left:10px;font-family:var(--font-ui);font-size:12.5px;font-weight:500;color:var(--muted)}
-.kagit-ust .ku-sag{display:flex;align-items:center;gap:8px;flex:none}
 #tableView .tv-wrap{transition:filter .4s ease}
 body.kagit-ustte #tableView{pointer-events:none}
 body.kagit-ustte .foot,body.kagit-ustte .foot a{color:#d9c7ae}          /* yasal yazı kararmış tavernanın üstünde: her temada açık renk */
@@ -1794,20 +1803,24 @@ body.tv-full #tableView{height:100dvh}
 
   <!-- ═════════ KARAKTER OLUŞTURMA (BÖLÜM 8b): kendi ekranı. Masanın üstünde açılır, bitince Kâğıdım gelir ═════════ -->
   <div id="olusturKat" hidden>
-  <div class="kagit-ust">
-    <span class="ku-ad">Yeni karakter</span>
-    <div class="ku-sag"><button class="btn" data-act="mode-table" title="Masaya dön: seçtiklerin durur (Esc)"><svg class="ic"><use href="#i-table"/></svg>Masaya dön</button></div>
+  <div class="ol-ust">
+    <h2 id="olBaslik">Yeni karakter</h2>
+    <ol class="ol-adimlar" id="olAdimlar" aria-label="Adımlar"></ol>
+    <button class="btn" data-act="mode-table" title="Masaya dön: seçtiklerin durur (Esc)"><svg class="ic"><use href="#i-table"/></svg>Masaya dön</button>
   </div>
-  <section class="card olustur" id="olustur" aria-labelledby="olBaslik">
-    <div class="ol-ust">
-      <h2 id="olBaslik">Karakterini oluştur</h2>
-      <ol class="ol-adimlar" id="olAdimlar" aria-label="Adımlar"></ol>
-    </div>
+  <div class="ol-sol" id="olSol" title="Çevirmek için sürükle">
+    <div class="ol-sahne" id="olSahne" aria-hidden="true"></div>
+    <div class="ol-cizgi" id="olCizgi" hidden><span>Ortalama insan, 175 cm</span></div>
+    <p class="ol-yazi" id="olYazi" role="status"></p>
+    <p class="ol-kim" id="olKim"></p>
+  </div>
+  <section class="olustur" id="olustur" aria-labelledby="olBaslik">
     <div class="ol-govde" id="olGovde"></div>
     <div class="ol-alt">
       <button class="btn" data-act="ol-kapat">Vazgeç</button>
       <span class="ol-bosluk"></span>
       <button class="btn" data-act="ol-geri" id="olGeri"><svg class="ic"><use href="#i-geri"/></svg>Geri</button>
+      <button class="btn" data-act="ol-bitir" id="olBitir" hidden>Hikâyesiz bitir</button>
       <button class="btn accent" data-act="ol-ileri" id="olIleri">Devam</button>
     </div>
   </section>
@@ -1988,7 +2001,7 @@ body.tv-full #tableView{height:100dvh}
 <script src="masa/buyuler.js"></script><!-- SRD 5.2.1 büyüleri (window.SRD_BUYU; BÖLÜM 8e) -->
 <!-- 3D savaş alanı (BÖLÜM 10k): altıgen hesabı, kurallar, yerler, DM'in kaydı. Ana betikten önce; hiçbiri store'u ve ağı bilmez -->
 <script src="masa/menu/veri.js"></script><script src="menu/menu.js"></script><!-- ana menü ve yükleme ekranı (window.KMENU) -->
-<script src="karakter/defter.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ara.js"></script><script src="karakter/raf.js"></script><script src="karakter/cubuk.js"></script><script src="karakter/dm-ara.js"></script><script src="karakter/dm-cubuk.js"></script><script src="karakter/ekran.js"></script><script src="karakter/bildiri.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
+<script src="karakter/defter.js"></script><script src="karakter/gorunus.js"></script><script src="karakter/govde.js"></script><script src="karakter/kagit.js"></script><script src="karakter/bolumler.js"></script><script src="karakter/seviye.js"></script><script src="karakter/ara.js"></script><script src="karakter/raf.js"></script><script src="karakter/cubuk.js"></script><script src="karakter/dm-ara.js"></script><script src="karakter/dm-cubuk.js"></script><script src="karakter/ekran.js"></script><script src="karakter/bildiri.js"></script><!-- karakter ekranı: defter, 3D karakter, Çanta ve Haklar (window.DEFTER, KARAKTER; BÖLÜM 8f) -->
 <script src="savas/altigen.js"></script><script src="savas/hakem.js"></script><script src="savas/yerler.js"></script><script src="savas/alan.js"></script>
 <script src="savas/hareket.js"></script><script src="savas/iskelet.js"></script><script src="savas/sahne.js"></script><!-- 3D sahne ve askerlerin hareketleri; three.js savaş açılınca verilir -->
 <script>
@@ -3509,6 +3522,7 @@ const STORE_KEY = 'dort-element-v1';
 const kayitDepo = () => (window.DENEME ? DENEME.depo : localStorage);   // deneme masası gerçek kayıtlara dokunmaz (deneme/deneme.js)
 const LEGACY_KEY = 'dnd_character_sheet';   // önceki sitenin kayıt anahtarı
 
+const gorTemiz = y => (window.GORUNUS ? GORUNUS.temiz(y) : /^[\d.]{1,48}$/.test(y) ? String(y) : '');           // dışarıdan gelen görünüş yazısı: kalıba uymuyorsa boş
 function blankChar() {
   return {
     id: uid(), name:'', species:'', cls:'', subclass:'', background:'', level:1, xp:0, insp:false,
@@ -3523,7 +3537,7 @@ function blankChar() {
     attacks:[], spells:[], items:[], feats:[],
     coins:{ cp:0, sp:0, ep:0, gp:0, pp:0 }, attune:['','',''], equipmentNotes:'',
     features:'', traits:'', personality:'', ideals:'', bonds:'', flaws:'', backstory:'',
-    age:'', size:'Medium', height:'', weight:'', eyes:'', hair:'', appearance:'', alignment:'', look:'',
+    age:'', size:'Medium', height:'', weight:'', eyes:'', hair:'', appearance:'', alignment:'', look:'', gor:'',                     // gor: 3D görünüşü (karakter/gorunus.js'in kısa yazısı; boşsa sınıfın olağan askeri)
     notes:'', notDm:false,                                          // Oyun notları; notDm: DM de okuyabilsin (kapalıyken DM'e hiç gitmez)
     defter:{ v:'', g:[] },                                          // şahsi defter (karakter/defter.js, BÖLÜM 8f)
     profs:{ light:false, medium:false, heavy:false, shields:false, weapons:'', tools:'', languages:'' },
@@ -3566,6 +3580,7 @@ function normalize(c) {
   if (!/^data:image\//.test(c.portrait) && !/^masa\/karakter\/[a-z0-9-]{1,40}\.webp$/.test(c.portrait)) c.portrait = '';   // yüklenen görsel ya da hazır portre (guvenliPortre)
   if (!['', 'int', 'wis', 'cha'].includes(c.spellAbility)) c.spellAbility = '';
   if (!['', 'f', 'm'].includes(c.look)) c.look = '';
+  c.gor = gorTemiz(c.gor);
   c.cubuk = c.cubuk.slice(0, 300);                                     // çubuktaki büyüler (BÖLÜM 11c)
   if (!['d6', 'd8', 'd10', 'd12'].includes(c.hitDie)) c.hitDie = 'd8';
   return c;
@@ -4627,7 +4642,8 @@ function karEller(c) {                                                // { sag, 
 function karModel(c, el) {
   const cl = findClass(), ad = cl ? cl.name.toLowerCase() : ''; if (!window.savasSahne || !savasSahne.MODEL[ad]) return null;
   const k = i => { const e = i >= 0 && atkSilah(c.attacks[i]); return e ? e.k : ''; }, dosya = c.look === 'f' && ['monk', 'paladin'].includes(ad) ? ad + '_k' : ad;   // kadın hâli yalnızca bu ikisinde var
-  return { ad: dosya, sinif: ad, boy: ad === 'wizard' ? 1.18 : 1, tut: KARAKTER.tutus(ad, { sag: k(el.sag), sol: k(el.sol), iki: el.iki, kalkan: el.kalkan >= 0 }) };   // büyücünün şapkası uzun
+  const g = c.gor && window.GORUNUS ? GORUNUS.coz(c.gor) : null;
+  return { ad: g ? GORUNUS.dosya(g, c.look) : dosya, sinif: ad, boy: ad === 'wizard' ? 1.18 : 1, ...(g ? { gor: c.gor, tepe: clamp(GORUNUS.olcek(g) * (GORUNUS.bas(g) === 'wizard' ? 1.18 : 1), 0.78, 1.5) } : {}), tut: KARAKTER.tutus(ad, { sag: k(el.sag), sol: k(el.sol), iki: el.iki, kalkan: el.kalkan >= 0 }) };   // büyücünün şapkası uzun
 }
 /* Kâğıdım (karakter/kagit.js ve bolumler.js, 2026-12-30): açık defter. Oyuncunun bütün kâğıdı burada: Puanlar, Savaş, Büyüler, Envanter, Özellikler, Hikâye, Notlar. */
 const hasarYaz = a => deger(atkHasar(a)).replace(/bludgeoning|piercing|slashing/gi, x => Object.values(HASAR_TR).find(y => y[0] === x.toLowerCase())[1]);
@@ -5151,8 +5167,8 @@ const EKIP_SEC = {   // paketteki "?ad" yerine oyuncunun seçtiği: [başlık, s
 };
 // Hazır portreler (yol haritası 15; masa/karakter/, araclar/karakter_hazirla.py). tur ve look: portredeki kişinin türü ve figürü
 const OL_PORTRE = {
-  Wizard:  [{ k:'buyucu-2', tur:'Elf', look:'f' }, { k:'buyucu-1', tur:'Human', look:'m' }, { k:'buyucu-3', tur:'Tiefling', look:'m' }, { k:'buyucu-4', tur:'Dwarf', look:'f' }],
-  Paladin: [{ k:'paladin-1', tur:'Human', look:'f' }, { k:'paladin-2', tur:'Dwarf', look:'m' }, { k:'paladin-3', tur:'Dragonborn', look:'m' }, { k:'paladin-4', tur:'Aasimar', look:'f' }],
+  Wizard:  [{ k:'buyucu-2', tur:'Elf', look:'f', sac:6 }, { k:'buyucu-1', tur:'Human', look:'m' }, { k:'buyucu-3', tur:'Tiefling', look:'m' }, { k:'buyucu-4', tur:'Dwarf', look:'f' }],
+  Paladin: [{ k:'paladin-1', tur:'Human', look:'f', sac:0 }, { k:'paladin-2', tur:'Dwarf', look:'m', sac:3 }, { k:'paladin-3', tur:'Dragonborn', look:'m' }, { k:'paladin-4', tur:'Aasimar', look:'f', sac:8 }],
 };
 const portreYol = k => `masa/karakter/${k}.webp`;
 // DM'in hazır portreleri (2026-10-30, kullanıcı: "DM için de kadın ve erkek görsel, DM istediğini seçsin"; promptlar/dm-portreleri.txt).
@@ -5184,26 +5200,79 @@ function olAlisAc() {                                                  // altın
     altYazi: () => `Kalan paran: <b>${paraYaz(olKalan())}</b>${OL.ekip.alinan.length ? ` · ${OL.ekip.alinan.length} eşya aldın` : ''}`,
   });
 }
-const OL_ADIM = ['Sınıf', 'Geçmiş', 'Tür', 'Yetenekler', 'Ekipman', 'Ad'];
+const OL_ADIM = ['Kim', 'Halkın', 'Bedenin', 'Yüzün', 'Geçmişin', 'Neyde iyi', 'Eşyan', 'Adın', 'Hikâyen'];
+// Hikâye adımının fikirleri (kendi cümlelerimiz): kişilik sınıfa, bağ geçmişe göre; gerisi herkese
+const OL_FIKIR = {
+  sinif: {
+    Barbarian: ['Az konuşurum; öfkelendiğimde bütün han duyar.', 'Sofrada en gürültülü, pusuda en sessiz benim.'], Bard: ['Her olayı, daha olurken şarkıya çeviririm.', 'Gerginlik çıkınca ilk şakayı ben yaparım.'],
+    Cleric: ['Yaralı bir düşmanı bile yolda bırakamam.', 'Zor anlarda herkesten sakin olurum.'], Druid: ['Ağaçların yanında insanların yanındakinden rahatım.', 'Hayvanlara selam vermeden geçmem.'],
+    Fighter: ['Bir odaya girince önce çıkışlarına bakarım.', 'Silahımın bakımını yapmadan uyumam.'], Monk: ['Cevap vermeden önce bir nefes beklerim.', 'Az eşyam var, hepsini de paylaşırım.'],
+    Paladin: ['Verdiğim söz küçük de olsa tutarım.', 'Haksızlığa susamam, bazen susmam gerekse de.'], Ranger: ['Yerdeki izleri okurken konuşulanı kaçırırım.', 'Ateşin başında değil, gölgesinde otururum.'],
+    Rogue: ['Her kilidi bir bilmece sayarım.', 'İyi haber duyunca önce bedelini sorarım.'], Sorcerer: ['Heyecanlanınca çevremdeki mumlar titrer.', 'Gücümden korkanları güldürmeye çalışırım.'],
+    Warlock: ['Gece yarısı kendi kendime konuştuğumu söylerler.', 'Sorulan soruya çoğu zaman soruyla karşılık veririm.'], Wizard: ['Her şeyi not ederim, yemeğin tarifini bile.', 'Merakım çoğu zaman tedbirimi geçer.'] },
+  kisi: ['Yeni tanıştığım birine çabuk güvenirim.', 'Sözümü esirgemem, sonra özür dilerim.', 'Planım hep hazırdır, yedeği de.', 'Çocukları ve yaşlıları herkesten önce dinlerim.'],
+  ilke: ['Güçlü olan, zayıfı korumak içindir.', 'Emanet edilen şey canımdan önce gelir.', 'Bilgi saklanmaz, paylaşılır.', 'Herkes ikinci bir şansı hak eder.', 'Özgürlük altından değerlidir.', 'Borcum varsa uyuyamam.', 'Doğru yol uzun da olsa kısadır.', 'Kimse geride bırakılmaz.'],
+  gecmis: { Acolyte: 'Beni yetiştiren ihtiyar rahibin yarım kalan işini tamamlayacağım.', Artisan: 'Ustamın son eseri çalındı; onu bulacağım.', Charlatan: 'Bir zamanlar kandırdığım aileye borcumu ödeyeceğim.', Criminal: 'Benim yerime yakalanan arkadaşımı oradan çıkaracağım.', Entertainer: 'Yarım bıraktığım türkünün sonunu arıyorum.', Farmer: 'Köyümün kuruyan kuyusuna yeniden su getireceğim.', Guard: 'Nöbetimde kaybolan çocuğu hâlâ arıyorum.', Guide: 'Yolda kaybettiğim kafileye ne olduğunu öğreneceğim.', Hermit: 'Yalnızken bulduğum sırrı doğru kişiye ulaştırmalıyım.', Merchant: 'Kaybolan kervanımızın defteri hâlâ bende.', Noble: 'Ailemin adını temize çıkaracağım.', Sage: 'Yanan kütüphaneden kurtardığım tek sayfanın gerisini arıyorum.', Sailor: 'Batan gemimin kaptanına bir can borcum var.', Scribe: 'Kopyaladığım bir belgede kendi adımı gördüm.', Soldier: 'Düşen bölüğümün sancağını evine götüreceğim.', Wayfarer: 'Bana ekmeğini veren kadını bulup teşekkür edeceğim.' },
+  bag: ['Kardeşimden gelen mektup hep cebimde.', 'Bu han benim için ev demek.', 'Dedemin kılıcını kimseye bırakmam.'],
+  kusur: ['Kapalı bir kapı görünce açmadan duramam.', 'Yardım istemeyi sevmem, başım dertteyken bile.', 'Bir hakareti yıllarca unutmam.', 'Yükseklikten korkarım ama söylemem.', 'Yanıldığımı kabul etmem zaman alır.', 'Parayı elimde tutamam.', 'Karanlıkta hiç susmam.', 'Tehlikeyi küçük gösteririm.'],
+};
+const OL_HIK = [['personality', 'Personality', 'Kişiliğin', 'Masada nasıl birisin?'], ['ideals', 'Ideals', 'İlken', 'Neye inanırsın?'], ['bonds', 'Bonds', 'Bağın', 'Seni yola çıkaran kim ya da ne?'], ['flaws', 'Flaws', 'Kusurun', 'Başına en çok ne iş açar?']];
+const olFikirler = k => (k === 'personality' ? (OL_FIKIR.sinif[OL.sinif] || []).concat(OL_FIKIR.kisi) : k === 'ideals' ? OL_FIKIR.ilke : k === 'bonds' ? [OL_FIKIR.gecmis[OL.gecmis]].filter(Boolean).concat(OL_FIKIR.bag) : OL_FIKIR.kusur);
+function olFikir(k) { const l = olFikirler(k), i = l.indexOf(OL.hik[k]); OL.hik[k] = l[i < 0 ? (k === 'personality' || k === 'bonds' ? 0 : Math.floor(Math.random() * l.length)) : (i + 1) % l.length]; }
+
+/* Soldaki 3D karakter (karakter/govde.js): her seçimde yenilenir. Kamera bir yerde durur ki cüce kısa, goliath uzun görünsün; "Yüzün" adımında yüze yaklaşır */
+const OL3 = { g: null, an: '', no: 0, t: 0 };
+const olGor = () => OL.gor || (OL.gor = GORUNUS.hazir(OL.tur || 'Human', OL.sinif, OL.look));
+function olGorYenile() {                                               // sınıf, tür ya da figür değişince: oyuncu elle bir şey seçmediyse baştan; seçtiyse yalnızca türün sınırlarına çekilir
+  OL.gor = OL.gorEl && OL.gor ? GORUNUS.uydur(OL.gor, OL.tur || 'Human') : null;
+}
+const ol3Calis = () => { if (OL3.g) OL3.g.calis(mode === 'olustur' && !!OL && OL.adim > 0); };
+function ol3Kapat() { OL3.no++; if (OL3.g) OL3.g.kapat(); OL3.g = null; OL3.an = ''; $('#olSahne').innerHTML = ''; }
+async function ol3Ver() {
+  if (!OL || !OL.adim || mode !== 'olustur') { ol3Calis(); return; }
+  const yaz = t => { $('#olYazi').textContent = t; }, sinif = OL.sinif.toLowerCase();
+  $('#olCizgi').hidden = ![2, 3].includes(OL.adim) || !OL.sinif;
+  if (!OL.sinif) { yaz('Sınıfını seçince karakterin burada belirir.'); if (OL3.g) OL3.g.goster(null); OL3.an = ''; return; }
+  const g = olGor(), ol = GORUNUS.olcek(g), yakin = OL.adim === 4, m = { ad: GORUNUS.dosya(g, OL.look), sinif, gor: GORUNUS.yaz(g), tepe: Math.max(1.2, ol * (GORUNUS.bas(g) === 'wizard' ? 1.2 : 1.05)), tut: yakin ? { durus: 'silahsiz' } : undefined }, an = JSON.stringify(m);
+  if (OL3.g) { OL3.g.yakinlas(yakin); ol3Calis(); } if (an === OL3.an) return;
+  OL3.an = an; const no = ++OL3.no, eski = () => no !== OL3.no || !OL;
+  if (!OL3.g) yaz('Karakterin geliyor');
+  try {
+    const { T, ac } = await karUc(); if (eski()) return;
+    if (!OL3.g) {
+      const t = document.createElement('canvas'), sol = $('#olSol'); $('#olSahne').replaceChildren(t);
+      OL3.g = KARAKTER_3D(T, t, { ac, kalite, azalt: () => reduceMotion.matches, kutu: () => ({ x: 0, y: 12, w: sol.clientWidth, h: sol.clientHeight - 84 }),
+        kare: () => { const c = $('#olCizgi'); if (!c.hidden) c.style.transform = `translateY(${OL3.g.yuk(1).toFixed(1)}px)`; } });
+      t.addEventListener('webglcontextlost', e => { e.preventDefault(); ol3Kapat(); yaz('3D karakter kapandı. Seçimlerin duruyor.'); });
+      OL3.g.yakinlas(yakin); ol3Calis();
+    }
+    if (await OL3.g.goster(m) !== null && !eski()) yaz('');
+  } catch (e) { if (eski()) return; console.warn('Karakter açılamadı:', e); OL3.an = ''; yaz('3D karakter açılamadı. Seçimlerin yine de işlenir.'); }
+}
+$('#olSol').addEventListener('pointerdown', e => { const el = e.currentTarget; let x = e.clientX; el.setPointerCapture(e.pointerId);
+  const git = v => { if (OL3.g) OL3.g.cevir((v.clientX - x) * 0.011); x = v.clientX; }, son = () => { el.removeEventListener('pointermove', git); el.removeEventListener('pointerup', son); el.removeEventListener('pointercancel', son); };
+  el.addEventListener('pointermove', git); el.addEventListener('pointerup', son); el.addEventListener('pointercancel', son); });
 const DIZI = [15, 14, 13, 12, 10, 8];
 const md = v => Math.floor((v - 10) / 2);
 
 let OL = null;   // açık oluşturmanın seçimleri
 function olAc() {
-  OL = { adim:0, sinif:'', gecmis:'', tur:'', dizi:null, iki:'', bir:'', ucBir:false, beceri:[], ekBeceri:[], gBeceri:[], gHuner:'', ad:'', look:'', portre:'', hepsi:false,
+  OL = { adim:0, sinif:'', gecmis:'', tur:'', dizi:null, iki:'', bir:'', ucBir:false, beceri:[], ekBeceri:[], gBeceri:[], gHuner:'', ad:'', look:'m', portre:'', hepsi:false, enUzak:1,
+        gor:null, gorEl:false, duzen:false, hik:{ personality:'', ideals:'', bonds:'', flaws:'', backstory:'' },   // gor: 3D görünüşü; gorEl: oyuncu kendisi değiştirdi; duzen: var olan karakterin yalnızca görünüşü
         ekip:{ sinif:0, gecmis:0, sec:{}, alinan:[] } };   // ekip: seçilen paketler (0 = A), "?" seçimleri, altınla alınanlar
   olCiz(); olUst();
 }
-const olUst = () => { $('#olusturKat').scrollTop = 0; toTop(); };       // masanın üstünde kendi içinde kayar
+const olUst = () => { $('#olGovde').scrollTop = 0; };                  // yalnızca sağdaki sayfa kayar
 function olGir(bastan) {                                               // oluşturma ekranını açar; yarım kalan varsa oradan sürer
   if (mode !== 'olustur') { setMode('olustur'); measureTablebar(); }
-  if (bastan || !OL) olAc();
+  if (bastan || !OL || OL.duzen) olAc(); else ol3Ver();
 }
-function olKapa() { OL = null; if (mode === 'olustur') setMode('table'); }
+function olKapa() { OL = null; ol3Kapat(); if (mode === 'olustur') setMode('table'); }
 function olSinifSec(k) {                                               // sınıf değişince ona bağlı seçimler sıfırlanır
   if (OL.sinif === k) return;
   OL.sinif = k; OL.dizi = Object.assign({}, OL_SINIF[k].dizi); OL.beceri = []; olBonusOner();
   OL.ekip.sinif = 0; OL.ekip.alinan = [];
+  const kl = OL.gor && GORUNUS.hazir(OL.tur || 'Human', k, OL.look).kilik; olGorYenile(); if (OL.gor) OL.gor.kilik = kl;
 }
 // Geçmişin etkili değerleri: SRD'dekilerde tablodan; öbürlerinde oyuncunun seçtikleri (yetenek: altısından biri +2, biri +1; iki beceri; hüner)
 function olG(k = OL && OL.gecmis) {
@@ -5226,27 +5295,28 @@ const olVerilen = () => new Set([...(olG() ? olG().beceri : []), ...(OL_TUR[OL.t
 const olEkSayi = () => (OL_TUR[OL.tur] && OL_TUR[OL.tur].ekBeceri) || 0;
 function olHazirMi(a = OL.adim) {                                      // "Devam" ne zaman açılır
   if (a === 1) return !!OL.sinif;
-  if (a === 2) return !!OL.gecmis;
-  if (a === 3) return !!OL.tur;
-  if (a === 4) { const g = olG();
-    return OL.beceri.length === OL_SINIF[OL.sinif].beceri[0] && OL.ekBeceri.length === olEkSayi() && ((OL.ucBir && g.srd) || (OL.iki && OL.bir && OL.iki !== OL.bir))
+  if (a === 2) return !!OL.tur;
+  if (a === 5) return !!OL.gecmis;
+  if (a === 6) { const g = olG();
+    return !!g && OL.beceri.length === OL_SINIF[OL.sinif].beceri[0] && OL.ekBeceri.length === olEkSayi() && ((OL.ucBir && g.srd) || (OL.iki && OL.bir && OL.iki !== OL.bir))
       && (g.srd || (OL.gBeceri.length === 2 && !!OL.gHuner)); }
+  if (a === 8) return !!OL.ad.trim();
   return true;
 }
-function olHazir(k) {                                                  // hazır karakteri seç: doğrudan 5. adıma
+const olEksik = (son = 9) => { for (let i = 1; i < son; i++) if (!olHazirMi(i)) return i; return 0; };   // eksik kalan ilk adım
+function olHazir(k) {                                                  // hazır karakteri seç: doğrudan ad adımına; öbür adımlar açıktır, isteyen değiştirir
   const h = OL_HAZIR[k];
   olSinifSec(h.sinif); OL.gecmis = h.gecmis; OL.tur = h.tur; OL.iki = h.iki; OL.bir = h.bir;
-  OL.beceri = h.beceri.slice(); OL.ekBeceri = (h.ekBeceri || []).slice(); OL.hazir = k; OL.adim = 6;
+  OL.beceri = h.beceri.slice(); OL.ekBeceri = (h.ekBeceri || []).slice(); OL.hazir = k; OL.adim = 8; OL.enUzak = 9;
   olPortre((OL_PORTRE[k] || []).find(p => p.tur === h.tur));
   olCiz();
 }
 // Portre seçimi: figürü portreye uydurur. Hazır karakterde portredeki kişinin türü de karakterin türü olur
 // (ör. cüce paladin portresi → Dwarf); türe bağlı beceriler ona göre düzelir.
 function olPortre(p) {
-  OL.portre = p ? p.k : ''; if (!p) return;
-  OL.look = p.look;
-  if (!OL.hazir || OL.tur === p.tur) return;
-  OL.tur = p.tur;
+  OL.portre = p ? p.k : ''; if (!p || !OL.hazir) return;
+  const ayni = OL.tur === p.tur; OL.look = p.look; OL.tur = p.tur; OL.gorEl = false; olGorYenile(); if (p.sac !== undefined) olGor().sac = p.sac;   // figürün saçı resimdeki gibi
+  if (ayni) return;
   const v = olVerilen(); OL.beceri = OL.beceri.filter(k => !v.has(k));
   const eksik = OL_SINIF[OL.sinif].beceri[1].filter(k => !v.has(k) && !OL.beceri.includes(k));
   while (OL.beceri.length < OL_SINIF[OL.sinif].beceri[0] && eksik.length) OL.beceri.push(eksik.shift());
@@ -5265,24 +5335,29 @@ function olListe(act, anahtarlar, oneri, kartFn, secili) {             // önce 
 }
 function olCiz() {
   if (!OL) return;
-  const a = OL.adim, govde = $('#olGovde');
-  $('#olAdimlar').innerHTML = OL_ADIM.map((t, i) => `<li class="${i + 1 === a ? 'simdi' : i + 1 < a ? 'bitti' : ''}">${i + 1 < a
-    ? `<button data-act="ol-git" data-a="${i + 1}"><b>${i + 1}</b>${t}</button>` : `<span><b>${i + 1}</b>${t}</span>`}</li>`).join('');
+  const a = OL.adim, govde = $('#olGovde'), od = document.activeElement, iz = od && govde.contains(od) && od.dataset.act ? ['act', 'k', 'v', 'i', 't'].filter(x => od.dataset[x] !== undefined).map(x => `[data-${x}="${CSS.escape(od.dataset[x])}"]`).join('') : '';
+  OL.enUzak = Math.max(OL.enUzak, a); const ilk = olEksik() || 9;
+  $('#olBaslik').textContent = OL.duzen ? 'Görünüşün' : 'Yeni karakter'; $('#olusturKat').classList.toggle('bas', a === 0);
+  $('#olAdimlar').innerHTML = OL_ADIM.map((t, i) => [t, i + 1]).filter(([, i]) => !OL.duzen || i === 3 || i === 4).map(([t, i]) => `<li class="${i === a ? 'simdi' : i < a || (i <= OL.enUzak && olHazirMi(i)) ? 'bitti' : ''}"><button data-act="ol-git" data-a="${i}"${i === a ? ' aria-current="step"' : ''}${OL.duzen || i <= Math.min(OL.enUzak, ilk) ? '' : ' disabled'}>${t}</button></li>`).join('');
   $('#olAdimlar').hidden = a === 0;
+  $('#olKim').innerHTML = a ? `${esc(OL.ad.trim())}<small>${[OL.tur && OL_TUR[OL.tur] && OL_TUR[OL.tur].tr, OL.sinif && OL_SINIF[OL.sinif].tr.toLowerCase(), OL.gecmis && OL_GECMIS[OL.gecmis].tr.toLowerCase()].filter(Boolean).map(esc).join(', ')}</small>` : '';
+  const cip = (k, ad, l, sira) => `<div class="ol-satir"><span class="f-l">${ad}</span><div class="chips">${(sira || l.map((_, i) => i)).map(i => `<button class="chip" data-act="ol-g" data-k="${k}" data-v="${i}" aria-pressed="${olGor()[k] === i}">${esc(l[i])}</button>`).join('')}</div></div>`;
+  const renk = (k, ad, l, adl, sira) => `<div class="ol-satir"><span class="f-l">${ad}</span><div class="ol-renk">${(sira || l.map((_, i) => i)).map(i => `<button data-act="ol-g" data-k="${k}" data-v="${i}" aria-pressed="${olGor()[k] === i}" style="--r:${l[i]}" title="${adl[i]}" aria-label="${ad}: ${adl[i]}"></button>`).join('')}</div></div>`;
+  const rast = '<button class="btn sm" data-act="ol-rast"><svg class="ic"><use href="#i-d20"/></svg>Rastgele</button>';
   let h = '';
   if (a === 0) {
-    h = `<p class="ol-giris">Bu oyunu hiç bilmiyorsan hazır bir karakterle başla: yalnızca adını yazarsın, gerisi hazır. Kendin seçmek istersen altı adımda kurarız; her adımda ne seçtiğin kağıda kendiliğinden işlenir.</p>
+    h = `<p class="ol-giris">Bu oyunu hiç bilmiyorsan hazır bir karakterle başla: yalnızca adını yazarsın, gerisi hazır. Kendin kurmak istersen sayfa sayfa gideriz: her sayfada tek bir şey seçersin, karakterin yanında canlanır.</p>
       <div class="ol-kartlar">
         ${olKart('ol-hazir', 'Wizard', 'Wizard', 'Hazır büyücü', 'Bilge bir büyücü. Ateş oku, sihirli füze, uyku büyüsü. Uzaktan savaşır.', 'Kolay: büyüye bas, zarı site atar', false, 'Hazır', portreYol('buyucu-2'))}
         ${olKart('ol-hazir', 'Paladin', 'Paladin', 'Hazır paladin', 'Yeminli bir asker. Zincir zırh, kalkan, uzun kılıç; dokunarak iyileştirir.', 'Kolay: önde durur, vurur, korur', false, 'Hazır', portreYol('paladin-1'))}
-        ${olKart('ol-kendim', '', 'Kendim oluşturayım', 'Sınıfını ve geçmişini sen seç', 'Sınıf, geçmiş, tür, yetenekler, ekipman ve ad: altı kısa adım.', '6 adım, yaklaşık 6 dakika', false, '', 'cam')}
+        ${olKart('ol-kendim', '', 'Kendim oluşturayım', 'Sınıfını ve geçmişini sen seç', 'Sınıfı, halkı, boyu, yüzü, geçmişi, becerileri ve eşyası: dokuz kısa sayfa.', 'Hikâye en sonda, istersen geçersin', false, '', 'cam')}
       </div>
       <button class="btn sm ol-bos" data-act="ol-bos">Boş kağıtla başla (oyunu biliyorum)</button>`;
   } else if (a === 1) {
     h = `<h3 class="ol-soru">Ne tür bir kahraman olmak istersin?</h3><p class="ol-ipucu">Sınıf, savaşta ve macerada ne yaptığını belirler. Yeni başlayana önerdiğimiz dört sınıf önde.</p>`
       + olListe('ol-sinif', Object.keys(OL_SINIF), OL_ONERI.sinif, k => { const s = OL_SINIF[k], c = CLASSES[k];
           return olKart('ol-sinif', k, k, s.tr, s.d, `${s.rol} · Can zarı ${c.hd}${c.sp ? ' · Büyü: ' + c.sp.toUpperCase() : ''}`, OL.sinif === k, OL_ONERI.sinif.includes(k) && OL.hepsi ? 'Önerilen' : ''); }, OL.sinif);
-  } else if (a === 2) {
+  } else if (a === 5) {
     const ana = Object.keys(OL.dizi).sort((x, y) => OL.dizi[y] - OL.dizi[x])[0];
     // Önerilen: ana yeteneği artıran ve üç yeteneği sınıfın dağılımına en çok uyan dört geçmiş
     const puan = k => OL_GECMIS[k].srd === false ? -1e6 : OL_GECMIS[k].ab.reduce((t, a) => t + OL.dizi[a], 0) + (OL_GECMIS[k].ab.includes(ana) ? 100 : 0);   // önerilenler yalnızca SRD'dekiler
@@ -5290,11 +5365,28 @@ function olCiz() {
     h = `<h3 class="ol-soru">Maceradan önce ne yapıyordun?</h3><p class="ol-ipucu">Geçmiş sana iki beceri, bir alet ve bir başlangıç hüneri verir; üç yetenekten birine +2, birine +1 ekler. ${OL_SINIF[OL.sinif].tr} için ${ABIL.find(x => x.k === ana).en} artıranlar önde.</p>`
       + olListe('ol-gecmis', hepsi, oneri, k => { const g = OL_GECMIS[k];
           return olKart('ol-gecmis', k, k, g.tr, g.d, g.srd === false ? 'SRD\'de yok · beceri ve hüneri sen seçersin' : `${g.beceri.map(s => SKILL[s].en).join(', ')} · ${g.huner}`, OL.gecmis === k, oneri.includes(k) && OL.hepsi ? 'Önerilen' : ''); }, OL.gecmis);
-  } else if (a === 3) {
-    h = `<h3 class="ol-soru">Hangi halktansın?</h3><p class="ol-ipucu">Tür, bedenini ve doğuştan gelen özelliklerini belirler. Görünüşünü sonra kendin tarif edersin.</p>`
+  } else if (a === 2) {
+    h = `<h3 class="ol-soru">Hangi halktansın?</h3><p class="ol-ipucu">Tür, boyunu ve doğuştan gelen özelliklerini belirler. Elf uzun, cüce kısa olur; ayrıntıları sonraki iki sayfada sen ayarlarsın.</p>`
       + olListe('ol-tur', Object.keys(OL_TUR), OL_ONERI.tur, k => { const t = OL_TUR[k];
           return olKart('ol-tur', k, k, t.tr, t.d, `Hız ${t.hiz} ft · ${t.boy === 'Small' ? 'Küçük' : 'Orta'} boy`, OL.tur === k, OL_ONERI.tur.includes(k) && OL.hepsi ? 'Önerilen' : ''); }, OL.tur);
+  } else if (a === 3) {
+    const g = olGor(), t = GORUNUS.turu(OL.tur), tr = OL_TUR[OL.tur] ? OL_TUR[OL.tur].tr : 'İnsan';
+    h = `<div class="ol-basl"><h3 class="ol-soru">Bedenin nasıl?</h3>${rast}</div><p class="ol-ipucu">Savaş alanında da böyle görünürsün. Boyun ve yapın puanlarını değiştirmez.</p>
+      <div class="ol-satir"><span class="f-l">Figür</span><div class="chips"><button class="chip" data-act="ol-look" data-v="f" aria-pressed="${OL.look === 'f'}">Kadın</button><button class="chip" data-act="ol-look" data-v="m" aria-pressed="${OL.look === 'm'}">Erkek</button></div></div>
+      <label class="ol-satir"><span class="f-l">Boyun<output id="olBoy">${g.boy} cm</output></span><input type="range" data-ol="g" data-k="boy" min="${t.boy[0]}" max="${t.boy[1]}" value="${g.boy}"><span class="ol-uc"><span>${t.boy[0]} cm</span><span>${esc(tr)} için olağan: ${t.boy[2]} cm</span><span>${t.boy[1]} cm</span></span></label>
+      <label class="ol-satir"><span class="f-l">Yapın</span><input type="range" data-ol="g" data-k="yapi" min="0" max="8" value="${g.yapi}"><span class="ol-uc"><span>İnce</span><span>İri</span></span></label>
+      ${renk('ten', 'Ten rengin', GORUNUS.TEN, GORUNUS.TEN_AD, t.ten)}
+      ${cip('kilik', 'Kılığın', GORUNUS.KILIK.map(x => x[1]))}<p class="ol-ipucu">Kılık yalnızca görünüştür; zırhının koruması eşyandan gelir.</p>`;
   } else if (a === 4) {
+    const t = GORUNUS.turu(OL.tur), G = GORUNUS;
+    h = `<div class="ol-basl"><h3 class="ol-soru">Yüzün nasıl?</h3>${rast}</div><p class="ol-ipucu">Soldaki karakteri sürükleyerek çevirebilirsin.</p>
+      ${t.sacsiz ? '' : cip('bas', 'Saçın ve başın', G.BAS.map(x => x[1]))}
+      ${cip('yuz', 'Yüz biçimin', G.YUZ)}
+      ${(t.ek || [0]).length > 1 ? cip('ek', 'Halkına özgü', G.EK, t.ek) : ''}
+      ${t.sacsiz ? '' : cip('burun', 'Burnun', G.BURUN) + cip('kulak', 'Kulakların', G.KULAK) + (OL.look === 'f' ? '' : cip('sakal', 'Sakalın', G.SAKAL))}
+      ${renk('sac', t.sacsiz ? 'Tüyünün rengi' : 'Saç rengin', G.SAC, G.SAC_AD)}
+      ${renk('goz', 'Göz rengin', G.GOZ, G.GOZ_AD)}`;
+  } else if (a === 6) {
     const g = olG(), sk = olSkor(), [n, liste] = OL_SINIF[OL.sinif].beceri, ver = olVerilen(), ek = olEkSayi();
     const secOpt = (k, v) => DIZI.map(d => `<option value="${d}"${d === v ? ' selected' : ''}>${d}</option>`).join('');
     h = `<h3 class="ol-soru">Yeteneklerin ve becerilerin</h3>
@@ -5322,7 +5414,7 @@ function olCiz() {
         <div class="chips">${SKILLS.filter(s => !ver.has(s.k) && !OL.beceri.includes(s.k)).map(s => `<button class="chip" data-act="ol-ekbeceri" data-k="${s.k}" aria-pressed="${OL.ekBeceri.includes(s.k)}">${s.en}<small>${s.tr}</small></button>`).join('')}</div>` : ''}
         <p class="ol-ipucu">Geçmişinden ve türünden gelen: ${[...ver].map(k => SKILL[k].en).join(', ') || 'henüz yok'}. Becerilerde yetkinsen zar atarken yetkinlik bonusun (+2) eklenir.</p>
       </div>`;
-  } else if (a === 5) {
+  } else if (a === 7) {
     const kart = (t, liste, i) => { const o = liste[i];
       const es = (o.esya || []).map(([x, n, not]) => { const e = ESYA[ekipAd(x)];
         return `<span class="ol-pk-e">${ESYA_IC(e)}<span>${n > 1 ? `<em>${n}×</em> ` : ''}${esc(e.k)}${not ? ` <i>(${esc(not)})</i>` : esyaAdet(e) > 1 ? ` <i>(${esyaAdet(e)})</i>` : ''}</span></span>`; }).join('');
@@ -5345,15 +5437,14 @@ function olCiz() {
         <button class="btn${altin && !al.length ? ' accent' : ''}" data-act="ol-alis"><svg class="ic"><use href="#i-canta"/></svg>${al.length ? 'Alışverişe devam et' : altin ? 'Silahını ve zırhını al' : 'Kalan parayla bir şey al'}</button>
         ${altin && !al.some(k => ESYA[k].silah) ? '<p class="ol-ipucu" style="margin:0">Henüz silahın yok. Silahsız da başlayabilirsin (yumruk / tekme her karakterde var) ama bir silah alman iyi olur.</p>' : ''}
       </div>`;
-  } else if (a === 6) {
+  } else if (a === 8) {
     const c = olKur(), s = OL_SINIF[OL.sinif];
-    h = `<h3 class="ol-soru">${OL.hazir ? 'Hazır karakterin' : 'Neredeyse hazır'}: adını koy</h3>
+    h = `<h3 class="ol-soru">Adın ne?</h3>
       <div class="ol-son">
         <div class="ol-ad">
-          <label class="f"><span class="f-l">Name<i>Karakterin adı</i></span><input data-ol="ad" value="${esc(OL.ad)}" placeholder="Örnek: Alaz Karaca" autocomplete="off"></label>
-          <span class="f-l">Figure<i>Masadaki figür</i></span>
-          <div class="gorunum ol-look" role="radiogroup" aria-label="Masadaki figür"><button role="radio" data-act="ol-look" data-v="f" aria-checked="${OL.look === 'f'}">Kadın</button><button role="radio" data-act="ol-look" data-v="m" aria-checked="${OL.look === 'm'}">Erkek</button></div>
-          ${(OL_PORTRE[OL.sinif] || []).length ? `<span class="f-l">Portrait<i>Portre${OL.hazir ? ': seçtiğin kişinin türü karakterine işlenir' : ''}</i></span>
+          <label class="f"><span class="f-l">Name<i>Karakterin adı</i></span><input data-ol="ad" value="${esc(OL.ad)}" placeholder="Örnek: Alaz Karaca" maxlength="60" autocomplete="off"></label>
+          ${OL.hazir ? '<button class="btn" data-act="ol-git" data-a="3" style="justify-self:start">Görünüşünü değiştir</button>' : ''}
+          ${(OL_PORTRE[OL.sinif] || []).length ? `<span class="f-l">Portrait<i>Portre${OL.hazir ? ': seçtiğin kişinin türü karakterine işlenir' : ' (kâğıtta ve isimliğinde)'}</i></span>
           <div class="ol-portreler">${OL_PORTRE[OL.sinif].map(p => `<button class="ol-portre" data-act="ol-portre" data-k="${p.k}" aria-pressed="${OL.portre === p.k}" title="${OL_TUR[p.tur].tr} · ${p.look === 'f' ? 'kadın' : 'erkek'}"><img src="${portreYol(p.k)}" alt="${OL_TUR[p.tur].tr} ${OL_SINIF[OL.sinif].tr.toLowerCase()}" onerror="this.parentNode.remove()"></button>`).join('')}
             <button class="ol-portre yok" data-act="ol-portre" data-k="" aria-pressed="${!OL.portre}" title="Portresiz (sonra kendi görselini ekleyebilirsin)"><svg class="ic"><use href="#i-x"/></svg></button></div>`
           : '<p class="ol-ipucu">Portreni sonra kağıttaki daireye basıp ekleyebilirsin.</p>'}
@@ -5370,19 +5461,27 @@ function olCiz() {
           ${c.spells.length ? `<div><dt>Büyüler</dt><dd>${c.spells.map(x => esc(x.name)).join(', ')}</dd></div>` : ''}
         </dl>
       </div>`;
+  } else if (a === 9) {
+    h = `<div class="ol-basl"><h3 class="ol-soru">Hikâyen</h3><button class="btn sm" data-act="ol-fikir" data-k="">Hepsine fikir ver</button></div>
+      <p class="ol-ipucu">İstersen doldur, istersen boş bırak ve bitir. Sonra Kâğıdım'daki Hikâye sayfasında da yazabilirsin.</p>
+      ${OL_HIK.map(([k, en, tr, soru]) => `<div class="ol-fikir"><label class="f-l" for="olh-${k}">${en}<i>${tr}</i></label><textarea id="olh-${k}" data-ol="h" data-k="${k}" maxlength="600" placeholder="${soru}">${esc(OL.hik[k])}</textarea><button class="btn sm" data-act="ol-fikir" data-k="${k}">${OL.hik[k] ? 'Başka fikir' : 'Fikir ver'}</button></div>`).join('')}
+      <div class="ol-fikir"><label class="f-l" for="olh-backstory">Backstory<i>Geçmişin</i></label><textarea class="genis" id="olh-backstory" data-ol="h" data-k="backstory" maxlength="4000" placeholder="Nereden geldin, neden yola çıktın?">${esc(OL.hik.backstory)}</textarea></div>`;
   }
-  govde.innerHTML = h;
-  $('#olGeri').hidden = a === 0;
+  govde.innerHTML = h; if (iz) { const e = govde.querySelector(iz); if (e) e.focus({ preventScroll: true }); }
+  ol3Ver();
+  $('#olGeri').hidden = a === 0 || (OL.duzen && a === 3);
+  $('#olBitir').hidden = a !== 8; $('#olBitir').disabled = !!olEksik();
   $('#olIleri').hidden = a === 0;
   $('#olIleri').disabled = !olHazirMi();
-  $('#olIleri').innerHTML = a === 6 ? '<svg class="ic"><use href="#i-check"/></svg>Karakteri oluştur' : 'Devam';
+  $('#olIleri').innerHTML = OL.duzen && a === 4 ? 'Görünüşü kaydet' : a === 9 ? '<svg class="ic"><use href="#i-check"/></svg>Karakteri oluştur' : 'Devam';
 }
 // Seçimlerden kağıt kur (5. adımdaki özet de bunu gösterir)
 function olKur() {
   const c = blankChar(), s = OL_SINIF[OL.sinif], cl = CLASSES[OL.sinif], t = OL_TUR[OL.tur], g = olG(), sk = olSkor();
   const m = Object.fromEntries(Object.entries(sk).map(([k, v]) => [k, md(v)]));
   const huner = g.huner;
-  c.name = OL.ad.trim(); c.look = OL.look; c.portrait = OL.portre ? portreYol(OL.portre) : '';
+  c.name = OL.ad.trim(); c.look = OL.look; c.gor = GORUNUS.yaz(olGor()); Object.assign(c, OL.hik); c.portrait = OL.portre ? portreYol(OL.portre) : '';
+  { const g = olGor(); c.height = g.boy + ' cm'; c.eyes = GORUNUS.GOZ_AD[g.goz]; if (!GORUNUS.turu(OL.tur).sacsiz) c.hair = GORUNUS.SAC_AD[g.sac]; }
   c.cls = OL.sinif; c.species = OL.tur; c.background = OL.gecmis; c.level = 1;
   c.abilities = sk;
   c.hitDie = cl.hd; cl.saves.forEach(a => { c.saves[a] = 1; });
@@ -5411,7 +5510,7 @@ function olKur() {
   return c;
 }
 function olBitir() {
-  if (!OL.ad.trim()) { notify('Karakterine bir ad ver', 'Masada isimliğinde bu ad yazacak.'); $('[data-ol="ad"]').focus(); return; }
+  const e = olEksik(); if (e) { OL.adim = e; olCiz(); olUst(); if (e === 8) { notify('Karakterine bir ad ver', 'Masada isimliğinde bu ad yazacak.'); $('[data-ol="ad"]').focus(); } else notify(`Bir seçim eksik: ${OL_ADIM[e - 1]}`, 'Tamamlayınca karakterin hazır.'); return; }
   const c = olKur(), ad = c.name;
   olKapa();
   adopt(c);
@@ -5423,18 +5522,27 @@ Object.assign(ACTIONS, {
   'ol-hazir': b => olHazir(b.dataset.k),
   'ol-kendim': () => { OL.adim = 1; OL.hepsi = false; olCiz(); },
   'ol-hepsi': () => { OL.hepsi = true; olCiz(); },
-  'ol-git': b => { OL.adim = int(b.dataset.a); OL.hepsi = false; olCiz(); },
-  'ol-geri': () => { OL.adim = OL.hazir && OL.adim === 6 ? 0 : OL.adim - 1; if (!OL.adim) OL.hazir = ''; OL.hepsi = false; olCiz(); olUst(); },
-  'ol-ileri': () => { if (!olHazirMi()) return; if (OL.adim === 6) { olBitir(); return; } OL.adim++; OL.hepsi = false; olCiz(); olUst(); },
+  'ol-git': b => { OL.adim = int(b.dataset.a); OL.hepsi = false; olCiz(); olUst(); },
+  'ol-bitir': () => olBitir(),
+  'ol-geri': () => { OL.adim = OL.hazir && OL.adim === 8 ? 0 : OL.adim - 1; if (!OL.adim) OL.hazir = ''; OL.hepsi = false; olCiz(); olUst(); },
+  'ol-ileri': () => { if (!olHazirMi()) return;
+    if (OL.duzen && OL.adim === 4) { const gor = GORUNUS.yaz(olGor()), look = OL.look; olKapa(); C.gor = gor; C.look = look; setInput('look'); changed(); renderTable(); notify('Görünüşün kaydedildi', 'Karakterim ekranında ve savaş alanında böyle görünürsün.'); return; }
+    if (OL.adim === 9) { olBitir(); return; } OL.adim++; OL.hepsi = false; olCiz(); olUst(); },
+  'ol-g': b => { const g = olGor(); g[b.dataset.k] = int(b.dataset.v); OL.gor = GORUNUS.uydur(g, OL.tur || 'Human'); OL.gorEl = true; olCiz(); },
+  'ol-rast': () => { const k = olGor().kilik; OL.gor = Object.assign(GORUNUS.rastgele(OL.tur || 'Human', OL.sinif), { kilik: k }, OL.look === 'f' ? { sakal: 0 } : {}); OL.gorEl = true; olCiz(); },
+  'ol-fikir': b => { (b.dataset.k ? [b.dataset.k] : OL_HIK.map(x => x[0])).forEach(olFikir); olCiz(); },
+  'gor-duzenle': () => { const c = ownChar(), cl = findClass();         // var olan karakter: yalnızca Bedenin ve Yüzün sayfaları
+    olAc(); Object.assign(OL, { duzen: true, adim: 3, sinif: cl && OL_SINIF[cl.name] ? cl.name : 'Fighter', tur: OL_TUR[c.species] ? c.species : 'Human', look: c.look || 'm', ad: c.name, gor: GORUNUS.coz(c.gor), gorEl: !!c.gor });
+    if (mode !== 'olustur') setMode('olustur'); olCiz(); },
   'ol-sinif': b => { olSinifSec(b.dataset.k); olCiz(); },
   'ol-gecmis': b => { if (OL.gecmis !== b.dataset.k) { OL.ekip.gecmis = 0; OL.ekip.alinan = []; OL.gBeceri = []; OL.gHuner = ''; } OL.gecmis = b.dataset.k; olBonusOner(); const v = olVerilen(); OL.beceri = OL.beceri.filter(k => !v.has(k)); OL.ekBeceri = OL.ekBeceri.filter(k => !v.has(k)); olCiz(); },
-  'ol-tur': b => { OL.tur = b.dataset.k; const v = olVerilen(); OL.beceri = OL.beceri.filter(k => !v.has(k)); OL.ekBeceri = olEkSayi() ? OL.ekBeceri.filter(k => !v.has(k)) : []; olCiz(); },
+  'ol-tur': b => { if (OL.tur !== b.dataset.k) { OL.tur = b.dataset.k; OL.gorEl = false; olGorYenile(); } const v = olVerilen(); OL.beceri = OL.beceri.filter(k => !v.has(k)); OL.ekBeceri = olEkSayi() ? OL.ekBeceri.filter(k => !v.has(k)) : []; olCiz(); },
   'ol-beceri': b => { const k = b.dataset.k, i = OL.beceri.indexOf(k), n = OL_SINIF[OL.sinif].beceri[0];
     if (i >= 0) OL.beceri.splice(i, 1); else if (OL.beceri.length < n) { OL.beceri.push(k); OL.ekBeceri = OL.ekBeceri.filter(x => x !== k); }
     else { notify(`En çok ${n} beceri seçebilirsin`, 'Önce seçili birini kaldır.'); return; } olCiz(); },
   'ol-gbeceri': b => { const k = b.dataset.k, i = OL.gBeceri.indexOf(k); if (i >= 0) OL.gBeceri.splice(i, 1); else if (OL.gBeceri.length < 2) OL.gBeceri.push(k); olCiz(); },   // SRD dışı geçmiş: iki beceri
   'ol-ekbeceri': b => { const k = b.dataset.k; OL.ekBeceri = OL.ekBeceri[0] === k ? [] : [k]; olCiz(); },
-  'ol-look': b => { OL.look = b.dataset.v; olCiz(); },
+  'ol-look': b => { OL.look = b.dataset.v; olGorYenile(); if (OL.look === 'f' && OL.gor) OL.gor.sakal = 0; olCiz(); },
   'ol-ekip': b => { const t = b.dataset.t, i = int(b.dataset.i); if (OL.ekip[t] === i) return;
     OL.ekip[t] = i;
     if (olKalan() < 0) { OL.ekip.alinan = []; notify('Alışverişin geri alındı', 'Bu seçenekle paran aldıklarına yetmiyordu.'); }
@@ -7080,9 +7188,12 @@ $('#olustur').addEventListener('change', e => {
   else if (n === 'uc') OL.ucBir = el.checked;
   else if (n === 'ghuner') OL.gHuner = HUNERLER.some(h => h[0] === 'koken' && h[1] === el.value) ? el.value : '';
   else if (n === 'esec') OL.ekip.sec[el.dataset.k] = el.value;
-  if (n !== 'ad') olCiz();
+  if (!['ad', 'g', 'h'].includes(n)) olCiz();
 });
-$('#olustur').addEventListener('input', e => { if (OL && e.target.dataset.ol === 'ad') { OL.ad = e.target.value; } });
+$('#olustur').addEventListener('input', e => { const el = e.target, n = el.dataset.ol; if (!OL || !n) return;
+  if (n === 'ad') { OL.ad = el.value; $('#olKim').firstChild.nodeType === 3 ? $('#olKim').firstChild.textContent = el.value : $('#olKim').prepend(el.value); $('#olIleri').disabled = !olHazirMi(); $('#olBitir').disabled = !!olEksik(); }
+  else if (n === 'h') OL.hik[el.dataset.k] = el.value;
+  else if (n === 'g') { olGor()[el.dataset.k] = int(el.value); OL.gorEl = true; if (el.dataset.k === 'boy') $('#olBoy').textContent = el.value + ' cm'; clearTimeout(OL3.t); OL3.t = setTimeout(ol3Ver, 50); } });
 $('#olustur').addEventListener('keydown', e => { if (OL && e.key === 'Enter' && e.target.dataset.ol === 'ad') ACTIONS['ol-ileri'](); });
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -7368,8 +7479,8 @@ const classKey = c => {      // figür için sınıf anahtarı. Türkçe yazıla
 // 2026-11-25 (R3 madde 24, 26, 41; kullanıcı: "takım arkadaşlarımızın canını ve AC'sini görelim"): can, geçici can, AC, seviye ve
 // ölüm durumu da herkese gider (karakterin geri kalanı gitmez). Biri değişince liste yeniden yollanır (seatSig).
 const kamuBilgi = c => c ? { hp: [int(c.hp.cur), Math.max(0, int(c.hp.max)), Math.max(0, int(c.hp.temp))], ac: int(c.ac), lvl: int(c.level), olu: olu(c) } : {};
-const rosterList = () => seated().map(p => Object.assign({ id: p.seat, name: p.name, char: p.char ? short(p.char.name.trim(), 40) : '', on: !!p.online, cls: classKey(p.char), look: p.char ? p.char.look : '' }, kamuBilgi(p.char)));
-const seatSig = c => (c ? [c.name, classKey(c), c.look, int(c.hp.cur), int(c.hp.max), int(c.hp.temp), int(c.ac), int(c.level), olu(c)].join('|') : '');
+const rosterList = () => seated().map(p => Object.assign({ id: p.seat, name: p.name, char: p.char ? short(p.char.name.trim(), 40) : '', on: !!p.online, cls: classKey(p.char), look: p.char ? p.char.look : '', gor: p.char ? p.char.gor : '' }, kamuBilgi(p.char)));
+const seatSig = c => (c ? [c.name, classKey(c), c.look, c.gor, int(c.hp.cur), int(c.hp.max), int(c.hp.temp), int(c.ac), int(c.level), olu(c)].join('|') : '');
 function broadcastRoster() {
   alanEsitle();                                                       // savaş alanı: gelen, giden, sırası değişen (BÖLÜM 10k)
   const roster = rosterList(), dm = short(store.net.name || 'DM', 30);
@@ -7461,7 +7572,7 @@ function playerReceive(conn, msg) {
   net.lastPong = Date.now();
   // Masadakiler: koltuk kimliği, ad, karakter adı, bağlı mı. Başka hiçbir alan okunmaz.
   const readRoster = list => (Array.isArray(list) ? list : []).slice(0, 12).filter(r => r && typeof r === 'object')
-    .map(r => ({ id: cleanSeat(r.id), name: short(r.name, 30), char: short(r.char, 40), on: r.on !== false, cls: FIG_CLASSES.includes(r.cls) ? r.cls : '', look: ['f', 'm'].includes(r.look) ? r.look : '',
+    .map(r => ({ id: cleanSeat(r.id), name: short(r.name, 30), char: short(r.char, 40), on: r.on !== false, cls: FIG_CLASSES.includes(r.cls) ? r.cls : '', look: ['f', 'm'].includes(r.look) ? r.look : '', gor: gorTemiz(r.gor),
       hp: Array.isArray(r.hp) && int(r.hp[1]) > 0 ? { cur: clamp(int(r.hp[0]), -999, 9999), max: clamp(int(r.hp[1]), 0, 9999), temp: clamp(int(r.hp[2]), 0, 999) } : null,
       ac: clamp(int(r.ac), 0, 99), lvl: clamp(int(r.lvl), 0, 20), olu: !!r.olu }));
   if (msg.you) net.mySeat = cleanSeat(msg.you);
@@ -7593,9 +7704,8 @@ function setMode(m) {
   if (m !== 'table') hudGizle(false);                                 // masadan çıkınca arayüz geri gelir
   document.body.classList.toggle('tv-on', m === 'table' || kagitUstte);
   document.body.classList.toggle('kagit-ustte', kagitUstte);
-  $('#olusturKat').hidden = m !== 'olustur';
+  $('#olusturKat').hidden = m !== 'olustur'; document.body.classList.toggle('olusturda', m === 'olustur'); ol3Calis();
   $('#tableView').hidden = m !== 'table' && !kagitUstte;
-  if (kagitUstte) $('#olusturKat').scrollTop = 0;
   C = ownChar();
   showChar();
   if (m === 'table') { tvEnter(); document.title = 'Masa — Kervansaray'; }
@@ -8746,7 +8856,7 @@ async function a3Ac(yer) {
 // Savaşın o anki hâlini sahneye verir; değişmediyse dokunmaz
 function a3Ver() {
   const a = a3Alan(), dm = store.net.role === 'dm', me = meSeat(), { oyuncu, dus } = svListe(), hs = hedefListe(), simdi = a.tur ? a.tur.id : siraSimdi(), sak = new Set(Array.isArray(a.sak) ? a.sak : Object.keys(a.sak || {}));
-  const liste = oyuncu.concat(dus).filter(o => a.kisi[o.id]).map(o => ({ id: o.id, k: a.kisi[o.id], ad: o.ad, model: o.cls, img: o.img, renk: a3Renk(o.tip === 'npc' ? (o.dost ? 'var(--g-dm)' : 'var(--g-dus)') : camOf(o.id)),
+  const liste = oyuncu.concat(dus).filter(o => a.kisi[o.id]).map(o => ({ id: o.id, k: a.kisi[o.id], ad: o.ad, model: o.gor && o.look === 'f' && o.cls ? o.cls + '_k' : o.cls, gor: o.gor || '', img: o.img, renk: a3Renk(o.tip === 'npc' ? (o.dost ? 'var(--g-dm)' : 'var(--g-dus)') : camOf(o.id)),
     dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, yuk: (a.yuk || {})[o.id] || 0, sak: sak.has(o.id), can: o.max === null ? null : o.can, max: o.max, yr: !!o.yr }));
   const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus, A3.cizgi, a.gk]);
   if (an === A3.an) return null;
@@ -8946,7 +9056,7 @@ function svListe() {
   const siraOlu = new Set(sl.filter(e => e.olu).map(e => e.id));     // 2026-12-22: canı gizli düşman da ölünce yere düşsün (sıra şeridi biliyordu, kart bilmiyordu)
   const oyuncu = seatList().filter(s => !s.dm && icerde.has(s.id)).map(s => {
     const hp = s.me ? ownChar().hp : s.hp || null;                    // 2026-11-25: oyuncular da birbirinin canını görür (masa listesinden)
-    return { id: s.id, tip: 'oyuncu', ad: s.char || s.name, img: s.img || '', cls: s.cls || '', me: !!s.me, off: !s.on, ac: s.me ? int(ownChar().ac) : int(s.ac), olu: !!s.olu,
+    return { id: s.id, tip: 'oyuncu', ad: s.char || s.name, img: s.img || '', cls: s.cls || '', gor: s.gor || '', look: s.look || '', me: !!s.me, off: !s.on, ac: s.me ? int(ownChar().ac) : int(s.ac), olu: !!s.olu,
       can: hp && int(hp.max) ? int(hp.cur) : null, max: hp && int(hp.max) ? int(hp.max) : null, yr: !!hp && yaraliMi(hp.cur, hp.max) };
   });
   const kaynak = dm ? npcler().map(n => ({ id: n.id, ad: n.ad, img: n.img, can: n.can, max: n.max, ac: n.ac, gizli: !n.gor && !n.hzr, dost: !!n.dost }))
@@ -10481,20 +10591,20 @@ function camOf(id) {                                                // bir koltu
 function seatListHam() {
   const me = meSeat(), own = ownChar(), live = net.status === 'open';
   // Masaya bağlı değilsen tek başına oturursun: masada yalnızca senin koltuğun
-  if (!store.net.role) return [{ id: me, me:true, name: myName(), char: own.name.trim(), img: own.portrait, on:true, cls: classKey(own), look: own.look }];
+  if (!store.net.role) return [{ id: me, me:true, name: myName(), char: own.name.trim(), img: own.portrait, on:true, cls: classKey(own), look: own.look, gor: own.gor }];
   if (store.net.role === 'dm') {
     return [{ id:'dm', dm:true, me:true, name: myName(), img: dmPortre(), on: live }]
       .concat(seated().map(p => ({ id: p.seat, name: p.name, char: p.char ? p.char.name.trim() : '', img: p.face, on: !!p.online,
-        cls: classKey(p.char), look: p.char ? p.char.look : '',
+        cls: classKey(p.char), look: p.char ? p.char.look : '', gor: p.char ? p.char.gor : '',
         hp: p.char ? p.char.hp : null, insp: !!(p.char && p.char.insp), ac: p.char ? int(p.char.ac) : 0, lvl: p.char ? int(p.char.level) : 0, olu: p.char ? olu(p.char) : false })));   // ilham yıldızı yalnızca DM'in ekranında; can, AC, seviye masa listesiyle oyunculara da gider (rosterList)
   }
   const list = [{ id:'dm', dm:true, name: net.dmName || 'DM', img: dmPortre(), on: live }]
     .concat(net.roster.map((r, i) => {
       const mine = !!r.id && r.id === me;
       return { id: r.id || 'x' + i, me: mine, name: r.name, char: r.char, on: mine ? live : r.on, img: mine ? own.portrait : net.faces.get(r.id) || '',
-        cls: mine ? classKey(own) : r.cls, look: mine ? own.look : r.look, hp: mine ? null : r.hp, ac: mine ? int(own.ac) : r.ac, lvl: mine ? int(own.level) : r.lvl, olu: mine ? olu(own) : r.olu };
+        cls: mine ? classKey(own) : r.cls, look: mine ? own.look : r.look, gor: mine ? own.gor : r.gor, hp: mine ? null : r.hp, ac: mine ? int(own.ac) : r.ac, lvl: mine ? int(own.level) : r.lvl, olu: mine ? olu(own) : r.olu };
     }));
-  if (!list.some(s => s.me)) list.push({ id: me, me:true, name: myName(), char: own.name.trim(), img: own.portrait, on: live, cls: classKey(own), look: own.look });   // liste gelmeden de kendi koltuğum görünsün
+  if (!list.some(s => s.me)) list.push({ id: me, me:true, name: myName(), char: own.name.trim(), img: own.portrait, on: live, cls: classKey(own), look: own.look, gor: own.gor });   // liste gelmeden de kendi koltuğum görünsün
   return list;
 }
 
@@ -10904,7 +11014,7 @@ function cbPanel(c, sek) {
     return CUBUK.pan('ben', c.name.trim() || 'Karakterim', esc([`${int(c.level)}. seviye`, deger(c.species), deger(c.cls)].filter(Boolean).join(' ')), `<div class="cb-iki"><section><h3>Canın değişti mi?</h3>
       <div class="cb-can"><input type="number" id="meAmount" min="0" placeholder="Kaç" aria-label="Hasar ya da iyileşme miktarı" value="${esc(cbYaz('meAmount'))}"><button class="btn bad" data-act="hp" data-k="dmg" data-src="me">Hasar aldım</button><button class="btn good" data-act="hp" data-k="heal" data-src="me">İyileştim</button>${g ? `<label><input type="checkbox" id="meDogrudan">Geçici canı (${g}) atla, doğrudan canımdan düşsün</label>` : ''}</div>
       <div class="cb-sy"><button data-act="roll" data-roll="init" title="Initiative: savaşta sıra zarı"><b>${sign(calc(c, () => mod('dex') + int(c.initBonus)))}</b><span>İnisiyatif at</span></button>${d(hz.ft, 'Hız, ft', 'Bir turda yürüyebileceğin mesafe' + (hz.not ? ', ' + hz.not : ''))}${d(calc(c, () => pasifDeger('perception')), 'Pasif algı', 'Zar atmadan fark ettiklerin')}${d(sign(calc(c, pb)), 'Yetkinlik', 'İyi olduğun zarlara eklenir')}</div>
-      <div class="cb-dug"><button class="btn" data-act="portrait">Resmini değiştir</button><button class="btn" data-act="me-look">Masadaki figürün: ${c.look === 'f' ? 'kadın' : c.look === 'm' ? 'erkek' : 'seçilmedi'}</button></div></section>${cbDinlen(c)}</div>`);
+      <div class="cb-dug"><button class="btn" data-act="portrait">Resmini değiştir</button><button class="btn" data-act="me-look">Masadaki figürün: ${c.look === 'f' ? 'kadın' : c.look === 'm' ? 'erkek' : 'seçilmedi'}</button><button class="btn" data-act="gor-duzenle">Görünüşünü değiştir</button></div></section>${cbDinlen(c)}</div>`);
   }
   return CUBUK.pan('canta', 'Çantam', 'Adından tutup sürükle, sırası değişsin', cbCanta(c));
 }
