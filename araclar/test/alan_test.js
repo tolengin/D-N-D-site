@@ -73,5 +73,29 @@ dene('yürüyüş geri alınır: yer ve ft döner, ikinci kez olmaz; yeri dolduy
 dene('fırsat: uzaklaşana vurulur, Disengage yapana vurulmaz; uzun erim pakete yazılır, ağdan süzülür', () => { const b = B(), A = ac(b); const k0 = '-1,2', n = HX.komsu(k0).find(x => YERLER.zindan.zemin.includes(x)); A.kisi.saaaa = k0; A.kisi.n1111 = n; const uz = HX.komsu(k0).find(x => HX.uzak(x, n) === 2);
   const f = ALAN.firsat(A, b, 'saaaa', [uz]).map(x => x.id); assert.ok(b.n1111.gizli || f.includes('n1111'), f.join()); assert.deepEqual(ALAN.firsat({ ...A, tur: { ...A.tur, ayril: true } }, b, 'saaaa', [uz]), []);
   const o = ALAN.oku({ yer: 'zindan', kisi: { n1111: n }, er: { n1111: 999, n2222: 10, '<b>': 5 } }); assert.deepEqual(o.er, { n1111: 60 }); });
+
+console.log('Yükseklik ve saklanma');
+{
+  const S = YERLER.sokak, cati = Object.keys(S.kat).find(k => S.kat[k][1] && HX.komsu(k).some(n => S.zemin.includes(n) && !S.kat[n] && HAKEM.durulur(S, n))), dip = HX.komsu(cati).find(n => S.zemin.includes(n) && !S.kat[n] && HAKEM.durulur(S, n));
+  const kur = (ek = {}) => { const A = ALAN.esitle(ALAN.kur('sokak'), B(), 'saaaa', 1); return { ...A, kisi: { ...A.kisi, saaaa: dip }, ...ek }; };
+  dene('tırmanış zarı bekler; geçen çıkar, geçemeyen dibinde kalır, yürümesi iki hâlde de gider', () => {
+    const r = ALAN.yuru(kur(), B(), 'saaaa', cati, 1); assert.ok(r.ok); assert.deepEqual(r.alan.tir, { id: 'saaaa', k: cati, ft: 25 }); assert.equal(r.alan.kisi.saaaa, dip); assert.equal(ALAN.yuru(r.alan, B(), 'saaaa', dip, 2).neden, 'tirman');
+    const g = ALAN.tirmanBit(r.alan, B(), 'saaaa', true), k = ALAN.tirmanBit(r.alan, B(), 'saaaa', false); assert.equal(g.alan.kisi.saaaa, cati); assert.equal(k.alan.kisi.saaaa, dip); assert.equal(g.alan.tur.yur, 25); assert.equal(k.alan.tur.yur, 25); assert.equal(k.alan.tir, null); assert.equal(ALAN.tirmanBit(g.alan, B(), 'saaaa', true).ok, false);
+    assert.equal(ALAN.geriAl(g.alan, B(), 'saaaa').kisi.saaaa, dip); assert.equal(ALAN.esitle(r.alan, B(), 'sbbbb', 1).tir, null); assert.equal(ALAN.paket(r.alan, B(), 'sbbbb').tir, ''); assert.equal(ALAN.paket(r.alan, B(), 'saaaa').tir, cati);
+  });
+  dene('atlama: 10 ft\'ten 1d6, 5 ft yürüme; yerdeyken atlanmaz; DM sırasız düşürebilir', () => {
+    const A = kur(); A.kisi.saaaa = cati; const r = ALAN.dus(A, B(), 'saaaa', dip, { atla: true }); assert.deepEqual([r.ok, r.ft, r.zar, r.alan.kisi.saaaa, r.alan.tur.yur], [true, 10, 1, dip, 5]); assert.equal(ALAN.dus(r.alan, B(), 'saaaa', cati, { atla: true }).ok, false);
+    assert.equal(ALAN.dus({ ...A, kisi: { ...A.kisi, sbbbb: cati, saaaa: dip } }, B(), 'sbbbb').zar, 1);
+  });
+  dene('uçuş: uçamayan yükselemez, yükselmek yürüme tutar, inince biter; bayılan düşenler listesinde', () => {
+    const b = B(); assert.equal(ALAN.uc(kur(), b, 'saaaa', 10).neden, 'ucamaz'); b.saaaa.uc = true; const r = ALAN.uc(kur(), b, 'saaaa', 20); assert.ok(r.ok); assert.equal(r.alan.yuk.saaaa, 20); assert.equal(r.alan.tur.yur, 20); assert.equal(ALAN.uc(r.alan, b, 'saaaa', 0).neden, 'yuru');
+    const i = ALAN.uc(r.alan, b, 'saaaa', 0, { dm: true }); assert.deepEqual(i.alan.yuk, {}); assert.deepEqual(ALAN.dusenler(r.alan, b), []); b.saaaa.baygin = true; assert.deepEqual(ALAN.dusenler(r.alan, b), ['saaaa']); assert.equal(ALAN.dus(r.alan, b, 'saaaa').zar, 2);
+    const s = S.esyalar.find(e => e.k === 'kuyu').id, H2 = { ...r.alan, kisi: { ...r.alan.kisi, saaaa: s } }; assert.equal(ALAN.esitle(H2, B(), 'saaaa', 1).kisi.saaaa, s); assert.equal(ALAN.uc(H2, B(), 'saaaa', 0, { dm: true }).neden, 'inilmez');
+  });
+  dene('saklanma kaydı: bayılınca biter; oyuncuya sayı değil yalnızca kimin saklandığı gider; görülmeyen düşmanın uçuşu gitmez', () => {
+    let A = ALAN.sakla(ac(), 'sbbbb', 17); assert.deepEqual(ALAN.paket(A, B(), 'saaaa').sak, ['sbbbb']); const b = B(); b.sbbbb.baygin = true; assert.deepEqual(ALAN.esitle(A, b, 'saaaa', 1).sak, {}); assert.deepEqual(ALAN.sakBit(A, 'sbbbb').sak, {});
+    A = { ...A, yuk: { n1111: 20, sbbbb: 10 } }; assert.deepEqual(ALAN.paket(A, B(), 'saaaa').yuk, { sbbbb: 10 }); const p = ALAN.paket(A, B(), 'saaaa'); assert.deepEqual(ALAN.oku(agdan(p)), p); assert.deepEqual(ALAN.kayitOku(agdan(A)).sak, { sbbbb: 17 });
+  });
+}
 console.log(`\n${gecen} geçti, ${kalan} kaldı`);
 process.exitCode = kalan ? 1 : 0;

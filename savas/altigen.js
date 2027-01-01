@@ -35,13 +35,13 @@
   }
 
   /* bas'tan en çok "adim" bedelle gidilebilen yerler: Map id → { bedel, once, dur }.
-     bedel(id): o altıgene girmek kaç adım (geçilmiyorsa Infinity) · kapali(id): geçilir ama üstünde durulmaz (dur: false). */
+     bedel(id, onceki): o altıgene öncekinden girmek kaç adım (geçilmiyorsa Infinity) · kapali(id): geçilir ama üstünde durulmaz (dur: false). */
   function gez(bas, adim, bedel, kapali = () => false) {
     const m = new Map([[bas, { bedel: 0, once: null, dur: true }]]), raf = [[bas]];   // raf[n]: bedeli n olanlar
     for (let n = 0; n < raf.length && n <= adim; n++) for (const id of raf[n] || []) {
       if (m.get(id).bedel !== n) continue;                              // sonradan daha ucuz yol bulunmuş
       for (const k of komsu(id)) {
-        const b = n + bedel(k);
+        const b = n + bedel(k, id);
         if (!(b <= adim) || (m.has(k) && m.get(k).bedel <= b)) continue;
         m.set(k, { bedel: b, once: id, dur: !kapali(k) });
         (raf[b] = raf[b] || []).push(k);

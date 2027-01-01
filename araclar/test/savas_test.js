@@ -182,5 +182,44 @@ dene('menzil dışı ve önü kapalı yer söylenir; duvarın arkasına alan gir
   assert.equal(HAKEM.alan(D, 's1', ['daire', 5], '5,0', 150).durum, 'kapali'); assert.ok(!HAKEM.alan(D, 's1', ['daire', 20], '1,0', 150).kisi.includes('n1'));
   assert.equal(HAKEM.alan(D, 's1', ['koni', 15], '0,0'), null); assert.equal(HAKEM.alan(D, 's1', ['koni', 15], 'x'), null); assert.equal(HAKEM.alan(D, 'yok', ['daire', 5], '1,0'), null);
 });
+
+console.log('Yükseklik');
+{ // açık bir alan: 3,0'da 3 ft sandık, 0,3'te 5 ft kaya, 3,-3 çevresinde 10 ft çatı (zar ister), 5,0'da sütun
+  const zemin = HX.icinde ? [] : [], R = 9; for (let q = -R; q <= R; q++) for (let r = -R; r <= R; r++) if (HX.uzak('0,0', `${q},${r}`) <= R) zemin.push(`${q},${r}`);
+  const CATI = ['3,-3', '4,-3', '3,-4', '4,-4'], Y = { zemin, duvarlar: CATI, esyalar: [{ k: 'sandik', id: '3,0', siper: 2, gecilmez: true }, { k: 'kaya', id: '0,3', siper: 5, gecilmez: true }, { k: 'sutun', id: '5,0', siper: 5, gecilmez: true }, { k: 'cali', id: '-3,0', siper: 9, zor: true }, { k: 'ucurum', id: '-5,0', gecilmez: true }], baslangic: { oyuncu: ['0,0'], dusman: ['6,-6'] }, kat: { '3,0': [3, 0], '0,3': [5, 0], ...Object.fromEntries(CATI.map(k => [k, [10, 1]])) } };
+  const o = (e = {}) => ({ taraf: 'oyuncu', erisim: 5, ...e }), d = (e = {}) => ({ taraf: 'dusman', erisim: 5, ...e }), D = (kisi, ek = {}) => ({ yer: Y, gorus: 'kendi', kisi, bilgi: Object.fromEntries(Object.keys(kisi).map(x => [x, x[0] === 's' ? o(ek[x]) : d(ek[x])])), yuk: ek.yuk });
+  const bed = (D, id, k, ft = 200) => (HAKEM.ulas(D, id, ft).get(k) || {}).bedel;
+  dene('tırmanmak her ft için bir ft fazla tutar; tırmanma hızı olan ödemez; 5 ft ve altı bedava iner', () => {
+    assert.equal(bed(D({ s1: '2,0' }), 's1', '3,0'), 2); assert.equal(bed(D({ s1: '0,2' }), 's1', '0,3'), 3); assert.equal(bed(D({ s1: '3,-2' }), 's1', '3,-3'), 5);
+    assert.equal(bed(D({ s1: '3,-2' }, { s1: { tir: true } }), 's1', '3,-3'), 3); assert.equal(bed(D({ s1: '0,3' }), 's1', '0,2'), 1); assert.equal(bed(D({ s1: '3,-3' }), 's1', '3,-2'), 5); assert.equal(bed(D({ s1: '3,-3' }), 's1', '4,-3'), 1);
+  });
+  dene('çatı zar ister: kişi dibinde durur; tırmanma hızı olan, uçan ve DM\'in yürüttüğü istemez; sandık istemez', () => {
+    const r = HAKEM.yuru(D({ s1: '3,0' }), 's1', '3,-3', 100); assert.ok(r.ok); assert.deepEqual(r.tirman, { k: '3,-3', ft: 25 }); assert.equal(HX.uzak(r.yol[r.yol.length - 1], '3,-3'), 1);
+    assert.deepEqual(HAKEM.yuru(D({ s1: '3,-2' }), 's1', '3,-3', 30).yol, []); assert.equal(HAKEM.yuru(D({ s1: '3,-2' }, { s1: { tir: true } }), 's1', '3,-3', 30).tirman, null); assert.equal(HAKEM.yuru(D({ s1: '3,-2' }), 's1', '3,-3', 30, { zarsiz: true }).tirman, null);
+    assert.equal(HAKEM.yuru(D({ s1: '2,0' }), 's1', '3,0', 30).tirman, null); assert.equal(HAKEM.yuru(D({ s1: '3,-2' }), 's1', '3,-3', 20).ok, false);
+  });
+  dene('uçan, alçak engelin, zor zeminin ve uçurumun üstünden geçer; sütunun içinden geçemez', () => {
+    const u = D({ s1: '-4,0' }, { yuk: { s1: 20 } }); assert.equal(bed(u, 's1', '-5,0'), 1); assert.equal(bed(D({ s1: '-4,0' }), 's1', '-5,0'), undefined); assert.equal(bed(D({ s1: '-2,0' }, { yuk: { s1: 10 } }), 's1', '-3,0'), 1); assert.equal(bed(D({ s1: '4,0' }, { yuk: { s1: 20 } }), 's1', '5,0'), undefined);
+  });
+  dene('uzaklık yükseklikle büyür: çatıdaki 10 ft yukarıda, 5 ft erişim yetmez, 10 ft yeter; büyü alanı da öyle', () => {
+    const c = D({ s1: '3,-2', n1: '3,-3' }); assert.equal(HAKEM.mesafe(c, 's1', 'n1'), 2); assert.equal(HAKEM.menzil(c, 's1', 'n1', { erisim: 5 }).durum, 'uzak'); assert.equal(HAKEM.menzil(c, 's1', 'n1', { erisim: 10 }).durum, 'yeter');
+    assert.equal(HAKEM.mesafe(D({ s1: '2,0', n1: '3,0' }), 's1', 'n1'), 1); assert.ok(!HAKEM.alan(D({ s1: '0,0', n1: '2,0' }, { yuk: { n1: 40 } }), 's1', ['daire', 20], '2,0', 60).kisi.includes('n1'));
+    assert.equal(HAKEM.firsat(D({ s1: '3,-3', n1: '3,-2' }), 's1', ['4,-4', '4,-5']).length, 0);
+  });
+  dene('görüş ve siper: çatının arkası yerden görünmez, yüksekten görünür; yüksekten bakan alçak engeli saymaz', () => {
+    const on = '2,0', arka = '5,-6'; const yer = D({ s1: on, n1: arka }); assert.equal(HAKEM.gorunur(yer, 's1', 'n1'), false); assert.equal(HAKEM.gorunur(D({ s1: on, n1: arka }, { yuk: { s1: 50 } }), 's1', 'n1'), true);
+    assert.ok(HAKEM.gorunur(D({ s1: '0,0', n1: '3,-3' }), 's1', 'n1')); assert.equal(HAKEM.siper(D({ s1: '2,0', n1: '4,0' }), 's1', 'n1').ac, 2); assert.equal(HAKEM.siper(D({ s1: '2,0', n1: '4,0' }, { yuk: { s1: 20 } }), 's1', 'n1').ac, 0); assert.equal(HAKEM.siper(D({ s1: '4,0', n1: '6,0' }, { yuk: { s1: 20 } }), 's1', 'n1').ac, 5);
+  });
+  dene('düşme: 10 ft\'te 1d6, en çok 20d6; inilecek yerler boş ve alçak', () => { assert.deepEqual([0, 5, 9, 10, 19, 30, 900].map(HAKEM.dusme), [0, 0, 0, 1, 1, 3, 20]); const l = HAKEM.inis(D({ s1: '3,-3', n1: '3,-2' }), 's1'); assert.ok(l.includes('2,-2') && !l.includes('3,-2') && !l.includes('4,-3')); });
+  dene('saklanmak: açıkta olmaz; duvar arkasında, dörtte üç siperde ve çalının içinde olur; baygın düşman sayılmaz', () => {
+    const g = (k, ek) => HAKEM.gorenler(D(k, ek), 's1', 720); assert.deepEqual(g({ s1: '0,0', n1: '2,0' }), ['n1']); assert.deepEqual(g({ s1: '2,0', n1: '5,-6' }), []); assert.deepEqual(g({ s1: '4,0', n1: '6,0' }), []); assert.deepEqual(g({ s1: '-3,0', n1: '-2,0' }), []); assert.deepEqual(g({ s1: '0,0', n1: '2,0' }, { n1: { baygin: true } }), []);
+  });
+  dene('karanlıkta ışıksız duran saklanabilir; yanında meşaleli dost ya da karanlık görüşlü düşman varsa olmaz', () => {
+    const k = { ...Y, karanlik: true }, g = (kisi, ek) => HAKEM.gorenler({ ...D(kisi, ek), yer: k }, 's1', 720); assert.deepEqual(g({ s1: '0,0', n1: '2,0' }), []); assert.deepEqual(g({ s1: '0,0', s2: '0,1', n1: '2,0' }), ['n1']); assert.deepEqual(g({ s1: '0,0', n1: '2,0' }, { n1: { gor: 60 } }), ['n1']);
+  });
+  dene('düz zeminde yükseklik hiçbir şeyi değiştirmez (dört yerin hepsi, kat olmadan ve katla)', () => {
+    Object.entries(globalThis.YERLER).forEach(([ad, y]) => { const d0 = { ...y, kat: undefined }, B = HAKEM.ulas({ yer: d0, gorus: '', kisi: { s1: y.baslangic.oyuncu[0] }, bilgi: { s1: o() } }, 's1', 60), K = HAKEM.ulas({ yer: y, gorus: '', kisi: { s1: y.baslangic.oyuncu[0] }, bilgi: { s1: o() } }, 's1', 60); B.forEach((v, k) => assert.ok(K.get(k) && K.get(k).bedel <= v.bedel, ad + ' ' + k)); });
+  });
+}
 console.log(`\n${gecen} geçti, ${kalan} kaldı`);
 process.exitCode = kalan ? 1 : 0;

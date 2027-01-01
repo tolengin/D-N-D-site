@@ -2756,6 +2756,10 @@ function hakEtki(k) {
     vahsi: () => ({ e: 'Bonus eylem', x: 'Bir hayvan biçimine girersin; biçimin değerlerini DM ile kullan. Canın biterse eski biçimine dönersin.' }),
     butunluk: () => { const z = l >= 17 ? 12 : l >= 11 ? 10 : l >= 5 ? 8 : 6; return { e: 'Bonus eylem', x: `Canın 1d${z} + WIS kadar dolar.`, zar: `1d${z}${m('wis') ? (m('wis') > 0 ? '+' : '') + m('wis') : ''}`, kendi: true }; },
     smite: () => ({ e: 'Vurduktan sonra, bonus eylem', x: 'Yuvasız Divine Smite: yakın dövüşte vurduğun hedef +2d8 ışıyan hasar alır (iblis ya da ölümsüzse +1d8 daha).', zar: '2d8', hasar: true }),
+    't-kanat': () => ({ e: 'Bonus eylem', x: 'Kanatların açıldı: 10 dakika hızın kadar uçarsın. Savaş haritasında Yüksel ve Alçal düğmeleri çıkar.' }),
+    't-ucus': () => ({ e: 'Bonus eylem', x: 'Havalanabilirsin: 10 dakika hızın kadar uçarsın. Savaş haritasında Yüksel ve Alçal düğmeleri çıkar.' }),
+    kanat: () => ({ e: 'Bonus eylem', x: 'Ejder kanatların açıldı: 1 saat uçarsın, havadayken hızın 60 ft. Savaş haritasında Yüksel ve Alçal düğmeleri çıkar.' }),
+    't-duvar': () => ({ e: 'Bonus eylem', x: '10 dakika duvarda ve tavanda yürürsün: savaş haritasında çatıya ve ağaca zar atmadan, fazladan yürüme harcamadan çıkarsın.' }),
     gozde: () => ({ e: 'Bonus eylem', x: 'Yuvasız Hunter\'s Mark: işaretlediğin hedefe her vurduğunda +1d6 güç hasarı; konsantrasyon ister.' }),
   };
   return E[k] ? E[k]() : null;
@@ -2779,6 +2783,7 @@ function hakKullan(k, btn, miktar) {
     C.ofke = true; konsBitir(C);
   }
   if (k === 't-aclik') { const n = turAclik(turBaglam()), once = int(C.hp.temp); C.hp.temp = Math.max(once, n); hakAyarla(k, kalan - 1); notify(`${h.tr} kullanıldı`, once >= n ? `Zaten ${once} geçici canın var, geçici canlar toplanmaz.` : `${n} geçici can kazandın.`); return; }
+  if (UCUS_HAK.includes(k)) C.ucus = k; else if (k === 't-duvar') C.duvarda = true;
   hakAyarla(k, kalan - 1);
   if (u && u.zar) rollExpr(u.zar, `${h.en} (${h.tr})${u.hasar ? ': ışıyan hasar' : ''}`, u.hasar ? { hasar: true, crit: !!SV.sonKrit } : { iyi: true, kendi: !!u.kendi });
   if (u && u.hasar) SV.sonKrit = false;
@@ -3505,7 +3510,7 @@ function blankChar() {
     abilities:{ str:10, dex:10, con:10, int:10, wis:10, cha:10 },
     saves:{ str:0, dex:0, con:0, int:0, wis:0, cha:0 },
     skills: Object.fromEntries(SKILLS.map(s => [s.k, 0])),          // 0 yok, 1 yetkin, 2 uzman
-    ofke:false, pervasiz:false, ac:10, armorType:'', shield:false, acOto:false, initBonus:0, speed:30,
+    ofke:false, pervasiz:false, ucus:'', duvarda:false, ac:10, armorType:'', shield:false, acOto:false, initBonus:0, speed:30,
     hp:{ cur:10, max:10, temp:0 }, hitDie:'d8', hdUsed:0, ds:{ s:0, f:0 }, hak:{}, secim:{}, turSecim:{}, gun:0,
     conds:[], exh:0,
     spellAbility:'', slots: Array.from({ length:9 }, () => ({ t:0, u:0 })),   // t toplam, u harcanan
@@ -3683,6 +3688,7 @@ function zarKural(tur, ek = {}) {
     ['blinded', 'frightened', 'poisoned', 'prone', 'restrained'].filter(var_).forEach(k => dz.push(ad(k)));
     if (var_('invisible')) av.push(ad('invisible'));
     if (C.pervasiz && ek.ab === 'str') av.push('Reckless Attack');
+    if (C.id === store.activeId && a3Sakli()) av.push('saklısın');
     if (C.id === store.activeId) dz.push(...a3Dz(ek));                  // 3D alanda: uzun menzil, dibinde düşman (BÖLÜM 10k)
     const e = ek.a && atkSilah(ek.a);
     if (e && silahOzSet(e).has('agir') && int(C.abilities[e.silah.menzilli ? 'dex' : 'str']) < 13) dz.push(`Heavy silah, ${e.silah.menzilli ? 'DEX' : 'STR'} 13'ten az`);
@@ -3718,7 +3724,10 @@ function hizSimdi() {                                                   // { ft,
    konsantrasyon yok. Baygınlık, Incapacitated, dinlenme, savaşın bitmesi ya da "Öfkeyi bitir" söndürür. C.pervasiz bir sonraki turunda söner. */
 const ofkeHasar = ab => (C.ofke && ab === 'str' ? (int(C.level) >= 16 ? 4 : int(C.level) >= 9 ? 3 : 2) : 0);
 const zarEkle = (expr, n) => (n ? String(expr).replace(/^\s*[0-9dD+\-−\s]*[0-9]/, m => `${m}+${n}`) : String(expr));   // "1d8+3 slashing" → "1d8+3+2 slashing"
-function ofkeBit(c) { const v = c.ofke || c.pervasiz; c.ofke = false; c.pervasiz = false; return v; }
+function ofkeBit(c) { const v = c.ofke || c.pervasiz || c.ucus || c.duvarda; c.ofke = false; c.pervasiz = false; c.ucus = ''; c.duvarda = false; return v; }
+/* Uçma ve tırmanma (3D alan, 2027-01-01). C.ucus: açık olan kanat hakkı ('t-kanat', 't-ucus', 'kanat'), C.duvarda: Wall Walk sürüyor; ikisi de ofkeBit'le söner. Tırmanma hızı olan tırmanırken fazladan yürüme harcamaz, çatı ve ağaç için zar atmaz */
+const UCUS_HAK = ['t-kanat', 't-ucus', 'kanat'];
+const tirmanHizi = () => !!C.duvarda || (sinifMi('Ranger', 6) && C.armorType !== 'heavy') || (sinifMi('Rogue', 3) && byAltSrd('Rogue')) || C.items.some(it => it.eq && ['Slippers of Spider Climbing', 'Gloves of Swimming and Climbing'].includes((esyaBul(it) || {}).k));
 /* Konsantrasyon (SRD): hasar alınca CON kurtarması, ZD 10 ya da hasarın yarısı (hangisi büyükse, en çok 30); Incapacitated olunca
    ya da ölünce biter. KONS: bekleyen kurtarma (bu oturumda); CON kurtarması atılınca sonucu kendiliğinden işlenir. */
 const KONS = { id: '', zd: 0 };
@@ -3763,7 +3772,7 @@ function die(sides) {                                              // 1 ile "sid
 
 const rolls = [];          // son atışlar (zar tepsisinde listelenir)
 const CB = { kart: null, ust: false, tut: null, not: null, indi: new WeakSet(), sonuc: new Map(), vn: 0, hov: '', pan: '', kapa: 0 };   // masadaki çubuk (BÖLÜM 11c)
-const DB = { pan: '', npc: '', kisi: '', link: '', hepsi: false, oner: [], vur: null, kime: {}, portre: null, cizili: '', raf: 0, sor: [], firsat: [], tepki: null, izin: new Set(), tepkiOldu: new Set(), vuran: new Map() };   // DM'in çubuğu (BÖLÜM 11c-2)
+const DB = { pan: '', npc: '', kisi: '', link: '', hepsi: false, oner: [], vur: null, kime: {}, portre: null, cizili: '', raf: 0, sor: [], firsat: [], fark: [], farkOldu: new Set(), tepki: null, izin: new Set(), tepkiOldu: new Set(), vuran: new Map() };   // DM'in çubuğu (BÖLÜM 11c-2)
 let toastTimer = 0;
 const CIFT = { k1: false, k2: false };                                 // iki elle vuruşta hangisi kritikti
 // İki elin hasarı tek ifadede: "1d4+3 piercing" + "1d4 piercing" → "1d4+3+1d4 piercing" (öbür elde yetenek bonusu kurala göre)
@@ -3816,7 +3825,7 @@ function renderHistory() {
    opt.free → karakterden bağımsız atış (bitkinlik cezası uygulanmaz) */
 function rollD20(label, parts, opt = {}) {
   // Avantaj / dezavantaj: tepside seçtiğin + kuraldan gelenler (opt.kural → zarKural). İkisi birden varsa birbirini götürür (kaç tane olursa olsun).
-  const sec = store.diceMode, K = opt.kural && !opt.free ? zarKural(opt.kural.tur, opt.kural) : { av: [], dz: [], kal: '' };
+  const sec = store.diceMode, K = opt.kural && !opt.free ? zarKural(opt.kural.tur, opt.kural) : { av: [], dz: opt.dzEk || [], kal: '' };
   const avVar = sec === 'adv' || K.av.length > 0, dzVar = sec === 'dis' || K.dz.length > 0, mode = avVar === dzVar ? 'normal' : avVar ? 'adv' : 'dis';
   let a = die(20), b = mode === 'normal' ? 0 : die(20), sans = '';
   const alinan = () => (!b ? a : mode === 'adv' ? Math.max(a, b) : Math.min(a, b));
@@ -6951,6 +6960,14 @@ function ziGonder() {
   dbPan(''); renderBekleyen();
   notify(`${t.en} istendi`, `${K.kisiler.map(x => x.ad).join(', ')}. Sonuçlar sağdaki kartta.`);
 }
+/* Sitenin istediği zar (3D alanda tırmanma, saklanma): kart DM'de durur, sonucu gelince is({ total, krit, kept }) çağrılır ve kart kalkar.
+   DM kartı atılmadan kapatırsa ya da sıra geçerse vaz() */
+function ziSor(p, z, zd, neden, is, vaz) {
+  const K = { id: newCode().toLowerCase(), z, zd, gizli: false, neden, is, vaz, kisiler: [{ pid: p.pid, seat: p.seat, ad: ziAd(p), total: null, kept: null, krit: false }] };
+  if (!send(p.conn, { t: 'zar-iste', id: K.id, z, gizli: false, neden })) { if (vaz) vaz(); return false; }
+  ZI.istek.push(K); if (ZI.istek.length > 4) ziIptalYolla(ZI.istek.shift());
+  renderBekleyen(); return true;
+}
 function ziKartHTML(K) {
   const t = zrTanim(K.z) || { en: '?', tr: '' }, bitti = K.kisiler.every(x => x.total !== null);
   return `<div class="hb zi-kart${bitti ? ' bitti' : ''}" data-zi="${K.id}">
@@ -6963,6 +6980,7 @@ function ziKartHTML(K) {
   </div>`;
 }
 function ziIptalYolla(K) {                                            // kart kapandı: henüz atmamış oyuncunun kartı da kalksın
+  if (K && K.vaz && K.kisiler.some(x => x.total === null)) { const f = K.vaz; K.vaz = null; f(); }
   if (K) K.kisiler.filter(x => x.total === null).forEach(x => { const o = net.players.get(x.pid); if (o) send(o.conn, { t: 'zar-iptal', id: K.id }); });
 }
 function ziKapat(id) { ziIptalYolla(ZI.istek.find(K => K.id === id)); ZI.istek = ZI.istek.filter(K => K.id !== id); renderBekleyen(); }
@@ -6970,6 +6988,7 @@ function ziDmAl(p, msg) {                                              // yalnı
   const K = ZI.istek.find(x => x.id === hrTemiz(msg.id)), x = K && K.kisiler.find(y => y.pid === p.pid);
   if (!x || x.total !== null) return;
   x.total = clamp(int(msg.total), -20, 99); x.kept = clamp(int(msg.kept), 1, 20); x.krit = !!msg.krit;
+  if (K.is) { ZI.istek = ZI.istek.filter(y => y !== K); K.is(x); }
   renderBekleyen(); ses('tik');
 }
 // ── Oyuncu: gelen istek (çubuğun durum satırında, cbSatir; en çok üç) ──
@@ -7279,6 +7298,7 @@ function dmReceive(pid, conn, msg) {
     if (ids.length && kurt) { kartAc({ kimden: (p.char && p.char.name.trim()) || p.name, seat: p.seat, hedefler: ids, kurt, h: !!msg.h }); notify(`${(p.char && p.char.name.trim()) || p.name}: ${kurt.buyu}`, `${ids.length} hedef ${kurt.sv.toUpperCase()} kurtarması atacak (ZD ${kurt.zd}). Sağ alttaki kartta "Düşmanların kurtarmalarını at".`); }
   }
   else if (msg.t === 'hak') hakAl(p, msg); else if (msg.t === 'sor') sorAl(p, msg); else if (msg.t === 'tur-bit') turBitAl(p);   // savaş turu (BÖLÜM 10k)
+  else if (msg.t === 'atla') atlaAl(p, msg); else if (msg.t === 'uc') ucAl(p, msg);   // aşağı atlamak, yükselmek / alçalmak
   else if (msg.t === 'yuru') yuruAl(p, msg);                         // savaş alanı: oyuncu yürümek istiyor (BÖLÜM 10k)
   else if (msg.t === 'zar-sonuc') ziDmAl(p, msg);                    // istenen zarın sonucu (BÖLÜM 10j)
   else if (msg.t === 'sheet' && msg.char && typeof msg.char === 'object') {
@@ -7306,7 +7326,8 @@ function dmReceive(pid, conn, msg) {
     if (msg.hasar && !savasDisi && hepsi.length && (hepsi.length > 1 || kurt)) setTimeout(() => kartAc({ kimden: kim, seat: p.seat, hedefler: hepsi, kurt, miktar: roll.total, detail: roll.detail }), SAVAS.gecikme);   // DM karar verir
     else if (msg.hasar && !savasDisi && hepsi.length) hasarUygula(hepsi[0], roll.total, kim);
     if (msg.vur === true && !savasDisi && hepsi.length === 1 && msg.vn) { const tuttu = vurusSonuc(p.seat, hepsi[0], int(roll.total), msg); if (tuttu !== null) send(conn, { t:'vurus', vn: clamp(int(msg.vn), 0, 1e6), tuttu }); }
-    if (msg.vur === true && !savasDisi && hepsi.length) setTimeout(() => olayYay('vur', p.seat, hepsi[0], { kritik: msg.krit === true, iska: msg.iska === true, silah: msg.silah }), SAVAS.gecikme);   // savaş alanı: zar indi, askeri vurur
+    if (msg.vur === true && !savasDisi && hepsi.length) setTimeout(() => olayYay('vur', p.seat, hepsi[0], { kritik: msg.krit === true, iska: msg.iska === true, silah: msg.silah }), SAVAS.gecikme);
+    if (msg.vur === true && !savasDisi) setTimeout(() => sakAc(p.seat), SAVAS.gecikme);   // savaş alanı: zar indi, askeri vurur
     if (msg.iyi && !msg.hasar && !savasDisi) hepsi.forEach(id => iyiUygula(id, roll.total, kim));
     // İnisiyatif zarı savaş sırasına yazılır (zar yere indikten sonra; sonuç zardan önce görünmesin)
     if (msg.ini && store.sira && store.sira.aktif && !savasDisi) setTimeout(() => {
@@ -7480,6 +7501,7 @@ function playerReceive(conn, msg) {
   else if (msg.t === 'olay') alanOlay(window.ALAN && net.alan ? ALAN.olayOku(msg.olay) : null);
   else if (msg.t === 'roster') { if (msg.saat) saatAl(msg.saat); net.roster = readRoster(msg.roster); net.npcs = readNpcs(msg.npcs); siraAl(msg.sira, msg.savas); alanAl(msg.alan); if (msg.dm) net.dmName = short(msg.dm, 30); net.dmPortre = DM_PORTRE.includes(msg.dmp) ? msg.dmp : ''; renderNetUI(); renderTable(); }
   else if (msg.t === 'hasar') hasarAl(clamp(int(msg.miktar), 0, 9999), short(msg.kimden, 40), !!msg.dogrudan);   // DM'in uyguladığı hasar (BÖLÜM 10b)
+  else if (msg.t === 'yere') { const c = ownChar(); if (!c.conds.includes('prone')) { c.conds = c.conds.concat('prone'); changed(); renderMe(); } }   // düştü: yere serildi
   else if (msg.t === 'iyi') iyiAl(clamp(int(msg.miktar), 0, 9999), short(msg.kimden, 40));
   else if (msg.t === 'kurt-sor') kurtSor(msg);                                                                         // bir büyünün hedefisin: kurtarma at                          // arkadaşın iyileştirdi (R3 madde 43)
   else if (msg.t === 'face') {                                       // bir koltuğun küçük portresi (yalnızca değişince gelir)
@@ -8293,7 +8315,7 @@ function savasBaslat() {
   store.sira = { aktif: true, tur: 1, simdi: '', liste: seated().filter(p => savasDurum(p.seat) === 'katil').map(p => ({ id: p.seat, ini: null })).concat(zar.map(x => ({ id: x.n.id, ini: npcIni(x.n, x.d), z: x.d }))) };
   store.atan = '';
   const yer = A3_YER || savasYeri();                                  // ?savas=zindan ya da hazırlıkta seçilen yer (BÖLÜM 10k)
-  if (yer) store.alan = store.alanHz && store.alanHz.yer === yer ? Object.assign({}, store.alanHz, { tur: null, tk: '', geri: null, n: {} }) : ALAN.kur(yer);
+  if (yer) store.alan = store.alanHz && store.alanHz.yer === yer ? Object.assign({}, store.alanHz, { tur: null, tk: '', geri: null, n: {}, tir: null, sak: {} }) : ALAN.kur(yer);
   store.alanHz = null;
   siraYay();
   zar.forEach(({ n, d }) => npcIniZar(n, d));
@@ -8323,24 +8345,26 @@ function iniAt() { calc(ownChar(), () => rollD20('İnisiyatif', [['DEX', mod('de
    açan bir düğme yok (hazırlık paneli 5. adımda gelir): DM siteyi ?savas=zindan ile açarsa savaş 3D başlar.
    Görüş: oyuncuya görmediği düşman hiç gitmez: ne yeri, ne adı, ne sıradaki kartı (siraIcin).
    Mesajlar: DM → oyuncu 'alan' (o oyuncunun gördüğü bütün hâl; 'welcome' ve 'roster' da taşır), 'olay' { ne, id, hedef };
-   oyuncu → DM 'yuru' { hedef, n } (n: artan istek numarası). */
+   oyuncu → DM 'yuru' { hedef, n } (n: artan istek numarası) · 'atla' { yer } · 'uc' { d: 10 / -10 }.
+   Yükseklik, saklanma ve uçma: aşağıda "Yükseklik" başlığı. */
 const alanVar = () => !!(store.alan && window.ALAN && store.net.role === 'dm');
 function alanBilgi() {                                                // savaştakiler, kuralların bildiği biçimde
   const b = {};
   seated().filter(p => savasDurum(p.seat) === 'katil').forEach(p => {
     const c = p.char;
-    b[p.seat] = { taraf: 'oyuncu', erisim: c ? calc(c, a3Erim) : 5, hiz: c ? calc(c, () => hizSimdi().ft) : 30, gor: c ? calc(c, karanlikGorus) : 0, gizli: false,
+    b[p.seat] = { taraf: 'oyuncu', erisim: c ? calc(c, a3Erim) : 5, hiz: c ? calc(c, () => { const h = hizSimdi().ft; return h && C.ucus === 'kanat' && store.alan && (store.alan.yuk || {})[p.seat] ? Math.max(60, h) : h; }) : 30, tir: !!c && calc(c, tirmanHizi), uc: !!c && !!c.ucus, gor: c ? calc(c, karanlikGorus) : 0, gizli: false,
       baygin: !!c && ((int(c.hp.max) > 0 && int(c.hp.cur) <= 0) || etkisiz(c)), yerde: !!c && c.conds.includes('prone') };
   });
   npcler().filter(n => cleanHedef(n.id)).forEach(n => {
-    b[n.id] = { taraf: n.dost ? 'oyuncu' : 'dusman', erisim: int(n.erisim) || 5, hiz: n.hiz === undefined ? 30 : Math.max(0, int(n.hiz)), gizli: !n.gor, baygin: npcYerde(n) || (n.dr || []).some(k => ETKISIZ.includes(k)), yerde: (n.dr || []).includes('prone') };
+    b[n.id] = { taraf: n.dost ? 'oyuncu' : 'dusman', erisim: int(n.erisim) || 5, hiz: n.hiz === undefined ? 30 : Math.max(0, int(n.hiz)), gor: NPC_GOR[n.img] || 0, gizli: !n.gor, baygin: npcYerde(n) || (n.dr || []).some(k => ETKISIZ.includes(k)), yerde: (n.dr || []).includes('prone') };
   });
   return b;
 }
 function alanEsitle() {
   if (!alanVar()) return;
   const s = store.sira, once = JSON.stringify(store.alan);
-  store.alan = ALAN.esitle(store.alan, alanBilgi(), (s && s.aktif && s.simdi) || '', s ? int(s.tur) : 0, saatY().dk);
+  const b = alanBilgi(); store.alan = ALAN.esitle(store.alan, b, (s && s.aktif && s.simdi) || '', s ? int(s.tur) : 0, saatY().dk);
+  ALAN.dusenler(store.alan, b).forEach(id => { const r = ALAN.dus(store.alan, b, id); if (r.ok) { store.alan = r.alan; setTimeout(() => dusHasar(id, r.zar, r.ft), 500); } });   // bayılan ya da yere serilen havada kalamaz
   if (JSON.stringify(store.alan) !== once) save();
 }
 const alanGorulen = seat => (alanVar() ? ALAN.gorduk(store.alan, alanBilgi(), seat) : null);
@@ -8361,17 +8385,18 @@ function yuruAl(p, msg) {                                             // DM'de: 
   store.alan = s.alan; save();
   if (s.ok) firsatBak(once, b, p.seat, s.yol);
   if (s.kesen) { const n = npcler().find(x => x.id === s.kesen); notify(`${ad} durdu`, `Yolunun üstünde görmediği biri var: ${(n && n.ad) || 'düşman'}. Bunu yalnızca sen biliyorsun.`); }
-  if (s.ok) { net.players.forEach(o => alanYolla(o)); svRender(); } else alanYolla(p, s.neden);
+  if (s.ok) { net.players.forEach(o => alanYolla(o)); svRender(); sakBak(); if (s.alan.tir) tirmanSor(p); } else alanYolla(p, s.neden);
 }
 /* ── Tur (6. ve 7. adım, 2027-01-01): haklar, fırsat saldırısı, "DM'e sor" ──
    Oyuncu → DM: 'hak' { l: [{ ne, bonus, buyu }] } · 'tur-bit' · 'sor' { n, ne, ad, uzak }.  DM → oyuncu: 'sor-cevap' { n, izin } · 'firsat' { id }.
    Site uyarır, engellemez: hakkı ya da menzili yetmeyen DM'e sorar; izin tek seferliktir. Bir eylemde kaç vuruş olduğunu DM'in tarayıcısı kâğıttan hesaplar. */
-const HAK_NE = ['vurus', 'eylem', 'bonus', 'dash', 'ayril', 'surge', 'kalk'], SOR_NE = ['eylem', 'bonus', 'uzak', 'kapali', 'geri', 'yuru'];
+const HAK_NE = ['vurus', 'eylem', 'bonus', 'dash', 'ayril', 'sakla', 'surge', 'kalk'], SOR_NE = ['eylem', 'bonus', 'uzak', 'kapali', 'geri', 'yuru', 'sakla'];
 const vurusHak = () => (sinifMi('Fighter', 20) ? 4 : sinifMi('Fighter', 11) ? 3 : ['Fighter', 'Barbarian', 'Monk', 'Paladin', 'Ranger'].some(k => sinifMi(k, 5)) || (sinifMi('Warlock', 5) && secimVar(C, 'Thirsting Blade')) ? 2 : 1);   // C'nin bir saldırı eyleminde kaç vuruşu var (Extra Attack)
 function a3Erim() { return C.attacks.some(a => a.el && silahOzSet(atkSilah(a)).has('erim')) ? 10 : 5; }   // elindeki uzun erimli silah
 const adBul = id => { const n = npcler().find(x => x.id === id), p = seated().find(x => x.seat === id); return n ? n.ad || (n.dost ? 'Dost' : 'Düşman') : p ? (p.char && p.char.name.trim()) || p.name : ''; };
 function firsatBak(once, b, id, yol) {                                 // biri uzaklaştı: kim tepkiyle vurabilir (saldırı kendiliğinden atılmaz)
-  ALAN.firsat(once, b, id, yol).forEach(f => {
+  (Array.isArray(yol) ? ALAN.firsat(once, b, id, yol) : ALAN.firsatUc(once, yol, b, id)).forEach(f => {   // yol: geçtiği altıgenler ya da (havada yükseldiyse) alanın yeni hâli
+
     if (DB.tepkiOldu.has(f.id)) return;
     const p = seated().find(x => x.seat === f.id);
     if (!p) { if (DB.firsat.length < 6 && !DB.firsat.some(x => x.npc === f.id && x.hedef === id)) DB.firsat.push({ npc: f.id, hedef: id }); return; }
@@ -8380,19 +8405,70 @@ function firsatBak(once, b, id, yol) {                                 // biri u
   dbYenile();
 }
 function dmYuru(k) {                                                   // DM: sırası gelen düşman ya da dost yürür
-  const id = store.alan.tur.id, once = store.alan, b = alanBilgi(), s = ALAN.yuru(once, b, id, k, (once.n[id] || 0) + 1);
+  const id = store.alan.tur.id, once = store.alan, b = alanBilgi(), s = ALAN.yuru(once, b, id, k, (once.n[id] || 0) + 1, { zarsiz: true });
   store.alan = s.alan; save(); if (!s.ok) return;
-  net.players.forEach(o => alanYolla(o)); firsatBak(once, b, id, s.yol); svRender(); dbYenile();
+  net.players.forEach(o => alanYolla(o)); firsatBak(once, b, id, s.yol); svRender(); sakBak(); dbYenile();
 }
+/* ── Yükseklik, uçma ve saklanma (2027-01-01) ──
+   Çatı ve ağaç Athletics ister (HAKEM.TIRMAN_ZD): oyuncu dibine yürür, kart kendiliğinden gider, geçerse çıkar. Düşmanı DM yürütür, zar atmaz.
+   Saklanmak: oyuncu "Saklan"a basar, eylemi gider, Stealth kartı gelir; toplamı, arayanın tutturması gereken sayıdır. Açıkta görünürse DM'e sorulur. */
+const NPC_GOR = { ork: 120, goblin: 60, iskelet: 60, kurt: 60 };         // hazır düşmanların karanlık görüşü (ft)
+function alanKoy(a) { store.alan = a; save(); net.players.forEach(o => alanYolla(o)); svRender(); dbYenile(); }
+function tirmanSor(p) {
+  const t = store.alan.tir, bitti = gecti => {
+    if (!alanVar()) return; const once = store.alan, b = alanBilgi(), s = ALAN.tirmanBit(once, b, p.seat, gecti); if (!s.ok) return;
+    alanKoy(s.alan); if (s.cikti) { firsatBak(once, b, p.seat, [t.k]); sakBak(); } else alanYolla(p, 'tirmanamadi');
+    notify(`${adBul(p.seat)} ${s.cikti ? 'yukarı çıktı' : 'tırmanamadı'}`, s.cikti ? '' : 'Dibinde kaldı, tırmanmaya harcadığı yürüme gitti.');
+  };
+  ziSor(p, 'skill:athletics', HAKEM.TIRMAN_ZD, 'Yukarı tırmanmak için', x => bitti(x.total >= HAKEM.TIRMAN_ZD), () => { if (alanVar() && store.alan.tir && store.alan.tir.id === p.seat) alanKoy({ ...store.alan, tir: null }); });
+}
+function dusHasar(id, zar, ft) {                                       // düştü: 10 ft'te 1d6, hasar alan yere serilir
+  const p = seated().find(x => x.seat === id), n = npcler().find(x => x.id === id), c = p && p.char, ayik = !!c && !etkisiz(c) && int(c.hp.cur) > 0;
+  if (!zar) { notify(`${adBul(id)} ${ft} ft aşağı indi`, 'Bu kadar az düşmek hasar vermez.'); return; }
+  const l = Array.from({ length: zar }, () => die(6)), top = l.reduce((a, b) => a + b, 0), suz = ayik && calc(c, () => turKey() === 'Owlfolk'), az = ayik ? calc(c, () => (sinifMi('Monk', 4) ? 5 * int(C.level) : 0)) : 0, m = suz ? 0 : Math.max(0, top - az);
+  notify(`${adBul(id)} ${ft} ft düştü`, suz ? 'Kanatlarını açıp süzüldü, hasar almadı.' : `${zar}d6: ${top}${az ? `, Slow Fall ${az} azalttı` : ''}. ${m ? `${m} ezici hasar aldı ve yere serildi.` : 'Hasar almadı.'}`);
+  if (!m) return;
+  hasarUygula(id, m, 'Düşme', true);
+  if (n) { n.dr = [...new Set((n.dr || []).concat('prone'))]; save(); npcDegisti(true); } else if (p) send(p.conn, { t: 'yere' });
+}
+function atlaAl(p, msg) {
+  if (!alanVar() || savasDurum(p.seat) !== 'katil') return; const r = ALAN.dus(store.alan, alanBilgi(), p.seat, String(msg.yer), { atla: true });
+  if (!r.ok) return alanYolla(p, r.neden); alanKoy(r.alan); sakBak(); dusHasar(p.seat, r.zar, r.ft);
+}
+const alanFt = id => HAKEM.yukseklik(ALAN.durum(store.alan, alanBilgi()), id);
+function ucAl(p, msg) {
+  if (!alanVar() || savasDurum(p.seat) !== 'katil') return; const once = store.alan, b = alanBilgi(), r = ALAN.uc(once, b, p.seat, alanFt(p.seat) + (msg.d === -10 ? -10 : 10));
+  if (!r.ok) return alanYolla(p, r.neden); alanKoy(r.alan); firsatBak(once, b, p.seat, r.alan); sakBak();
+}
+function saklaSor(p) {
+  ziSor(p, 'skill:stealth', HAKEM.SAKLAN_ZD, 'Saklanmak için', x => {
+    if (!alanVar()) return; if (x.total < HAKEM.SAKLAN_ZD) { notify(`${adBul(p.seat)} saklanamadı`); return alanYolla(p, 'saklanamadi'); }
+    alanKoy(ALAN.sakla(store.alan, p.seat, x.total)); notify(`${adBul(p.seat)} saklandı`, `Onu arayan düşman Perception zarında ${x.total} tutturmalı.`); sakBak();
+  });
+}
+function sakAc(id, red) { if (!alanVar() || !store.alan.sak || store.alan.sak[id] === undefined) return; DB.fark = DB.fark.filter(f => f.id !== id); alanKoy(ALAN.sakBit(store.alan, id)); const p = seated().find(x => x.seat === id); if (p && red) alanYolla(p, red); }   // saldırdı, sözlü büyü yaptı ya da bulundu
+function sakBak() {                                                    // saklanan açıkta mı: onu görebilen her düşman için turda bir kez DM'e sorulur
+  if (!alanVar()) return; const b = alanBilgi(); let yeni = false;
+  Object.keys(store.alan.sak || {}).forEach(id => ALAN.gorenler(store.alan, b, id).forEach(npc => { const k = id + '|' + npc; if (DB.farkOldu.has(k)) return; DB.farkOldu.add(k); if (!DB.fark.some(f => f.id === id)) { DB.fark.push({ id, npc }); yeni = true; } }));
+  if (yeni) { ses('soz'); dbYenile(); }
+}
+Object.assign(ACTIONS, {
+  'kp-uc': b => { if (!alanVar()) return; const id = b.dataset.id, r = ALAN.uc(store.alan, alanBilgi(), id, alanFt(id) + int(b.dataset.d), { dm: true }); if (r.ok) { alanKoy(r.alan); sakBak(); } else notify('Olmadı', r.neden === 'inilmez' ? 'Altında durulacak yer yok: önce yana taşı.' : r.neden === 'baygin' ? 'Yerdeyken ya da baygınken havalanamaz.' : 'Burada daha yükseğe çıkılmaz.'); },
+  'kp-dus': b => { if (!alanVar()) return; const r = ALAN.dus(store.alan, alanBilgi(), b.dataset.id); if (!r.ok) return notify('Olmadı', 'Yanında düşebileceği boş yer yok.'); alanKoy(r.alan); sakBak(); dusHasar(b.dataset.id, r.zar, r.ft); },
+  'kp-fark': b => sakAc(b.dataset.id, 'farkedildi'), 'fark-etti': b => sakAc(b.dataset.id, 'farkedildi'),
+  'fark-yok': b => { DB.fark = DB.fark.filter(f => f.id !== b.dataset.id); dbYenile(); },
+});
 function hakAl(p, msg) {                                               // DM'de: oyuncu eylemini kullandı
   if (!alanVar() || savasDurum(p.seat) !== 'katil') return;
-  const izin = DB.izin.has(p.seat); let a = store.alan;
+  const izin = DB.izin.has(p.seat); let a = store.alan, sakla = false, sozlu = false;
   for (const x of (Array.isArray(msg.l) ? msg.l : []).slice(0, 3)) {
     if (!x || !HAK_NE.includes(x.ne)) continue;
     const h = ALAN.hak(a, p.seat, x.ne, { bonus: x.bonus === true, buyu: x.buyu === true, izin, hak: p.char ? calc(p.char, vurusHak) : 1 });
-    if (h.ok) a = h.alan;
+    if (h.ok) { a = h.alan; if (x.ne === 'sakla') sakla = true; if (x.buyu === true) sozlu = true; }
   }
   DB.izin.delete(p.seat);
+  if (sozlu) a = ALAN.sakBit(a, p.seat);                               // büyünün sözü duyulur
+  if (sakla && !ZI.istek.some(K => K.is && K.z === 'skill:stealth' && K.kisiler[0].seat === p.seat)) saklaSor(p);
   if (a !== store.alan) { store.alan = a; save(); net.players.forEach(o => alanYolla(o)); svRender(); dbYenile(); } else alanYolla(p);
 }
 function sorAl(p, msg) {                                               // DM'de: "DM'e sor". Bir oyuncudan aynı anda en çok bir soru; sıra geçince düşer
@@ -8408,10 +8484,11 @@ function sorCevap(seat, izin) {
   send(p.conn, { t:'sor-cevap', n: s.n, izin: !!izin }); dbYenile();
 }
 function turBitAl(p) { if (siraAktif() && siraSimdi() === p.seat) siraIleri(); }
-const SOR_YAZI = { eylem: s => `Eylemini kullandı, yine de istiyor: ${s.ad}`, bonus: s => `Bonus eylemini kullandı, yine de istiyor: ${s.ad}`, uzak: s => `${s.ad}: hedefi ${s.uzak} ft fazla uzakta`, kapali: s => `${s.ad}: hedefinin önü kapalı`, geri: () => 'Son yürüyüşünü geri almak istiyor', yuru: s => `Yürümesi yetmiyor: ${s.ad}` };
+const SOR_YAZI = { eylem: s => `Eylemini kullandı, yine de istiyor: ${s.ad}`, bonus: s => `Bonus eylemini kullandı, yine de istiyor: ${s.ad}`, uzak: s => `${s.ad}: hedefi ${s.uzak} ft fazla uzakta`, kapali: s => `${s.ad}: hedefinin önü kapalı`, geri: () => 'Son yürüyüşünü geri almak istiyor', yuru: s => `Yürümesi yetmiyor: ${s.ad}`, sakla: () => 'Saklanmak istiyor ama bir düşman onu görebiliyor' };
 const dbSerit = () => (!alanVar() ? [] : DB.sor.map(s => ({ yazi: `${adBul(s.seat)} sana soruyor`, alt: SOR_YAZI[s.ne](s), dug: [{ ad: 'İzin ver', act: 'sor-izin', d: ` data-id="${s.seat}"`, ana: 1 }, { ad: 'Olmaz', act: 'sor-olmaz', d: ` data-id="${s.seat}"` }] }))
+  .concat(DB.fark.filter(f => (store.alan.sak || {})[f.id] !== undefined && adBul(f.npc)).map(f => ({ yazi: `${adBul(f.npc)}, ${adBul(f.id)} için bakıyor olabilir`, alt: `${adBul(f.id)} saklanıyordu, şimdi görülebilecek bir yerde. Perception ya da pasif değeri ${store.alan.sak[f.id]} tutturursa fark eder.`, dug: [{ ad: 'Fark etti', act: 'fark-etti', d: ` data-id="${f.id}"`, ana: 1 }, { ad: 'Fark etmedi', act: 'fark-yok', d: ` data-id="${f.id}"` }] })))
   .concat(DB.tepki ? [] : DB.firsat.filter(f => adBul(f.npc) && adBul(f.hedef)).map(f => ({ yazi: `${adBul(f.npc)} fırsat saldırısı yapabilir`, alt: `${adBul(f.hedef)} yanından uzaklaştı. Tepki olarak bir kez vurur.`, dug: [{ ad: 'Vur', act: 'firsat-vur', d: ` data-id="${f.npc}"`, ana: 1 }, { ad: 'Geç', act: 'firsat-gec', d: ` data-id="${f.npc}"` }] }))));
-const turTemizle = () => { DB.sor = []; DB.firsat = []; DB.tepki = null; DB.izin.clear(); };
+const turTemizle = () => { ZI.istek.filter(K => K.is).forEach(K => ziKapat(K.id)); DB.fark = []; DB.farkOldu.clear(); DB.sor = []; DB.firsat = []; DB.tepki = null; DB.izin.clear(); };
 Object.assign(ACTIONS, {
   'sor-izin': b => sorCevap(b.dataset.id, true), 'sor-olmaz': b => sorCevap(b.dataset.id, false),
   'firsat-gec': b => { DB.firsat = DB.firsat.filter(f => f.npc !== b.dataset.id); dbYenile(); },
@@ -8426,12 +8503,13 @@ Object.assign(ACTIONS, {
 /* Oyuncuda: kalan haklar ve uzaklık. A3S: DM'e sorulan ({ n, k, yuva, bek }); A3.at: o an atılan büyünün anahtarı (menzil dezavantajı için) */
 const A3S = { no: 0, soru: null };
 const a3Tur = () => (store.net.role === 'player' && net.alan && net.alan.tur && net.alan.tur.id === meSeat() ? net.alan.tur : null);
+const a3Sakli = () => store.net.role === 'player' && !!net.alan && (net.alan.sak || []).includes(meSeat());
 const a3Durum = () => {                                                // bu ekranın bildiği kadarıyla HAKEM'in durumu
   const a = a3Alan(); if (!a) return null;
   if (store.net.role === 'dm') { const D = ALAN.durum(a, alanBilgi()); D.gorus = ''; return D; }
   const { oyuncu, dus } = svListe(), bilgi = {}, kisi = {};
-  oyuncu.concat(dus).forEach(o => { if (a.kisi[o.id]) { kisi[o.id] = a.kisi[o.id]; bilgi[o.id] = { taraf: o.tip === 'npc' && !o.dost ? 'dusman' : 'oyuncu', erisim: o.me ? calc(ownChar(), a3Erim) : (a.er && a.er[o.id]) || 5, baygin: (o.max !== null && o.can <= 0) || !!o.dustu || !!o.olu, hiz: o.me ? calc(ownChar(), () => hizSimdi().ft) : 30, yerde: !!o.me && ownChar().conds.includes('prone'), gizli: false }; } });
-  return { yer: YERLER[a.yer], gorus: '', kisi, bilgi };
+  oyuncu.concat(dus).forEach(o => { if (a.kisi[o.id]) { kisi[o.id] = a.kisi[o.id]; bilgi[o.id] = { taraf: o.tip === 'npc' && !o.dost ? 'dusman' : 'oyuncu', erisim: o.me ? calc(ownChar(), a3Erim) : (a.er && a.er[o.id]) || 5, baygin: (o.max !== null && o.can <= 0) || !!o.dustu || !!o.olu, hiz: o.me ? calc(ownChar(), () => hizSimdi().ft) : 30, yerde: !!o.me && ownChar().conds.includes('prone'), gizli: false, tir: !!o.me && calc(ownChar(), tirmanHizi), uc: !!o.me && !!ownChar().ucus }; } });
+  return { yer: YERLER[a.yer], gorus: '', kisi, bilgi, yuk: a.yuk || {} };
 };
 // Silah satırının ulaştığı yer: { erisim } ve / ya da { menzil: [olağan, uzun] }
 function a3SilahOz(a) {
@@ -8537,27 +8615,40 @@ function firsatAl(id) {                                                // oyuncu
   ses('soz'); cbGoster({ img: l.length ? cbEsya(c, 'a:' + l[0].i).img : FIRSAT_IMG(), ad: 'Fırsat saldırısı' }, [], k => { k.p = `${ad} yanından uzaklaştı. Tepki olarak bir kez vurabilirsin.`; k.dug = v.map((x, i) => ({ ad: x.ad, ana: !i, is: () => { store.hedefCok = false; store.hedefler = []; store.hedef = id; firsatYaz(meSeat(), id); hedefUI(); cbBas(x.k, 0, true); } })).concat({ ad: 'Geç', is: cbKapat }); });
 }
 /* Çubuktaki tur düğmeleri: koş (Dash), geri çekil (Disengage), kalk, geri al, turu bitir. Rogue ikisini, Monk koşmayı bonus eylemle de yapar */
-const A3_IS = { dash: ['Koş', 'Dash: bu turda hızın kadar daha yürürsün'], ayril: ['Geri çekil', 'Disengage: bu turda uzaklaşırken kimse sana fırsat saldırısı yapamaz'], kalk: ['Ayağa kalk', 'Yürümenin yarısı gider'] };
+const A3_IS = { dash: ['Koş', 'Dash: bu turda hızın kadar daha yürürsün'], ayril: ['Geri çekil', 'Disengage: bu turda uzaklaşırken kimse sana fırsat saldırısı yapamaz'], sakla: ['Saklan', 'Hide: eylemini harcar, Stealth zarı atarsın. Düşmanların görmediği bir yerde, iyi bir siperde, çalıda ya da karanlıkta olmalısın'], kalk: ['Ayağa kalk', 'Yürümenin yarısı gider'] };
 function a3Is(ne, izin) {
   const t = a3Tur(), c = ownChar(); if (!t) return;
   const bonusOlur = calc(c, () => sinifMi('Rogue', 2) || (ne === 'dash' && sinifMi('Monk', 2))) && t.bonus > 0 && ne !== 'kalk', l = [{ ne, bonus: bonusOlur }], y = a3Yeter(l), o = { img: CUBUK.cizim('o-beceri'), ad: A3_IS[ne][0] };
   if (y.eksik && !izin) return a3Sor(o, { ne: y.eksik === 'yuru' ? 'yuru' : 'eylem', soz: y.eksik === 'yuru' ? 'Kalkmaya yetecek yürümen kalmadı.' : 'Bu turdaki eylemini kullandın.' }, 'tur:' + ne);
+  if (ne === 'sakla' && !izin) { const g = HAKEM.gorenler(a3Durum(), meSeat(), saatY().dk).map(x => hedefAd(x) || 'Bir düşman'); if (g.length) return a3Sor(o, { ne: 'sakla', soz: `${g.slice(0, 2).join(', ')}${g.length > 2 ? ` ve ${g.length - 2} kişi` : ''} seni görebiliyor. Önce bir engelin arkasına, çalıya ya da karanlığa geç.` }, 'tur:sakla'); }
   a3Harca(l);
-  if (ne === 'kalk') { c.conds = c.conds.filter(k => k !== 'prone'); changed(); renderMe(); }
+  if (ne === 'sakla') cbYazi(o, { not: [['', 'Stealth zarını at: kartı aşağıda. Saldırınca ya da sözlü bir büyü yapınca ortaya çıkarsın.']] });
+  else if (ne === 'kalk') { c.conds = c.conds.filter(k => k !== 'prone'); changed(); renderMe(); }
   else cbYazi(o, { not: [['', ne === 'dash' ? `Bu turda ${t.hiz} ft daha yürüyebilirsin.` : 'Bu turda uzaklaşırken kimse sana fırsat saldırısı yapamaz.']] });
 }
 function a3TurVeri() {                                                 // CUBUK.tur'un verisi; 3D alan yoksa yalnızca "Turu bitir"
   const t = a3Tur(), c = ownChar(), d = (ad, act, ip, ek) => Object.assign({ ad, act, ip }, ek), son = d('Turu bitir', 'tur-bit', 'Sıra sonrakine geçer');
   if (!t) return { yer: false, dug: [son] };
-  const yerde = c.conds.includes('prone');
-  return { yer: true, ey: t.eylem + t.surge, bo: t.bonus, vurus: t.vurus, kalan: HAKEM.kalanFt(t), top: t.hiz + t.dash, dug: [...(yerde ? [d(A3_IS.kalk[0], 'a3-kalk', A3_IS.kalk[1])] : []), d('Koş', 'a3-dash', A3_IS.dash[1]), ...(t.ayril ? [] : [d('Geri çekil', 'a3-ayril', A3_IS.ayril[1])]), ...(net.alan.geri ? [d('Yürüyüşü geri al', 'a3-geri', 'DM izin verirse son yürüyüşünden önceki yerine dönersin')] : []), son] };
+  const yerde = c.conds.includes('prone'), D = a3Durum(), me = meSeat(), ft = D.kisi[me] ? HAKEM.yukseklik(D, me) : 0, hava = HAKEM.havada(D, me);
+  const yuk = yerde || !D.kisi[me] ? [] : [...(hava || c.ucus ? [d('Yüksel', 'a3-yuksel', '10 ft yükselirsin, 10 ft yürüme gider')] : []), ...(hava ? [d('Alçal', 'a3-alcal', '10 ft alçalırsın, 10 ft yürüme gider')] : ft >= 10 ? [d('Aşağı atla', 'a3-atla', `${ft} ft: ${HAKEM.dusme(ft)}d6 hasar alır, yere serilirsin. Tırmanarak inersen hasar almazsın`)] : [])];
+  return { yer: true, ey: t.eylem + t.surge, bo: t.bonus, vurus: t.vurus, kalan: HAKEM.kalanFt(t), top: t.hiz + t.dash, dug: [...(yerde ? [d(A3_IS.kalk[0], 'a3-kalk', A3_IS.kalk[1])] : []), d('Koş', 'a3-dash', A3_IS.dash[1]), ...(t.ayril ? [] : [d('Geri çekil', 'a3-ayril', A3_IS.ayril[1])]), ...(a3Sakli() ? [] : [d('Saklan', 'a3-sakla', A3_IS.sakla[1])]), ...yuk, ...(net.alan.geri ? [d('Yürüyüşü geri al', 'a3-geri', 'DM izin verirse son yürüyüşünden önceki yerine dönersin')] : []), son] };
 }
 Object.assign(ACTIONS, {
-  'a3-dash': () => a3Is('dash'), 'a3-ayril': () => a3Is('ayril'), 'a3-kalk': () => a3Is('kalk'),
+  'a3-dash': () => a3Is('dash'), 'a3-ayril': () => a3Is('ayril'), 'a3-kalk': () => a3Is('kalk'), 'a3-sakla': () => a3Is('sakla'),
+  'a3-yuksel': () => { if (a3Tur()) send(net.conn, { t:'uc', d: 10 }); }, 'a3-alcal': () => { if (a3Tur()) send(net.conn, { t:'uc', d: -10 }); },
+  'a3-atla': a3Atla,
   'a3-geri': () => { if (a3Tur() && net.alan.geri) a3SorYolla({ img: CUBUK.cizim('o-beceri'), ad: 'Yürüyüşü geri al' }, { ne: 'geri' }, 'geri'); },
   'tur-bit': () => { if (store.net.role === 'player' && net.sira && net.sira.simdi === meSeat()) { send(net.conn, { t:'tur-bit' }); cbKapat(); } },
 });
 
+function a3Atla() {                                                    // aşağı atla: önce haritada inilecek yer seçilir
+  if (!a3Tur() || !A3.s || A3.hal !== 'acik') return; const D = a3Durum(), me = meSeat(), l = new Set(HAKEM.inis(D, me)), h = HAKEM.yukseklik(D, me), o = { img: CUBUK.cizim('o-beceri'), ad: 'Aşağı atla' };
+  if (!l.size) return cbYazi(o, { not: [['', 'Yanında atlayabileceğin boş bir yer yok.']] });
+  const ft = k => h - HAKEM.katFt(D.yer, k);
+  A3.al = { o, yer: '', sec: k => { if (!l.has(k)) return; a3NisanBit(); cbKapat(); send(net.conn, { t:'atla', yer: k }); } };
+  A3.s.nisan(k => ({ k: l, ad: l.has(k) ? `${ft(k)} ft aşağı` : 'Oraya atlanmaz', alt: l.has(k) ? (HAKEM.dusme(ft(k)) ? `${HAKEM.dusme(ft(k))}d6 hasar, yere serilirsin` : 'hasarsız') : '', kt: !l.has(k) }));
+  cbGoster(o, [], c => { c.p = 'Haritada ineceğin yere bas.'; c.dug = [{ ad: 'Vazgeç', is: cbKapat }]; });
+}
 // Olay (zar indikten sonra): askerin vurması, sarsılması, düşmesi, kalkması. Herkese gördüğü kadarı gider
 // ek (yalnızca 'vur'): { kritik, iska, silah }; ALAN.olay ve olayOku tanımadığını atar
 function olayYay(ne, id, hedef, ek) {
@@ -8567,13 +8658,14 @@ function olayYay(ne, id, hedef, ek) {
   alanOlay(ALAN.olayOku({ ne, id, hedef, ...ek }));
 }
 const alanOlay = o => { if (!o) return; net.olay = o; if (A3.hal === 'acik') A3.s.oynat(o); };
-const ALAN_RED = { uzak: 'Oraya bu turda yetişemiyorsun.', yuru: 'Oraya bu turda yetişemiyorsun.', dolu: 'Orada biri duruyor.', sira: 'Sıra sende değil.', baygin: 'Şu an yürüyemezsin.', kesildi: 'O yoldan geçemedin.' };
+const ALAN_RED = { uzak: 'Oraya bu turda yetişemiyorsun.', yuru: 'Oraya bu turda yetişemiyorsun.', dolu: 'Orada biri duruyor.', sira: 'Sıra sende değil.', baygin: 'Şu an yürüyemezsin.', kesildi: 'O yoldan geçemedin.', tirman: 'Önce tırmanma zarını at.', ucamaz: 'Şu an uçamıyorsun.', inilmez: 'Altında durulacak yer yok, önce yana geç.', ayni: 'Daha yükseğe çıkamazsın.', tirmanamadi: 'Zarın yetmedi: dibinde kaldın, tırmanmaya harcadığın yürüme gitti.', saklanamadi: 'Zarın yetmedi, seni görebilirler.', farkedildi: 'Artık saklı değilsin.' };
+const RED_AD = { tirmanamadi: 'Tırmanamadın', saklanamadi: 'Saklanamadın', farkedildi: 'Seni fark ettiler', ucamaz: 'Olmadı', inilmez: 'İnemedin', ayni: 'Olmadı' };
 function alanAl(v, red) {                                             // oyuncuda: DM'den gelen hâl
   net.alan = v && window.ALAN ? ALAN.oku(v) : null;
   net.alanN = net.alan ? Math.max(net.alanN, net.alan.n) : 0;
   if (!net.alan) kesifSil();                                          // savaş bitti ya da dışında: sonraki savaş sisle başlar
   if (A3S.soru && !a3Tur()) { A3S.soru = null; cbKapat(); }            // soru beklerken sıra geçti
-  if (red && Object.prototype.hasOwnProperty.call(ALAN_RED, red)) notify('Yürüyemedin', ALAN_RED[red]);
+  if (red && Object.prototype.hasOwnProperty.call(ALAN_RED, red)) notify(RED_AD[red] || 'Yürüyemedin', ALAN_RED[red]);
 }
 function alanYuru(hedef) {                                            // oyuncuda: yürüme isteği; yer DM'den cevap gelince değişir
   if (store.net.role !== 'player' || !net.alan) return false;
@@ -8600,7 +8692,7 @@ function a3Birak(id, k) {                                              // DM ask
   const hz = !store.alan, a = hz ? store.alanHz : store.alan, y = a && store.net.role === 'dm' ? ALAN.koy(a, alanBilgi(), id, k) : null;
   if (!y) return false;
   if (hz) store.alanHz = y; else { store.alan = y; net.players.forEach(o => alanYolla(o)); }
-  save(); svRender(); return true;
+  save(); svRender(); if (!hz) sakBak(); return true;
 }
 const a3Olur = () => !!a3Alan() && !!window.savasSahne && A3.hal !== 'bozuk';
 const a3Renk = v => { const m = /^var\((--[a-z-]+)\)$/.exec(v); return (m && getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim()) || '#4b7bec'; };
@@ -8648,9 +8740,9 @@ async function a3Ac(yer) {
 }
 // Savaşın o anki hâlini sahneye verir; değişmediyse dokunmaz
 function a3Ver() {
-  const a = a3Alan(), dm = store.net.role === 'dm', me = meSeat(), { oyuncu, dus } = svListe(), hs = hedefListe(), simdi = a.tur ? a.tur.id : siraSimdi();
+  const a = a3Alan(), dm = store.net.role === 'dm', me = meSeat(), { oyuncu, dus } = svListe(), hs = hedefListe(), simdi = a.tur ? a.tur.id : siraSimdi(), sak = new Set(Array.isArray(a.sak) ? a.sak : Object.keys(a.sak || {}));
   const liste = oyuncu.concat(dus).filter(o => a.kisi[o.id]).map(o => ({ id: o.id, k: a.kisi[o.id], ad: o.ad, model: o.cls, img: o.img, renk: a3Renk(o.tip === 'npc' ? (o.dost ? 'var(--g-dm)' : 'var(--g-dus)') : camOf(o.id)),
-    dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, can: o.max === null ? null : o.can, max: o.max, yr: !!o.yr }));
+    dusman: o.tip === 'npc' && !o.dost, ben: !!o.me, hedef: hs.includes(o.id), simdi: o.id === simdi, olu: (o.max !== null && o.can <= 0) || !!o.dustu, gizli: !!o.gizli, yuk: (a.yuk || {})[o.id] || 0, sak: sak.has(o.id), can: o.max === null ? null : o.can, max: o.max, yr: !!o.yr }));
   const tur = a.tur && a.kisi[a.tur.id] ? a.tur : null, an = JSON.stringify([liste, tur, a.gorus, A3.cizgi, a.gk]);
   if (an === A3.an) return null;
   A3.an = an;
@@ -8665,17 +8757,20 @@ function a3Ver() {
   const hiz = olur ? (sirada ? tur.hiz : ben.hiz) : 0, kalan = sirada ? HAKEM.kalanFt(tur) : hiz, bu = olur ? HAKEM.ulas(D, kim, kalan) : null, plan = olur ? HAKEM.ulas(D, kim, 2000) : null;
   A3.gezi = sirada ? bu : null;
   const karsi = bu && !(sirada && tur.ayril) ? Object.keys(D.kisi).filter(x => bilgi[x] && bilgi[x].taraf !== ben.taraf && !bilgi[x].baygin) : [], kir = new Set();
-  karsi.forEach(x => YERLER[a.yer].zemin.forEach(k => { const u = HX.uzak(k, D.kisi[x]); if (u && u <= Math.max(1, Math.floor(bilgi[x].erisim / 5))) kir.add(k); }));
+  const ucan = D && kim ? D.yuk[kim] || 0 : 0, kt = YERLER[a.yer].kat || {};
+  karsi.forEach(x => YERLER[a.yer].zemin.forEach(k => { const u = k === D.kisi[x] ? 0 : HAKEM.aralik(k, ucan || (kt[k] ? kt[k][0] : 0), D.kisi[x], HX.uzak(k, D.kisi[x]) < 3 ? HAKEM.yukseklik(D, x) : 0); if (u && u <= Math.max(1, Math.floor(bilgi[x].erisim / 5))) kir.add(k); }));
   const adlar = Object.fromEntries(liste.map(x => [x.id, x.ad]));
-  A3.s.isaret({ gezi: bu, plan, benim: !!sirada, kirmizi: kir, yazi: k => {
+  A3.s.isaret({ ucan, gezi: bu, plan, benim: !!sirada, kirmizi: kir, yazi: k => {
+    if (a.tir) return { ad: dm ? 'Tırmanma zarı bekleniyor' : 'Önce tırmanma zarını at', alt: '', kt: true, mola: [] };
     if (!plan || k === D.kisi[kim]) return null;
     const g = plan.get(k), y = YERLER[a.yer]; if (!g) return y.duvarlar.includes(k) ? null : { ad: 'Oraya yol yok', alt: '', kt: true, mola: [] };
     if (!g.dur) return null;
     const t = HAKEM.turlar(plan, k, kalan, hiz); if (!t) return { ad: dm ? 'Yürüyemez' : 'Yürüyemezsin', alt: '', kt: true, mola: [] };
     const yol = HX.yol(plan, k), ilk = t.tur > 1 ? yol.slice(0, yol.indexOf(t.mola[0]) + 1) : yol, f = sirada ? HAKEM.firsat(D, kim, ilk, { ayril: tur.ayril }).map(x => adlar[x.id]).filter(Boolean) : [];
+    const ft0 = x => (kt[x] ? kt[x][0] : 0), cik = !ucan && yol.some((x, i) => ft0(x) > ft0(i ? yol[i - 1] : D.kisi[kim])), zar = !dm && HAKEM.tirmanis(D, kim, ilk);
     const dash = t.tur > 1 && sirada && tur.eylem > 0 && (HAKEM.turlar(plan, k, kalan + hiz, hiz) || {}).tur === 1;
     return { ad: t.tur > 1 ? `${t.ft} ft, ${t.tur} tur` : `${t.ft} ft`, mola: t.mola, kt: f.length > 0,
-      alt: f.length ? `${f.slice(0, 2).join(', ')}${f.length > 2 ? ` ve ${f.length - 2} kişi` : ''} ${dm ? 'ona' : 'sana'} vurabilir` : (dash ? (dm ? 'koşarsa bu tur yetişir' : 'koşarsan bu tur yetişirsin') : t.tur > 1 ? `bu tur ${dm ? 'yetişmez' : 'yetişmezsin'}` : `${t.kalir} ft kalır`) + (g.bedel > yol.length ? ', yolda zor zemin var' : '') };
+      alt: f.length ? `${f.slice(0, 2).join(', ')}${f.length > 2 ? ` ve ${f.length - 2} kişi` : ''} ${dm ? 'ona' : 'sana'} vurabilir` : (dash ? (dm ? 'koşarsa bu tur yetişir' : 'koşarsan bu tur yetişirsin') : t.tur > 1 ? `bu tur ${dm ? 'yetişmez' : 'yetişmezsin'}` : `${t.kalir} ft kalır`) + (zar ? ', Athletics zarı ister' : cik ? ', tırmanma dahil' : g.bedel > yol.length && ![D.kisi[kim], ...yol].some(ft0) ? ', yolda zor zemin var' : '') };
   } });
   return hazir;
 }
@@ -8807,7 +8902,7 @@ Object.assign(ACTIONS, {
   'npc-vur': b => {                                                   // DM: düşman adına vuruş (2026-11-25, R3 madde 46)
     const n = npcler().find(x => x.id === b.dataset.id); if (!n) return;
     store.atan = n.id; save(); hedefUI();
-    const y = cbYakala(() => rollD20(`${n.silah || 'Saldırı'}: vuruş zarı`, [['vuruş bonusu', int(n.vur)]], { free: true, saldiri: true, hasarTuru: n.hasar, on20: 'Kritik vuruş! Şimdi hasar zarına bas, zarlar iki kez atılır.', on1: 'Doğal 1: saldırı ıskalar.' }));
+    const y = cbYakala(() => rollD20(`${n.silah || 'Saldırı'}: vuruş zarı`, [['vuruş bonusu', int(n.vur)]], { free: true, saldiri: true, dzEk: alanVar() && !store.hedefCok && (store.alan.sak || {})[store.hedef] !== undefined ? ['hedef saklı'] : [], hasarTuru: n.hasar, on20: 'Kritik vuruş! Şimdi hasar zarına bas, zarlar iki kez atılır.', on1: 'Doğal 1: saldırı ıskalar.' }));
     SV.sonNpc = n.id; dbVurus(n, y);
   },
   'npc-hasar': b => {
@@ -11201,6 +11296,7 @@ function kisiAc(id, r, el) {
   const sirada = dbNpc(siraSimdi()), v = { id, hedef: siraAktif() && sirada && sirada.id !== id ? hedefListe().includes(id) : null };
   if (p) { const s = dbSay(p); Object.assign(v, { tur: 'oyuncu', pid: p.pid, ad: ziAd(p), alt: [p.char && p.char.name.trim() ? p.name : '', p.char ? `${s.can} / ${s.max} can, AC ${s.ac}` : ''].filter(Boolean).join(', '), bagli: !!p.online, var: !!p.char, ilham: !!(p.char && p.char.insp), defter: p.char ? defterAcik(p.char) : 0 }); }
   else Object.assign(v, { tur: 'npc', canGor: n.dost ? null : !!n.canGor, ad: n.ad || (n.dost ? 'Dost' : 'Düşman'), alt: [int(n.max) ? `${Math.max(0, int(n.can))} / ${int(n.max)} can` : '', int(n.ac) ? `AC ${int(n.ac)}` : '', ...dbDurum(n.dr)].filter(Boolean).join(', '), gizli: !n.gor, hzr: !!n.hzr });
+  if (alanVar() && store.alan.kisi[id] && !hazirlikta()) v.alan = { ft: alanFt(id), hava: !!(store.alan.yuk || {})[id], sak: (store.alan.sak || {})[id] || 0 };
   pop.className = 'koltuk-pop dm'; pop.innerHTML = DMCUBUK.kisi(v); pop.hidden = false; pop.dataset.id = id; pop.setAttribute('aria-label', v.ad);
   pop.style.left = pop.style.top = '0px';
   const z = parseFloat(getComputedStyle(pop).zoom) || 1, b = pop.getBoundingClientRect(), y = r.top > innerHeight / 2 ? r.top - b.height - 8 : r.bottom + 8;
