@@ -52,8 +52,14 @@
     // Orman: öğleden sonra, açık hava. Bitkilerin rengi modelin içinde (araclar/bitki_parca.py), zemininki tek resimde (boya: dosya, sol üst köşe ve boyu; duz: oynanan düzlüğün iki köşesi); beyaz: olduğu gibi.
     //   ufuk: harita dışındaki orman kaç birimde sise karışsın
     orman: { renk: { Cim: '#ffffff', Cim_Uzak: '#ffffff', Odun: '#ffffff', Yapraklar: '#ffffff', Toprak: '#6a5943', Yosun: '#68743f', Kaya: '#7f837a', Su: '#35524c', Ahsap: '#94785a', Koyu: '#1a1712', Demir: '#3a3d44', Cuval: '#b0976a', Bez: '#a89a80' },
-      doku: { ZB_Kaya: ['yosun', 3.4] }, boya: ['orman-boya', -29, -21, 58, 42], duz: [-15.6, -10.1, 16.2, 10.1], ufuk: 8.5, gizli: '#c3cfd2', sis: ['#b3c1bd', 1.7, 0.13, 1.5, 0.8], acik: true, fon: '#93a59b', gok: ['#cfe3f2', 1.1], alt: '#5a5f3a', ay: ['#ffedc4', 2.7], mesale: ['#ffb060', 0], poz: 1.08 }
+      doku: { ZB_Kaya: ['yosun', 3.4] }, boya: ['orman-boya', -29, -21, 58, 42], duz: [-15.6, -10.1, 16.2, 10.1], ufuk: 8.5, gizli: '#c3cfd2', sis: ['#b3c1bd', 1.7, 0.13, 1.5, 0.8], acik: true, fon: '#93a59b', gok: ['#cfe3f2', 1.1], alt: '#5a5f3a', ay: ['#ffedc4', 2.7], mesale: ['#ffb060', 0], poz: 1.08,
+      vakit: {                                                         // oyunun saatine göre değişenler (VAKIT); gündüz yukarıdaki değerlerdir
+        ikindi: { fon: '#b7977a', gok: ['#aebbdc', 0.8], alt: '#6b4f2c', ay: ['#ffb566', 3.5], ufuk: 7.5, poz: 1.08, gizli: '#cdbfae', sis: ['#bfa58a', 1.7, 0.13, 1.5, 0.8] },
+        gece: { fon: '#131d30', gok: ['#6f8ad0', 0.85], alt: '#1d2636', ay: ['#a9c4ff', 1.5], ufuk: 7.5, poz: 1.3, gizli: '#8f9fc8', sis: ['#3a4862', 1.7, 0.13, 1.5, 0.8] } } }
   };
+  /* Oyunun saati (kullanıcının kararı, 2027-01-01): sabah ve öğlen gündüz, öğleden sonra altın ikindi, akşam ve gece ay ışığı. [dakika, gündüz, ikindi, gece payı]; aradaki saatler karışır */
+  const VAKIT = [[0, 0, 0, 1], [300, 0, 0, 1], [360, 1, 0, 0], [750, 1, 0, 0], [840, 0, 1, 0], [990, 0, 1, 0], [1080, 0, 0, 1], [1440, 0, 0, 1]];
+  const vakitPay = dk => { const d = ((Number(dk) || 0) % 1440 + 1440) % 1440, i = VAKIT.findIndex(v => v[0] > d), a = VAKIT[i - 1], b = VAKIT[i], u = (d - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(n => a[n] + (b[n] - a[n]) * u); };
   // Hangi malzeme hangi dokuyu alır, bir kopyası kaç birim (araclar/savas_doku.py). DOKU_ORT: dokuların ortalama parlaklığı; renk onunla bölünür
   const DOKU = { ZB_Zemin: ['zemin', 3.4], ZB_Moloz: ['moloz', 2.2], ZB_Duvar: ['duvar', 3], ZB_Duvar_Ustu: ['ust', 2.6], ZB_Tas: ['tas', 2.2], ZB_Ahsap: ['ahsap', 1.6], ZB_Ahsap_Koyu: ['ahsap', 1.6],
     ZB_Siva: ['siva', 2.6], ZB_Siva_B: ['siva', 2.6], ZB_Kiremit: ['kiremit', 2.4], ZB_Kiremit_B: ['kiremit', 2.4], ZB_Kiremit_C: ['kiremit', 2.4], ZB_Saz: ['saz', 1.8], ZB_Toprak: ['toprak', 3.4],
@@ -118,12 +124,25 @@ mat3 bukM(float y){ float h=clamp(y,0.,1.),a=uBuk.x*h,b=-uBuk.y*h,c=uBuk.z*smoot
     function golgeKur() { const g = kal().golge; ay.castShadow = g > 0; if (g && ay.shadow.mapSize.x !== g) { ay.shadow.mapSize.set(g, g); if (ay.shadow.map) { ay.shadow.map.dispose(); ay.shadow.map = null; } } }
     golgeKur();
     Object.assign(ay.shadow.camera, { left: -17, right: 17, top: 15, bottom: -15 }); ay.shadow.bias = -0.0006; ay.shadow.normalBias = 0.03; S.add(ay);
+    /* Saate bağlı değerler: gündüz, ikindi ve gecenin paylarıyla karışımı. vkH: istenen paylar, vkS: o an görünen (saat ilerleyince 1,5 saniyede kayar) */
+    let gorS0 = null, vkH = null, vkS = null; const rk = new T.Color();
+    function isikVer(gor) {
+      gorS0 = gor; const v = gor.vakit, l = v && vkS ? [[gor, vkS[0]], [{ ...gor, ...v.ikindi }, vkS[1]], [{ ...gor, ...v.gece }, vkS[2]]] : [[gor, 1]];
+      const sayi = f => l.reduce((a, [g, p]) => a + f(g) * p, 0), renk = (c, f, cs = T.SRGBColorSpace) => { let r = 0, y = 0, m = 0; l.forEach(([g, p]) => { rk.setStyle(f(g), cs); r += rk.r * p; y += rk.g * p; m += rk.b * p; }); c.setRGB(r, y, m); }, SS = g => g.sis || ['#000', 0, 0, 1, 0];
+      renk(S.background, g => g.fon); S.fog.color.copy(S.background); poz = sayi(g => g.poz); if (!vurgu) G.toneMappingExposure = poz;
+      renk(gok.color, g => g.gok[0]); gok.intensity = sayi(g => g.gok[1]); renk(gok.groundColor, g => g.alt); renk(ay.color, g => g.ay[0]); ay.intensity = sayi(g => g.ay[1]);
+      renk(uGizli.value, g => g.gizli || '#737682'); uUfuk.value = sayi(g => g.ufuk || 0);
+      renk(uSisR.value, g => SS(g)[0], T.LinearSRGBColorSpace); uSisK.value.set(sayi(g => SS(g)[1]), sayi(g => SS(g)[2]), sayi(g => SS(g)[3]), uSisK.value.w); uSisU.value.x = sayi(g => SS(g)[4]); uSisU.value.z = sayi(g => SS(g)[5] || 0.44); kirli = true;
+    }
+    function vakit(dk) { if (dk === null || dk === undefined) return; vkH = vakitPay(dk); kirli = true; }   // oyunun saati: gün içindeki dakika
+    function vakitKay(dt) {
+      if (!vkH || !gorS0 || !gorS0.vakit || (vkS && vkS.every((x, i) => x === vkH[i]))) return false; const k = dt / 1.5;
+      const f = vkS ? Math.max(...vkH.map((x, i) => Math.abs(x - vkS[i]))) : 0; vkS = !vkS || azalt() || f <= k ? [...vkH] : vkS.map((x, i) => x + (vkH[i] - x) * k / f); isikVer(gorS0); return true;
+    }
     function gorunum(gor) {
-      S.background.set(gor.fon); S.fog.color.set(gor.fon); G.toneMappingExposure = poz = gor.poz;
-      gok.color.set(gor.gok[0]); gok.intensity = gor.gok[1]; gok.groundColor.set(gor.alt); ay.color.set(gor.ay[0]); ay.intensity = gor.ay[1];
+      if (vkH) vkS = [...vkH]; isikVer(gor);
       mesaleler.forEach(l => { l.color.set(gor.mesale[0]); l.intensity = l.userData.guc = gor.mesale[1]; });
-      uGizli.value.set(gor.gizli || '#737682'); uYay.value = gor.acik ? 1 : 0; uUfuk.value = gor.ufuk || 0; gorK = '';
-      { const [r, a, b, c, u, d = 0.44] = gor.sis || ['#000', 0, 0, 1, 0]; uSisR.value.setStyle(r, T.LinearSRGBColorSpace); uSisK.value.set(a, b, c, uSisK.value.w); uSisU.value.x = u; uSisU.value.z = d; }
+      uYay.value = gor.acik ? 1 : 0; gorK = '';
       for (const ad in mz) { const a = ad.slice(3).split('#')[0], r = gor.renk[a] || '#777', y = (gor.yak || {})[a]; mz[ad].color.set(r); if (y) { mz[ad].emissive.set(r); mz[ad].emissiveIntensity = y; } if (mz[ad].map) mz[ad].color.multiplyScalar(1 / DOKU_ORT); }
       isik(gor.isik || 'eski'); altigenTas(!!gor.tas); kirli = true;
     }
@@ -981,6 +1000,7 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
       let h = isler.length > 0; kisi.forEach(p => { if (uygula(p, t)) h = true; });
       const dt = Math.min(0.1, Math.max(0, t - sonT)); sonT = t;
       if (YER && goruntu(t, dt)) h = true;
+      if (vakitKay(dt)) h = true;
       if (etkiler(t)) h = true;
       // Işığın dışındaki düşman: silüeti görülür, adı ve canı görülmez (DM hepsini bilir)
       { const l = [...kisi.values()].filter(p => !p.v.dusman && ayakta(p) && !p.gider).map(p => HX.bul(p.x, p.z)); kisi.forEach(p => { const k = !!(bakan && uCap.value.z && p.v.dusman && !HK.isikta(l, HX.bul(p.x, p.z))); if (k !== p.karanlik) { p.karanlik = k; giydir(p); } }); }
@@ -1107,10 +1127,10 @@ vS=(p.xz-uKutu.xy)/uKutu.zw;vU=vec2(0.);vec4 g=viewMatrix*vec4(p,1.);gl_Position
     // Kamerayı çeviren iki düğme (tek yolu bu)
     { const k = document.createElement('div'); k.className = 'a3-kam'; [[-1, 'sola', 'M15 5l-7 7 7 7'], [1, 'sağa', 'M9 5l7 7-7 7']].forEach(([y, ad, c]) => { const b = document.createElement('button'); b.type = 'button'; b.title = `Kamerayı ${ad} çevir`; b.setAttribute('aria-label', b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c}" fill="none" stroke="currentColor" stroke-width="3"/></svg>`; b.onclick = () => don(y); k.append(b); }); et.append(k); kamDug = k; }
     boyut();
-    return { yer, kisiler, isaret, nisan, oynat, boyut, kalite() { golgeKur(); boyut(); kirli = true; }, altBosluk, calis, kapat, don, genel: ac => { if (ac) { serbest = true; uz = 34; bak.set(kutu.x + kutu.z / 2, 0.5, kutu.y + kutu.w / 2); } else { serbest = false; uz = 17; } kirli = true; }, kamera: id => { odak = id; serbest = false; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
+    return { yer, vakit, kisiler, isaret, nisan, oynat, boyut, kalite() { golgeKur(); boyut(); kirli = true; }, altBosluk, calis, kapat, don, genel: ac => { if (ac) { serbest = true; uz = 34; bak.set(kutu.x + kutu.z / 2, 0.5, kutu.y + kutu.w / 2); } else { serbest = false; uz = 17; } kirli = true; }, kamera: id => { odak = id; serbest = false; kirli = true; }, gozler: l => { bakan = l; gorK = ''; kirli = true; },
       ekran: id => { const p = kisi.get(id); if (!p || p.goz <= 0.5) return null; const r = tuval.getBoundingClientRect(); V.set(p.g.position.x, p.M.boy * 0.9, p.g.position.z).project(K); return [r.left + (V.x + 1) / 2 * r.width, r.top + (1 - V.y) / 2 * r.height]; },
-      deneme: { gorunum, kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, kesfedilen: () => kesif, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, vurgu: () => vurgu, sifa: () => ({ acik: sfAg.visible, kisi: sifa.length, tane: sfP.filter((y, i) => i % 3 === 1 && y > 0).length }), yon: () => yaw, cizer: G, goz: K, sahne: S } };
+      deneme: { gorunum, kisi, saat: v => (v === undefined ? saat() : (dur = v)), kare, bilgi: G.info, gorulen: () => gorS, kesfedilen: () => kesif, pay: () => vkS, mermi: () => mermi, sapli: () => sapli.length, atilan: () => Object.keys(SILAH).filter(n => SILAH[n].visible), kam: (y, u, e) => { yaw = y; uz = u; if (e) eg = e; kirli = true; }, isik, altigenTas, vurgu: () => vurgu, sifa: () => ({ acik: sfAg.visible, kisi: sifa.length, tane: sfP.filter((y, i) => i % 3 === 1 && y > 0).length }), yon: () => yaw, cizer: G, goz: K, sahne: S } };
   }
-  savasSahne.MODEL = MODEL; savasSahne.GORUNUM = GORUNUM; savasSahne.ISIK = ISIK; savasSahne.SESLER = SESLER;
+  savasSahne.MODEL = MODEL; savasSahne.GORUNUM = GORUNUM; savasSahne.vakitPay = vakitPay; savasSahne.ISIK = ISIK; savasSahne.SESLER = SESLER;
   kok.savasSahne = savasSahne;
 })(typeof window !== 'undefined' ? window : globalThis);

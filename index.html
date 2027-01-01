@@ -6753,7 +6753,9 @@ function saatDegis(f) {
   if (Math.floor(yeni / 1440) !== Math.floor(once / 1440)) { dkYay(); pzYenile(); }   // yeni gün: pazarlık hakları yenilenir
   if (Math.floor(yeni / 1440) > Math.floor(once / 1440)) notify(`Gün ${store.saat.gun} başladı`, saatYaz(store.saat.dk));
 }
+const a3Saat = () => { const s = saatY(); if (A3.s && s) A3.s.vakit(s.dk); };   // ormanın ışığı oyunun saatine uyar (savas/sahne.js VAKIT)
 function saatCiz() {
+  a3Saat();
   const box = $('#tvSaat'); if (!box) return;
   const s = mode === 'table' ? saatY() : null;
   box.hidden = !s;
@@ -8575,7 +8577,7 @@ async function a3Ac(yer) {
       doku: async ad => (location.protocol !== 'file:' ? `${ART}savas/doku/${ad}.webp` : (await a3DokuDosya(), SAVAS_DOKU[ad])),
       olay: { ses: ad => ses('v-' + ad), kesif: l => kesifYaz(yer, l), altigen: a3Bas, kendim: () => { if (A3.al) return; A3.cizgi = !(A3.cizgi === null ? A3.gezi : A3.cizgi); a3Ver(); }, ...(store.net.role === 'dm' && { tasinir: id => !!(a3Alan() && a3Alan().kisi[id]), birak: a3Birak }), kisi: id => { if (hazirlikta()) { if (dbNpc(id)) dbPan('dusman', id); return; } if (!hedefler().some(x => x.id === id)) return; if (dbVar() && !store.hedefCok) kisiAc(id, { left: DB.x, top: DB.y, bottom: DB.y, width: 0 }); else ACTIONS['hedef-yap']({ dataset: { id } }); }, koptu: () => bozuk('ekran kartı bağlantısı koptu'),
         olcu: o => { if (olc) olc.textContent = o.kare ? `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms` : 'dinleniyor'; } } });
-    A3.s = s;
+    A3.s = s; a3Saat();
     if (SES.ctx && sesAyar().efekt) savasSahne.SESLER.forEach(ad => sesYukle('v-' + ad));   // ~200 KB; ilk vuruşta gecikmesin
     await s.yer(y);
     if (no !== A3.no || !a3Alan()) return;                              // yüklenirken savaş bitti: hata değil, sahne birazdan kapanır

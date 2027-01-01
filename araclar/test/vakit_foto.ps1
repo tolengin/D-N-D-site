@@ -1,0 +1,9 @@
+# Ormanin isigi oyunun saatine gore (savas-dene.html): ikindi ve gece, oyuncunun gozunden; isigin yavasca kaydigi da olculur.
+# Calistirma: python araclar/agir.py tarayici araclar/test/vakit_foto.ps1      Cikti: araclar/test/vakit-1..3.png (GitHub'a gitmez)
+$env:TEMP = Join-Path $env:TEMP 'dnd-isik'; New-Item -ItemType Directory -Force $env:TEMP | Out-Null
+$kok = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$sun = Start-Process python -ArgumentList 'araclar\test\sunucu.py','8775' -WorkingDirectory $kok -WindowStyle Hidden -PassThru
+try {
+$kur = '(async()=>{window.HT=[];const ce=console.error;console.error=(...a)=>{HT.push(a.join(" ").slice(0,600));ce(...a)};addEventListener("error",e=>HT.push(e.message));window.t=100;window.d=DENE.s.deneme;window.git=(s,a=.1)=>{for(const e=t+s;t<e;){t+=a;d.saat(t);d.kare()}};document.querySelector(".pn").style.display="none";DENE.s.kamera("s1");d.kam(-Math.PI/4,21);git(1.5);const r=[],ok=(a,b)=>r.push((b?"ok ":"KALDI ")+a),pay=()=>d.pay().map(x=>+x.toFixed(2)).join();ok("gunduz "+pay(),pay()==="1,0,0");DENE.saat(900);git(.5,.05);const ara=d.pay()[1];ok("isik yavasca kayar "+ara.toFixed(2),ara>.1&&ara<.9);git(2);ok("ikindi "+pay(),pay()==="0,1,0");const V=savasSahne.vakitPay,tam=dk=>V(dk).map(x=>+x.toFixed(2)).join();ok("vakitler",tam(360)==="1,0,0"&&tam(720)==="1,0,0"&&tam(1080)==="0,0,1"&&tam(1320)==="0,0,1"&&tam(0)==="0,0,1"&&tam(1439)==="0,0,1"&&[...Array(1440).keys()].every(k=>Math.abs(V(k).reduce((a,b)=>a+b)-1)<1e-9));return r.join("\n")})()'
+& "$kok\araclar\test\cdp.ps1" -port 9345 -root 'http://127.0.0.1:8775' -page 'savas-dene.html' -hash 'test&yer=orman' -w 1600 -h 900 -steps @("js:$kur", 'shot:vakit-1.png', 'js:DENE.saat(1260);git(2.5)', 'shot:vakit-2.png', 'js:(async()=>{await DENE.dm(true);DENE.s.genel(true);d.kam(-Math.PI/4,26);git(1.5);return JSON.stringify(HT)})()', 'shot:vakit-3.png')
+} finally { Stop-Process -Id $sun.Id -Force -Confirm:$false }

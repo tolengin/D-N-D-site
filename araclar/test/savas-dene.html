@@ -16,7 +16,7 @@ body{margin:0;background:#0b0910;color:#f1ecf6;font:15px/1.45 Figtree,sans-serif
 .a3-olcu{font-size:16px}
 </style><link rel="stylesheet" href="../../savas/savas.css"></head><body>
 <div class="a3"><canvas></canvas><div class="a3-etiket"></div><div class="a3-perde">Yer hazırlanıyor</div><div class="a3-olcu"></div></div>
-<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p>Yer</p><div id="yerler"><button data-y="zindan">Zindan</button><button data-y="sokak">Sokak</button><button data-y="magara">Mağara</button><button data-y="orman">Orman</button></div><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Soldaki oklar: kamera.</p>
+<div class="pn"><h1>5 oyuncu, 8 düşman</h1><p>Yer</p><div id="yerler"><button data-y="zindan">Zindan</button><button data-y="sokak">Sokak</button><button data-y="magara">Mağara</button><button data-y="orman">Orman</button></div><div id="saat" style="grid-template-columns:1fr 1fr 1fr" hidden><button data-dk="600">Gündüz</button><button data-dk="900">İkindi</button><button data-dk="1260">Gece</button></div><p id="bilgi">Mavi yere bas: yürü. Düşmana bas: vur. Soldaki oklar: kamera.</p>
 <button id="oto" aria-pressed="false">Kendiliğinden dövüşsünler</button>
 <div><button id="gor" aria-pressed="false">DM gözü</button><button id="piyon" aria-pressed="false">Hepsi piyon</button></div>
 <p>Ekip</p><div style="grid-template-columns:1fr 1fr 1fr" id="ekip"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div>
@@ -46,7 +46,7 @@ const resim = s => (YEREL && PIYON_RESIM[s] ? PIYON_RESIM[s] : KOK + `npc/${s}.w
 const EKIP = [[['Dorin', 'fighter'], ['Elvan', 'wizard'], ['Kuzgun', 'rogue'], ['Sena', 'monk'], ['Barış', 'ranger']], [['Alp', 'paladin'], ['Rüya', 'sorcerer'], ['Tunç', 'barbarian'], ['Defne', 'druid'], ['Ozan', 'bard']], [['Cem', 'cleric'], ['Mira', 'warlock'], ['Kuzgun', 'rogue'], ['Defne', 'druid'], ['Barış', 'ranger']]];
 const RENK = ['#4b7bec', '#f2b33d', '#9a6ae3', '#25b4c6', '#e0709a'], YERI = [1, 4, 3, 2, 0], CAN = [28, 18, 21, 22, 24];
 const DUS = [['Ork', 'ork', 0, 15], ['Ork 2', 'ork', 2, 15], ['Goblin', 'goblin', 7, 10], ['Haydut', 'haydut', 4, 11], ['Haydut 2', 'haydut', 5, 11], ['Goblin 2', 'goblin', 1, 10], ['İskelet', 'iskelet', 3, 13], ['Kurt', 'kurt', 6, 11]];
-let ekip = 0;
+let ekip = 0, saatDk = 600;
 const ilkHal = () => [...EKIP[ekip].map(([ad, m], i) => ['s' + (i + 1), ad, m, '', RENK[i], O[YERI[i]], CAN[i]]), ...DUS.map(([ad, m, y, can], i) => ['n' + (i + 1), ad, m, m, '', U[y], can])];
 const UZAK = new Set(['wizard', 'sorcerer', 'warlock', 'cleric', 'druid', 'bard', 'ranger', 'haydut', 'goblin', 'iskelet', 'rogue', 'monk']);   // uzaktan vuranlar
 let L0, sira, hedef, s = null, dmGoz = false, piyon = false, oto = 0, gezi = null, mesgul = false, olc = [];
@@ -69,7 +69,7 @@ async function kur() {
   s = savasSahne(THREE, $('.a3 canvas'), { etiket: $('.a3-etiket'), ac, asker3d: !piyon, doku, azalt: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
     olay: { ses: sesCal, altigen: k => { if (!oto && gezi && gezi.has(k) && gezi.get(k).dur) git(bul(sira), k); }, kisi: id => { const b = bul(id); if (!oto && b.dusman && canli(b)) vur(bul(sira), b); }, koptu: () => { $('#bilgi').textContent = 'Ekran kartı bağlantısı koptu.'; },
       olcu: o => { if (o.hareketli) olc.push(o.kare); $('.a3-olcu').textContent = `${o.kare} kare/sn · ${o.ms.toFixed(1)} ms`; const l = olc.slice(-30); if (l.length > 2) $('#ozet').textContent = `Hareket varken: ortalama ${Math.round(l.reduce((a, b) => a + b) / l.length)}, en düşük ${Math.min(...l)} kare/sn. ${Math.round(o.ucgen / 1000)} bin üçgen.`; } } });
-  await s.yer(Y); const h = ver(); if (!TEST) s.calis(true); await h; $('.a3-perde').classList.add('git');
+  s.vakit(saatDk); await s.yer(Y); const h = ver(); if (!TEST) s.calis(true); await h; $('.a3-perde').classList.add('git');
 }
 async function git(a, k, hepsi) { if (mesgul) return; const y = HAKEM.yuru(durum(), a.id, k, 30, hepsi || dmGoz ? { hepsi: true } : undefined); if (!y.ok) return; const n = y.yol.length; a.k = y.yol[n - 1]; mesgul = true; ver(); await bekle(n * 360 + 300); mesgul = false; ver(); }
 // guc: 0 zar atılır (20'de bir kritik) · 1 olağan · 2 ağır (canının yarısı) · 3 kritik · 4 öldüren. Hasar vuruşla aynı anda verilir; sahne onu silahın değdiği ana bağlar
@@ -104,9 +104,12 @@ $('#piyon').onclick = async e => { piyon = !piyon; e.target.setAttribute('aria-p
 const ekipSec = async v => { ekip = +v; document.querySelectorAll('#ekip button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); await kur(); };
 document.querySelectorAll('#ekip button').forEach(b => { b.onclick = () => ekipSec(b.dataset.v); });
 document.querySelectorAll('#guc button').forEach(b => { b.onclick = () => dene(+b.dataset.v); });
+// Oyunun saati: yalnızca ışığı saate bağlı yerde (orman) görünür
+$('#saat').hidden = !savasSahne.GORUNUM[Y.k].vakit; if ($('#saat').hidden) $('#saat').style.display = 'none';
+const saatSec = dk => { saatDk = dk; document.querySelectorAll('#saat button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.dk === dk)); if (s) s.vakit(dk); }; document.querySelectorAll('#saat button').forEach(b => { b.onclick = () => saatSec(+b.dataset.dk); }); saatSec(600);
 $('#bas').onclick = () => kur();
 $('#sifa').onclick = () => { const l = L0.filter(x => !x.dusman); l.forEach(x => { if (x.can >= x.max) x.can = Math.max(1, x.max - 8); }); ver(); setTimeout(() => { l.forEach(x => { x.can = Math.min(x.max, x.can + 8); }); ver(); }, 60); };   // önce biraz eksiltir ki iyileşecek can olsun
 addEventListener('resize', () => s.boyut());
 await ekipSec(0);
-if (TEST) { window.DENE = { dene, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
+if (TEST) { window.DENE = { dene, get s() { return s; }, get L0() { return L0; }, bul, ver, kur, git, vur, saat: saatSec, ekip: ekipSec, dm: v => { dmGoz = v; return ver(); }, sira: id => { sira = id; ver(); }, hedefle: id => { hedef = id; ver(); } }; document.title = 'HAZIR'; }
 </script></body></html>
