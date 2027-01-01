@@ -232,6 +232,14 @@ try {
       const o = await hal(), c = await orta('=Dagger'); await dok('touchStart', c); for (const y of [6, 14, 24, 40]) await dok('touchMove', [c[0] - 2, c[1] - y]); await uyu(60); await dok('touchMove', b); await dok('touchEnd'); await uyu(150); ok('yukarı çekmek listeyi kaydırır, eşya taşımaz', o === await hal() && await J(`${df('.ke-sur')}.hidden`), await hal());
       const s1 = await orta('.ke-yv[data-yer=sag]'), l1 = await orta('.ke-ls'); await dok('touchStart', s1); for (const x of [6, 14, 24, 40]) await dok('touchMove', [s1[0] + 2, s1[1] + x]); await dok('touchMove', l1); await uyu(40); await dok('touchEnd'); await uyu(150); ok('parmakla yuvadan çantaya', await J(`!DT.ownChar().attacks.some(a=>a.el)`), await hal()); }
     await C('Emulation.setTouchEmulationEnabled', { enabled: false });
+    // Saldırı satırı olmayan silah da ele gelir: elle yazılmış, satırı silinmiş, üçüncü balta (2027-01-01)
+    { const sec = ad => J(`[...document.querySelectorAll('.ke-ls button')].find(b=>b.innerText.startsWith('${ad}')).click()`), dug = () => J(`[...document.querySelectorAll('.ke-dt [data-ke=el]')].map(b=>b.textContent).join()`), el = () => J(`DT.ownChar().attacks.filter(a=>a.el).map(a=>a.name+':'+a.el).join()`), koy = k => J(`document.querySelector('.ke-dt [data-ke=el][data-k=${k}]').click()`);
+      await J(`(()=>{const c=DT.ownChar();c.attacks=[];c.items=[{qty:1,name:'Handaxe'},{qty:1,name:'Light Hammer'}];DT.save();KARAKTER.ciz()})()`); await uyu(150);
+      await sec('Handaxe'); ok('elle yazılan balta: düğmeleri var', await dug() === 'Sağ elinde,Sol elinde', await dug()); ok('bakmak satır kurmaz', await J('DT.ownChar().attacks.length') === 0);
+      await koy('sag'); await uyu(80); ok('balta sağ elde', await el() === 'Handaxe:sag', await el()); ok('vuruşu ve hasarı da gelir', await J(`/^1d6/.test(DT.ownChar().attacks[0].dmg)&&DT.karVeri().yuva.sag.ad==='Handaxe'`));
+      await surukle(await orta('=Light Hammer'), await orta('.ke-yv[data-yer=sol]')); ok('hafif çekiç sol ele sürüklenir', await el() === 'Handaxe:sag,Light Hammer:sol', await el());
+      await J(`(()=>{const c=DT.ownChar();c.attacks=[];c.items=[];DT.esyaKoy(c,'Handaxe',3);c.items[2].name='Üçüncü';c.attacks[0].el='sag';c.attacks[1].el='sol';DT.save();KARAKTER.ciz()})()`); await uyu(150);
+      await surukle(await orta('=Üçüncü'), await orta('.ke-yv[data-yer=sol]')); ok('üçüncü balta eldekiyle değişir', await el() === 'Handaxe:sag,Üçüncü:sol' && await J(`DT.karVeri().yuva.sol.ad==='Üçüncü'&&DT.ownChar().attacks.length===2`), await el()); }
     await J(`KARAKTER.kapat()`);
     ok('sol el doluyken alınan kalkan kendiliğinden takılmaz', await J(`(()=>{const c=DT.blankChar();DT.esyaKoy(c,'Greatsword',1);c.attacks[0].el='iki';DT.esyaKoy(c,'Shield',1);const d=DT.blankChar();DT.esyaKoy(d,'Shield',1);return !c.shield&&!c.items[1].eq&&d.shield})()`));
     // Eski kayıt: kalkan ve sol el birlikte dolu
