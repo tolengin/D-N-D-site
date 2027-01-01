@@ -197,6 +197,8 @@ Dört element teması (Ateş, Su, Toprak, Hava), metal arma çerçeveler, hap d�
 
 ## Colors
 
+**Geçerli takım (2027-01-01): koyu orman, buz gümüşü, mum ışığı.** Eski mor-siyah takım, 3px siyah çerçeve ve "senin camının rengi sitenin vurgusu olur" kuralı kalktı. `:root` değerleri: zemin `--bg` / `--bar` `#0b120e`, kart `--surface` `#111b15`, kabarık `--surface-2` `#1b2720`, alan `--field` `#070d09`, çizgi `--line` `#33413a`, yazı `--text` `#e9edf1`, ikincil `--muted` `#b9b1a4`, üstüne gelince `--orman` `#14301f`, seçili ve ana düğme `--accent` `#e9bd7c` (üstünde `#1b1206`). Düğme ve kart çerçevesizdir, dolguyla ayrılır. Aşağıda kobalt vurgu ya da kalın kurşun çizgi diyen cümleler bu takımla çelişirse bu geçerlidir. Ölçen deneme: `karakter_site_test.ps1 dil`.
+
 Üç değerli bir cam paleti: neredeyse siyah, mora çalan kurşun; koyu duman rengi cam; sıcak sedef yazı. Renk yalnızca koltuk camlarından ve üç durum renginden gelir. Değerler `index.html`'deki `:root` değişkenlerindedir (`--lead`, `--surface`, `--text`, `--g-…`).
 
 ### Primary
